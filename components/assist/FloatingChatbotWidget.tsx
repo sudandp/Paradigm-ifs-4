@@ -483,46 +483,47 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
   // Click / Enter pops Aadi back up into the bottom-right corner.
   // =========================================================================
   if (isMinimised) {
-    const tabBottom = footerLift > 0
-      ? `${footerLift}px`
-      : (isMobile
-          ? 'calc(max(0.75rem, var(--safe-area-inset-bottom, 0px)) + 0.5rem)'
-          : '1.25rem');
-
+    // Docked as a slim handle on the right edge, ~upper-middle of the viewport,
+    // away from the bottom-right corner where page action buttons (Next / Submit /
+    // Save) usually live. Mostly tucked off-screen; slides out on hover / focus.
     return (
-      <button
-        type="button"
-        onClick={handleRestore}
-        style={{ position: 'fixed', right: 0, bottom: tabBottom, zIndex: 50, transition: 'bottom 0.3s cubic-bezier(0.2, 0, 0, 1)' }}
-        className={`no-print select-none group animate-bot-dock-pop flex items-center ${isMobile ? 'gap-1 pl-1.5 pr-1 py-1.5' : 'gap-2.5 pl-2 pr-2.5 py-2'} rounded-l-2xl bg-slate-900/90 dark:bg-slate-950/95 backdrop-blur-xl border border-r-0 border-white/15 dark:border-emerald-500/30 shadow-[0_12px_32px_rgba(0,0,0,0.3)] ring-1 ring-white/5 text-white hover:pr-4 hover:bg-slate-900 transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400`}
-        aria-label="Show Aadi, your Paradigm AI Assistant"
-        title="Show Aadi"
+      <div
+        style={{ position: 'fixed', right: 0, top: '32%', zIndex: 50 }}
+        className="no-print select-none animate-bot-dock-pop"
       >
-        <ChevronLeft className="w-3.5 h-3.5 text-emerald-400 transition-transform duration-300 group-hover:-translate-x-0.5" />
+        <button
+          type="button"
+          onClick={handleRestore}
+          className={`group flex items-center gap-1.5 pl-1 py-1 pr-1.5 rounded-l-full bg-slate-900/85 dark:bg-slate-950/90 backdrop-blur-xl border border-r-0 border-white/15 dark:border-emerald-500/30 shadow-[0_6px_18px_rgba(0,0,0,0.25)] text-white outline-none transition-transform duration-300 ease-out ${
+            isMobile ? 'translate-x-[calc(100%-2.25rem)]' : 'translate-x-[calc(100%-2.5rem)] hover:translate-x-0 focus-visible:translate-x-0 focus-visible:ring-2 focus-visible:ring-emerald-400'
+          }`}
+          aria-label="Show Aadi, your Paradigm AI Assistant"
+          title="Show Aadi"
+        >
+          {/* Avatar thumbnail with online indicator */}
+          <span className="relative shrink-0">
+            <span className={`block ${isMobile ? 'w-7 h-7' : 'w-8 h-8'} rounded-full overflow-hidden bg-gradient-to-br from-emerald-400/30 to-cyan-400/20 border border-emerald-400/50`}>
+              <img
+                src="/assist/companion_waving_hd.webp?v=paradigm-avatar-v5"
+                alt=""
+                className="w-full h-full object-cover object-top scale-[1.35] origin-top translate-y-0.5"
+                draggable={false}
+              />
+            </span>
+            <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2">
+              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-bot-ping-dot" />
+              <span className="relative block w-2 h-2 rounded-full bg-emerald-400 border border-slate-900" />
+            </span>
+          </span>
 
-        {/* Avatar thumbnail with online indicator */}
-        <span className="relative shrink-0">
-          <span className={`block ${isMobile ? 'w-8 h-8' : 'w-9 h-9'} rounded-full overflow-hidden bg-gradient-to-br from-emerald-400/30 to-cyan-400/20 border border-emerald-400/50`}>
-            <img
-              src="/assist/companion_waving_hd.webp?v=paradigm-avatar-v5"
-              alt=""
-              className="w-full h-full object-cover object-top scale-[1.35] origin-top translate-y-0.5"
-              draggable={false}
-            />
-          </span>
-          <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5">
-            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-bot-ping-dot" />
-            <span className="relative block w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-900" />
-          </span>
-        </span>
-
-        {!isMobile && (
-          <span className="flex flex-col items-start leading-none pr-0.5">
-            <span className="text-[12px] font-bold tracking-tight">Aadi</span>
-            <span className="text-[10px] font-medium text-emerald-400 mt-1">Tap to open</span>
-          </span>
-        )}
-      </button>
+          {!isMobile && (
+            <span className="flex items-center gap-1 leading-none whitespace-nowrap">
+              <ChevronLeft className="w-3 h-3 text-emerald-400" />
+              <span className="text-[11px] font-semibold tracking-tight">Open Aadi</span>
+            </span>
+          )}
+        </button>
+      </div>
     );
   }
 
