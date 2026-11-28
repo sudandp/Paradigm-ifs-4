@@ -6,7 +6,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useImpersonationStore } from '../../store/impersonationStore';
 import { api } from '../../services/api';
 import type { LeaveType, UploadedFile, LeaveBalance, UserChild, StaffAttendanceRules, LeaveRequestStatus, AttendanceEvent } from '../../types';
-import { ArrowLeft, Clock, CloudOff, X, AlertTriangle, CalendarCheck, History, Timer, CalendarRange, Wallet } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, CloudOff, X, AlertTriangle, CalendarCheck, History, Timer, CalendarRange, Wallet, LogIn, LogOut, CheckCircle2 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Toast from '../../components/ui/Toast';
 import Select from '../../components/ui/Select';
@@ -35,6 +35,7 @@ type LeaveRequestFormData = {
     punchOut?: string;
     punchIn2?: string;
     punchOut2?: string;
+    correctionScope?: 'in' | 'out' | 'both';
     includeBreak?: boolean;
     breakIn?: string;
     breakOut?: string;
@@ -91,6 +92,8 @@ const getLeaveValidationSchema = (threshold: number, isAdminUser: boolean = fals
         then: schema => schema.test(
             'is-punchIn-required',
             function(value) {
+                // Correcting only the punch-out: punch-in is not part of the request
+                if (this.parent.leaveType === 'Correction' && this.parent.correctionScope === 'out') return true;
                 if (!value) {
                     return this.createError({ message: this.parent.leaveType === 'Permission' ? 'Permission Start time is required' : 'Punch In time is required' });
                 }
@@ -104,6 +107,8 @@ const getLeaveValidationSchema = (threshold: number, isAdminUser: boolean = fals
         then: schema => schema.test(
             'is-punchOut-required',
             function(value) {
+                // Correcting only the punch-in: punch-out is not part of the request
+                if (this.parent.leaveType === 'Correction' && this.parent.correctionScope === 'in') return true;
                 if (!value) {
                     return this.createError({ message: this.parent.leaveType === 'Permission' ? 'Permission End time is required' : 'Punch Out time is required' });
                 }
@@ -240,6 +245,8 @@ const ApplyLeave: React.FC = () => {
     const [isSubmitting, setIsSubmitting] = React.useState(false);
     const [permissionMinutes, setPermissionMinutes] = React.useState<number>(120); // default to 2 hours
     const [permissionSession, setPermissionSession] = React.useState<'morning' | 'evening' | 'both'>('evening');
+    // Correction scope: which punch the user is correcting. The other one stays locked to the existing log.
+    const [correctionScope, setCorrectionScope] = React.useState<'in' | 'out' | 'both'>('both');
     const [hasPunchInLog, setHasPunchInLog] = React.useState<boolean>(true);
     const [basePunchInTime, setBasePunchInTime] = React.useState<string>('09:00');
     
@@ -631,6 +638,44 @@ const ApplyLeave: React.FC = () => {
         return duration > sickLeaveCertificateThreshold;
     }, [watchLeaveType, watchStartDate, watchEndDate, sickLeaveCertificateThreshold]);
 
+    // Track time fields the user edited by hand so auto-filled log values never overwrite them
+    // (e.g. editing only Punch In must not reset Punch Out to "now" when logs are re-fetched).
+    const userEditedTimesRef = React.useRef<Set<string>>(new Set());
+    React.useEffect(() => {
+        userEditedTimesRef.current.clear();
+    }, [watchStartDate, watchLeaveType]);
+    // Correction scope ref so the async log fetch never fills a punch that is not being corrected
+    const hiddenPunchRef = React.useRef<{ punchIn: boolean; punchOut: boolean }>({ punchIn: false, punchOut: false });
+    const setAutoTime = (name: 'punchIn' | 'punchOut', value: string, opts?: { shouldValidate?: boolean }) => {
+        if (userEditedTimesRef.current.has(name) || hiddenPunchRef.current[name]) return;
+        setValue(name, value, opts);
+    };
+
+    const isCorrectionScoped = watchLeaveType === 'Correction';
+    const loggedPunchIn = originalLogs && originalLogs.punchIn !== '--:--' ? originalLogs.punchIn : null;
+    const loggedPunchOut = originalLogs && originalLogs.punchOut !== '--:--' ? originalLogs.punchOut : null;
+    // Correction scope decides which punch fields are shown and submitted.
+    const showPunchIn = !(isCorrectionScoped && correctionScope === 'out');
+    const showPunchOut = !(isCorrectionScoped && correctionScope === 'in');
+    hiddenPunchRef.current = { punchIn: !showPunchIn, punchOut: !showPunchOut };
+    // Two punch pairs (2nd half) only apply to Permission requests.
+    const isTwoPairSession = watchLeaveType === 'Permission' && permissionSession === 'both';
+
+    // The punch that is not being corrected keeps its logged value (or stays empty) and is never edited.
+    React.useEffect(() => {
+        setValue('correctionScope', isCorrectionScoped ? correctionScope : undefined);
+        if (!showPunchIn) {
+            userEditedTimesRef.current.delete('punchIn');
+            setValue('punchIn', loggedPunchIn || '');
+            clearErrors('punchIn');
+        }
+        if (!showPunchOut) {
+            userEditedTimesRef.current.delete('punchOut');
+            setValue('punchOut', loggedPunchOut || '');
+            clearErrors('punchOut');
+        }
+    }, [isCorrectionScoped, correctionScope, showPunchIn, showPunchOut, loggedPunchIn, loggedPunchOut, setValue, clearErrors]);
+
     // Auto-fetch attendance logs for Correction type and Loss of Pay today
     React.useEffect(() => {
         const fetchLogs = async () => {
@@ -670,9 +715,9 @@ const ApplyLeave: React.FC = () => {
                             );
                             const formattedIn = format(new Date(earliestIn.timestamp), 'HH:mm');
                             if (watchLeaveType !== 'Permission') {
-                                setValue('punchIn', formattedIn, { shouldValidate: true });
+                                setAutoTime('punchIn', formattedIn, { shouldValidate: true });
                             } else {
-                                setValue('punchIn', '');
+                                setAutoTime('punchIn', '');
                             }
                             setBasePunchInTime(formattedIn);
                             setHasPunchInLog(true);
@@ -688,9 +733,9 @@ const ApplyLeave: React.FC = () => {
                             );
                             const formattedOut = format(new Date(latestOut.timestamp), 'HH:mm');
                             if (watchLeaveType !== 'Permission') {
-                                setValue('punchOut', formattedOut, { shouldValidate: true });
+                                setAutoTime('punchOut', formattedOut, { shouldValidate: true });
                             } else {
-                                setValue('punchOut', '');
+                                setAutoTime('punchOut', '');
                             }
                             setBasePunchOutTime(formattedOut);
                             // If no punch-in location, try punch-out location
@@ -702,9 +747,9 @@ const ApplyLeave: React.FC = () => {
                             if (isToday) {
                                 const nowTime = format(new Date(), 'HH:mm');
                                 if (watchLeaveType !== 'Permission') {
-                                    setValue('punchOut', nowTime, { shouldValidate: true });
+                                    setAutoTime('punchOut', nowTime, { shouldValidate: true });
                                 } else {
-                                    setValue('punchOut', '');
+                                    setAutoTime('punchOut', '');
                                 }
                                 setBasePunchOutTime(nowTime);
                             }
@@ -770,24 +815,24 @@ const ApplyLeave: React.FC = () => {
                         // FALLBACK: If no events found, pre-fill with configured office hours from rules
                         if (rules?.fixedOfficeHours) {
                             if (watchLeaveType !== 'Permission') {
-                                setValue('punchIn', rules.fixedOfficeHours.checkInTime, { shouldValidate: true });
+                                setAutoTime('punchIn', rules.fixedOfficeHours.checkInTime, { shouldValidate: true });
                             } else {
-                                setValue('punchIn', '');
+                                setAutoTime('punchIn', '');
                             }
                             const isToday = isSameDay(new Date(watchStartDate.replace(/-/g, '/')), new Date());
                             if (isToday) {
                                 const nowTime = format(new Date(), 'HH:mm');
                                 if (watchLeaveType !== 'Permission') {
-                                    setValue('punchOut', nowTime, { shouldValidate: true });
+                                    setAutoTime('punchOut', nowTime, { shouldValidate: true });
                                 } else {
-                                    setValue('punchOut', '');
+                                    setAutoTime('punchOut', '');
                                 }
                                 setBasePunchOutTime(nowTime);
                             } else {
                                 if (watchLeaveType !== 'Permission') {
-                                    setValue('punchOut', rules.fixedOfficeHours.checkOutTime, { shouldValidate: true });
+                                    setAutoTime('punchOut', rules.fixedOfficeHours.checkOutTime, { shouldValidate: true });
                                 } else {
-                                    setValue('punchOut', '');
+                                    setAutoTime('punchOut', '');
                                 }
                                 setBasePunchOutTime(rules.fixedOfficeHours.checkOutTime);
                             }
@@ -869,6 +914,9 @@ const ApplyLeave: React.FC = () => {
                                 setPermissionMinutes(diffMins);
                             }
                         }
+                        if (requestToEdit.leaveType === 'Correction') {
+                            setCorrectionScope(details.correctionScope || 'both');
+                        }
                         if (details.punchIn2 && details.punchOut2) {
                             setPermissionSession('both');
                             setValue('punchIn2', details.punchIn2);
@@ -916,7 +964,7 @@ const ApplyLeave: React.FC = () => {
                 return;
             }
 
-            if (['Permission', 'Correction'].includes(formData.leaveType) && permissionSession === 'both') {
+            if (formData.leaveType === 'Permission' && permissionSession === 'both') {
                 if (!formData.punchIn2) {
                     setToast({ message: '2nd Half Punch In time is required for Both Halves.', type: 'error' });
                     setIsSubmitting(false);
@@ -1374,7 +1422,7 @@ const ApplyLeave: React.FC = () => {
                     if (durationHours < 0) durationHours += 24;
 
                     const maxHours = rules.maxCorrectionDurationHours || 2;
-                    if (durationHours > maxHours) {
+                    if (formData.punchIn && formData.punchOut && durationHours > maxHours) {
                         setToast({ message: `Correction requests cannot exceed ${maxHours} hours. You requested ${durationHours.toFixed(1)} hours.`, type: 'error' });
                         setIsSubmitting(false);
                         return;
@@ -1445,12 +1493,14 @@ const ApplyLeave: React.FC = () => {
                 const originalPunchInTime = getEarliestTime(origPunchIn);
                 const originalPunchOutTime = getLatestTime(origPunchOut);
 
+                const isTwoPair = leaveType === 'Permission' && permissionSession === 'both';
                 basePayload.correctionDetails = {
                     status: correctionStatus,
-                    punchIn,
-                    punchOut,
-                    punchIn2,
-                    punchOut2,
+                    punchIn: punchIn || undefined,
+                    punchOut: punchOut || undefined,
+                    punchIn2: isTwoPair ? punchIn2 : undefined,
+                    punchOut2: isTwoPair ? punchOut2 : undefined,
+                    ...(leaveType === 'Correction' ? { correctionScope } : {}),
                     breakIn,
                     breakOut,
                     permissionMinutes: workedHours.totalMinutes || permissionMinutes,
@@ -1687,7 +1737,7 @@ const ApplyLeave: React.FC = () => {
                             </div>
                         </div>
                         
-                        {['Permission', 'Correction'].includes(watchLeaveType) && (
+                        {watchLeaveType === 'Permission' && (
                             <div className="flex bg-emerald-500/10 p-1 rounded-lg shrink-0">
                                 <button
                                     type="button"
@@ -1742,7 +1792,7 @@ const ApplyLeave: React.FC = () => {
                                 </p>
                             )}
                         </div>
-                        {['Permission', 'Correction'].includes(watchLeaveType) && (
+                        {watchLeaveType === 'Permission' && (
                             <div className="flex bg-[#092c19] border border-[#134426] p-1 rounded-lg shrink-0">
                                 <button
                                     type="button"
@@ -1833,7 +1883,7 @@ const ApplyLeave: React.FC = () => {
                                 )}
                             </div>
 
-                            {watchLeaveType === 'Correction' && correctionUsage.enabled && (
+                            {watchLeaveType === 'Correction' && correctionUsage.enabled && !isAdminUser && (
                                 <div className={`p-4 rounded-xl border ${
                                     isAdminUser 
                                         ? 'bg-blue-500/10 border-blue-500/20 text-blue-500' 
@@ -1862,7 +1912,7 @@ const ApplyLeave: React.FC = () => {
                                 </div>
                             )}
 
-                            {watchLeaveType === 'Correction' && (
+                            {watchLeaveType === 'Correction' && !isAdminUser && (
                                 <div className={`p-4 rounded-xl border ${
                                     isAdminUser
                                         ? 'bg-blue-500/5 border-blue-500/20 text-blue-500'
@@ -2210,13 +2260,53 @@ const ApplyLeave: React.FC = () => {
                             )}
 
                             {['Correction', 'Permission'].includes(watchLeaveType) && (
-                                <div className="space-y-4 pt-4 border-t border-emerald-500/10">
+                                <div className="space-y-5 pt-5 border-t border-emerald-500/10">
+                                    {isCorrectionScoped && (
+                                        <div>
+                                            <p className={isMobile ? 'text-sm font-medium text-muted mb-2' : `${desktopLabel} !mb-2`}>
+                                                What needs correcting?<span className="text-red-500 ml-1 font-bold">*</span>
+                                            </p>
+                                            <div role="radiogroup" aria-label="What needs correcting" className={`grid grid-cols-3 gap-1 p-1 rounded-xl border ${isMobile ? 'bg-[#041b0f] border-emerald-500/15' : 'bg-gray-50 border-gray-200'}`}>
+                                                {([
+                                                    ['in', 'Punch In', LogIn],
+                                                    ['out', 'Punch Out', LogOut],
+                                                    ['both', 'Both', Clock],
+                                                ] as const).map(([value, label, Icon]) => {
+                                                    const active = correctionScope === value;
+                                                    return (
+                                                        <button
+                                                            key={value}
+                                                            type="button"
+                                                            role="radio"
+                                                            aria-checked={active}
+                                                            onClick={() => setCorrectionScope(value)}
+                                                            className={`flex items-center justify-center gap-2 h-10 rounded-lg text-sm font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                                                                active
+                                                                    ? (isMobile ? 'bg-[#065f46] text-white shadow-sm' : 'bg-white text-emerald-700 shadow-sm ring-1 ring-emerald-500/30')
+                                                                    : (isMobile ? 'text-emerald-300/70 hover:text-emerald-200' : 'text-gray-500 hover:text-gray-800')
+                                                            }`}
+                                                        >
+                                                            <Icon className="w-4 h-4" />
+                                                            {label}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <Controller 
                                             name="correctionStatus" 
                                             control={control} 
                                             render={({ field }) => (
-                                                <Select label="Status" {...field} error={errors.correctionStatus?.message}>
+                                                <Select
+                                                    label="Status"
+                                                    {...field}
+                                                    error={errors.correctionStatus?.message}
+                                                    className={isMobile ? 'pro-select pro-select-arrow' : 'h-12'}
+                                                    chevron={!isMobile}
+                                                    labelClassName={isMobile ? undefined : desktopSelectLabel}
+                                                >
                                                     <option value="Present">Present (Office)</option>
                                                     <option value="Site Visit">Site Visit (Field)</option>
                                                     <option value="W/H">Work From Home</option>
@@ -2224,16 +2314,17 @@ const ApplyLeave: React.FC = () => {
                                             )} 
                                         />
                                         {(watch('correctionStatus') === 'Present' || watch('correctionStatus') === 'Site Visit') && (
-                                            <div className="space-y-1">
-                                                <label className="text-sm font-medium text-muted">Location / Site Name</label>
+                                            <div>
+                                                <label htmlFor="locationName" className={isMobile ? 'block text-sm font-medium text-muted mb-1' : desktopLabel}>Location / Site Name</label>
                                                 <Controller
                                                     name="locationName"
                                                     control={control}
                                                     render={({ field }) => (
                                                         <input 
                                                             {...field} 
+                                                            id="locationName"
                                                             placeholder={watch('correctionStatus') === 'Site Visit' ? "e.g. Client Site" : "e.g. Office"}
-                                                            className={`w-full p-3 rounded-xl border focus:ring-2 focus:ring-accent outline-none transition-all ${isMobile ? 'bg-emerald-500/5 border-emerald-500/10 text-primary-text placeholder:text-white/10' : 'bg-white border-gray-200 text-gray-900 placeholder:text-gray-400'}`}
+                                                            className={`w-full h-12 px-4 rounded-xl border focus:ring-2 focus:ring-accent outline-none transition-all ${isMobile ? 'bg-emerald-500/5 border-emerald-500/10 text-primary-text placeholder:text-white/10' : 'bg-white border-gray-200 text-gray-900 placeholder:text-gray-400'}`}
                                                         />
                                                     )}
                                                 />
@@ -2241,7 +2332,7 @@ const ApplyLeave: React.FC = () => {
                                         )}
                                     </div>
 
-                                    {['Correction', 'Permission'].includes(watchLeaveType) && originalLogs && (
+                                    {watchLeaveType === 'Permission' && originalLogs && (
                                         <div className="space-y-2 mb-4">
                                             <div className={`p-3 rounded-xl border text-sm flex flex-col md:flex-row md:items-center justify-between gap-2 ${isMobile ? 'bg-amber-500/10 border-amber-500/20 text-amber-100' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
                                                 <div>
@@ -2270,13 +2361,74 @@ const ApplyLeave: React.FC = () => {
                                         </div>
                                     )}
 
-                                    <div className={`grid grid-cols-2 gap-4 p-5 rounded-2xl border relative transition-all ${isFetchingLogs ? 'opacity-50 pointer-events-none' : ''} ${isMobile ? 'bg-emerald-500/5 border-emerald-500/10' : 'bg-gray-50 border-gray-100'}`}>
+                                    {isCorrectionScoped ? (
+                                        <div className={`rounded-2xl border relative overflow-hidden transition-all ${isFetchingLogs ? 'opacity-50 pointer-events-none' : ''} ${isMobile ? 'bg-emerald-500/5 border-emerald-500/15' : 'bg-white border-gray-200'}`}>
+                                            {isFetchingLogs && (
+                                                <div className="absolute inset-0 flex items-center justify-center z-10">
+                                                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-accent"></div>
+                                                </div>
+                                            )}
+                                            <div className={`hidden md:grid grid-cols-[140px_1fr_24px_1fr] gap-4 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider border-b ${isMobile ? 'text-emerald-300/60 border-emerald-500/10' : 'text-gray-400 bg-gray-50 border-gray-100'}`}>
+                                                <span>Punch</span>
+                                                <span>As logged</span>
+                                                <span />
+                                                <span>Corrected to</span>
+                                            </div>
+                                            {([
+                                                { name: 'punchIn' as const, label: 'Punch In', Icon: LogIn, iconClass: 'text-emerald-500', logged: loggedPunchIn, show: showPunchIn },
+                                                { name: 'punchOut' as const, label: 'Punch Out', Icon: LogOut, iconClass: 'text-rose-500', logged: loggedPunchOut, show: showPunchOut },
+                                            ]).filter(r => r.show).map((r, idx) => (
+                                                <Controller
+                                                    key={r.name}
+                                                    name={r.name}
+                                                    control={control}
+                                                    render={({ field }) => {
+                                                        const changed = !!field.value && field.value !== r.logged;
+                                                        const err = errors[r.name]?.message;
+                                                        return (
+                                                            <div className={`px-5 py-4 ${idx > 0 ? (isMobile ? 'border-t border-emerald-500/10' : 'border-t border-gray-100') : ''}`}>
+                                                                <div className="grid grid-cols-[1fr_24px_1fr] md:grid-cols-[140px_1fr_24px_1fr] items-center gap-x-4 gap-y-2">
+                                                                    <label htmlFor={`corr-${r.name}`} className={`col-span-3 md:col-span-1 flex items-center gap-2 text-sm font-semibold ${isMobile ? 'text-primary-text' : 'text-gray-800'}`}>
+                                                                        <r.Icon className={`w-4 h-4 ${r.iconClass}`} /> {r.label}
+                                                                    </label>
+                                                                    <div className={`h-11 flex items-center px-3.5 rounded-lg text-sm tabular-nums ${isMobile ? 'bg-[#041b0f] text-emerald-200/70' : 'bg-gray-50 text-gray-500'}`}>
+                                                                        {r.logged ? fmt12(hmToMins(r.logged)) : <span className="italic">Not logged</span>}
+                                                                    </div>
+                                                                    <ArrowRight className={`w-4 h-4 justify-self-center ${changed ? 'text-emerald-500' : (isMobile ? 'text-white/20' : 'text-gray-300')}`} />
+                                                                    <input
+                                                                        id={`corr-${r.name}`}
+                                                                        type="time"
+                                                                        {...field}
+                                                                        aria-invalid={!!err}
+                                                                        onChange={(e) => { userEditedTimesRef.current.add(r.name); field.onChange(e); if (err) clearErrors(r.name); }}
+                                                                        className={`w-full h-11 px-3.5 rounded-lg border text-sm font-semibold tabular-nums outline-none transition-all focus:ring-2 focus:ring-accent ${
+                                                                            err
+                                                                                ? 'border-red-400'
+                                                                                : changed
+                                                                                    ? (isMobile ? 'border-emerald-400/60 bg-[#041b0f] text-white' : 'border-emerald-400 bg-emerald-50/50 text-gray-900')
+                                                                                    : (isMobile ? 'border-emerald-500/20 bg-[#041b0f] text-white' : 'border-gray-200 bg-white text-gray-900')
+                                                                        }`}
+                                                                    />
+                                                                </div>
+                                                                {err ? (
+                                                                    <p className="mt-1.5 text-xs text-red-500 md:pl-[156px]">{err}</p>
+                                                                ) : !changed && r.logged ? (
+                                                                    <p className={`mt-1.5 text-xs md:pl-[156px] ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Same as logged. Enter the correct time.</p>
+                                                                ) : null}
+                                                            </div>
+                                                        );
+                                                    }}
+                                                />
+                                            ))}
+                                        </div>
+                                    ) : (
+                                    <div className={`grid ${showPunchIn && showPunchOut ? 'grid-cols-2' : 'grid-cols-1'} gap-4 p-5 rounded-2xl border relative transition-all ${isFetchingLogs ? 'opacity-50 pointer-events-none' : ''} ${isMobile ? 'bg-emerald-500/5 border-emerald-500/10' : 'bg-gray-50 border-gray-100'}`}>
                                         {isFetchingLogs && (
                                             <div className="absolute inset-0 flex items-center justify-center z-10">
                                                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-accent"></div>
                                             </div>
                                         )}
-                                        <Controller 
+                                        {showPunchIn && <Controller 
                                             name="punchIn" 
                                             control={control} 
                                             render={({ field }) => (
@@ -2284,12 +2436,12 @@ const ApplyLeave: React.FC = () => {
                                                     <label className="text-xs font-semibold text-muted flex items-center gap-1.5 uppercase tracking-wider">
                                                         <Clock className="w-3.5 h-3.5 text-green-500" /> {watchLeaveType === 'Permission' ? 'Permission Start' : 'Punch In'}
                                                     </label>
-                                                    <input type="time" {...field} onChange={(e) => { field.onChange(e); if (errors.punchIn) clearErrors('punchIn'); }} className={`w-full p-2.5 rounded-lg border text-sm ${isMobile ? 'bg-[#041b0f] border-emerald-500/20 text-white' : 'bg-white border-gray-200 text-gray-900'}`} />
+                                                    <input type="time" {...field} onChange={(e) => { userEditedTimesRef.current.add('punchIn'); field.onChange(e); if (errors.punchIn) clearErrors('punchIn'); }} className={`w-full p-2.5 rounded-lg border text-sm ${isMobile ? 'bg-[#041b0f] border-emerald-500/20 text-white' : 'bg-white border-gray-200 text-gray-900'}`} />
                                                     {errors.punchIn && <p className="text-xs text-red-500">{errors.punchIn.message}</p>}
                                                 </div>
                                             )} 
-                                        />
-                                        <Controller 
+                                        />}
+                                        {showPunchOut && <Controller 
                                             name="punchOut" 
                                             control={control} 
                                             render={({ field }) => (
@@ -2300,14 +2452,15 @@ const ApplyLeave: React.FC = () => {
                                                     <input 
                                                         type="time" 
                                                         {...field} 
-                                                        onChange={(e) => { field.onChange(e); if (errors.punchOut) clearErrors('punchOut'); }}
+                                                        onChange={(e) => { userEditedTimesRef.current.add('punchOut'); field.onChange(e); if (errors.punchOut) clearErrors('punchOut'); }}
                                                         className={`w-full p-2.5 rounded-lg border text-sm ${isMobile ? 'bg-[#041b0f] border-emerald-500/20 text-white' : 'bg-white border-gray-200 text-gray-900'}`} 
                                                     />
                                                     {errors.punchOut && <p className="text-xs text-red-500">{errors.punchOut.message}</p>}
                                                 </div>
                                             )} 
-                                        />
+                                        />}
                                     </div>
+                                    )}
 
                                     {permissionPlan?.warning && (
                                         <p className={`-mt-1 mb-2 text-xs font-medium flex items-start gap-1.5 ${isMobile ? 'text-red-300' : 'text-red-600'}`}>
@@ -2315,7 +2468,7 @@ const ApplyLeave: React.FC = () => {
                                         </p>
                                     )}
 
-                                    {['Permission', 'Correction'].includes(watchLeaveType) && permissionSession === 'both' && (
+                                    {isTwoPairSession && (
                                         <div className={`grid grid-cols-2 gap-4 p-5 rounded-2xl border relative transition-all mt-4 ${isMobile ? 'bg-emerald-500/5 border-emerald-500/10' : 'bg-gray-50 border-gray-100'}`}>
                                             <Controller 
                                                 name="punchIn2" 
@@ -2370,7 +2523,7 @@ const ApplyLeave: React.FC = () => {
                                                 let diff = pOut - pIn;
                                                 if(diff < 0) diff += 24 * 60;
                                                 
-                                                if (permissionSession === 'both') {
+                                                if (isTwoPairSession) {
                                                     const pIn2 = getMins(watchPunchIn2 || '00:00');
                                                     const pOut2 = getMins(watchPunchOut2 || '00:00');
                                                     if (watchPunchIn2 && watchPunchOut2) {
@@ -2380,7 +2533,9 @@ const ApplyLeave: React.FC = () => {
                                                     }
                                                 }
                                                 
-                                                const sessionHalf = permissionSession === 'both' ? 'BOTH HALVES' : (permissionSession === 'morning' ? '1ST HALF' : '2ND HALF');
+                                                const sessionHalf = isCorrectionScoped
+                                                    ? (correctionScope === 'in' ? 'PUNCH IN' : correctionScope === 'out' ? 'PUNCH OUT' : 'PUNCH IN & OUT')
+                                                    : (permissionSession === 'both' ? 'BOTH HALVES' : (permissionSession === 'morning' ? '1ST HALF' : '2ND HALF'));
 
                                                 return (
                                                     <>
@@ -2437,97 +2592,67 @@ const ApplyLeave: React.FC = () => {
                                         </div>
                                     )}
 
-                                    {watchLeaveType === 'Correction' && (
-                                        <div className={`p-6 rounded-2xl border space-y-5 transition-all duration-300 ${
-                                            isMobile 
-                                                ? 'bg-emerald-500/5 border-emerald-500/10' 
-                                                : 'bg-white border-gray-200 shadow-sm'
-                                        }`}>
-                                            {(() => {
-                                                const getMins = (t: string) => { if(!t) return 0; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-                                                const pIn = getMins(watchPunchIn || '00:00');
-                                                const pOut = getMins(watchPunchOut || '00:00');
-                                                let diff = pOut - pIn;
-                                                if(diff < 0) diff += 24 * 60;
-                                                
-                                                if (permissionSession === 'both') {
-                                                    const pIn2 = getMins(watchPunchIn2 || '00:00');
-                                                    const pOut2 = getMins(watchPunchOut2 || '00:00');
-                                                    if (watchPunchIn2 && watchPunchOut2) {
-                                                        let diff2 = pOut2 - pIn2;
-                                                        if (diff2 < 0) diff2 += 24 * 60;
-                                                        diff += diff2;
-                                                    }
-                                                }
-                                                
-                                                let breakMins = 0;
-                                                if (watchIncludeBreak && watchBreakIn && watchBreakOut) {
-                                                    const bIn = getMins(watchBreakIn);
-                                                    const bOut = getMins(watchBreakOut);
-                                                    let bDiff = bOut - bIn;
-                                                    if (bDiff < 0) bDiff += 24 * 60;
-                                                    breakMins = bDiff;
-                                                }
-                                                
-                                                let finalMins = diff - breakMins;
-                                                if (finalMins < 0) finalMins = 0;
-
-                                                const sessionHalf = permissionSession === 'both' ? 'BOTH HALVES' : (permissionSession === 'morning' ? '1ST HALF' : '2ND HALF');
-
-                                                return (
-                                                    <>
-                                                        <div className="flex items-center justify-between">
-                                                            <div className="flex items-center gap-2.5">
-                                                                <div className={`p-1.5 rounded-lg ${isMobile ? 'bg-emerald-500/10' : 'bg-emerald-50'}`}>
-                                                                    <Clock className="w-4 h-4 text-emerald-600" />
-                                                                </div>
-                                                                <h4 className={`font-bold text-sm uppercase tracking-wide ${isMobile ? 'text-primary-text' : 'text-gray-800'}`}>
-                                                                    Correction Duration
-                                                                </h4>
-                                                            </div>
-                                                            <div className="flex gap-2">
-                                                                <div className={`text-[11px] font-bold px-3 py-1 rounded-full ${
-                                                                    sessionHalf === '1ST HALF'
-                                                                        ? (isMobile ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-700')
-                                                                        : (isMobile ? 'bg-purple-500/20 text-purple-400' : 'bg-purple-100 text-purple-700')
-                                                                }`}>
-                                                                    {sessionHalf}
-                                                                </div>
-                                                                <div className={`text-[11px] font-semibold px-3 py-1 rounded-full ${
-                                                                    isMobile 
-                                                                        ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' 
-                                                                        : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                                                }`}>
-                                                                    Target: {rules?.minimumHoursFullDay || 9} Hours
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="flex flex-col items-center justify-center py-3 space-y-1">
-                                                            <div className={`text-4xl font-black tracking-tight ${isMobile ? 'text-emerald-400' : 'text-emerald-600'}`}>
-                                                                {Math.floor(finalMins / 60)}h {finalMins % 60}m
-                                                            </div>
-                                                            <p className={`text-xs font-medium uppercase tracking-widest ${isMobile ? 'text-muted/65' : 'text-gray-400'}`}>
-                                                                Calculated Work Hours
+                                    {watchLeaveType === 'Correction' && (() => {
+                                        const rawIn = watch('punchIn');
+                                        const rawOut = watch('punchOut');
+                                        const hasBothPunches = !!rawIn && !!rawOut;
+                                        let mins = hasBothPunches ? hmToMins(rawOut!) - hmToMins(rawIn!) : 0;
+                                        if (mins < 0) mins += 24 * 60;
+                                        if (watchIncludeBreak && watchBreakIn && watchBreakOut) {
+                                            let b = hmToMins(watchBreakOut) - hmToMins(watchBreakIn);
+                                            if (b < 0) b += 24 * 60;
+                                            mins -= b;
+                                        }
+                                        mins = Math.max(mins, 0);
+                                        const requiredHrs = rules?.minimumHoursFullDay || 9;
+                                        const requiredMins = requiredHrs * 60;
+                                        const pct = Math.min(100, Math.round((mins / requiredMins) * 100));
+                                        const meets = mins >= requiredMins;
+                                        const fmtDur = (m: number) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+                                        const muted = isMobile ? 'text-emerald-200/60' : 'text-gray-500';
+                                        return (
+                                            <div className={`rounded-2xl border ${isMobile ? 'bg-emerald-500/5 border-emerald-500/15' : 'bg-white border-gray-200'}`}>
+                                                <div className="p-5 space-y-4">
+                                                    <div className="flex items-end justify-between gap-4">
+                                                        <div>
+                                                            <p className={`text-xs font-semibold uppercase tracking-wider ${muted}`}>Hours after correction</p>
+                                                            <p className={`mt-1 text-3xl font-bold tabular-nums tracking-tight ${hasBothPunches ? (isMobile ? 'text-white' : 'text-gray-900') : (isMobile ? 'text-white/30' : 'text-gray-300')}`}>
+                                                                {hasBothPunches ? fmtDur(mins) : '—'}
                                                             </p>
                                                         </div>
-                                                        
-                                                        {/* Monthly Usage Details */}
-                                                        <div className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border ${isMobile ? 'bg-[#041b0f]/50 border-emerald-500/10' : 'bg-gray-50 border-gray-200'}`}>
-                                                            <span className={`text-xs font-semibold ${isMobile ? 'text-emerald-400/80' : 'text-gray-500'}`}>
-                                                                Used This Month:
-                                                            </span>
-                                                            <span className={`font-bold text-sm px-2 py-0.5 rounded border ${
-                                                                isMobile ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20' : 'bg-white text-emerald-700 border-emerald-200'
-                                                            }`}>
-                                                                {correctionUsage.used} / {correctionUsage.limit}
-                                                            </span>
+                                                        <div className="text-right">
+                                                            <p className={`text-xs font-semibold uppercase tracking-wider ${muted}`}>Required</p>
+                                                            <p className={`mt-1 text-base font-semibold tabular-nums ${isMobile ? 'text-white' : 'text-gray-800'}`}>{requiredHrs}h</p>
                                                         </div>
-                                                    </>
-                                                );
-                                            })()}
-                                        </div>
-                                    )}
+                                                    </div>
+                                                    {hasBothPunches ? (
+                                                        <div className="space-y-2">
+                                                            <div className={`h-2 rounded-full overflow-hidden ${isMobile ? 'bg-white/10' : 'bg-gray-100'}`}>
+                                                                <div className={`h-full rounded-full transition-all duration-500 ${meets ? 'bg-emerald-500' : 'bg-amber-400'}`} style={{ width: `${pct}%` }} />
+                                                            </div>
+                                                            <p className={`text-xs font-medium flex items-center gap-1.5 ${meets ? 'text-emerald-600' : 'text-amber-600'}`}>
+                                                                {meets
+                                                                    ? <><CheckCircle2 className="w-3.5 h-3.5" /> Meets the required hours</>
+                                                                    : <><AlertTriangle className="w-3.5 h-3.5" /> Short by {fmtDur(requiredMins - mins)}</>}
+                                                            </p>
+                                                        </div>
+                                                    ) : (
+                                                        <p className={`text-xs leading-relaxed ${muted}`}>
+                                                            Only the {correctionScope === 'in' ? 'punch in' : 'punch out'} is being corrected. Hours are worked out once the day has both a punch in and a punch out.
+                                                        </p>
+                                                    )}
+                                                </div>
+                                                <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 border-t text-xs ${isMobile ? 'border-emerald-500/10' : 'border-gray-100 bg-gray-50/60 rounded-b-2xl'}`}>
+                                                    <span className={muted}>
+                                                        {originalLogs?.formattedWorked ? <>Logged so far: <b className={isMobile ? 'text-white/80' : 'text-gray-700'}>{originalLogs.formattedWorked}</b></> : 'No complete punch pair logged'}
+                                                    </span>
+                                                    <span className={muted}>
+                                                        Corrections this month: <b className={isMobile ? 'text-white/80' : 'text-gray-700'}>{correctionUsage.used} / {correctionUsage.limit}</b>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
 
                                     {/* ─── Regularization Panel ─── */}
                                     {watchLeaveType === 'Regularization' && (() => {

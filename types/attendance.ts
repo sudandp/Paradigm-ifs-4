@@ -504,6 +504,8 @@ export interface CorrectionDetails {
   punchOut: string; // HH:mm
   punchIn2?: string;
   punchOut2?: string;
+  /** Correction only: which punch is being corrected. */
+  correctionScope?: 'in' | 'out' | 'both';
   includeBreak: boolean;
   breakIn?: string;
   breakOut?: string;

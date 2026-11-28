@@ -1042,7 +1042,10 @@ function evaluateAttendanceStatusCore(params: {
   }
   
   const corrDetails = approvedCorrection?.correctionDetails || (approvedCorrection as any)?.correction_details;
-  if (isApprovedCorrection && corrDetails) {
+  // A correction of only the punch-in or only the punch-out has no full pair to derive hours from,
+  // so it doesn't override the hours worked.
+  const corrHasPair = !!(corrDetails?.punchIn || corrDetails?.punch_in) && !!(corrDetails?.punchOut || corrDetails?.punch_out);
+  if (isApprovedCorrection && corrDetails && corrHasPair) {
       const getMinutes = (timeStr: string) => {
           if (!timeStr) return 0;
           const [h, m] = timeStr.split(':').map(Number);

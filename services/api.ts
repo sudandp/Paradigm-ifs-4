@@ -9994,31 +9994,35 @@ export const api = {
             const eventsToInsert = [];
             const timestampBase = dateStr;
 
-            // Punch In
-            const checkInDate = new Date(`${timestampBase}T${details.punchIn}:00`);
-            eventsToInsert.push({
-                user_id: request.user_id,
-                timestamp: checkInDate.toISOString(),
-                type: 'punch-in',
-                location_name: details.status === 'W/H' ? 'Work From Home' : details.locationName,
-                work_type: details.status === 'Site Visit' ? 'field' : 'office',
-                is_manual: true,
-                created_by: approverId,
-                reason: 'Auto-updated from approved Correction Request'
-            });
+            // Punch In (absent when only the punch-out was corrected and no punch-in was logged)
+            if (details.punchIn) {
+                const checkInDate = new Date(`${timestampBase}T${details.punchIn}:00`);
+                eventsToInsert.push({
+                    user_id: request.user_id,
+                    timestamp: checkInDate.toISOString(),
+                    type: 'punch-in',
+                    location_name: details.status === 'W/H' ? 'Work From Home' : details.locationName,
+                    work_type: details.status === 'Site Visit' ? 'field' : 'office',
+                    is_manual: true,
+                    created_by: approverId,
+                    reason: 'Auto-updated from approved Correction Request'
+                });
+            }
 
-            // Punch Out
-            const checkOutDate = new Date(`${timestampBase}T${details.punchOut}:00`);
-            eventsToInsert.push({
-                user_id: request.user_id,
-                timestamp: checkOutDate.toISOString(),
-                type: 'punch-out',
-                location_name: details.status === 'W/H' ? 'Work From Home' : details.locationName,
-                work_type: details.status === 'Site Visit' ? 'field' : 'office',
-                is_manual: true,
-                created_by: approverId,
-                reason: 'Auto-updated from approved Correction Request'
-            });
+            // Punch Out (absent when only the punch-in was corrected and the employee hasn't punched out)
+            if (details.punchOut) {
+                const checkOutDate = new Date(`${timestampBase}T${details.punchOut}:00`);
+                eventsToInsert.push({
+                    user_id: request.user_id,
+                    timestamp: checkOutDate.toISOString(),
+                    type: 'punch-out',
+                    location_name: details.status === 'W/H' ? 'Work From Home' : details.locationName,
+                    work_type: details.status === 'Site Visit' ? 'field' : 'office',
+                    is_manual: true,
+                    created_by: approverId,
+                    reason: 'Auto-updated from approved Correction Request'
+                });
+            }
 
             // Optional Breaks
             if (details.includeBreak && details.breakIn && details.breakOut) {
