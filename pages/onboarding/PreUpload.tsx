@@ -7,7 +7,7 @@ import * as yup from 'yup';
 import { useOnboardingStore, deduplicateFamilyMembers } from '../../store/onboardingStore';
 import { useEnrollmentRulesStore, getRulesForDesignation } from '../../store/enrollmentRulesStore';
 import { useSettingsStore } from '../../store/settingsStore';
-import type { UploadedFile, PersonalDetails, BankDetails, UanDetails, EsiDetails, FamilyMember, DocumentRules, EducationRecord } from '../../types';
+import type { ExistingOnboardingMatch, UploadedFile, PersonalDetails, BankDetails, UanDetails, EsiDetails, FamilyMember, DocumentRules, EducationRecord } from '../../types';
 import FormHeader from '../../components/onboarding/FormHeader';
 import UploadDocument, { calculateAge } from '../../components/UploadDocument';
 import Button from '../../components/ui/Button';
@@ -236,6 +236,40 @@ const PreUpload = () => {
     const [showGlobalSnipping, setShowGlobalSnipping] = useState(false);
     const zipInputRef = React.useRef<HTMLInputElement>(null);
 
+    // ── Aadhaar duplicate check ──
+    // When the Aadhaar front/back is read, look the number up in existing onboarding
+    // records. If the person already exists, warn and stop saving drafts here; the
+    // next step (AddEmployee) asks whether to update the record, re-join or cancel.
+    const duplicateMatchRef = React.useRef<ExistingOnboardingMatch | null>(null);
+    const checkedAadhaarRef = React.useRef<string>('');
+    const checkAadhaarAgainstRecords = async (aadhaar?: string | null): Promise<ExistingOnboardingMatch | null> => {
+        if (store.data.personal?.isRejoining) return null;
+        const clean = String(aadhaar || '').replace(/\D/g, '');
+        if (!/^\d{12}$/.test(clean)) return duplicateMatchRef.current;
+        if (checkedAadhaarRef.current === clean) return duplicateMatchRef.current;
+        checkedAadhaarRef.current = clean;
+        const { id, personal } = store.data;
+        const matches = await api.findExistingOnboardings({
+            aadhaarNumber: clean,
+            excludeIds: [id, personal?.rejoinOfSubmissionId],
+        });
+        const match = matches[0] || null;
+        duplicateMatchRef.current = match;
+        if (match) {
+            const statusLabel: Record<string, string> = {
+                verified: 'already onboarded',
+                pending: 'pending verification',
+                rejected: 'rejected, awaiting changes',
+                draft: 'saved as an incomplete draft',
+            };
+            setToast({
+                type: 'warning',
+                message: `Employee data already exists: ${match.name}${match.employeeId ? ` (${match.employeeId})` : ''}, ${statusLabel[match.status] || match.status}. Continue to update that record or re-join.`,
+            });
+        }
+        return match;
+    };
+
     // AI Mode Toggle
     const [isManualMode, setIsManualMode] = useState(true);
 
@@ -386,7 +420,8 @@ const PreUpload = () => {
             pincode: { type: Type.STRING },
         }},
         phone: { type: Type.STRING, description: "The person's phone or mobile number if printed on the back of the card (e.g. 'Mobile: XXXXXXXXXX')." },
-        fatherName: { type: Type.STRING, description: "Father's or Care-Of (C/O, S/O, D/O) full name printed before the address on the back of the card (e.g. from 'S/O Mari Dass', return 'Mari Dass')." }
+        fatherName: { type: Type.STRING, description: "Father's or Care-Of (C/O, S/O, D/O) full name printed before the address on the back of the card (e.g. from 'S/O Mari Dass', return 'Mari Dass')." },
+        aadhaarNumber: { type: Type.STRING, description: "The 12-digit Aadhaar number printed on the back of the card, if visible (e.g. '485215873813')." }
     }}), []);
 
     const bankProofSchema = useMemo(() => ({ type: Type.OBJECT, properties: {
@@ -1101,6 +1136,15 @@ const PreUpload = () => {
             };
 
             store.setData(nextData);
+
+            if (docType === 'idFront' || docType === 'idBack') {
+                const scanned = docType === 'idFront'
+                    ? personalUpdate.aadhaarNumber
+                    : extractedData?.aadhaarNumber;
+                await checkAadhaarAgainstRecords(scanned || nextData.personal.aadhaarNumber);
+            }
+            // Existing employee found — don't create / update a draft for a duplicate.
+            if (duplicateMatchRef.current) return;
             
             try {
                 const { draftId } = await api.saveDraft(nextData);
@@ -1135,6 +1179,10 @@ const PreUpload = () => {
             };
             // Sync to store so other components see the latest mobile values
             store.updatePersonal({ mobile: aadhaarLinkedMobile || '', alternateMobile: alternateMobile || '' });
+            if (duplicateMatchRef.current) {
+                setSaveStatus('idle');
+                return;
+            }
             const { draftId } = await api.saveDraft(updatedData);
             if (draftId !== store.data.id) {
                 store.setData({ ...store.data, id: draftId });
@@ -1507,13 +1555,16 @@ const PreUpload = () => {
             };
             store.setData(nextData);
 
+            await checkAadhaarAgainstRecords(nextData.personal.aadhaarNumber);
             try {
-                await api.saveDraft(nextData);
+                if (!duplicateMatchRef.current) await api.saveDraft(nextData);
             } catch {
                 // local state is already synced in memory
             }
 
-            setToast({ message: 'Application auto-filled! Please review.', type: 'success' });
+            if (!duplicateMatchRef.current) {
+                setToast({ message: 'Application auto-filled! Please review.', type: 'success' });
+            }
             setTimeout(() => navigate('/onboarding/add/personal'), 0);
         } catch (error: unknown) {
             const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
@@ -1628,6 +1679,7 @@ const PreUpload = () => {
 
         setIsZipReviewOpen(false);
         setToast({ message: 'Application auto-filled from Zip! Please review.', type: 'success' });
+        void checkAadhaarAgainstRecords(aadhaarData.aadhaarNumber);
         setTimeout(() => navigate('/onboarding/add/personal'), 0);
     };
 
