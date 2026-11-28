@@ -243,6 +243,12 @@ export interface PersonalDetails {
   idProofNumber?: string;
   aadhaarNumber?: string;
   panNumber?: string;
+  /** Set when this enrollment is a re-joining of a previously onboarded employee. */
+  isRejoining?: boolean;
+  /** Earlier onboarding_submissions.id this re-joining links back to. */
+  rejoinOfSubmissionId?: string | null;
+  /** Employee ID the person held in their earlier stint. */
+  previousEmployeeId?: string | null;
   photo?: UploadedFile | null;
   idProofFront?: UploadedFile | null;
   idProofBack?: UploadedFile | null;

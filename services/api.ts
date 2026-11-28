@@ -5,7 +5,7 @@ import { getApiUrl, apiFetch } from '../utils/apiClient';
 import { supabase, ensureSupabaseAuthSession } from './supabase';
 import { dispatchNotificationFromRules } from './notificationService';
 import type {
-  OnboardingData, User, Organization, OrganizationGroup, AttendanceEvent, Location, AttendanceSettings, Holiday,
+  OnboardingData, ExistingOnboardingMatch, User, Organization, OrganizationGroup, AttendanceEvent, Location, AttendanceSettings, Holiday,
   LeaveBalance, LeaveRequest, Task, Notification, SiteConfiguration, Entity, Policy, Insurance,
   ManpowerDetail, BackOfficeIdSeries, SiteStaffDesignation, Asset, MasterTool, MasterToolsList,
   SiteGentsUniformConfig, MasterGentsUniforms, SiteLadiesUniformConfig, MasterLadiesUniforms, UniformRequest,
@@ -2905,6 +2905,72 @@ export const api = {
     if (status.connected) {
       const { error } = await supabase.from('onboarding_submissions').delete().eq('id', id);
       if (error && error.code !== 'PGRST116') throw error;
+    }
+  },
+
+  /**
+   * Find earlier onboarding records for the same person (matched on Aadhaar, PAN
+   * or mobile). Used to warn the enroller before a duplicate record is created.
+   * Returns [] when offline or on any error — the check is advisory only.
+   */
+  findExistingOnboardings: async (params: {
+    aadhaarNumber?: string | null;
+    panNumber?: string | null;
+    mobile?: string | null;
+    excludeIds?: (string | null | undefined)[];
+  }): Promise<ExistingOnboardingMatch[]> => {
+    const aadhaar = String(params.aadhaarNumber || '').replace(/\D/g, '');
+    const pan = String(params.panNumber || '').trim().toUpperCase();
+    const mobile = String(params.mobile || '').replace(/\D/g, '').slice(-10);
+
+    const filters: string[] = [];
+    if (/^\d{12}$/.test(aadhaar)) {
+      filters.push(`personal->>aadhaar_number.eq.${aadhaar}`);
+      // Older records may hold the Aadhaar only as the ID-proof number.
+      filters.push(`personal->>id_proof_number.eq.${aadhaar}`);
+    }
+    if (/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) filters.push(`personal->>pan_number.eq.${pan}`);
+    if (/^\d{10}$/.test(mobile)) filters.push(`personal->>mobile.eq.${mobile}`);
+    if (filters.length === 0) return [];
+
+    try {
+      const net = await Network.getStatus();
+      if (!net.connected) return [];
+      const { data, error } = await supabase
+        .from('onboarding_submissions')
+        .select('*')
+        .or(filters.join(','))
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (error) throw error;
+
+      const exclude = new Set((params.excludeIds || []).filter(Boolean) as string[]);
+      return (data || [])
+        .filter((row: any) => !exclude.has(row.id))
+        .map((row: any): ExistingOnboardingMatch => {
+          const p = row.personal || {};
+          const matchedOn: ExistingOnboardingMatch['matchedOn'] = [];
+          if (aadhaar && [p.aadhaar_number, p.id_proof_number].some(v => String(v || '').replace(/\D/g, '') === aadhaar)) matchedOn.push('aadhaar');
+          if (pan && String(p.pan_number || '').toUpperCase() === pan) matchedOn.push('pan');
+          if (mobile && String(p.mobile || '').replace(/\D/g, '').slice(-10) === mobile) matchedOn.push('mobile');
+          return {
+            id: row.id,
+            status: row.status,
+            employeeId: row.employee_id || p.employee_id || null,
+            name: getFullName({ firstName: p.first_name, middleName: p.middle_name, lastName: p.last_name } as any).trim() || 'Unnamed',
+            mobile: p.mobile || null,
+            organizationName: row.organization_name || row.organization?.organization_name || null,
+            designation: row.organization?.designation || null,
+            joiningDate: row.organization?.joining_date || null,
+            enrollmentDate: row.enrollment_date || null,
+            updatedAt: row.updated_at || row.created_at || null,
+            matchedOn,
+            rejoinOfSubmissionId: p.rejoin_of_submission_id || null,
+          };
+        });
+    } catch (err) {
+      console.warn('[API] findExistingOnboardings failed (non-blocking):', err);
+      return [];
     }
   },
 
