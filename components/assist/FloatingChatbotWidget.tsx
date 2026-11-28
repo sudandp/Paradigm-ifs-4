@@ -11,7 +11,9 @@ import {
   Sparkles,
   ExternalLink,
   Move,
-  Pin
+  Pin,
+  Minus,
+  ChevronLeft
 } from 'lucide-react';
 
 interface FloatingChatbotWidgetProps {
@@ -71,6 +73,36 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
       return true;
     }
   });
+
+  // Minimised state: avatar collapses into a slim tab on the right edge
+  const minimiseKey = isMobile ? 'paradigm_bot_minimised_mobile' : 'paradigm_bot_minimised_desktop';
+  const [isMinimised, setIsMinimised] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(minimiseKey) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  // Plays the pop-up animation only after a user restore (not on first page load)
+  const [justRestored, setJustRestored] = useState<boolean>(false);
+
+  const handleMinimise = () => {
+    setIsSettingsOpen(false);
+    setIsHovered(false);
+    setIsMinimised(true);
+    setJustRestored(false);
+    try {
+      localStorage.setItem(minimiseKey, 'true');
+    } catch {}
+  };
+
+  const handleRestore = () => {
+    setIsMinimised(false);
+    setJustRestored(true);
+    try {
+      localStorage.setItem(minimiseKey, 'false');
+    } catch {}
+  };
 
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
@@ -201,7 +233,7 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
 
   // Periodic greeting message: "Hey! Hi, I'm Aadi"
   useEffect(() => {
-    if (isMobile || !isGreetingEnabled) {
+    if (isMobile || !isGreetingEnabled || isMinimised) {
       setIsGreetingVisible(false);
       return;
     }
@@ -224,7 +256,7 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
       if (greetingTimerRef.current) clearTimeout(greetingTimerRef.current);
       clearInterval(interval);
     };
-  }, [isMobile, isGreetingEnabled]);
+  }, [isMobile, isGreetingEnabled, isMinimised]);
 
   // Click outside listener to dismiss settings
   useEffect(() => {
@@ -446,12 +478,60 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
   const isLeftSide = position !== null && position.x < (typeof window !== 'undefined' ? window.innerWidth / 2 : 400);
   const isTopSide = position !== null && position.y < 220;
 
+  // =========================================================================
+  // MINIMISED STATE: slim glass tab docked on the right edge.
+  // Click / Enter pops Aadi back up into the bottom-right corner.
+  // =========================================================================
+  if (isMinimised) {
+    const tabBottom = footerLift > 0
+      ? `${footerLift}px`
+      : (isMobile
+          ? 'calc(max(0.75rem, var(--safe-area-inset-bottom, 0px)) + 0.5rem)'
+          : '1.25rem');
+
+    return (
+      <button
+        type="button"
+        onClick={handleRestore}
+        style={{ position: 'fixed', right: 0, bottom: tabBottom, zIndex: 50, transition: 'bottom 0.3s cubic-bezier(0.2, 0, 0, 1)' }}
+        className={`no-print select-none group animate-bot-dock-pop flex items-center ${isMobile ? 'gap-1 pl-1.5 pr-1 py-1.5' : 'gap-2.5 pl-2 pr-2.5 py-2'} rounded-l-2xl bg-slate-900/90 dark:bg-slate-950/95 backdrop-blur-xl border border-r-0 border-white/15 dark:border-emerald-500/30 shadow-[0_12px_32px_rgba(0,0,0,0.3)] ring-1 ring-white/5 text-white hover:pr-4 hover:bg-slate-900 transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400`}
+        aria-label="Show Aadi, your Paradigm AI Assistant"
+        title="Show Aadi"
+      >
+        <ChevronLeft className="w-3.5 h-3.5 text-emerald-400 transition-transform duration-300 group-hover:-translate-x-0.5" />
+
+        {/* Avatar thumbnail with online indicator */}
+        <span className="relative shrink-0">
+          <span className={`block ${isMobile ? 'w-8 h-8' : 'w-9 h-9'} rounded-full overflow-hidden bg-gradient-to-br from-emerald-400/30 to-cyan-400/20 border border-emerald-400/50`}>
+            <img
+              src="/assist/companion_waving_hd.webp?v=paradigm-avatar-v5"
+              alt=""
+              className="w-full h-full object-cover object-top scale-[1.35] origin-top translate-y-0.5"
+              draggable={false}
+            />
+          </span>
+          <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5">
+            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-bot-ping-dot" />
+            <span className="relative block w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-900" />
+          </span>
+        </span>
+
+        {!isMobile && (
+          <span className="flex flex-col items-start leading-none pr-0.5">
+            <span className="text-[12px] font-bold tracking-tight">Aadi</span>
+            <span className="text-[10px] font-medium text-emerald-400 mt-1">Tap to open</span>
+          </span>
+        )}
+      </button>
+    );
+  }
+
   return (
     <div 
       ref={widgetRef}
       aria-label="Aadi | Your Paradigm AI Assistant Widget" 
       style={containerStyle}
-      className={`pointer-events-none no-print select-none ${className}`}
+      className={`pointer-events-none no-print select-none ${justRestored ? 'animate-bot-restore-pop' : ''} ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onContextMenu={handleContextMenu}
@@ -613,6 +693,18 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
               </span>
             </button>
 
+            {/* Minimise to edge tab */}
+            <button
+              onClick={handleMinimise}
+              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/5 text-slate-300 hover:text-white text-xs font-medium transition-all"
+            >
+              <span className="flex items-center gap-2">
+                <Minus className="w-3.5 h-3.5 text-rose-400" />
+                Minimise Aadi
+              </span>
+              <span className="text-[10px] text-slate-400">Hide to edge</span>
+            </button>
+
             {/* Reset Position (if moved) */}
             {position && (
               <button
@@ -657,6 +749,23 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
         <div className="absolute -top-2 right-1 opacity-0 group-hover:opacity-80 transition-opacity pointer-events-none p-0.5 rounded-md bg-slate-900/80 border border-white/20 text-white">
           <Move className="w-2.5 h-2.5" />
         </div>
+
+        {/* Minimise button (hover on desktop, always faintly visible on mobile) */}
+        <button
+          type="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleMinimise();
+          }}
+          className={`absolute -top-2 left-1 z-40 p-0.5 rounded-md bg-slate-900/85 border border-white/20 text-white hover:bg-rose-500 hover:border-rose-400 transition-all pointer-events-auto ${
+            isMobile ? 'opacity-70' : 'opacity-0 group-hover:opacity-90 focus-visible:opacity-100'
+          }`}
+          title="Minimise Aadi"
+          aria-label="Minimise Aadi"
+        >
+          <Minus className="w-2.5 h-2.5" />
+        </button>
 
         {/* 3D Animated Floating & Waving Avatar + Floating Speech Bubble */}
         <div 
