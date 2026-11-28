@@ -18,16 +18,16 @@ import ConsentGate from '../../components/onboarding/ConsentGate';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
 import DuplicateEmployeeModal, { type DuplicateResolution } from '../../components/onboarding/DuplicateEmployeeModal';
 
-// Duplicate-check decisions already taken this session, as `${recordId}:${signature}`.
+// Duplicate-check decisions the user already took this session, keyed by identity signature.
 const DUP_RESOLVED_KEY = 'onboarding_duplicate_resolved';
 const readResolvedDuplicates = (): Set<string> => {
     try { return new Set(JSON.parse(sessionStorage.getItem(DUP_RESOLVED_KEY) || '[]')); } catch { return new Set(); }
 };
-const markDuplicateResolved = (recordId: string | undefined, signature: string) => {
-    if (!recordId || !signature) return;
+const markDuplicateResolved = (signature: string) => {
+    if (!signature) return;
     try {
         const set = readResolvedDuplicates();
-        set.add(`${recordId}:${signature}`);
+        set.add(signature);
         sessionStorage.setItem(DUP_RESOLVED_KEY, JSON.stringify(Array.from(set).slice(-50)));
     } catch { /* ignore */ }
 };
@@ -92,6 +92,8 @@ const AddEmployee: React.FC = () => {
     const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false);
     const [isResolvingDuplicate, setIsResolvingDuplicate] = useState(false);
     const duplicateSignatureRef = useRef<string>('');
+    // Last identity checked with no match (in memory only — a later enrollment re-checks).
+    const noMatchSignatureRef = useRef<string>('');
     
     // DPDP Consent Gate State - Persisted so user only accepts once per application/session
     const [hasConsented, setHasConsented] = useState(() => {
@@ -203,7 +205,7 @@ const AddEmployee: React.FC = () => {
             return;
         }
         const { id, personal } = useOnboardingStore.getState().data;
-        if (readResolvedDuplicates().has(`${id}:${dupSignature}`)) {
+        if (noMatchSignatureRef.current === dupSignature || readResolvedDuplicates().has(dupSignature)) {
             setIsCheckingDuplicate(false);
             return;
         }
@@ -222,7 +224,7 @@ const AddEmployee: React.FC = () => {
                 setDuplicateMatches(matches);
                 setIsDuplicateOpen(true);
             } else {
-                markDuplicateResolved(id, dupSignature);
+                noMatchSignatureRef.current = dupSignature;
             }
             setIsCheckingDuplicate(false);
         }, 500);
@@ -230,7 +232,7 @@ const AddEmployee: React.FC = () => {
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [shouldCheckDuplicates, dupSignature, data.id]);
+    }, [shouldCheckDuplicates, dupSignature]);
 
     const handleSaveDraft = useCallback(async () => {
         setSaveStatus('saving');
@@ -313,7 +315,7 @@ const AddEmployee: React.FC = () => {
                     const targetId = resolution.match.id;
                     if (current.id !== targetId) await discardCurrentDraft();
                     // Don't prompt again about the same person once the existing record is open.
-                    markDuplicateResolved(targetId, signature);
+                    markDuplicateResolved(signature);
                     setIsDuplicateOpen(false);
                     navigate(`/onboarding/add/personal?id=${targetId}`, { replace: true });
                     break;
@@ -331,13 +333,12 @@ const AddEmployee: React.FC = () => {
                             previousEmployeeId: match.employeeId,
                         },
                     });
-                    markDuplicateResolved(current.id, signature);
                     setIsDuplicateOpen(false);
                     setToast({ message: `Re-onboarding ${match.name}${match.employeeId ? ` (previously ${match.employeeId})` : ''}. Continue as a new enrollment.`, type: 'success' });
                     break;
                 }
                 case 'different_person': {
-                    markDuplicateResolved(current.id, signature);
+                    markDuplicateResolved(signature);
                     setIsDuplicateOpen(false);
                     break;
                 }
@@ -448,21 +449,18 @@ const AddEmployee: React.FC = () => {
         // Final guard: the main employee's Aadhaar may exist only once. (Family members'
         // Aadhaar is never compared, so the same person can appear as someone's family.)
         // A re-onboarding (re-joining) enrollment is allowed to share Aadhaar.
-        if (currentData.personal?.aadhaarNumber && !currentData.personal.isRejoining) {
+        const isNewEnrollment = currentData.status === 'draft';
+        if (isNewEnrollment && currentData.personal?.aadhaarNumber && !currentData.personal.isRejoining) {
             const matches = await api.findExistingOnboardings({
                 aadhaarNumber: currentData.personal.aadhaarNumber,
                 excludeIds: [currentData.id, currentData.personal.rejoinOfSubmissionId],
             });
-            const aadhaarClashes = matches.filter(m =>
-                m.matchedOn.includes('aadhaar') &&
-                // A later re-joining record that links back to this one is the same person.
-                m.rejoinOfSubmissionId !== currentData.id
-            );
+            const aadhaarClashes = matches.filter(m => m.matchedOn.includes('aadhaar'));
             if (aadhaarClashes.length > 0) {
                 duplicateSignatureRef.current = identitySignature(currentData.personal);
                 setDuplicateMatches(aadhaarClashes);
                 setIsDuplicateOpen(true);
-                setToast({ message: 'Employee data already exists with this Aadhaar number. Update the existing record or re-join instead.', type: 'error' });
+                setToast({ message: 'Employee data already exists with this Aadhaar number. Update the existing record or re-onboard instead.', type: 'error' });
                 setIsSubmitting(false);
                 return;
             }

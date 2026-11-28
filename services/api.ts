@@ -2924,7 +2924,11 @@ export const api = {
     const mobile = String(params.mobile || '').replace(/\D/g, '').slice(-10);
 
     const filters: string[] = [];
-    if (/^\d{12}$/.test(aadhaar)) filters.push(`personal->>aadhaar_number.eq.${aadhaar}`);
+    if (/^\d{12}$/.test(aadhaar)) {
+      filters.push(`personal->>aadhaar_number.eq.${aadhaar}`);
+      // Older records may hold the Aadhaar only as the ID-proof number.
+      filters.push(`personal->>id_proof_number.eq.${aadhaar}`);
+    }
     if (/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) filters.push(`personal->>pan_number.eq.${pan}`);
     if (/^\d{10}$/.test(mobile)) filters.push(`personal->>mobile.eq.${mobile}`);
     if (filters.length === 0) return [];
@@ -2934,9 +2938,9 @@ export const api = {
       if (!net.connected) return [];
       const { data, error } = await supabase
         .from('onboarding_submissions')
-        .select('id, status, employee_id, organization_name, enrollment_date, created_at, updated_at, personal, organization')
+        .select('*')
         .or(filters.join(','))
-        .order('updated_at', { ascending: false })
+        .order('created_at', { ascending: false })
         .limit(10);
       if (error) throw error;
 
@@ -2946,7 +2950,7 @@ export const api = {
         .map((row: any): ExistingOnboardingMatch => {
           const p = row.personal || {};
           const matchedOn: ExistingOnboardingMatch['matchedOn'] = [];
-          if (aadhaar && String(p.aadhaar_number || '').replace(/\D/g, '') === aadhaar) matchedOn.push('aadhaar');
+          if (aadhaar && [p.aadhaar_number, p.id_proof_number].some(v => String(v || '').replace(/\D/g, '') === aadhaar)) matchedOn.push('aadhaar');
           if (pan && String(p.pan_number || '').toUpperCase() === pan) matchedOn.push('pan');
           if (mobile && String(p.mobile || '').replace(/\D/g, '').slice(-10) === mobile) matchedOn.push('mobile');
           return {

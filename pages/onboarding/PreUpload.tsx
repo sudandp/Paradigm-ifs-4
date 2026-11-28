@@ -264,7 +264,7 @@ const PreUpload = () => {
             };
             setToast({
                 type: 'warning',
-                message: `Employee data already exists: ${match.name}${match.employeeId ? ` (${match.employeeId})` : ''}, ${statusLabel[match.status] || match.status}. Continue to update that record or re-join.`,
+                message: `Employee data already exists: ${match.name}${match.employeeId ? ` (${match.employeeId})` : ''}, ${statusLabel[match.status] || match.status}. Continue to update that record or re-onboard.`,
             });
         }
         return match;
@@ -1679,7 +1679,6 @@ const PreUpload = () => {
 
         setIsZipReviewOpen(false);
         setToast({ message: 'Application auto-filled from Zip! Please review.', type: 'success' });
-        void checkAadhaarAgainstRecords(aadhaarData.aadhaarNumber);
         setTimeout(() => navigate('/onboarding/add/personal'), 0);
     };
 
