@@ -101,3 +101,7 @@ scratch/
 # Secrets: never commit API keys
 sarvam.key
 *.key
+
+# ID card print agent secrets
+print-agent/config.json
+print-agent/agent.log

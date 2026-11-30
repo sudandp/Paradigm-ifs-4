@@ -9,7 +9,7 @@ import type { OnboardingData } from '../../types';
 import StatusChip from '@/components/ui/StatusChip';
 import Button from '@/components/ui/Button';
 import { useNavigate } from 'react-router-dom';
-import { Search, Eye, FileText, Send, RefreshCw, AlertTriangle, Loader2, CheckSquare, XSquare, Square, Edit2, Trash2, Bug, Play, RotateCcw, X, CheckCircle2, Users, Clock, XCircle, MapPin, Briefcase, Calendar, Bot, Sparkles, UserCheck, Building2, ArrowLeft, MoreHorizontal } from 'lucide-react';
+import { Search, Eye, FileText, Send, RefreshCw, AlertTriangle, Loader2, CheckSquare, XSquare, Square, Edit2, Trash2, Bug, Play, RotateCcw, X, CheckCircle2, Users, Clock, XCircle, MapPin, Briefcase, Calendar, Bot, Sparkles, UserCheck, Building2, ArrowLeft, MoreHorizontal, CreditCard } from 'lucide-react';
 import Toast from '@/components/ui/Toast';
 import TableSkeleton from '@/components/skeletons/TableSkeleton';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -1298,6 +1298,13 @@ const VerificationDashboard: React.FC = () => {
                       <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-[#44D62C]" /> My Submissions
                     </button>
                     <button
+                      onClick={() => navigate('/verification/id-cards')}
+                      className="px-3.5 py-2.5 bg-white hover:bg-slate-100 dark:bg-[#092c19] dark:hover:bg-[#134426] text-slate-700 dark:text-white rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 border border-slate-200 dark:border-[#134426] shadow-xs cursor-pointer"
+                      title="Print employee ID cards (Entrust printer)"
+                    >
+                      <CreditCard className="w-3.5 h-3.5 text-emerald-600 dark:text-[#44D62C]" /> ID Cards
+                    </button>
+                    <button
                       onClick={handleManualSync}
                       disabled={isSyncing}
                       className={`px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs transition-all duration-200 flex items-center gap-2 border cursor-pointer ${
@@ -1994,6 +2001,7 @@ const VerificationDashboard: React.FC = () => {
                                         { label: 'View details', icon: Eye, onClick: () => navigate(`/onboarding/add/review?id=${s.id}`) },
                                         { label: 'Edit application', icon: Edit2, onClick: () => navigate(`/onboarding/add/personal?id=${s.id}`) },
                                         { label: 'Download forms', icon: FileText, onClick: () => navigate(`/onboarding/pdf/${s.id}`) },
+                                        { label: 'Verification form (EVF)', icon: FileText, onClick: () => navigate(`/onboarding/pdf/${s.id}?evf=1`) },
                                         ...(s.status === 'rejected' ? [{ label: 'Update rejection reason', icon: Edit2, onClick: () => handleOpenRejectModal(s) }] : []),
                                         ...(s.status === 'verified' && fcuSt === 'pending' ? [{ label: 'Mark FCU failed', icon: XCircle, onClick: () => { if (s.id) api.updateFcuStatus(s.id, 'failed', 'FCU verification failed').then(() => fetchSubmissions()); } }] : []),
                                         { label: 'Delete application', icon: Trash2, onClick: () => handleDelete(s.id!), danger: true },

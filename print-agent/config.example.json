@@ -1,0 +1,13 @@
+{
+  "supabaseUrl": "https://fmyafuhxlorbafbacywa.supabase.co",
+  "supabaseAnonKey": "PASTE_ANON_KEY_FROM_.env (VITE_SUPABASE_ANON_KEY)",
+  "agentToken": "PASTE_TOKEN_FROM_APP (ID Card Printing > Settings > Generate agent token)",
+  "printerName": "XPS Card Printer",
+  "duplex": true,
+  "offsetXmm": 0,
+  "offsetYmm": 0,
+  "rotateBack180": false,
+  "scalePercent": 100,
+  "pollSeconds": 10,
+  "jobTimeoutSeconds": 300
+}

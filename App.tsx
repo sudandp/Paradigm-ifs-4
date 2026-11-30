@@ -86,6 +86,7 @@ const OnboardingHome = lazyWithRetry(() => import('./pages/OnboardingHome'));
 const SelectOrganization = lazyWithRetry(() => import('./pages/onboarding/SelectOrganization'));
 const AddEmployee = lazyWithRetry(() => import('./pages/onboarding/AddEmployee'));
 const VerificationDashboard = lazyWithRetry(() => import('./pages/verification/VerificationDashboard'));
+const IdCardPrinting = lazyWithRetry(() => import('./pages/verification/IdCardPrinting'));
 const UserManagement = lazyWithRetry(() => import('./pages/admin/UserManagement'));
 const BulkEarnedLeavePage = lazyWithRetry(() => import('./pages/admin/BulkEarnedLeavePage'));
 const SiteManagement = lazyWithRetry(() => import('./pages/admin/OrganizationManagement').then(m => ({ default: m.SiteManagement })));
@@ -2402,6 +2403,7 @@ const App: React.FC = () => {
           {/* Verification */}
           <Route element={<ProtectedRoute requiredPermission="view_all_submissions" />}>
             <Route path="verification/dashboard" element={<VerificationDashboard />} />
+            <Route path="verification/id-cards" element={<IdCardPrinting />} />
           </Route>
 
           {/* Admin */}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getFullName } from '../../utils/personName';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import EvfDialog from '../../components/onboarding/EvfDialog';
 import Button from '../../components/ui/Button';
 import type { OnboardingData } from '../../types';
 import { api } from '../../services/api';
@@ -30,6 +31,8 @@ const OnboardingPdfOutput: React.FC = () => {
     const [isGenerating, setIsGenerating] = useState(false);
     const [isGeneratingAck, setIsGeneratingAck] = useState(false);
     const [isConfirming, setIsConfirming] = useState(false);
+    const [searchParams] = useSearchParams();
+    const [showEvf, setShowEvf] = useState(searchParams.get('evf') === '1');
     const [fieldOfficerState, setFieldOfficerState] = useState<{ name: string; role: string }>({
         name: '',
         role: 'Field Officer'
@@ -256,6 +259,16 @@ const OnboardingPdfOutput: React.FC = () => {
                     >
                         <Printer className="h-4 w-4 mr-1.5" /> Print
                     </Button>
+                    <Button
+                        type="button"
+                        onClick={() => setShowEvf(true)}
+                        variant="outline"
+                        size="sm"
+                        title="Employment Verification Form — fill experience & references, download with documents"
+                        className="border-sky-300 text-sky-800 hover:bg-sky-50 font-semibold whitespace-nowrap"
+                    >
+                        <FileCheck className="mr-1.5 h-4 w-4 text-sky-600" /> Verification Form
+                    </Button>
                     <Button 
                         type="button" 
                         onClick={handleExportAckSlip} 
@@ -292,6 +305,14 @@ const OnboardingPdfOutput: React.FC = () => {
                     </Button>
                 </div>
             </div>
+
+            {showEvf && (
+                <EvfDialog
+                    data={employeeData}
+                    onClose={() => setShowEvf(false)}
+                    onSaved={evf => setEmployeeData(prev => (prev ? ({ ...prev, evf } as any) : prev))}
+                />
+            )}
 
             {/* ── Official Employee Onboarding Booklet ── */}
             <div className="max-w-4xl mx-auto">

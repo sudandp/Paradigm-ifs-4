@@ -296,6 +296,7 @@ export const ENTERPRISE_PILLARS: PillarConfig[] = [
           icon: UserPlus,
           children: [
             { id: 'all_sub', label: 'Verification Dashboard', to: '/verification/dashboard', permission: 'view_all_submissions' },
+            { id: 'id_cards', label: 'ID Card Printing', to: '/verification/id-cards', permission: 'view_all_submissions' },
             { id: 'new_enroll', label: 'New Enrollment', to: '/onboarding', permission: 'create_enrollment' },
             { id: 'my_sub', label: 'My Submissions', to: '/onboarding/submissions', permission: 'create_enrollment' },
             { id: 'enroll_rules', label: 'Enrollment Rules', to: '/hr/enrollment-rules', permission: 'manage_enrollment_rules' },

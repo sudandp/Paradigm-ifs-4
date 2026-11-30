@@ -814,6 +814,7 @@ export const MySubmissions: React.FC = () => {
                                                 { label: 'View details', icon: Eye, onClick: () => navigate(`/onboarding/add/review?id=${s.id}`) },
                                                 { label: 'Edit application', icon: Edit2, onClick: () => navigate(`/onboarding/add/personal?id=${s.id}`) },
                                                 { label: 'Download forms', icon: FileText, onClick: () => navigate(`/onboarding/pdf/${s.id}`) },
+                                                { label: 'Verification form (EVF)', icon: FileText, onClick: () => navigate(`/onboarding/pdf/${s.id}?evf=1`) },
                                                 { label: 'Delete application', icon: Trash2, onClick: () => handleDelete(s.id!), danger: true },
                                             ];
 

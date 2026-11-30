@@ -98,6 +98,7 @@ export const allNavLinks: NavLinkConfig[] = [
 
     // Employee Onboarding
     { to: '/verification/dashboard', label: 'All Submissions', icon: ClipboardList, permission: 'view_all_submissions', category: 'Employee Onboarding' },
+    { to: '/verification/id-cards', label: 'ID Card Printing', icon: Badge, permission: 'view_all_submissions', category: 'Employee Onboarding' },
     { to: '/onboarding/submissions', label: 'My Submissions', icon: UserCheck, permission: 'create_enrollment', category: 'Employee Onboarding' },
     { to: '/onboarding', label: 'New Enrollment', icon: UserPlus, permission: 'create_enrollment', category: 'Employee Onboarding' },
     { to: '/hr/enrollment-rules', label: 'Enrollment Rules', icon: FileDigit, permission: 'manage_enrollment_rules', category: 'Employee Onboarding' },
