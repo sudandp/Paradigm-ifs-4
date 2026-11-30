@@ -120,3 +120,20 @@ export interface EnrollmentRules {
     };
   };
 }
+
+/** An earlier onboarding record that appears to belong to the same person. */
+export interface ExistingOnboardingMatch {
+  id: string;
+  status: OnboardingData['status'];
+  employeeId: string | null;
+  name: string;
+  mobile: string | null;
+  organizationName: string | null;
+  designation: string | null;
+  joiningDate: string | null;
+  enrollmentDate: string | null;
+  updatedAt: string | null;
+  matchedOn: ('aadhaar' | 'pan' | 'mobile')[];
+  /** Set when the matched record is itself a re-joining of another record. */
+  rejoinOfSubmissionId: string | null;
+}

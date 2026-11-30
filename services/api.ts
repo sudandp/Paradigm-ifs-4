@@ -5,7 +5,7 @@ import { getApiUrl, apiFetch } from '../utils/apiClient';
 import { supabase, ensureSupabaseAuthSession } from './supabase';
 import { dispatchNotificationFromRules } from './notificationService';
 import type {
-  OnboardingData, User, Organization, OrganizationGroup, AttendanceEvent, Location, AttendanceSettings, Holiday,
+  OnboardingData, ExistingOnboardingMatch, User, Organization, OrganizationGroup, AttendanceEvent, Location, AttendanceSettings, Holiday,
   LeaveBalance, LeaveRequest, Task, Notification, SiteConfiguration, Entity, Policy, Insurance,
   ManpowerDetail, BackOfficeIdSeries, SiteStaffDesignation, Asset, MasterTool, MasterToolsList,
   SiteGentsUniformConfig, MasterGentsUniforms, SiteLadiesUniformConfig, MasterLadiesUniforms, UniformRequest,
@@ -2905,6 +2905,72 @@ export const api = {
     if (status.connected) {
       const { error } = await supabase.from('onboarding_submissions').delete().eq('id', id);
       if (error && error.code !== 'PGRST116') throw error;
+    }
+  },
+
+  /**
+   * Find earlier onboarding records for the same person (matched on Aadhaar, PAN
+   * or mobile). Used to warn the enroller before a duplicate record is created.
+   * Returns [] when offline or on any error — the check is advisory only.
+   */
+  findExistingOnboardings: async (params: {
+    aadhaarNumber?: string | null;
+    panNumber?: string | null;
+    mobile?: string | null;
+    excludeIds?: (string | null | undefined)[];
+  }): Promise<ExistingOnboardingMatch[]> => {
+    const aadhaar = String(params.aadhaarNumber || '').replace(/\D/g, '');
+    const pan = String(params.panNumber || '').trim().toUpperCase();
+    const mobile = String(params.mobile || '').replace(/\D/g, '').slice(-10);
+
+    const filters: string[] = [];
+    if (/^\d{12}$/.test(aadhaar)) {
+      filters.push(`personal->>aadhaar_number.eq.${aadhaar}`);
+      // Older records may hold the Aadhaar only as the ID-proof number.
+      filters.push(`personal->>id_proof_number.eq.${aadhaar}`);
+    }
+    if (/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) filters.push(`personal->>pan_number.eq.${pan}`);
+    if (/^\d{10}$/.test(mobile)) filters.push(`personal->>mobile.eq.${mobile}`);
+    if (filters.length === 0) return [];
+
+    try {
+      const net = await Network.getStatus();
+      if (!net.connected) return [];
+      const { data, error } = await supabase
+        .from('onboarding_submissions')
+        .select('*')
+        .or(filters.join(','))
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (error) throw error;
+
+      const exclude = new Set((params.excludeIds || []).filter(Boolean) as string[]);
+      return (data || [])
+        .filter((row: any) => !exclude.has(row.id))
+        .map((row: any): ExistingOnboardingMatch => {
+          const p = row.personal || {};
+          const matchedOn: ExistingOnboardingMatch['matchedOn'] = [];
+          if (aadhaar && [p.aadhaar_number, p.id_proof_number].some(v => String(v || '').replace(/\D/g, '') === aadhaar)) matchedOn.push('aadhaar');
+          if (pan && String(p.pan_number || '').toUpperCase() === pan) matchedOn.push('pan');
+          if (mobile && String(p.mobile || '').replace(/\D/g, '').slice(-10) === mobile) matchedOn.push('mobile');
+          return {
+            id: row.id,
+            status: row.status,
+            employeeId: row.employee_id || p.employee_id || null,
+            name: getFullName({ firstName: p.first_name, middleName: p.middle_name, lastName: p.last_name } as any).trim() || 'Unnamed',
+            mobile: p.mobile || null,
+            organizationName: row.organization_name || row.organization?.organization_name || null,
+            designation: row.organization?.designation || null,
+            joiningDate: row.organization?.joining_date || null,
+            enrollmentDate: row.enrollment_date || null,
+            updatedAt: row.updated_at || row.created_at || null,
+            matchedOn,
+            rejoinOfSubmissionId: p.rejoin_of_submission_id || null,
+          };
+        });
+    } catch (err) {
+      console.warn('[API] findExistingOnboardings failed (non-blocking):', err);
+      return [];
     }
   },
 
@@ -9994,31 +10060,35 @@ export const api = {
             const eventsToInsert = [];
             const timestampBase = dateStr;
 
-            // Punch In
-            const checkInDate = new Date(`${timestampBase}T${details.punchIn}:00`);
-            eventsToInsert.push({
-                user_id: request.user_id,
-                timestamp: checkInDate.toISOString(),
-                type: 'punch-in',
-                location_name: details.status === 'W/H' ? 'Work From Home' : details.locationName,
-                work_type: details.status === 'Site Visit' ? 'field' : 'office',
-                is_manual: true,
-                created_by: approverId,
-                reason: 'Auto-updated from approved Correction Request'
-            });
+            // Punch In (absent when only the punch-out was corrected and no punch-in was logged)
+            if (details.punchIn) {
+                const checkInDate = new Date(`${timestampBase}T${details.punchIn}:00`);
+                eventsToInsert.push({
+                    user_id: request.user_id,
+                    timestamp: checkInDate.toISOString(),
+                    type: 'punch-in',
+                    location_name: details.status === 'W/H' ? 'Work From Home' : details.locationName,
+                    work_type: details.status === 'Site Visit' ? 'field' : 'office',
+                    is_manual: true,
+                    created_by: approverId,
+                    reason: 'Auto-updated from approved Correction Request'
+                });
+            }
 
-            // Punch Out
-            const checkOutDate = new Date(`${timestampBase}T${details.punchOut}:00`);
-            eventsToInsert.push({
-                user_id: request.user_id,
-                timestamp: checkOutDate.toISOString(),
-                type: 'punch-out',
-                location_name: details.status === 'W/H' ? 'Work From Home' : details.locationName,
-                work_type: details.status === 'Site Visit' ? 'field' : 'office',
-                is_manual: true,
-                created_by: approverId,
-                reason: 'Auto-updated from approved Correction Request'
-            });
+            // Punch Out (absent when only the punch-in was corrected and the employee hasn't punched out)
+            if (details.punchOut) {
+                const checkOutDate = new Date(`${timestampBase}T${details.punchOut}:00`);
+                eventsToInsert.push({
+                    user_id: request.user_id,
+                    timestamp: checkOutDate.toISOString(),
+                    type: 'punch-out',
+                    location_name: details.status === 'W/H' ? 'Work From Home' : details.locationName,
+                    work_type: details.status === 'Site Visit' ? 'field' : 'office',
+                    is_manual: true,
+                    created_by: approverId,
+                    reason: 'Auto-updated from approved Correction Request'
+                });
+            }
 
             // Optional Breaks
             if (details.includeBreak && details.breakIn && details.breakOut) {
@@ -10153,6 +10223,79 @@ export const api = {
         if (details && details.punchIn && details.punchOut) {
             const dateStr = request.start_date;
             const timestampBase = dateStr;
+
+            // --- Guard: line the permission up with what the employee actually punched ---
+            // Status (punched in / out) is derived from the LAST punch event, so adding a punch-out
+            // while the employee is still working would effectively punch them out.
+            {
+                const toMins = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+                const toHHmm = (mins: number) => `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+                const dayStart = new Date(`${dateStr}T00:00:00`); // local day, not UTC
+                const dayEnd = new Date(dayStart);
+                dayEnd.setDate(dayEnd.getDate() + 1);
+
+                const { data: dayEvents, error: dayErr } = await supabase
+                    .from('attendance_events')
+                    .select('type, timestamp')
+                    .eq('user_id', request.user_id)
+                    .gte('timestamp', dayStart.toISOString())
+                    .lt('timestamp', dayEnd.toISOString())
+                    .order('timestamp', { ascending: true });
+                if (dayErr) throw dayErr;
+
+                // Worked sessions in minutes since local midnight; out = null while still punched in.
+                const sessions: { in: number; out: number | null }[] = [];
+                for (const ev of dayEvents || []) {
+                    const d = new Date(ev.timestamp);
+                    const mins = d.getHours() * 60 + d.getMinutes();
+                    if (ev.type === 'punch-in' || ev.type === 'punch_in') {
+                        if (!sessions.length || sessions[sessions.length - 1].out !== null) sessions.push({ in: mins, out: null });
+                    } else if ((ev.type === 'punch-out' || ev.type === 'punch_out') && sessions.length && sessions[sessions.length - 1].out === null) {
+                        sessions[sessions.length - 1].out = mins;
+                    }
+                }
+
+                const reqIn = toMins(details.punchIn);
+                const reqOut = toMins(details.punchOut);
+
+                const open = sessions.find(s => s.out === null && s.in < reqOut);
+                if (open) {
+                    throw new Error(`The employee is still punched in (since ${toHHmm(open.in)}). Approve this permission after they punch out — approving now would mark them as punched out.`);
+                }
+
+                // Remove any part of the window the employee actually worked, keep the largest remaining piece.
+                let pieces: [number, number][] = [[reqIn, reqOut]];
+                for (const s of sessions) {
+                    const sOut = s.out as number;
+                    pieces = pieces.flatMap(([a, b]) => {
+                        if (sOut <= a || s.in >= b) return [[a, b] as [number, number]];
+                        const keep: [number, number][] = [];
+                        if (s.in > a) keep.push([a, s.in]);
+                        if (sOut < b) keep.push([sOut, b]);
+                        return keep;
+                    });
+                }
+                pieces = pieces.filter(([a, b]) => b - a > 0);
+                if (!pieces.length) {
+                    throw new Error(`The employee was working for the whole permission window (${details.punchIn}–${details.punchOut}). Nothing needs to be added; reject this request instead.`);
+                }
+                const [bestIn, bestOut] = pieces.reduce((best, p) => (p[1] - p[0] > best[1] - best[0] ? p : best));
+
+                if (bestIn !== reqIn || bestOut !== reqOut) {
+                    // e.g. requested 17:00–18:00 but worked until 17:40 → only 17:40–18:00 is permission.
+                    const raw: Record<string, any> = { ...(request.correction_details || {}) };
+                    const snake = 'punch_in' in raw;
+                    raw[snake ? 'original_punch_in' : 'originalPunchIn'] = details.punchIn;
+                    raw[snake ? 'original_punch_out' : 'originalPunchOut'] = details.punchOut;
+                    details.punchIn = toHHmm(bestIn);
+                    details.punchOut = toHHmm(bestOut);
+                    raw[snake ? 'punch_in' : 'punchIn'] = details.punchIn;
+                    raw[snake ? 'punch_out' : 'punchOut'] = details.punchOut;
+                    raw[snake ? 'permission_minutes' : 'permissionMinutes'] = bestOut - bestIn;
+                    const { error: trimErr } = await supabase.from('leave_requests').update({ correction_details: raw }).eq('id', id);
+                    if (trimErr) throw trimErr;
+                }
+            }
 
             // Build supplemental events — do NOT delete existing events for Permission
             // (employee was partially present; we add the missing segment)

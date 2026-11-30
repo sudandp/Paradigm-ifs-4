@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate, useLocation, useSearchParams, Outlet } from 'react-router-dom';
-import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStore, generateEmployeeId } from '../../store/onboardingStore';
 import { useAuthStore } from '../../store/authStore';
 import Stepper from '../../components/Stepper';
 import Button from '../../components/ui/Button';
 import Toast from '../../components/ui/Toast';
 import { api } from '../../services/api';
-import type { OnboardingStep } from '../../types';
+import type { OnboardingStep, ExistingOnboardingMatch } from '../../types';
 import type { Step } from '../../types/stepper';
 import { Loader2, User, MapPin, Building, Users, GraduationCap, IndianRupee, BadgeCheck, ShieldPlus, HeartPulse, Files, FileCheck, Trash2, CheckCircle, X, ArrowLeft, Shirt, Fingerprint, Home, Save, AlertCircle, XCircle } from 'lucide-react';
 import Modal from '../../components/ui/Modal';
@@ -16,6 +16,32 @@ import LoadingScreen from '../../components/ui/LoadingScreen';
 import DraftSaveIndicator, { type DraftSaveStatus } from '../../components/onboarding/DraftSaveIndicator';
 import ConsentGate from '../../components/onboarding/ConsentGate';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
+import DuplicateEmployeeModal, { type DuplicateResolution } from '../../components/onboarding/DuplicateEmployeeModal';
+
+// Duplicate-check decisions the user already took this session, keyed by identity signature.
+const DUP_RESOLVED_KEY = 'onboarding_duplicate_resolved';
+const readResolvedDuplicates = (): Set<string> => {
+    try { return new Set(JSON.parse(sessionStorage.getItem(DUP_RESOLVED_KEY) || '[]')); } catch { return new Set(); }
+};
+const markDuplicateResolved = (signature: string) => {
+    if (!signature) return;
+    try {
+        const set = readResolvedDuplicates();
+        set.add(signature);
+        sessionStorage.setItem(DUP_RESOLVED_KEY, JSON.stringify(Array.from(set).slice(-50)));
+    } catch { /* ignore */ }
+};
+const identitySignature = (p: { aadhaarNumber?: string; panNumber?: string; mobile?: string }) => {
+    const aadhaar = String(p.aadhaarNumber || '').replace(/\D/g, '');
+    const pan = String(p.panNumber || '').trim().toUpperCase();
+    const mobile = String(p.mobile || '').replace(/\D/g, '').slice(-10);
+    const parts = [
+        /^\d{12}$/.test(aadhaar) ? aadhaar : '',
+        /^[A-Z]{5}\d{4}[A-Z]$/.test(pan) ? pan : '',
+        /^\d{10}$/.test(mobile) ? mobile : '',
+    ];
+    return parts.some(Boolean) ? parts.join('|') : '';
+};
 
 
 const stepDefinitions: Omit<Step, 'status'>[] = [
@@ -59,6 +85,15 @@ const AddEmployee: React.FC = () => {
     const debounceTimeoutRef = useRef<number | null>(null);
     
     const isMobile = useMediaQuery('(max-width: 767px)');
+
+    // ── Duplicate employee detection ──
+    const [duplicateMatches, setDuplicateMatches] = useState<ExistingOnboardingMatch[]>([]);
+    const [isDuplicateOpen, setIsDuplicateOpen] = useState(false);
+    const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false);
+    const [isResolvingDuplicate, setIsResolvingDuplicate] = useState(false);
+    const duplicateSignatureRef = useRef<string>('');
+    // Last identity checked with no match (in memory only — a later enrollment re-checks).
+    const noMatchSignatureRef = useRef<string>('');
     
     // DPDP Consent Gate State - Persisted so user only accepts once per application/session
     const [hasConsented, setHasConsented] = useState(() => {
@@ -159,6 +194,46 @@ const AddEmployee: React.FC = () => {
         }
     }, [isLoadingData, data]);
 
+    // Check for an earlier onboarding of the same person (Aadhaar / PAN / mobile)
+    // while this is a new enrollment. Auto-save is paused until it is resolved.
+    const dupSignature = identitySignature(data.personal || {} as any);
+    // Once re-onboarding is chosen the enrollment proceeds like a brand-new one.
+    const shouldCheckDuplicates = !isLoadingData && data.status === 'draft' && !!dupSignature && !data.personal?.isRejoining;
+    useEffect(() => {
+        if (!shouldCheckDuplicates) {
+            setIsCheckingDuplicate(false);
+            return;
+        }
+        const { id, personal } = useOnboardingStore.getState().data;
+        if (noMatchSignatureRef.current === dupSignature || readResolvedDuplicates().has(dupSignature)) {
+            setIsCheckingDuplicate(false);
+            return;
+        }
+        let cancelled = false;
+        setIsCheckingDuplicate(true);
+        const timer = window.setTimeout(async () => {
+            const matches = await api.findExistingOnboardings({
+                aadhaarNumber: personal.aadhaarNumber,
+                panNumber: personal.panNumber,
+                mobile: personal.mobile,
+                excludeIds: [id, personal.rejoinOfSubmissionId],
+            });
+            if (cancelled) return;
+            if (matches.length > 0) {
+                duplicateSignatureRef.current = dupSignature;
+                setDuplicateMatches(matches);
+                setIsDuplicateOpen(true);
+            } else {
+                noMatchSignatureRef.current = dupSignature;
+            }
+            setIsCheckingDuplicate(false);
+        }, 500);
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [shouldCheckDuplicates, dupSignature]);
+
     const handleSaveDraft = useCallback(async () => {
         setSaveStatus('saving');
         try {
@@ -183,6 +258,8 @@ const AddEmployee: React.FC = () => {
     useEffect(() => {
         const isDraft = !data.id || data.id.startsWith('draft_') || data.status === 'draft';
         if (!isDraft || isLoadingData) return;
+        // Hold auto-save while a possible duplicate employee is being checked / decided.
+        if (isCheckingDuplicate || isDuplicateOpen) return;
 
         const currentDataStr = JSON.stringify(data);
 
@@ -205,7 +282,91 @@ const AddEmployee: React.FC = () => {
                 clearTimeout(debounceTimeoutRef.current);
             }
         };
-    }, [data, isLoadingData, handleSaveDraft, saveStatus]);
+    }, [data, isLoadingData, handleSaveDraft, saveStatus, isCheckingDuplicate, isDuplicateOpen]);
+
+    /** Drop the in-progress draft (local + server) so nothing is left behind. */
+    const discardCurrentDraft = async () => {
+        if (debounceTimeoutRef.current) clearTimeout(debounceTimeoutRef.current);
+        const current = useOnboardingStore.getState().data;
+        sessionStorage.removeItem(`onboarding_progress_${current.id}`);
+        if (current.id && current.status === 'draft') {
+            await api.deleteOnboardingSubmission(current.id).catch(err =>
+                console.warn('[AddEmployee] Could not delete discarded draft:', err)
+            );
+        }
+        lastSavedDataRef.current = '';
+        reset();
+    };
+
+    const handleDuplicateResolution = async (resolution: DuplicateResolution) => {
+        const current = useOnboardingStore.getState().data;
+        const signature = duplicateSignatureRef.current;
+        setIsResolvingDuplicate(true);
+        try {
+            switch (resolution.action) {
+                case 'cancel': {
+                    await discardCurrentDraft();
+                    setIsDuplicateOpen(false);
+                    setToast({ message: 'Enrollment cancelled. No draft was saved.', type: 'success' });
+                    navigate(user?.role === 'site_manager' ? '/site/dashboard' : '/onboarding', { replace: true });
+                    break;
+                }
+                case 'update': {
+                    const targetId = resolution.match.id;
+                    if (current.id !== targetId) await discardCurrentDraft();
+                    // Don't prompt again about the same person once the existing record is open.
+                    markDuplicateResolved(signature);
+                    setIsDuplicateOpen(false);
+                    navigate(`/onboarding/add/personal?id=${targetId}`, { replace: true });
+                    break;
+                }
+                case 'rejoin': {
+                    const { match } = resolution;
+                    const keepId = current.personal.employeeId && current.personal.employeeId !== match.employeeId;
+                    setData({
+                        ...current,
+                        personal: {
+                            ...current.personal,
+                            employeeId: keepId ? current.personal.employeeId : generateEmployeeId(current.organization?.organizationName),
+                            isRejoining: true,
+                            rejoinOfSubmissionId: match.id,
+                            previousEmployeeId: match.employeeId,
+                        },
+                    });
+                    setIsDuplicateOpen(false);
+                    setToast({ message: `Re-onboarding ${match.name}${match.employeeId ? ` (previously ${match.employeeId})` : ''}. Continue as a new enrollment.`, type: 'success' });
+                    break;
+                }
+                case 'different_person': {
+                    markDuplicateResolved(signature);
+                    setIsDuplicateOpen(false);
+                    break;
+                }
+            }
+        } finally {
+            setIsResolvingDuplicate(false);
+        }
+    };
+
+    const duplicateModal = (
+        <DuplicateEmployeeModal
+            isOpen={isDuplicateOpen}
+            matches={duplicateMatches}
+            isBusy={isResolvingDuplicate}
+            onResolve={handleDuplicateResolution}
+        />
+    );
+
+    const rejoinBanner = data.personal?.isRejoining ? (
+        <div className="mb-4 p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 flex items-start gap-2.5 text-xs">
+            <AlertCircle className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+            <span>
+                <strong>Re-joining employee.</strong> Previously onboarded
+                {data.personal.previousEmployeeId ? <> as <strong>{data.personal.previousEmployeeId}</strong></> : null}.
+                This enrollment creates a new record linked to the earlier one.
+            </span>
+        </div>
+    ) : null;
 
     // ── Conditional renders (after all hooks) ──
 
@@ -284,6 +445,27 @@ const AddEmployee: React.FC = () => {
         const currentData = useOnboardingStore.getState().data;
         const submissionData = { ...currentData, status: 'pending' as const };
         const isAppOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+
+        // Final guard: the main employee's Aadhaar may exist only once. (Family members'
+        // Aadhaar is never compared, so the same person can appear as someone's family.)
+        // A re-onboarding (re-joining) enrollment is allowed to share Aadhaar.
+        const isNewEnrollment = currentData.status === 'draft';
+        if (isNewEnrollment && currentData.personal?.aadhaarNumber && !currentData.personal.isRejoining) {
+            const matches = await api.findExistingOnboardings({
+                aadhaarNumber: currentData.personal.aadhaarNumber,
+                excludeIds: [currentData.id, currentData.personal.rejoinOfSubmissionId],
+            });
+            const aadhaarClashes = matches.filter(m => m.matchedOn.includes('aadhaar'));
+            if (aadhaarClashes.length > 0) {
+                duplicateSignatureRef.current = identitySignature(currentData.personal);
+                setDuplicateMatches(aadhaarClashes);
+                setIsDuplicateOpen(true);
+                setToast({ message: 'Employee data already exists with this Aadhaar number. Update the existing record or re-onboard instead.', type: 'error' });
+                setIsSubmitting(false);
+                return;
+            }
+        }
+
         try {
             const isExistingRecord = !!currentData.id && !currentData.id.startsWith('draft_');
             if (isExistingRecord) {
@@ -398,6 +580,7 @@ const AddEmployee: React.FC = () => {
         return (
             <div className="h-full flex flex-col">
                 {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
+                {duplicateModal}
                 
                 <Stepper steps={steps} currentStepIndex={currentStepIndex} onStepClick={handleStepClick} highestStepReached={highestStepReached} isMobileOptimized={true} />
                 
@@ -422,6 +605,7 @@ const AddEmployee: React.FC = () => {
                             </div>
                         </div>
                     )}
+                    {rejoinBanner}
                      <div className="bg-card p-6 rounded-2xl">
                         <Outlet context={{ onValidated, onSubmit: handleSubmit, isSubmitting, setToast } satisfies OutletContext} />
                     </div>
@@ -486,6 +670,7 @@ const AddEmployee: React.FC = () => {
         <div className="p-4 md:p-0">
             <div className={`transition-opacity duration-300 ${isSubmitting ? 'opacity-50 pointer-events-none' : ''}`}>
                  {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
+                 {duplicateModal}
                  <Modal
                     isOpen={isClearModalOpen}
                     onClose={() => setIsClearModalOpen(false)}
@@ -519,6 +704,8 @@ const AddEmployee: React.FC = () => {
                         </div>
                     </div>
                 )}
+
+                {rejoinBanner && <div className="mt-6">{rejoinBanner}</div>}
 
                 <div className="mt-8 bg-card p-6 sm:p-8 rounded-xl shadow-card" onKeyDown={handleKeyDown}>
                      <Outlet context={{ onValidated, onSubmit: handleSubmit, isSubmitting, setToast } satisfies OutletContext} />
