@@ -42,6 +42,8 @@ const fmtDateTime = (d?: string | null) =>
 const fmtDate = (d?: string | null) =>
   d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
 
+const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
+
 const jobName = (j: IdCardJob) => getFullName(j.personal) || 'Employee';
 
 const renderJob = async (j: IdCardJob, adjust?: PrintAdjustments | null) => renderIdCard(await buildIdCardData(j), adjust);
@@ -288,7 +290,9 @@ const IdCardPrinting: React.FC = () => {
               <CreditCard className="w-6 h-6 text-emerald-600" /> ID Card Printing
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Cards become due {settings?.dueDays ?? 15} days after enrolment{settings?.requireFcu ? ', once FCU has passed' : ''}.
+              {settings?.dueMode === 'monthly'
+                ? `Monthly batch: enrolled up to the ${ordinal(settings.monthlyCutoffDay ?? 14)} → due on the ${ordinal(settings.monthlyDueDay ?? 15)}`
+                : `Cards become due ${settings?.dueDays ?? 15} days after enrolment`}{settings?.requireFcu ? ', once FCU has passed' : ''}.
             </p>
           </div>
         </div>
@@ -617,10 +621,32 @@ const SettingsPanel: React.FC<{ settings: IdCardSettings | null; onSaved: () => 
     <div className="grid lg:grid-cols-2 gap-5">
       <div className={card}>
         <h2 className="font-bold text-slate-900 dark:text-white">When a card is due</h2>
-        <div className="flex flex-wrap gap-4">
-          <label className="text-sm">Days after enrolment<br />
-            <input type="number" min={0} max={365} value={form.dueDays} onChange={e => set('dueDays', Number(e.target.value))} className={input} />
+        <div className="space-y-2">
+          <label className="flex items-start gap-2 text-sm cursor-pointer">
+            <input type="radio" className="mt-1 accent-emerald-600" checked={(form.dueMode || 'days') === 'monthly'} onChange={() => set('dueMode', 'monthly')} />
+            <span>
+              <b>Monthly batch</b> — employees enrolled up to day
+              <input type="number" min={1} max={31} value={form.monthlyCutoffDay ?? 14} onChange={e => set('monthlyCutoffDay', Number(e.target.value))}
+                className="mx-1.5 w-16 px-2 py-1 rounded-lg border border-slate-200 text-sm dark:bg-[#092c19] dark:border-[#134426] dark:text-white" />
+              of the month are due on day
+              <input type="number" min={1} max={31} value={form.monthlyDueDay ?? 15} onChange={e => set('monthlyDueDay', Number(e.target.value))}
+                className="mx-1.5 w-16 px-2 py-1 rounded-lg border border-slate-200 text-sm dark:bg-[#092c19] dark:border-[#134426] dark:text-white" />
+              <span className="block text-xs text-slate-500 mt-0.5">
+                e.g. enrolled 1–{form.monthlyCutoffDay ?? 14} Dec → due {ordinal(form.monthlyDueDay ?? 15)} Dec; enrolled after the {ordinal(form.monthlyCutoffDay ?? 14)} → next month's batch.
+              </span>
+            </span>
           </label>
+          <label className="flex items-start gap-2 text-sm cursor-pointer">
+            <input type="radio" className="mt-1 accent-emerald-600" checked={(form.dueMode || 'days') === 'days'} onChange={() => set('dueMode', 'days')} />
+            <span><b>Days after enrolment</b> — each employee becomes due on their own date.</span>
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-4">
+          {(form.dueMode || 'days') === 'days' && (
+            <label className="text-sm">Days after enrolment<br />
+              <input type="number" min={0} max={365} value={form.dueDays} onChange={e => set('dueDays', Number(e.target.value))} className={input} />
+            </label>
+          )}
           <label className="text-sm">Remind every (days)<br />
             <input type="number" min={1} max={60} value={form.reminderDays} onChange={e => set('reminderDays', Number(e.target.value))} className={input} />
           </label>

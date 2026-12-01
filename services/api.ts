@@ -5029,11 +5029,16 @@ export const api = {
     // 5. Update offline DB cache and sync site matrix + user site allocations
     await offlineDb.setCache('organization_structure', groups);
     
-    // Auto-sync Site Responsibility Matrix for all entities in groups
+    // Auto-create Site Responsibility Matrix rows for sites that don't have one yet.
+    // Existing rows are never overwritten here: the matrix page / incharge sheet owns
+    // incharges and active status, and re-upserting defaults would wipe them.
     try {
+      const { data: existingRows } = await supabase.from('site_responsibility_matrix').select('site_name');
+      const existingSiteNames = new Set((existingRows || []).map((r: any) => String(r.site_name || '').trim().toLowerCase()));
       const allEntities = groups.flatMap(g => g.companies.flatMap(c => c.entities.map(e => ({ ...e, companyName: c.name }))));
       for (const ent of allEntities) {
         if (!ent.name) continue;
+        if (existingSiteNames.has(ent.name.trim().toLowerCase())) continue;
         const compName = ent.companyName || '';
         const opComp = normalizeCompanyShortName(compName || 'PIFS');
         await api.upsertSiteResponsibility({
@@ -5051,7 +5056,7 @@ export const api = {
           accountsInchargeName: (ent as any).accountsIncharge || (ent as any).accountsInchargeName || ent.siteManagement?.accountsIncharge || 'Arpitha Nair',
           siteManagerName: (ent as any).siteManager || (ent as any).siteManagerName || ent.siteManagement?.siteManager || null,
           fieldOfficerName: (ent as any).fieldOfficer || (ent as any).fieldOfficerName || ent.siteManagement?.fieldOfficer || null,
-          isActive: true
+          isActive: ent.isActive !== false
         });
       }
     } catch (e) {
@@ -5155,7 +5160,17 @@ export const api = {
     const savedEntity: Entity = toCamelCase(data);
 
     // Automatic Site Responsibility Matrix & User Site Allocation Propagation
+    // Only for sites without a matrix row: an existing row's incharges / active
+    // status are managed on the matrix page and must not be reset to defaults.
     try {
+      const matrixSiteName = (entity.name || savedEntity.name || '').trim();
+      const { data: existingMatrix } = await supabase
+        .from('site_responsibility_matrix')
+        .select('id')
+        .eq('site_name', matrixSiteName)
+        .limit(1);
+      if (existingMatrix && existingMatrix.length > 0) return savedEntity;
+
       let operatingComp = 'PIFS';
       if (entity.companyId) {
         const structure = (await offlineDb.getCache('organization_structure')) || [];
@@ -5184,7 +5199,7 @@ export const api = {
         accountsInchargeName: (entity as any).accountsIncharge || (entity as any).accountsInchargeName || entity.siteManagement?.accountsIncharge || 'Arpitha Nair',
         siteManagerName: (entity as any).siteManager || (entity as any).siteManagerName || entity.siteManagement?.siteManager || null,
         fieldOfficerName: (entity as any).fieldOfficer || (entity as any).fieldOfficerName || entity.siteManagement?.fieldOfficer || null,
-        isActive: true
+        isActive: entity.isActive !== false
       };
 
       await api.upsertSiteResponsibility(sitePayload);
@@ -14722,7 +14737,7 @@ export const api = {
       }
 
       // Clean empty or invalid UUID foreign key fields
-      ['ops_manager_id', 'hr_incharge_id', 'accounts_incharge_id', 'field_officer_id', 'site_id', 'site_supervisor_id', 'site_manager_id'].forEach(key => {
+      ['ops_manager_id', 'hr_incharge_id', 'accounts_incharge_id', 'field_officer_id', 'site_id', 'site_supervisor_id', 'site_manager_id', 'onboarding_incharge_paradigm_id', 'onboarding_incharge_southwall_id'].forEach(key => {
         if (payload[key] && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload[key])) {
           payload[key] = null;
         }

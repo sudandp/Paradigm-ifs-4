@@ -137,6 +137,8 @@ export interface EntityAgreement {
 export interface Entity {
   id: string;
   status?: 'draft' | 'completed';
+  /** false = contract over / closed site: hidden from onboarding, records kept. null/undefined = active. */
+  isActive?: boolean | null;
   configMode?: 'manual' | 'auto';
   name: string;
   logoUrl?: string;

@@ -496,6 +496,8 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
   const [filterHr, setFilterHr] = useState('ALL');
   const [filterAccounts, setFilterAccounts] = useState('ALL');
   const [filterFieldOfficer, setFilterFieldOfficer] = useState('ALL');
+  // Closed / contract-over sites are kept but hidden by default
+  const [filterStatus, setFilterStatus] = useState<'ACTIVE' | 'INACTIVE' | 'ALL'>('ACTIVE');
   const [filterCompany, setFilterCompany] = useState('ALL');
   const [filterCycle, setFilterCycle] = useState('ALL');
 
@@ -1142,10 +1144,12 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
         item.billingCompany === filterCompany ||
         normalizeCompanyShortName(item.billingCompany) === normalizeCompanyShortName(filterCompany);
       const matchCycle = filterCycle === 'ALL' || item.billingCycle === filterCycle;
+      const isActive = item.isActive !== false;
+      const matchStatus = filterStatus === 'ALL' || (filterStatus === 'ACTIVE' ? isActive : !isActive);
 
-      return matchSearch && matchSite && matchOps && matchSiteManager && matchHr && matchAccounts && matchFieldOfficer && matchCompany && matchCycle;
+      return matchSearch && matchSite && matchOps && matchSiteManager && matchHr && matchAccounts && matchFieldOfficer && matchCompany && matchCycle && matchStatus;
     });
-  }, [matrixData, searchTerm, filterSite, filterOps, filterSiteManager, filterHr, filterAccounts, filterFieldOfficer, filterCompany, filterCycle]);
+  }, [matrixData, searchTerm, filterSite, filterOps, filterSiteManager, filterHr, filterAccounts, filterFieldOfficer, filterCompany, filterCycle, filterStatus]);
 
   // Paginated dataset
   const paginatedData = useMemo(() => {
@@ -1484,7 +1488,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           {/* Quick Clear */}
-          {(searchTerm || filterSite !== 'ALL' || filterOps !== 'ALL' || filterSiteManager !== 'ALL' || filterHr !== 'ALL' || filterAccounts !== 'ALL' || filterFieldOfficer !== 'ALL' || filterCompany !== 'ALL' || filterCycle !== 'ALL') && (
+          {(searchTerm || filterSite !== 'ALL' || filterOps !== 'ALL' || filterSiteManager !== 'ALL' || filterHr !== 'ALL' || filterAccounts !== 'ALL' || filterFieldOfficer !== 'ALL' || filterCompany !== 'ALL' || filterCycle !== 'ALL' || filterStatus !== 'ACTIVE') && (
             <Button
               variant="secondary"
               size="sm"
@@ -1498,6 +1502,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                 setFilterFieldOfficer('ALL');
                 setFilterCompany('ALL');
                 setFilterCycle('ALL');
+                setFilterStatus('ACTIVE');
                 setCurrentPage(1);
               }}
               className="!text-xs whitespace-nowrap"
@@ -1508,7 +1513,20 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
         </div>
 
         {/* Dropdown Filters: 8 Columns */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 pt-2 border-t border-gray-100 dark:border-zinc-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-3 pt-2 border-t border-gray-100 dark:border-zinc-800">
+          <div>
+            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Status</label>
+            <select
+              value={filterStatus}
+              onChange={(e) => { setFilterStatus(e.target.value as 'ACTIVE' | 'INACTIVE' | 'ALL'); setCurrentPage(1); }}
+              className="w-full py-1.5 px-3 text-xs rounded-xl bg-gray-50 dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-semibold"
+            >
+              <option value="ACTIVE">Active ({matrixData.filter(m => m.isActive !== false).length})</option>
+              <option value="INACTIVE">Inactive / Closed ({matrixData.filter(m => m.isActive === false).length})</option>
+              <option value="ALL">All Sites ({matrixData.length})</option>
+            </select>
+          </div>
+
           <div>
             <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site / Client</label>
             <select
@@ -1660,6 +1678,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                 <th className="py-3.5 px-4">Field Officer</th>
                 <th className="py-3.5 px-4">HR Lead</th>
                 <th className="py-3.5 px-4">Accounts Lead</th>
+                <th className="py-3.5 px-4">Onboarding</th>
                 <th className="py-3.5 px-4">Company & Cycle</th>
                 <th className="py-3.5 px-4 text-center">Escalation & Actions</th>
               </tr>
@@ -1667,7 +1686,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
             <tbody className="divide-y divide-gray-100 dark:divide-zinc-800/60">
               {paginatedData.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center text-gray-400">
+                  <td colSpan={10} className="py-12 text-center text-gray-400">
                     No sites found matching the current search / filter criteria.
                   </td>
                 </tr>
@@ -1705,6 +1724,11 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                         <div className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
                           <Building className="w-4 h-4 text-emerald-600 shrink-0" />
                           <span>{row.siteName}</span>
+                          {row.isActive === false && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900">
+                              Inactive
+                            </span>
+                          )}
                           {row.unitsCount && (
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300">
                               {row.unitsCount} flats
@@ -1824,6 +1848,28 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                             );
                           })}
                         </div>
+                      </td>
+
+                      {/* Onboarding Incharges (Paradigm = PIFS/PPFMS staff, Southwall = SWLLP staff) */}
+                      <td className="py-4 px-4">
+                        {row.onboardingInchargeParadigmName || row.onboardingInchargeSouthwallName ? (
+                          <div className="space-y-1 text-xs">
+                            {row.onboardingInchargeParadigmName && (
+                              <div className="text-gray-700 dark:text-gray-300">
+                                <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300">PIFS/PPFMS:</span>{' '}
+                                <span className="font-semibold">{row.onboardingInchargeParadigmName}</span>
+                              </div>
+                            )}
+                            {row.onboardingInchargeSouthwallName && (
+                              <div className="text-gray-700 dark:text-gray-300">
+                                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">SWLLP:</span>{' '}
+                                <span className="font-semibold">{row.onboardingInchargeSouthwallName}</span>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-gray-400 dark:text-gray-500 italic">Unassigned</span>
+                        )}
                       </td>
 
                       {/* Company & Billing Cycle */}

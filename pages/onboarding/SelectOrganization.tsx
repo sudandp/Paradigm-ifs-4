@@ -210,7 +210,13 @@ const SelectOrganization = () => {
     );
 
     // Sites / entities for the selected company
-    const entities = useMemo(() => selectedCompany?.entities || [], [selectedCompany]);
+    // Closed / contract-over sites (isActive === false) are hidden, except the one an
+    // existing submission is already linked to, so editing it keeps its site.
+    const entities = useMemo(() => {
+        const all = selectedCompany?.entities || [];
+        const keepId = initialOrg?.entityId || initialOrg?.organizationId;
+        return all.filter(e => e.isActive !== false || (!!keepId && (e.id === keepId || e.organizationId === keepId)));
+    }, [selectedCompany, initialOrg?.entityId, initialOrg?.organizationId]);
 
     const siteIsSelected = isManualSite ? !!manualSiteName.trim() : !!selectedEntityId;
 

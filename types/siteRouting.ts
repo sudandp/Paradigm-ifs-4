@@ -60,7 +60,15 @@ export interface SiteResponsibilityMatrix {
   siteSupervisorName?: string | null;
   siteManagerId?: string | null;
   siteManagerName?: string | null;
-  
+
+  // Onboarding incharges, by the new employee's company
+  /** Paradigm staff (PIFS / PPFMS) */
+  onboardingInchargeParadigmId?: string | null;
+  onboardingInchargeParadigmName?: string | null;
+  /** Southwall staff (SWLLP) */
+  onboardingInchargeSouthwallId?: string | null;
+  onboardingInchargeSouthwallName?: string | null;
+
   // Billing & Legal
   billingCompany: string;
   billingCycle: string;

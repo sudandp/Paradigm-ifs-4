@@ -116,6 +116,9 @@ export interface IdCardCandidate {
 
 export interface IdCardSettings {
   dueDays: number;
+  dueMode?: 'days' | 'monthly';
+  monthlyCutoffDay?: number;
+  monthlyDueDay?: number;
   reminderDays: number;
   requireFcu: boolean;
   applyFrom: string;
@@ -210,6 +213,11 @@ export const idCardService = {
       p_notify_manager_on_confirm: s.notifyManagerOnConfirm,
     });
     if (error) fail(error);
+    const { error: e2 } = await supabase.rpc('save_id_card_due_rule', {
+      p_mode: s.dueMode || 'days', p_cutoff_day: s.monthlyCutoffDay ?? 14, p_due_day: s.monthlyDueDay ?? 15,
+    });
+    if (e2 && !/save_id_card_due_rule/.test(e2.message)) fail(e2);
+    if (e2 && s.dueMode === 'monthly') throw new Error('Run migration 20261201160000_id_card_monthly_due.sql to use the monthly rule');
   },
 
   async runDueCheckNow(): Promise<{ new: number; reminded: number }> {
