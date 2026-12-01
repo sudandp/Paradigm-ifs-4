@@ -38,6 +38,7 @@ export interface IdCardJob {
   epfoEmpNo: string | null;
   epfoMemberId: string | null;
   cardOverrides?: { site?: string } | null;
+  isManual?: boolean; // card created by hand for staff not onboarded in the app
 }
 
 export interface IdCardEdit {
@@ -53,7 +54,13 @@ export interface IdCardEdit {
   empId: string;
   site: string;
   photoPath?: string | null; // new photo uploaded to storage
+  company?: 'paradigm' | 'southwall'; // manual cards only
 }
+
+export const COMPANY_IDS = {
+  paradigm: { id: 'comp_1774006215885', name: 'Paradigm Integrated Facility Services' },
+  southwall: { id: 'comp_1774527590821', name: 'SouthWall Security LLP' },
+} as const;
 
 export interface EpfoRow {
   uan: string;
@@ -325,6 +332,25 @@ export const idCardService = {
       p_site: e.site.trim() === siteDefault ? '' : e.site.trim(),
     });
     if (error) fail(error);
+  },
+
+  /** Create a card for staff not onboarded in the app (paper data sheet); goes to Due to print. */
+  async createManual(e: IdCardEdit, photo?: { path: string; size: number } | null): Promise<string> {
+    const co = COMPANY_IDS[e.company || 'paradigm'];
+    const data = {
+      personal: {
+        first_name: e.firstName.trim(), middle_name: e.middleName.trim(), last_name: e.lastName.trim(),
+        blood_group: e.bloodGroup, mobile: e.mobile.trim(),
+        emergency_contact_name: e.emergencyContactName.trim(), emergency_contact_number: e.emergencyContactNumber.trim(),
+        ...(photo ? { photo: { name: 'id-card-photo.jpg', type: 'image/jpeg', size: photo.size, preview: '', path: photo.path } } : {}),
+      },
+      organization: { designation: e.designation.trim(), joining_date: e.joiningDate || null, company_id: co.id, company_name: co.name },
+      organization_name: e.site.trim(),
+      emp_no: e.empId.trim(),
+    };
+    const { data: id, error } = await supabase.rpc('create_manual_id_card', { p_data: data });
+    if (error) fail(error);
+    return id as string;
   },
 
   /** Take cards off "Due to print" (kept as Removed so the daily check skips them). */

@@ -70,6 +70,7 @@ const IdCardPrinting: React.FC = () => {
   const [showAdd, setShowAdd] = useState(false);
   const [showEpfo, setShowEpfo] = useState(false);
   const [editFor, setEditFor] = useState<IdCardJob | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -303,6 +304,10 @@ const IdCardPrinting: React.FC = () => {
             title="Upload EPFO Active Members list to set Emp IDs">
             <FileSpreadsheet className="w-3.5 h-3.5" /> Import EPFO
           </button>
+          <button onClick={() => setCreating(true)} className="px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-300 text-emerald-800 bg-white hover:bg-emerald-50 dark:bg-[#092c19] dark:text-emerald-300 flex items-center gap-1.5"
+            title="For staff onboarded on paper (not in the app): type the details and print">
+            <CreditCard className="w-3.5 h-3.5" /> Create ID card
+          </button>
           <button onClick={() => setShowAdd(true)} className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5">
             <UserPlus className="w-3.5 h-3.5" /> Add employee
           </button>
@@ -428,7 +433,9 @@ const IdCardPrinting: React.FC = () => {
                       {j.epfoEmpNo
                         ? <span className="font-semibold text-emerald-700">Emp ID {j.epfoEmpNo}</span>
                         : <span className="font-semibold text-amber-600" title="Not in the EPFO / Saral list yet — import a newer list or click the pencil">Emp ID pending (not in EPFO yet)</span>}
-                      {' · '}Ref {j.employeeId || j.personal?.employeeId || '—'} · {j.organization?.designation || '—'} · {j.organizationName || '—'}
+                      {' · '}{j.isManual
+                        ? <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold">Manual entry</span>
+                        : <>Ref {j.employeeId || j.personal?.employeeId || '—'}</>} · {j.organization?.designation || '—'} · {j.organizationName || '—'}
                     </div>
                   </div>
                   <div className="text-xs text-slate-500 min-w-[170px]">
@@ -484,6 +491,9 @@ const IdCardPrinting: React.FC = () => {
 
       {editFor && (
         <EditCardDialog job={editFor} adjust={settings?.printAdjustments} onClose={() => setEditFor(null)} onSaved={load} />
+      )}
+      {creating && (
+        <EditCardDialog job={null} adjust={settings?.printAdjustments} onClose={() => setCreating(false)} onSaved={() => { setTab('due'); load(); }} />
       )}
 
       {showAdd && (
