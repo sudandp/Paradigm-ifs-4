@@ -245,8 +245,9 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
 };
 
 // ------------------------------------------------------------------ print quality (admin)
-const SAMPLE_JOB = (company: 'paradigm' | 'southwall'): Pick<IdCardJob, 'employeeId' | 'enrollmentDate' | 'personal' | 'organization' | 'organizationName'> => ({
+const SAMPLE_JOB = (company: 'paradigm' | 'southwall'): Pick<IdCardJob, 'employeeId' | 'epfoEmpNo' | 'enrollmentDate' | 'personal' | 'organization' | 'organizationName'> => ({
   employeeId: company === 'southwall' ? 'SW-0001' : 'PARA-0001',
+  epfoEmpNo: company === 'southwall' ? '3826' : '26319',
   enrollmentDate: new Date().toISOString().slice(0, 10),
   personal: { firstName: 'Sample', lastName: 'Employee', bloodGroup: 'O+', mobile: '9876543210', emergencyContactNumber: '9876543210' },
   organization: company === 'southwall' ? { designation: 'Security Guard', companyName: 'SouthWall Security LLP' } : { designation: 'Technician' },

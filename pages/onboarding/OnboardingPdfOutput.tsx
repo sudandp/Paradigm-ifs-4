@@ -216,7 +216,9 @@ const OnboardingPdfOutput: React.FC = () => {
 
     const isSouthWall = isSouthWallEmployee(employeeData);
     let displayEmpId = d.personal.employeeId || '';
-    if (isSouthWall) {
+    const epfoEmpNo = (d as any).epfoEmpNo || (d as any).epfo_emp_no;
+    if (epfoEmpNo) displayEmpId = String(epfoEmpNo);
+    else if (isSouthWall) {
         displayEmpId = displayEmpId.replace(/^PARA\s+/i, 'SW-').replace(/^PARA-/i, 'SW-');
         if (!/^SW/i.test(displayEmpId)) displayEmpId = `SW-${displayEmpId}`;
     }

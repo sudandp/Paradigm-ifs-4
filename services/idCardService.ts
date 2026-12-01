@@ -6,7 +6,7 @@ import type { PrintAdjustments } from '../utils/idCardRenderer';
  * All reads/writes go through SECURITY DEFINER RPCs that check the caller's role.
  */
 
-export type IdCardJobStatus = 'due' | 'queued' | 'printing' | 'printed' | 'failed' | 'confirmed';
+export type IdCardJobStatus = 'due' | 'queued' | 'printing' | 'printed' | 'failed' | 'confirmed' | 'removed';
 
 export interface IdCardJob {
   id: string;
@@ -37,6 +37,22 @@ export interface IdCardJob {
   enrolledByName: string | null;
   epfoEmpNo: string | null;
   epfoMemberId: string | null;
+  cardOverrides?: { site?: string } | null;
+}
+
+export interface IdCardEdit {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  designation: string;
+  bloodGroup: string;
+  mobile: string;
+  emergencyContactName: string;
+  emergencyContactNumber: string;
+  joiningDate: string; // yyyy-mm-dd
+  empId: string;
+  site: string;
+  photoPath?: string | null; // new photo uploaded to storage
 }
 
 export interface EpfoRow {
@@ -254,6 +270,75 @@ export const idCardService = {
     const { data, error } = await supabase.rpc('import_epfo_members', { p_rows: rows, p_apply: apply });
     if (error) fail(error);
     return (data || []).map((r: any) => camelRow(r) as EpfoResult);
+  },
+
+  /** Set the Emp ID printed on the card (EPFO / payroll number); empty clears it. */
+  async setEmpNo(submissionId: string, empNo: string): Promise<void> {
+    const { error } = await supabase.rpc('set_id_card_emp_no', { p_submission_id: submissionId, p_emp_no: empNo || null });
+    if (error) fail(error);
+  },
+
+  /** Upload a replacement photo (resized JPEG) and return its storage path. */
+  async uploadPhoto(submissionId: string, file: File): Promise<{ path: string; size: number }> {
+    const blob: Blob = await new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const max = 900;
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s);
+        c.height = Math.round(img.height * s);
+        c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => (b ? resolve(b) : reject(new Error('Could not read the photo'))), 'image/jpeg', 0.9);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Not a valid image')); };
+      img.src = url;
+    });
+    const path = `id-card-photos/${submissionId}/${Date.now()}.jpg`;
+    const { error } = await supabase.storage.from('onboarding-documents').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+    if (error) fail(error);
+    return { path, size: blob.size };
+  },
+
+  /** Save card details: personal / organization fields on the onboarding record, site on the card only. */
+  async updateDetails(job: IdCardJob, e: IdCardEdit, photo?: { path: string; size: number } | null): Promise<void> {
+    const personal: Record<string, any> = {
+      first_name: e.firstName.trim(),
+      middle_name: e.middleName.trim(),
+      last_name: e.lastName.trim(),
+      blood_group: e.bloodGroup,
+      mobile: e.mobile.trim(),
+      emergency_contact_name: e.emergencyContactName.trim(),
+      emergency_contact_number: e.emergencyContactNumber.trim(),
+    };
+    if (photo) personal.photo = { name: 'id-card-photo.jpg', type: 'image/jpeg', size: photo.size, preview: '', path: photo.path };
+    const organization: Record<string, any> = { designation: e.designation.trim() };
+    if (e.joiningDate) organization.joining_date = e.joiningDate;
+    const siteDefault = job.organizationName || job.organization?.organizationName || '';
+    const { error } = await supabase.rpc('update_id_card_details', {
+      p_job_id: job.id,
+      p_personal: personal,
+      p_organization: organization,
+      p_emp_no: e.empId.trim() === (job.epfoEmpNo || '') ? null : e.empId.trim(),
+      p_site: e.site.trim() === siteDefault ? '' : e.site.trim(),
+    });
+    if (error) fail(error);
+  },
+
+  /** Take cards off "Due to print" (kept as Removed so the daily check skips them). */
+  async removeJobs(jobIds: string[], reason?: string): Promise<number> {
+    const { data, error } = await supabase.rpc('remove_id_card_jobs', { p_job_ids: jobIds, p_reason: reason || null });
+    if (error) fail(error);
+    return (data as number) || 0;
+  },
+
+  /** Put removed cards back into "Due to print" (also Undo). */
+  async restoreJobs(jobIds: string[]): Promise<number> {
+    const { data, error } = await supabase.rpc('restore_id_card_jobs', { p_job_ids: jobIds });
+    if (error) fail(error);
+    return (data as number) || 0;
   },
 
   /** Verified employees not yet in the ID card list (max 50). */

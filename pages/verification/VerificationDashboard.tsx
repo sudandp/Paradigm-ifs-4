@@ -547,6 +547,9 @@ const VerificationDashboard: React.FC = () => {
     }, [user]);
 
     const getDisplayEmployeeId = useCallback((s: OnboardingData): string => {
+        // Emp ID from the EPFO / Saral import (or set on the ID card page) wins
+        const epfo = (s as any)?.epfoEmpNo || (s as any)?.epfo_emp_no;
+        if (epfo) return String(epfo);
         let rawId = s?.personal?.employeeId || (s as any)?.employee_id || (s as any)?.employeeId || '';
         if (rawId) {
             if (isSubmissionForSouthWall(s) && rawId.startsWith('PARA-')) {

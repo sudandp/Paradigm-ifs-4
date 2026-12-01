@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import hotToast from 'react-hot-toast';
 import {
-  AlertTriangle, ArrowLeft, BadgeCheck, CheckCircle2, Clock, CreditCard, Eye, FileSpreadsheet, KeyRound, Loader2, Printer, RefreshCw,
+  AlertTriangle, ArrowLeft, BadgeCheck, Pencil, Trash2, Undo2, CheckCircle2, Clock, CreditCard, Eye, FileSpreadsheet, KeyRound, Loader2, Printer, RefreshCw,
   RotateCcw, Search, Send, Server, Settings, UserPlus, X, XCircle,
 } from 'lucide-react';
 import { api } from '@/services/api';
@@ -10,12 +10,13 @@ import { idCardService, type IdCardCandidate, type IdCardJob, type IdCardJobStat
 import { buildIdCardData, printCardsInBrowser, renderIdCard, type PrintAdjustments } from '@/utils/idCardRenderer';
 import { ConsumablesPanel, PrintQualityPanel } from '@/components/idcard/IdCardConsumables';
 import EpfoImportDialog from '@/components/idcard/EpfoImportDialog';
+import EditCardDialog from '@/components/idcard/EditCardDialog';
 import { getFullName } from '@/utils/personName';
 import { useAuthStore } from '@/store/authStore';
 import { isAdmin } from '@/utils/auth';
 import type { Role } from '@/types';
 
-type Tab = 'due' | 'queue' | 'printed' | 'confirmed' | 'consumables' | 'settings';
+type Tab = 'due' | 'queue' | 'printed' | 'confirmed' | 'removed' | 'consumables' | 'settings';
 type ListTab = Exclude<Tab, 'settings' | 'consumables'>;
 
 const TAB_STATUSES: Record<ListTab, IdCardJobStatus[]> = {
@@ -23,6 +24,7 @@ const TAB_STATUSES: Record<ListTab, IdCardJobStatus[]> = {
   queue: ['queued', 'printing'],
   printed: ['printed'],
   confirmed: ['confirmed'],
+  removed: ['removed'],
 };
 
 const STATUS_STYLE: Record<IdCardJobStatus, string> = {
@@ -32,6 +34,7 @@ const STATUS_STYLE: Record<IdCardJobStatus, string> = {
   printing: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   printed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   confirmed: 'bg-slate-100 text-slate-700 border-slate-200',
+  removed: 'bg-slate-50 text-slate-400 border-slate-200 line-through',
 };
 
 const fmtDateTime = (d?: string | null) =>
@@ -66,6 +69,7 @@ const IdCardPrinting: React.FC = () => {
   const [textInput, setTextInput] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [showEpfo, setShowEpfo] = useState(false);
+  const [editFor, setEditFor] = useState<IdCardJob | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -89,7 +93,7 @@ const IdCardPrinting: React.FC = () => {
   }, [jobs, load]);
 
   const counts = useMemo(() => {
-    const c = { due: 0, queue: 0, printed: 0, confirmed: 0 } as Record<ListTab, number>;
+    const c = { due: 0, queue: 0, printed: 0, confirmed: 0, removed: 0 } as Record<ListTab, number>;
     for (const j of jobs) for (const [k, sts] of Object.entries(TAB_STATUSES)) if (sts.includes(j.status)) c[k as keyof typeof c]++;
     return c;
   }, [jobs]);
@@ -105,10 +109,58 @@ const IdCardPrinting: React.FC = () => {
   }, [jobs, tab, search]);
 
   useEffect(() => { setSelected(new Set()); }, [tab]);
+  // Removed tab disappears when empty (e.g. after restoring everything)
+  useEffect(() => { if (tab === 'removed' && !loading && counts.removed === 0) setTab('due'); }, [tab, loading, counts.removed]);
 
   // ---------------------------------------------------------------- actions
+  const restore = async (ids: string[], quiet = false) => {
+    try {
+      const n = await idCardService.restoreJobs(ids);
+      if (!quiet) hotToast.success(`${n} card${n === 1 ? '' : 's'} back in Due to print`);
+      setSelected(new Set());
+      load();
+    } catch (e: any) {
+      hotToast.error(e.message);
+    }
+  };
+
+  const removeCards = async (list: IdCardJob[]) => {
+    const ids = list.filter(j => j.status === 'due' || j.status === 'failed').map(j => j.id);
+    if (ids.length === 0) return;
+    setBusy('bulk');
+    try {
+      const n = await idCardService.removeJobs(ids);
+      setSelected(new Set());
+      load();
+      hotToast(t => (
+        <span className="flex items-center gap-3 text-sm">
+          {n} card{n === 1 ? '' : 's'} removed from Due to print
+          <button
+            onClick={() => { hotToast.dismiss(t.id); restore(ids); }}
+            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center gap-1"
+          >
+            <Undo2 className="w-3.5 h-3.5" /> Undo
+          </button>
+        </span>
+      ), { duration: 8000 });
+    } catch (e: any) {
+      hotToast.error(e.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const confirmPending = (list: IdCardJob[]) => {
+    const pending = list.filter(j => !j.epfoEmpNo);
+    if (pending.length === 0) return true;
+    return window.confirm(
+      `${pending.length === 1 ? `${jobName(pending[0])} has` : `${pending.length} cards have`} no EPFO Emp ID yet ` +
+      `(not in the EPFO / Saral list). The card will show "Ref No" with the app reference instead.\n\nPrint anyway?`);
+  };
+
   const sendToPrinter = async (list: IdCardJob[], reprintReason?: string) => {
     if (list.length === 0) return;
+    if (!confirmPending(list)) return;
     if (!agentOnline(settings)) {
       hotToast('Print agent looks offline — cards will print when it reconnects.', { icon: '⚠️' });
     }
@@ -131,6 +183,7 @@ const IdCardPrinting: React.FC = () => {
 
   const printInBrowser = async (list: IdCardJob[], reprintReason?: string) => {
     if (list.length === 0) return;
+    if (!confirmPending(list)) return;
     setBusy('bulk');
     try {
       const cards = await Promise.all(list.map(j => renderJob(j, settings?.printAdjustments)));
@@ -262,6 +315,17 @@ const IdCardPrinting: React.FC = () => {
         </div>
       </div>
 
+      {jobs.length > 0 && !('epfoEmpNo' in jobs[0]) && (
+        <div className="rounded-xl border border-red-200 bg-red-50 text-red-800 text-sm p-3 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>
+            The database is missing the EPFO Emp ID update, so cards still print the app ID (e.g. SW-xxxx).
+            Run <b>20261130170000_id_card_epfo_and_printer_state.sql</b> and <b>20261201090000_id_card_emp_no_override.sql</b> in the
+            Supabase SQL editor, then refresh.
+          </span>
+        </div>
+      )}
+
       {/* Tabs */}
       <div className="flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-[#134426]">
         {([
@@ -269,6 +333,7 @@ const IdCardPrinting: React.FC = () => {
           ['queue', 'In printer queue', counts.queue],
           ['printed', 'Printed — confirm', counts.printed],
           ['confirmed', 'Confirmed', counts.confirmed],
+          ...(counts.removed ? [['removed', 'Removed', counts.removed]] : []),
           ['consumables', 'Consumables', null],
           ...(admin ? [['settings', 'Settings', null]] : []),
         ] as [Tab, string, number | null][]).map(([id, label, n]) => (
@@ -303,8 +368,35 @@ const IdCardPrinting: React.FC = () => {
                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm dark:bg-[#092c19] dark:border-[#134426] dark:text-white"
               />
             </div>
+            {(tab === 'due' || tab === 'removed') && visible.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <label className="flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 accent-emerald-600"
+                    checked={selectedJobs.length > 0 && selectedJobs.length === visible.length}
+                    ref={el => { if (el) el.indeterminate = selectedJobs.length > 0 && selectedJobs.length < visible.length; }}
+                    onChange={e => setSelected(e.target.checked ? new Set(visible.map(j => j.id)) : new Set())}
+                  />
+                  Select all ({visible.length})
+                </label>
+                {selectedJobs.length > 0 && (
+                  <button onClick={() => setSelected(new Set())} className="font-semibold text-slate-500 hover:text-slate-800 hover:underline">
+                    Clear selection
+                  </button>
+                )}
+              </div>
+            )}
+            {tab === 'removed' && selectedJobs.length > 0 && (
+              <button disabled={!!busy} onClick={() => restore(selectedJobs.map(j => j.id))} className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5">
+                <Undo2 className="w-3.5 h-3.5" /> Restore {selectedJobs.length} to Due
+              </button>
+            )}
             {tab === 'due' && selectedJobs.length > 0 && (
               <div className="flex gap-2">
+                <button disabled={!!busy} onClick={() => removeCards(selectedJobs)} className="px-4 py-2 rounded-xl text-xs font-bold border border-red-200 text-red-700 bg-white hover:bg-red-50 flex items-center gap-1.5">
+                  <Trash2 className="w-3.5 h-3.5" /> Remove {selectedJobs.length}
+                </button>
                 <button disabled={!!busy} onClick={() => sendToPrinter(selectedJobs)} className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5">
                   {busy === 'bulk' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   Send {selectedJobs.length} to printer
@@ -327,13 +419,16 @@ const IdCardPrinting: React.FC = () => {
             <div className="rounded-2xl border border-slate-200 dark:border-[#134426] overflow-hidden bg-white dark:bg-[#041b0f]">
               {visible.map(j => (
                 <div key={j.id} className="flex flex-wrap items-center gap-3 px-4 py-3 border-b last:border-b-0 border-slate-100 dark:border-[#134426]">
-                  {tab === 'due' && (
+                  {(tab === 'due' || tab === 'removed') && (
                     <input type="checkbox" checked={selected.has(j.id)} onChange={() => toggle(j.id)} className="w-4 h-4 accent-emerald-600" />
                   )}
                   <div className="flex-1 min-w-[200px]">
                     <div className="font-semibold text-slate-900 dark:text-white">{jobName(j)}</div>
                     <div className="text-xs text-slate-500">
-                      {j.epfoEmpNo ? `Emp ${j.epfoEmpNo}` : (j.employeeId || j.personal?.employeeId || '—')} · {j.organization?.designation || '—'} · {j.organizationName || '—'}
+                      {j.epfoEmpNo
+                        ? <span className="font-semibold text-emerald-700">Emp ID {j.epfoEmpNo}</span>
+                        : <span className="font-semibold text-amber-600" title="Not in the EPFO / Saral list yet — import a newer list or click the pencil">Emp ID pending (not in EPFO yet)</span>}
+                      {' · '}Ref {j.employeeId || j.personal?.employeeId || '—'} · {j.organization?.designation || '—'} · {j.organizationName || '—'}
                     </div>
                   </div>
                   <div className="text-xs text-slate-500 min-w-[170px]">
@@ -348,6 +443,7 @@ const IdCardPrinting: React.FC = () => {
                     {(j.status === 'queued' || j.status === 'printing') && <div className="text-slate-500 mt-1">Queued {fmtDateTime(j.queuedAt)}</div>}
                   </div>
                   <div className="flex gap-1.5 ml-auto">
+                    <IconBtn title="Edit card details (name, designation, blood group, phone, DOJ, Emp ID, site, photo)" onClick={() => setEditFor(j)}><Pencil className="w-4 h-4" /></IconBtn>
                     <IconBtn title="Preview card" onClick={() => openPreview(j)} busy={busy === j.id}><Eye className="w-4 h-4" /></IconBtn>
                     {(j.status === 'due' || j.status === 'failed') && (
                       <>
@@ -357,6 +453,14 @@ const IdCardPrinting: React.FC = () => {
                     )}
                     {(j.status === 'queued' || j.status === 'printing' || j.status === 'failed') && (
                       <IconBtn title="Cancel print" onClick={() => cancel(j)}><X className="w-4 h-4" /></IconBtn>
+                    )}
+                    {(j.status === 'due' || j.status === 'failed') && (
+                      <IconBtn title="Remove from Due to print (can be restored)" onClick={() => removeCards([j])}><Trash2 className="w-4 h-4 text-red-600" /></IconBtn>
+                    )}
+                    {j.status === 'removed' && (
+                      <button onClick={() => restore([j.id])} className="px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-300 text-emerald-700 hover:bg-emerald-50 flex items-center gap-1">
+                        <Undo2 className="w-4 h-4" /> Restore
+                      </button>
                     )}
                     {j.status === 'printed' && (
                       <button onClick={() => { setTextInput(''); setConfirmFor(j); }} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1">
@@ -377,6 +481,10 @@ const IdCardPrinting: React.FC = () => {
       )}
 
       {showEpfo && <EpfoImportDialog onClose={() => setShowEpfo(false)} onDone={load} />}
+
+      {editFor && (
+        <EditCardDialog job={editFor} adjust={settings?.printAdjustments} onClose={() => setEditFor(null)} onSaved={load} />
+      )}
 
       {showAdd && (
         <AddEmployeeDialog

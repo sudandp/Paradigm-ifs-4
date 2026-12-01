@@ -26,6 +26,7 @@ type CompanyKey = 'paradigm' | 'southwall';
 export interface IdCardData {
   name: string;
   employeeId: string;
+  idLabel: 'Emp ID' | 'Ref No'; // Emp ID = EPFO / payroll number; Ref No = app-generated reference
   designation: string;
   site: string;
   bloodGroup: string;
@@ -96,6 +97,7 @@ export const buildIdCardData = async (job: {
   personal: Record<string, any>;
   organization: Record<string, any>;
   organizationName?: string | null;
+  cardOverrides?: { site?: string } | null;
 }): Promise<IdCardData> => {
   const p = job.personal || {};
   const o = job.organization || {};
@@ -104,8 +106,9 @@ export const buildIdCardData = async (job: {
     name: getFullName(p) || p.preferredName || 'Employee',
     // EPFO employee number (from the Active Members import) wins over the app ID
     employeeId: job.epfoEmpNo || job.employeeId || p.employeeId || '',
+    idLabel: job.epfoEmpNo ? 'Emp ID' : 'Ref No',
     designation: o.designation || '',
-    site: job.organizationName || o.organizationName || '',
+    site: job.cardOverrides?.site || job.organizationName || o.organizationName || '',
     bloodGroup: p.bloodGroup || '',
     joiningDate: fmtDate(o.joiningDate || o.dateOfJoining || job.enrollmentDate),
     mobile: p.mobile || p.phone || '',
@@ -281,7 +284,7 @@ const renderParadigmFront = async (d: IdCardData): Promise<string> => {
 
   // Details
   const rows: [string, string][] = [
-    ['ID No', d.employeeId],
+    [d.idLabel || 'Emp ID', d.employeeId],
     ['Site', d.site],
     ['Phone', d.mobile],
     ['Blood', d.bloodGroup],
@@ -432,7 +435,7 @@ const renderSouthWallFront = async (d: IdCardData): Promise<string> => {
 
   // Details
   const rows: [string, string][] = [
-    ['Emp ID', d.employeeId],
+    [d.idLabel || 'Emp ID', d.employeeId],
     ['Site', d.site],
     ['Blood', d.bloodGroup],
     ['Phone', d.mobile],

@@ -14,7 +14,7 @@ import { idCardService, type EpfoResult, type EpfoRow } from '@/services/idCardS
  * The number of digits is chosen per establishment in the dialog.
  */
 
-type Raw = { uan: string; memberId: string; name: string; dob: string | null; mobile: string };
+type Raw = { uan: string; memberId: string; empCode: string; name: string; dob: string | null; mobile: string };
 
 /** Known establishments (first 12 characters of the Member ID). */
 const KNOWN: Record<string, { label: string; digits: number }> = {
@@ -84,15 +84,20 @@ const readTable = async (file: File): Promise<any[][]> => {
 const toRaw = (table: any[][]): Raw[] => {
   const head = (table[0] || []).map(h => String(h).trim().toLowerCase());
   const col = (...names: string[]) => head.findIndex(h => names.some(n => h === n || h.startsWith(n)));
-  const cUan = col('uan'), cMid = col('member id', 'memberid'), cName = col('name'), cDob = col('dob', 'date of birth'), cMob = col('mobile');
-  if (cMid < 0) throw new Error('This file has no "Member ID" column — use the EPFO Active Members download.');
+  const cUan = col('uan'), cMid = col('member id', 'memberid'), cName = col('name', 'employee name', 'emp name');
+  const cDob = col('dob', 'date of birth'), cMob = col('mobile', 'phone', 'contact');
+  // Payroll exports (e.g. Saral): employee code column, matched by UAN / mobile / name + DOB
+  const cEmp = col('emp code', 'employee code', 'empcode', 'emp no', 'employee no', 'emp id', 'employee id', 'code');
+  if (cMid < 0 && cEmp < 0) throw new Error('No "Member ID" or "Emp Code" column found — use the EPFO Active Members list or a payroll (Saral) export.');
+  const cell = (r: any[], c: number) => (c >= 0 ? String(r[c] ?? '').trim() : '');
   return table.slice(1).map(r => ({
-    uan: String(r[cUan] ?? '').replace(/\D/g, ''),
-    memberId: String(r[cMid] ?? '').trim(),
-    name: String(r[cName] ?? '').trim(),
-    dob: parseDob(r[cDob]),
-    mobile: String(r[cMob] ?? '').replace(/\D/g, ''),
-  })).filter(r => r.memberId);
+    uan: cell(r, cUan).replace(/\D/g, ''),
+    memberId: cell(r, cMid),
+    empCode: cell(r, cEmp).replace(/^0+(?=\d)/, ''),
+    name: cell(r, cName),
+    dob: parseDob(cDob >= 0 ? r[cDob] : ''),
+    mobile: cell(r, cMob).replace(/\D/g, ''),
+  })).filter(r => r.memberId || r.empCode);
 };
 
 const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = ({ onClose, onDone }) => {
@@ -103,15 +108,18 @@ const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = 
   const [applied, setApplied] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  // Establishment rules only apply to rows without an explicit Emp Code
   const estabs = useMemo(() => {
     const m = new Map<string, number>();
-    raw.forEach(r => m.set(estabOf(r.memberId), (m.get(estabOf(r.memberId)) || 0) + 1));
+    raw.filter(r => !r.empCode && r.memberId).forEach(r => m.set(estabOf(r.memberId), (m.get(estabOf(r.memberId)) || 0) + 1));
     return [...m.entries()];
   }, [raw]);
+  const payrollRows = raw.filter(r => r.empCode).length;
 
   const rows: EpfoRow[] = useMemo(() => raw.map(r => {
     const e = estabOf(r.memberId);
-    return { ...r, empNo: empNoFrom(r.memberId, digits[e] ?? KNOWN[e]?.digits ?? 0) };
+    const empNo = r.empCode || empNoFrom(r.memberId, digits[e] ?? KNOWN[e]?.digits ?? 0);
+    return { uan: r.uan, memberId: r.memberId, empNo, name: r.name, dob: r.dob, mobile: r.mobile };
   }), [raw, digits]);
 
   const pick = async (f: File | undefined) => {
@@ -161,8 +169,9 @@ const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = 
 
         <div className="p-5 overflow-y-auto space-y-4">
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            Upload the <b>Active Members</b> list from the EPFO employer portal (CSV or Excel). Employees are matched by UAN, then mobile,
-            then name + date of birth. Their EPFO employee number is saved and printed on the ID card as <b>Emp ID</b>.
+            Upload the <b>Active Members</b> list from the EPFO employer portal, or a <b>payroll (Saral) export</b> with an Emp Code column
+            (CSV or Excel). Employees are matched by UAN, then mobile, then name + date of birth. The employee number is saved and printed on
+            the ID card as <b>Emp ID</b>.
           </p>
 
           <label className="flex items-center justify-center gap-2 border-2 border-dashed border-slate-200 dark:border-[#134426] rounded-xl p-5 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#092c19] text-sm">
@@ -170,6 +179,12 @@ const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = 
             {fileName ? <span><b>{fileName}</b> — {raw.length} members · choose another file</span> : 'Choose CSV / Excel file'}
             <input type="file" accept=".csv,.xlsx" className="hidden" onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
+
+          {payrollRows > 0 && (
+            <div className="rounded-xl bg-sky-50 dark:bg-[#092c19] p-3 text-sm text-sky-800 dark:text-sky-300">
+              {payrollRows} rows have an <b>Emp Code</b> column (payroll / Saral export) — that code is used as the Emp ID as-is.
+            </div>
+          )}
 
           {estabs.length > 0 && (
             <div className="rounded-xl bg-slate-50 dark:bg-[#092c19] p-3 space-y-2">
@@ -229,7 +244,7 @@ const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = 
                       <tr key={r.rowNo} className="border-t border-slate-100 dark:border-[#134426]">
                         <td className="px-3 py-1.5 text-slate-800 dark:text-white">{r.csvName}</td>
                         <td className="px-3 py-1.5">{r.employeeName || <span className="text-slate-400">—</span>}</td>
-                        <td className="px-3 py-1.5 text-slate-500">{r.matchedBy || '—'}</td>
+                        <td className="px-3 py-1.5 text-slate-500" title={r.matchedBy?.includes('records') ? 'Same person has more than one onboarding record — all of them get this Emp ID' : undefined}>{r.matchedBy || '—'}</td>
                         <td className="px-3 py-1.5">
                           {r.currentEmpNo && r.currentEmpNo !== r.empNo ? <span className="text-slate-400 line-through mr-1">{r.currentEmpNo}</span> : null}
                           <b>{r.empNo}</b>
