@@ -539,12 +539,14 @@ const VerificationDashboard: React.FC = () => {
         );
         if (matchesSite) return true;
 
-        if (user?.id && ((s as any).userId === user.id || (s as any).user_id === user.id || (s as any).created_user_id === user.id)) {
+        // Records created by a SouthWall user count as SouthWall. Not applied to
+        // Paradigm users, or their own records would be classed as SouthWall.
+        if (isSouthWallUser && user?.id && ((s as any).userId === user.id || (s as any).user_id === user.id || (s as any).created_user_id === user.id)) {
             return true;
         }
 
         return false;
-    }, [user]);
+    }, [user, isSouthWallUser]);
 
     const getDisplayEmployeeId = useCallback((s: OnboardingData): string => {
         // Emp ID from the EPFO / Saral import (or set on the ID card page) wins
@@ -564,6 +566,34 @@ const VerificationDashboard: React.FC = () => {
     const [companyFilter, setCompanyFilter] = useState<'all' | 'southwall' | 'paradigm'>('all');
 
     const [submissions, setSubmissions] = useState<OnboardingData[]>(() => lastSubmissionsCache || []);
+
+    // Onboarding-incharge scope from the Site Responsibility Matrix:
+    //   Southwall onboarding incharge (Bhaskar) -> SouthWall records only
+    //   Paradigm onboarding incharge (Chandana) -> Paradigm (PIFS / PPFMS) records only
+    // Admins and everyone else keep their existing view.
+    const [onboardingScope, setOnboardingScope] = useState<'all' | 'southwall' | 'paradigm'>('all');
+    useEffect(() => {
+        if (!user?.id || isAdmin(user.role)) { setOnboardingScope('all'); return; }
+        let cancelled = false;
+        api.getSiteResponsibilityMatrix().then(rows => {
+            if (cancelled) return;
+            const active = (rows || []).filter(r => r.isActive !== false);
+            const isSouthwallIncharge = active.some(r => r.onboardingInchargeSouthwallId === user.id);
+            const isParadigmIncharge = active.some(r => r.onboardingInchargeParadigmId === user.id);
+            setOnboardingScope(
+                isSouthwallIncharge && !isParadigmIncharge ? 'southwall'
+                : isParadigmIncharge && !isSouthwallIncharge ? 'paradigm'
+                : 'all'
+            );
+        }).catch(() => { /* keep existing view */ });
+        return () => { cancelled = true; };
+    }, [user?.id, user?.role]);
+
+    const scopedSubmissions = useMemo(() => {
+        if (onboardingScope === 'southwall') return submissions.filter(s => isSubmissionForSouthWall(s));
+        if (onboardingScope === 'paradigm') return submissions.filter(s => !isSubmissionForSouthWall(s));
+        return submissions;
+    }, [submissions, onboardingScope, isSubmissionForSouthWall]);
     const [isLoading, setIsLoading] = useState(() => !lastSubmissionsCache);
     const [departmentFilter, setDepartmentFilter] = useState<string>('all');
     const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('this_month');
@@ -806,13 +836,13 @@ const VerificationDashboard: React.FC = () => {
     // Months that actually have data (newest first) — drives the period dropdown.
     const availableMonths = useMemo(() => {
         const set = new Set<string>();
-        submissions.forEach(s => { const d = getSubmissionDate(s); if (d) set.add(monthKey(d)); });
+        scopedSubmissions.forEach(s => { const d = getSubmissionDate(s); if (d) set.add(monthKey(d)); });
         return [...set].sort().reverse();
-    }, [submissions]);
+    }, [scopedSubmissions]);
 
     const periodScopedSubmissions = useMemo(
-        () => submissions.filter(s => matchesPeriod(s, periodFilter)),
-        [submissions, periodFilter]
+        () => scopedSubmissions.filter(s => matchesPeriod(s, periodFilter)),
+        [scopedSubmissions, periodFilter]
     );
 
     // Site / designation options come from the data in the selected period.
@@ -1279,17 +1309,25 @@ const VerificationDashboard: React.FC = () => {
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-[#092c19] text-emerald-800 dark:text-[#44D62C] border border-emerald-200 dark:border-[#134426]">
                             {companyScopedSubmissions.length} Total
                         </span>
-                        {isSouthWallUser && !isGlobalHROrOps && (
+                        {(onboardingScope === 'southwall' || (onboardingScope === 'all' && isSouthWallUser && !isGlobalHROrOps)) && (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                                 <Building2 className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                                 SouthWall Security
                             </span>
                         )}
+                        {onboardingScope === 'paradigm' && (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-[#092c19] text-emerald-800 dark:text-[#44D62C] border border-emerald-200 dark:border-[#134426]">
+                                <Building2 className="w-3 h-3" />
+                                Paradigm (PIFS / PPFMS)
+                            </span>
+                        )}
                     </div>
                     <p className="text-slate-500 dark:text-white/60 text-sm mt-0.5">
-                        {isSouthWallUser && !isGlobalHROrOps
+                        {onboardingScope === 'southwall' || (onboardingScope === 'all' && isSouthWallUser && !isGlobalHROrOps)
                             ? 'Showing SouthWall employee onboarding applications & records'
-                            : 'Manage, review, and verify employee onboarding applications across sites'}
+                            : onboardingScope === 'paradigm'
+                                ? 'Showing Paradigm (PIFS / PPFMS) employee onboarding applications & records'
+                                : 'Manage, review, and verify employee onboarding applications across sites'}
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1361,6 +1399,7 @@ const VerificationDashboard: React.FC = () => {
                         >
                             All ({baseFilteredSubmissions.length})
                         </button>
+                        {onboardingScope !== 'paradigm' && (
                         <button
                             type="button"
                             onClick={() => setCompanyFilter('southwall')}
@@ -1372,6 +1411,8 @@ const VerificationDashboard: React.FC = () => {
                         >
                             SouthWall ({baseFilteredSubmissions.filter(s => isSubmissionForSouthWall(s)).length})
                         </button>
+                        )}
+                        {onboardingScope !== 'southwall' && (
                         <button
                             type="button"
                             onClick={() => setCompanyFilter('paradigm')}
@@ -1383,6 +1424,7 @@ const VerificationDashboard: React.FC = () => {
                         >
                             Paradigm ({baseFilteredSubmissions.filter(s => !isSubmissionForSouthWall(s)).length})
                         </button>
+                        )}
                     </div>
                 <Calendar className="w-4 h-4 text-emerald-600 dark:text-[#44D62C] ml-2" />
                 <select
@@ -1610,17 +1652,17 @@ const VerificationDashboard: React.FC = () => {
                                                 : 'No submissions found'}
                                     </p>
                                     <p className="text-xs text-slate-400 dark:text-white/50 mt-1">
-                                        {submissions.length > 0 && companyFilter !== 'all' 
-                                            ? `There are ${submissions.length} submission(s) in other company views.` 
+                                        {scopedSubmissions.length > 0 && companyFilter !== 'all'
+                                            ? `There are ${scopedSubmissions.length} submission(s) in other company views.`
                                             : 'Try adjusting your search or filters'}
                                     </p>
-                                    {submissions.length > 0 && companyFilter !== 'all' && (
+                                    {scopedSubmissions.length > 0 && companyFilter !== 'all' && (
                                         <button
                                             type="button"
                                             onClick={() => setCompanyFilter('all')}
                                             className="mt-3 px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-[#041b0f] dark:hover:bg-[#134426] text-emerald-700 dark:text-[#44D62C] border border-emerald-200 dark:border-[#134426] rounded-lg text-xs font-bold transition-all shadow-2xs cursor-pointer"
                                         >
-                                            View All Submissions ({submissions.length})
+                                            View All Submissions ({scopedSubmissions.length})
                                         </button>
                                     )}
                                 </div>

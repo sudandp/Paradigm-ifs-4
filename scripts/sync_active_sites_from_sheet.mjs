@@ -221,7 +221,7 @@ const main = async () => {
       if (e1) throw new Error(`entity ${c.row.name}: ${e1.message}`);
     }
     const { error: e2 } = await supabase.from('organizations').upsert(
-      { id: orgId, short_name: c.row.name, full_name: c.row.name, address: '', updated_at: now }, { onConflict: 'id' });
+      { id: orgId, short_name: c.row.name, full_name: c.row.name, address: '' }, { onConflict: 'id' });
     if (e2) throw new Error(`organization ${c.row.name}: ${e2.message}`);
     const { error: e3 } = await supabase.from('site_responsibility_matrix').upsert({
       ...c.fields, site_name: c.row.name, organization_id: orgId, takeover_date: c.row.takeover,
