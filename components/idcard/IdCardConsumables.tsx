@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import hotToast from 'react-hot-toast';
-import { AlertTriangle, CreditCard, Film, Loader2, PackagePlus, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { AlertTriangle, CreditCard, Film, Loader2, PackagePlus, Printer, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { idCardService, type IdCardConsumables, type IdCardJob, type IdCardSettings } from '@/services/idCardService';
 import { buildIdCardData, DEFAULT_ADJUST, renderIdCard, type PrintAdjustments, type SideAdjust } from '@/utils/idCardRenderer';
 
@@ -83,12 +83,88 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
     URL.revokeObjectURL(a.href);
   };
 
-  const st = data?.status;
+  const st0 = data?.status;
+  // Prefer the printer's real ribbon level (print agent, < 15 min old) over the estimate
+  const liveRibbon = settings?.printerState?.web?.ribbon?.percent;
+  const liveFresh = liveRibbon != null && !!settings?.printerState?.web?.at
+    && Date.now() - new Date(settings.printerState.web.at).getTime() < 15 * 60_000;
+  const st = st0 && liveFresh ? {
+    ...st0,
+    ribbonPercent: liveRibbon as number,
+    ribbonRemaining: Math.floor(((settings?.ribbonCapacity || st0.ribbonCapacity) * (liveRibbon as number)) / 100),
+  } : st0;
   const low = st ? st.ribbonPercent <= st.lowPercent : false;
   const maxDay = Math.max(1, ...(data?.byDay || []).map(d => d.cards));
 
+  const web = settings?.printerState?.web;
+  const webAge = web?.at ? Math.round((Date.now() - new Date(web.at).getTime()) / 60000) : null;
+
   return (
     <div className="space-y-5">
+      {/* Live data from the printer's own web API (via the print agent) */}
+      <div className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Printer className="w-4 h-4" /> From the printer (live)</h2>
+          <span className="text-xs text-slate-500">
+            {web?.at ? `Updated ${webAge === 0 ? 'just now' : `${webAge} min ago`}` : 'Not connected'}
+            {web?.state ? ` · ${web.state}` : ''}{web?.queue ? ` · ${String(web.queue).replace('DPCL2:', '')}` : ''}
+          </span>
+        </div>
+        {!web ? (
+          <p className="text-sm text-slate-500">
+            The print agent is not reading the printer yet. On the server, fill <code>printerWeb</code> (printer dashboard user and password) in
+            <code> C:\print-agent\config.json</code> and restart the agent.
+          </p>
+        ) : web.error ? (
+          <p className="text-sm text-red-600 flex items-center gap-1"><AlertTriangle className="w-4 h-4" /> Could not read the printer: {web.error}</p>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              {[
+                ['Cards printed (printer counter)', web.counters?.goodCards],
+                ['Cards fed', web.counters?.cardsPicked],
+                ['Failed / lost', web.counters ? `${web.counters.jobsFailed ?? 0} / ${web.counters.lostCards ?? 0}` : null],
+                ['Cards since cleaning', web.counters?.sinceCleaning],
+                ['Ribbon (printer)', web.ribbon?.percent != null ? `${web.ribbon.percent}%` : '—'],
+              ].map(([label, value]) => (
+                <div key={String(label)} className="rounded-xl bg-slate-50 dark:bg-[#092c19] p-3">
+                  <div className="text-xs text-slate-500">{label}</div>
+                  <div className="text-xl font-black text-slate-900 dark:text-white mt-1">{value ?? '—'}</div>
+                </div>
+              ))}
+            </div>
+            {web.ribbon?.percent != null && (
+              <div className="text-xs text-slate-500 mt-3">
+                Ribbon {web.ribbon.percent}% ≈ {Math.floor(((settings?.ribbonCapacity || 250) * web.ribbon.percent) / 100)} prints left
+                ≈ {Math.floor(((settings?.ribbonCapacity || 250) * web.ribbon.percent) / 200)} two-sided cards
+                <span className="text-slate-400"> (ribbon capacity {settings?.ribbonCapacity || 250} — set in Settings)</span>
+                {web.ribbon.partNumber ? ` · Part ${web.ribbon.partNumber}` : ''}{web.ribbon.lotCode ? ` · Lot ${web.ribbon.lotCode}` : ''}
+              </div>
+            )}
+            {web.ribbon?.installed === false && <p className="text-sm text-red-600 mt-3">No ribbon installed.</p>}
+            {web.ribbon?.percent != null && (
+              <div className="h-2.5 rounded-full bg-slate-100 dark:bg-[#134426] mt-1.5 overflow-hidden">
+                <div className={`h-full rounded-full ${web.ribbon.percent <= (st?.lowPercent ?? 15) ? 'bg-red-500' : web.ribbon.percent < 40 ? 'bg-amber-500' : 'bg-emerald-500'}`}
+                  style={{ width: `${Math.max(2, web.ribbon.percent)}%` }} />
+              </div>
+            )}
+            {(web.active?.length || 0) > 0 && (
+              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                {web.active!.map((e, i) => (
+                  <div key={i} className="flex items-center gap-1"><AlertTriangle className="w-4 h-4" /> Error <b className="font-mono">{e.hex}</b> ({e.severity}{e.module ? `, ${e.module}` : ''}) — look it up on the printer dashboard: Troubleshooting &gt; Error code lookup</div>
+                ))}
+              </div>
+            )}
+            {(web.counters?.sinceCleaning ?? 0) >= 1000 && (
+              <p className="text-xs text-amber-600 mt-2">{web.counters!.sinceCleaning} cards since the last cleaning card — run a cleaning card soon.</p>
+            )}
+            <p className="text-xs text-slate-500 mt-2">
+              Exact numbers from the printer: includes every card it ever printed (tests, other software). The report below counts only cards printed from this app.
+            </p>
+          </>
+        )}
+      </div>
+
       {/* Status */}
       <div className="grid md:grid-cols-2 gap-5">
         <div className={card}>
@@ -108,7 +184,9 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
                 <div className={`h-full rounded-full ${low ? 'bg-red-500' : st.ribbonPercent < 40 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${Math.max(2, st.ribbonPercent)}%` }} />
               </div>
               <p className="text-xs text-slate-500 mt-2">
-                Used {st.ribbonUsed} of {st.ribbonCapacity} sides{st.ribbonSince ? ` since ${fmtDate(st.ribbonSince)}` : ' (no ribbon change recorded yet)'}.
+                {liveFresh
+                  ? 'Level reported by the printer (exact).'
+                  : `Estimated: used ${st.ribbonUsed} of ${st.ribbonCapacity} sides${st.ribbonSince ? ` since ${fmtDate(st.ribbonSince)}` : ' (no ribbon change recorded yet)'}.`}
               </p>
               {low && <p className="text-xs text-red-600 mt-1 flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> Ribbon low — keep a new one ready.</p>}
             </>

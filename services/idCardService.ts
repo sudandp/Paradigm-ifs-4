@@ -83,11 +83,25 @@ export interface EpfoResult {
   result: string;
 }
 
+export interface PrinterWebData {
+  at?: string;
+  error?: string;
+  state?: string | null;
+  queue?: string | null;
+  counters?: {
+    goodCards: number | null; cardsPicked: number | null; jobsFailed: number | null; lostCards: number | null;
+    sinceCleaning: number | null; cleaningRuns: number | null;
+  };
+  active?: { code: number; hex: string; severity: string; module?: string }[];
+  ribbon?: { installed?: boolean; percent: number | null; partNumber?: string | null; lotCode?: string | null; serialNumber?: string | null } | null;
+}
+
 export interface PrinterState {
   ok: boolean;
   code: string;
   message: string;
   raw?: Record<string, any>;
+  web?: PrinterWebData; // read by the print agent from the printer's own web API
 }
 
 export interface IdCardCandidate {

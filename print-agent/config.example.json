@@ -3,6 +3,11 @@
   "supabaseAnonKey": "PASTE_ANON_KEY_FROM_.env (VITE_SUPABASE_ANON_KEY)",
   "agentToken": "PASTE_TOKEN_FROM_APP (ID Card Printing > Settings > Generate agent token)",
   "printerName": "XPS Card Printer",
+  "printerWeb": {
+    "host": "192.168.51.189",
+    "user": "admin",
+    "password": "PASTE_PRINTER_DASHBOARD_PASSWORD"
+  },
   "duplex": true,
   "offsetXmm": 0,
   "offsetYmm": 0,

@@ -19,6 +19,7 @@ import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PrinterWeb } from './printer-web.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(HERE, 'config.json');
@@ -165,10 +166,42 @@ const printJob = async (cfg, job) => {
   }
 };
 
-const runStatus = async (cfg) => {
+/** Printer's own web API (exact counters, ribbon, Entrust error codes) if configured. */
+const makeWeb = (cfg) => (cfg.printerWeb?.host && cfg.printerWeb?.user && cfg.printerWeb?.password && !String(cfg.printerWeb.password).includes('PASTE')
+  ? new PrinterWeb(cfg.printerWeb) : null);
+
+/** Windows state + printer web data; real printer errors override the Windows guess. */
+const fullState = async (cfg, web) => {
   const st = await printerInfo(cfg);
+  if (!web) return st;
+  try {
+    const w = await web.read();
+    st.web = { ...w, supplies: undefined }; // supplies raw kept out of the database row
+    st.webSupplies = w.supplies ? JSON.stringify(w.supplies).slice(0, 4000) : null;
+    if (w.active.length) {
+      const e = w.active[0];
+      st.ok = false;
+      st.code = `printer_${e.hex}`;
+      st.message = `Printer error ${e.hex} (${e.severity}${e.module ? `, ${e.module}` : ''}) — see the printer dashboard: Troubleshooting > Error code lookup`;
+    } else if (w.ribbon?.percent != null && w.ribbon.percent <= 5) {
+      st.ok = false;
+      st.code = 'ribbon_out';
+      st.message = `Ribbon almost empty (${w.ribbon.percent}%) — replace the ribbon`;
+    }
+  } catch (e) {
+    st.web = { error: e.message, at: new Date().toISOString() };
+  }
+  return st;
+};
+
+const runStatus = async (cfg) => {
+  const web = makeWeb(cfg);
+  const st = await fullState(cfg, web);
   log(`Printer state: ${st.code} — ${st.message}`);
   log(`Windows reports: ${JSON.stringify(st.raw)}`);
+  if (!web) { log('Printer web API not configured (config.json > printerWeb) — counters/ribbon from the printer are not read.'); return; }
+  log(`Printer web: ${JSON.stringify({ ...st.web, at: undefined }, null, 2)}`);
+  log(`Supplies (raw): ${st.webSupplies || 'none returned'}`);
 };
 
 const runTest = async (cfg) => {
@@ -191,6 +224,8 @@ const main = async () => {
   }
 
   log(`Paradigm ID card agent on ${os.hostname()} → printer "${cfg.printerName}", polling every ${cfg.pollSeconds}s`);
+  const web = makeWeb(cfg);
+  log(web ? `Reading printer counters / ribbon from https://${cfg.printerWeb.host}` : 'Printer web API not configured — using Windows status only');
   let info = await printerInfo(cfg);
   if (info.code === 'not_found') log(`WARNING: printer "${cfg.printerName}" not found. Check the name in Control Panel > Devices and Printers.`);
   let infoAt = 0;
@@ -200,8 +235,9 @@ const main = async () => {
   // Send the printer state to the app every minute, and at once when it changes
   const reportState = async (force = false) => {
     if (!force && Date.now() - infoAt < 60_000) return;
-    info = await printerInfo(cfg);
+    info = await fullState(cfg, web);
     infoAt = Date.now();
+    if (info.web?.error) log('Printer web API:', info.web.error);
     if (info.code !== lastCode) log(`Printer state: ${info.code} — ${info.message}`);
     lastCode = info.code;
     await rpc(cfg, 'agent_report_printer_state', { p_token: cfg.agentToken, p_state: info })

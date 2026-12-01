@@ -86,6 +86,13 @@ const IdCardPrinting: React.FC = () => {
 
   useEffect(() => { load(); }, [load]);
 
+  // Consumables shows live printer data — refresh it every minute while open
+  useEffect(() => {
+    if (tab !== 'consumables') return;
+    const t = setInterval(load, 60_000);
+    return () => clearInterval(t);
+  }, [tab, load]);
+
   // Refresh while something is printing so the status updates live
   useEffect(() => {
     if (!jobs.some(j => j.status === 'queued' || j.status === 'printing')) return;
