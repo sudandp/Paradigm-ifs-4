@@ -268,6 +268,13 @@ export const idCardService = {
     return data as IdCardConsumables;
   },
 
+  /** Real printer usage for a period, from the daily printer counter history (null cards = not enough history yet). */
+  async getPrinterUsage(from: string, to: string): Promise<{ cards: number | null; counterEnd: number | null; trackedFrom: string | null; byDay: { day: string; cards: number; ribbon: number | null }[] } | null> {
+    const { data, error } = await supabase.rpc('get_id_card_printer_usage', { p_from: from, p_to: to });
+    if (error) return null; // migration not applied yet
+    return data as any;
+  },
+
   async recordConsumable(kind: 'ribbon_replaced' | 'cards_loaded', quantity: number, cost?: number, note?: string): Promise<void> {
     const { error } = await supabase.rpc('record_id_card_consumable', {
       p_kind: kind, p_quantity: quantity, p_cost: cost || 0, p_note: note || null,

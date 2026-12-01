@@ -30,6 +30,7 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
   const [period, setPeriod] = useState<Period>('this_month');
   const [custom, setCustom] = useState(() => periodRange('this_month', { from: '', to: '' }));
   const [data, setData] = useState<IdCardConsumables | null>(null);
+  const [printerUsage, setPrinterUsage] = useState<Awaited<ReturnType<typeof idCardService.getPrinterUsage>>>(null);
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState<null | 'ribbon_replaced' | 'cards_loaded'>(null);
   const [qty, setQty] = useState('');
@@ -41,7 +42,11 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { setData(await idCardService.getConsumables(range.from, range.to)); }
+    try {
+      const [d, pu] = await Promise.all([idCardService.getConsumables(range.from, range.to), idCardService.getPrinterUsage(range.from, range.to)]);
+      setData(d);
+      setPrinterUsage(pu);
+    }
     catch (e: any) { hotToast.error(`Could not load report: ${e.message}`); }
     finally { setLoading(false); }
   }, [range]);
@@ -239,6 +244,18 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
           <div className="py-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600" /></div>
         ) : (
           <>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 dark:bg-[#092c19] dark:border-[#134426] p-3 mb-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+              <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1"><Printer className="w-3.5 h-3.5" /> Printer counter (all cards, any source)</span>
+              <span className="text-sm text-slate-800 dark:text-white">
+                {printerUsage?.cards != null
+                  ? <><b className="text-lg">{printerUsage.cards}</b> cards in this period</>
+                  : printerUsage
+                    ? <span className="text-slate-500">Tracking started{printerUsage.trackedFrom ? ` ${fmtDate(printerUsage.trackedFrom)}` : ''} — period totals appear from the next printed card.</span>
+                    : <span className="text-slate-500">Run migration 20261201150000 to track printer usage.</span>}
+              </span>
+              {printerUsage?.counterEnd != null && <span className="text-xs text-slate-500">Lifetime counter: {printerUsage.counterEnd}</span>}
+            </div>
+            <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">Printed from this app</div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
               {[
                 ['Cards printed', String(data.cards)],
@@ -295,8 +312,9 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
       </div>
 
       <p className="text-xs text-slate-500">
-        Ribbon level is estimated from prints made through this app (1 printed side = 1 ribbon image). For the exact level, check the
-        Printer Dashboard on the print server.
+        {settings?.printerState?.web?.ribbon?.percent != null
+          ? 'Ribbon level and printer counter come from the printer itself (read by the print agent every minute). "Printed from this app" counts only cards sent from this page.'
+          : 'Ribbon level is estimated from prints made through this app (1 printed side = 1 ribbon image) until the print agent reads the printer.'}
       </p>
 
       {dialog && (
