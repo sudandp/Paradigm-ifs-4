@@ -1850,19 +1850,19 @@ const PreUpload = () => {
                             </div>
                             <div className="space-y-4">
                                 {educationFields.map((field, index) => (
-                                    <div key={field.id} className="border border-white/10 md:border-border rounded-2xl p-4 sm:p-5 relative bg-[#092c19]/30">
+                                    <div key={field.id} className="border border-white/10 md:border-border rounded-2xl p-4 sm:p-5 relative bg-[#092c19]/30 md:bg-gray-50/70 md:shadow-2xs">
                                         {/* Card Header: Title & Remove Action without overlapping inputs */}
-                                        <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-                                            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                                        <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10 md:border-border">
+                                            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 md:text-emerald-700">
                                                 Education Certificate #{index + 1}
                                             </span>
                                             <button 
                                                 type="button" 
                                                 onClick={() => removeEducation(index)} 
-                                                className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/30 transition-all cursor-pointer active:scale-95"
+                                                className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/30 md:bg-rose-50 md:text-rose-600 md:hover:bg-rose-100 md:border-rose-200 transition-all cursor-pointer active:scale-95"
                                                 title="Remove Education Certificate"
                                             >
-                                                <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+                                                <Trash2 className="h-3.5 w-3.5 text-rose-400 md:text-rose-600" />
                                                 <span>Remove</span>
                                             </button>
                                         </div>
@@ -1909,19 +1909,19 @@ const PreUpload = () => {
                                     const relation = familyValues?.[index]?.relation;
                                     const isChild = relation === 'Child';
                                     return (
-                                        <div key={field.id} className="border border-white/10 md:border-border rounded-2xl p-4 sm:p-5 relative bg-[#092c19]/30">
+                                        <div key={field.id} className="border border-white/10 md:border-border rounded-2xl p-4 sm:p-5 relative bg-[#092c19]/30 md:bg-gray-50/70 md:shadow-2xs">
                                             {/* Card Header: Title & Remove Action without overlapping inputs */}
-                                            <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
-                                                <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                                            <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10 md:border-border">
+                                                <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 md:text-emerald-700">
                                                     Family Member #{index + 1}
                                                 </span>
                                                 <button 
                                                     type="button" 
                                                     onClick={() => removeFamily(index)} 
-                                                    className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/30 transition-all cursor-pointer active:scale-95"
+                                                    className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/30 md:bg-rose-50 md:text-rose-600 md:hover:bg-rose-100 md:border-rose-200 transition-all cursor-pointer active:scale-95"
                                                     title="Remove Family Member"
                                                 >
-                                                    <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+                                                    <Trash2 className="h-3.5 w-3.5 text-rose-400 md:text-rose-600" />
                                                     <span>Remove</span>
                                                 </button>
                                             </div>
@@ -1933,12 +1933,12 @@ const PreUpload = () => {
                                                 
                                                 {/* Family Member Detected Details & Age Badge in View */}
                                                 {Boolean(familyValues?.[index]?.dob || store.data.family?.[index]?.dob || familyValues?.[index]?.name || store.data.family?.[index]?.name) && (
-                                                    <div className="md:col-span-2 p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-sm">
-                                                        <div className="flex items-center gap-2 text-white">
-                                                            <User className="w-4 h-4 text-emerald-400 shrink-0" />
-                                                            <span className="font-semibold text-white/90">
+                                                    <div className="md:col-span-2 p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 md:bg-emerald-50 md:border-emerald-200 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-sm">
+                                                        <div className="flex items-center gap-2 text-white md:text-gray-900">
+                                                            <User className="w-4 h-4 text-emerald-400 md:text-emerald-600 shrink-0" />
+                                                            <span className="font-semibold text-white/90 md:text-gray-800">
                                                                 {relation || 'Member'} Name:{' '}
-                                                                <strong className="text-emerald-300 uppercase tracking-wide">
+                                                                <strong className="text-emerald-300 md:text-emerald-700 uppercase tracking-wide">
                                                                     {(() => {
                                                                         const n = familyValues?.[index]?.name || store.data.family?.[index]?.name;
                                                                         const empName = `${getFullName(store.data.personal)}`.trim().toLowerCase();
@@ -1950,18 +1950,18 @@ const PreUpload = () => {
                                                                     })()}
                                                                 </strong>
                                                                 {(store.data.family?.[index]?.gender) && (
-                                                                    <span className="ml-1 text-white/60 font-normal">({store.data.family[index].gender})</span>
+                                                                    <span className="ml-1 text-white/60 md:text-gray-500 font-normal">({store.data.family[index].gender})</span>
                                                                 )}
                                                             </span>
                                                         </div>
                                                         {(familyValues?.[index]?.dob || store.data.family?.[index]?.dob) && (
                                                             <div className="flex items-center gap-2">
-                                                                <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
-                                                                <span className="text-white/80 font-mono">
+                                                                <Calendar className="w-4 h-4 text-emerald-400 md:text-emerald-600 shrink-0" />
+                                                                <span className="text-white/80 md:text-gray-700 font-mono">
                                                                     {formatDobToDDMMYYYY(familyValues?.[index]?.dob || store.data.family?.[index]?.dob)}
                                                                 </span>
                                                                 {calculateAge(familyValues?.[index]?.dob || store.data.family?.[index]?.dob) !== null && (
-                                                                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40">
+                                                                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40 md:bg-emerald-100 md:text-emerald-800 md:border-emerald-300">
                                                                         Age: {calculateAge(familyValues?.[index]?.dob || store.data.family?.[index]?.dob)} Yrs
                                                                     </span>
                                                                 )}
