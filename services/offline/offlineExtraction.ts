@@ -19,6 +19,7 @@
  */
 
 import { parseAadhaarQR, decodeSecureQR } from '../../utils/aadhaarUtils';
+import { matchKnownInstitution, fuzzyWordMatch } from './educationInstitutions';
 
 export interface ExtractedDocumentData {
   _offlineFallback: boolean;
@@ -1032,6 +1033,202 @@ export const parseAadhaarQrContent = async (qrText: string): Promise<Partial<Ext
   return null;
 };
 
+/** True when the requested docType is an education certificate / marksheet. */
+export const isEducationDocType = (docType?: string): boolean =>
+  /education|certificate|marks?\s*(?:sheet|card|memo)|degree|convocation|diploma/i.test(docType || '');
+
+export type EducationLevel = 'SSLC / 10th' | 'PUC / 12th' | 'Graduation' | 'Post Graduation' | 'Diploma' | 'Other';
+
+/**
+ * Parses OCR text of an education certificate / marksheet / convocation certificate.
+ * Returns the specific degree name, the broad level (matching the onboarding dropdown),
+ * the issuing institution and the passing year.
+ */
+export const parseEducationText = (rawText: string): {
+  degree?: string;
+  degreeLevel?: EducationLevel;
+  institution?: string;
+  endYear?: string;
+} => {
+  const out: { degree?: string; degreeLevel?: EducationLevel; institution?: string; endYear?: string } = {};
+  if (!rawText) return out;
+
+  const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+  const flat = lines.join(' ').replace(/\s{2,}/g, ' ');
+
+  const titleCase = (s: string): string =>
+    s.toLowerCase().replace(/\b([a-z])([a-z']*)/g, (m, a: string, rest: string) =>
+      /^(of|and|in|the|for|&)$/.test(m) ? m : a.toUpperCase() + rest
+    ).replace(/^./, c => c.toUpperCase());
+
+  // ── 1. Degree / qualification ──
+  const SUBJECTS = ['Commerce', 'Science', 'Arts', 'Engineering', 'Technology', 'Business', 'Administration', 'Computer', 'Applications',
+    'Education', 'Laws', 'Pharmacy', 'Medicine', 'Surgery', 'Philosophy', 'Architecture', 'Nursing', 'Management', 'Studies',
+    'Literature', 'Economics', 'Mathematics', 'Physics', 'Chemistry', 'Accounting', 'Finance', 'Agriculture', 'Hotel', 'Social', 'Work'];
+  const fixWord = (w: string, targets: string[]): string => {
+    const up = w.toUpperCase();
+    const hit = targets.find(t => fuzzyWordMatch(up, t.toUpperCase()));
+    return hit ? (w === up ? hit.toUpperCase() : hit) : w;
+  };
+  // Repair OCR-garbled degree words before matching (e.g. "BACHFLOR OF COMMFRCE")
+  const degreeFlat = flat.replace(/[A-Za-z]{5,}/g, w => fixWord(w, ['Bachelor', 'Master', 'Doctor', 'Degree', 'Diploma', ...SUBJECTS]));
+  const longForm = degreeFlat.match(/\b(Master|Bachelor|Doctor)\s*(?:'?s)?\s+(?:Degree\s+)?of\s+([A-Za-z]{3,20})(?:\s+(?:in|and|&)\s+([A-Za-z]{3,20}(?:\s+[A-Za-z]{3,20})?))?/i);
+  const abbreviations: Array<{ re: RegExp; name: string; level: EducationLevel }> = [
+    { re: /\bM\.?\s?COM\b/i, name: 'M.Com', level: 'Post Graduation' },
+    { re: /\bM\.?\s?B\.?\s?A\b/i, name: 'MBA', level: 'Post Graduation' },
+    { re: /\bM\.?\s?C\.?\s?A\b/i, name: 'MCA', level: 'Post Graduation' },
+    { re: /\bM\.\s?SC\b|\bMSC\b/i, name: 'M.Sc', level: 'Post Graduation' },
+    { re: /\bM\.\s?TECH\b|\bMTECH\b/i, name: 'M.Tech', level: 'Post Graduation' },
+    { re: /\bM\.\s?PHIL\b/i, name: 'M.Phil', level: 'Post Graduation' },
+    { re: /\bM\.\s?A\.(?!\w)/, name: 'M.A', level: 'Post Graduation' },
+    { re: /\bM\.\s?E\.(?!\w)/, name: 'M.E', level: 'Post Graduation' },
+    { re: /\bP\.?\s?G\.?\s+DIPLOMA\b|POST\s*GRADUATE/i, name: 'Post Graduate Diploma', level: 'Post Graduation' },
+    { re: /\bB\.?\s?COM\b/i, name: 'B.Com', level: 'Graduation' },
+    { re: /\bB\.?\s?B\.?\s?A\b/i, name: 'BBA', level: 'Graduation' },
+    { re: /\bB\.?\s?C\.?\s?A\b/i, name: 'BCA', level: 'Graduation' },
+    { re: /\bB\.\s?SC\b|\bBSC\b/i, name: 'B.Sc', level: 'Graduation' },
+    { re: /\bB\.\s?TECH\b|\bBTECH\b/i, name: 'B.Tech', level: 'Graduation' },
+    { re: /\bB\.\s?ED\b/i, name: 'B.Ed', level: 'Graduation' },
+    { re: /\bM\.?\s?B\.?\s?B\.?\s?S\b/i, name: 'MBBS', level: 'Graduation' },
+    { re: /\bL\.?\s?L\.?\s?B\b/i, name: 'LLB', level: 'Graduation' },
+    { re: /\bB\.\s?A\.(?!\w)/, name: 'B.A', level: 'Graduation' },
+    { re: /\bB\.\s?E\.(?!\w)/, name: 'B.E', level: 'Graduation' },
+    { re: /UNDER\s*GRADUATE/i, name: 'Graduation', level: 'Graduation' },
+  ];
+
+  if (longForm) {
+    const kind = longForm[1].toLowerCase();
+    const subject = [longForm[2], longForm[3]].filter(Boolean).join(' in ');
+    out.degree = titleCase(`${longForm[1]} of ${subject}`);
+    out.degreeLevel = kind === 'bachelor' ? 'Graduation' : 'Post Graduation';
+    const abbr = abbreviations.find(a => a.re.test(flat));
+    if (abbr && abbr.level === out.degreeLevel) out.degree = `${out.degree} (${abbr.name})`;
+  } else {
+    const abbr = abbreviations.find(a => a.re.test(flat));
+    if (abbr) {
+      out.degree = abbr.name;
+      out.degreeLevel = abbr.level;
+    } else if (/\bdiploma\b|polytechnic|\bI\.?T\.?I\b|industrial\s*training/i.test(flat)) {
+      const dm = flat.match(/diploma\s+in\s+([A-Za-z&\s]{3,40}?)(?=\s+(?:of|from|with|held|examination|in\s+the|$)|[.,\d])/i);
+      out.degree = dm ? titleCase(`Diploma in ${dm[1].trim()}`) : 'Diploma';
+      out.degreeLevel = 'Diploma';
+    } else if (/higher\s*secondary|senior\s*secondary|pre[\s-]*university|\bP\.?\s?U\.?\s?C\b|\bH\.?\s?S\.?\s?C\b|class\s*(?:XII|12)|\b12\s*(?:th|TH)\b|intermediate/i.test(flat)) {
+      out.degree = 'PUC / 12th';
+      out.degreeLevel = 'PUC / 12th';
+    } else if (/secondary\s*school|\bS\.?\s?S\.?\s?L\.?\s?C\b|\bS\.?\s?S\.?\s?C\b|class\s*(?:X|10)\b|\b10\s*(?:th|TH)\b|matriculation|high\s*school/i.test(flat)) {
+      out.degree = 'SSLC / 10th';
+      out.degreeLevel = 'SSLC / 10th';
+    }
+  }
+
+  // ── 2. Institution ──
+  const INST_KEYWORDS = 'University|College|Institute|Polytechnic|School|Vidyalaya|Vidyapeeth|Academy|Board';
+  const STOP = new Set(['the', 'this', 'that', 'of', 'in', 'from', 'at', 'by', 'to', 'is', 'certify', 'certified', 'degree', 'affiliated', 'awarded', 'conferred', 'and', 'has', 'been', 'with', 'on', 'for', 'a', 'an']);
+  const cleanLine = (l: string) => l.replace(/[^A-Za-z.&'\s-]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  // Repair OCR-garbled institution keywords (e.g. "ANIBERSITY" → "UNIVERSITY", "COLLFGE" → "COLLEGE")
+  const KEYWORD_FIXES: Array<[string, number]> = [['UNIVERSITY', 2], ['INSTITUTE', 2], ['POLYTECHNIC', 2], ['COLLEGE', 1]];
+  const repairKeywords = (l: string) => l.replace(/[A-Za-z]{6,}/g, w => {
+    const up = w.toUpperCase();
+    for (const [kw, maxErr] of KEYWORD_FIXES) {
+      if (up !== kw && Math.abs(up.length - kw.length) <= maxErr && fuzzyWordMatch(up, kw) &&
+          [...up].filter((c, i) => c !== kw[i]).length <= maxErr) {
+        return w === up ? kw : kw.charAt(0) + kw.slice(1).toLowerCase();
+      }
+    }
+    return w;
+  });
+  const candidates: Array<{ text: string; score: number }> = [];
+
+  // Prefer a known university / board, matched tolerantly against OCR noise.
+  const known = matchKnownInstitution(rawText);
+
+  lines.forEach((rawLine, idx) => {
+    if (known) return;
+    const line = repairKeywords(cleanLine(rawLine));
+    if (!new RegExp(`\\b(?:${INST_KEYWORDS})\\b`, 'i').test(line)) return;
+    if (/affiliated\s+to/i.test(line)) return;
+
+    // "University of Madras" / "Board of Secondary Education ..."
+    const ofForm = line.match(new RegExp(`\\b(${INST_KEYWORDS})\\s+of\\s+((?:[A-Za-z.&']+\\s?){1,5})`, 'i'));
+    // "Annamalai University" / "PSG College of Technology"
+    const preForm = line.match(new RegExp(`((?:[A-Za-z.&']+\\s+){1,6})(${INST_KEYWORDS})\\b((?:\\s+of\\s+(?:[A-Za-z.&']+\\s?){1,4})?)`, 'i'));
+
+    let text = '';
+    if (preForm) {
+      const words = preForm[1].trim().split(/\s+/);
+      const kept: string[] = [];
+      for (let i = words.length - 1; i >= 0; i--) {
+        const w = words[i];
+        if (STOP.has(w.toLowerCase()) || w.length < 2 || !/^[A-Z]/.test(w)) break;
+        kept.unshift(w);
+      }
+      if (kept.length > 0) {
+        const suffix = (preForm[3] || '').trim().split(/\s+/).filter(Boolean)
+          .filter((w, i) => i === 0 || !STOP.has(w.toLowerCase()) || w.toLowerCase() === 'and');
+        text = [...kept, preForm[2], ...suffix].join(' ');
+      }
+    }
+    if (!text && ofForm) {
+      const tail = ofForm[2].trim().split(/\s+/);
+      const kept: string[] = [];
+      for (const w of tail) {
+        if (STOP.has(w.toLowerCase()) && w.toLowerCase() !== 'and') break;
+        kept.push(w);
+      }
+      if (kept.length > 0) text = `${ofForm[1]} of ${kept.join(' ')}`;
+    }
+    text = text.replace(/\s+(?:of|and)$/i, '').trim();
+    if (text.length < 6) return;
+    // "Secondary School Leaving Certificate" names the qualification, not the institution
+    if (/^(?:(?:higher|senior)\s+)?secondary\s+school$/i.test(text) && /school\s+(?:leaving|certificate|examination)/i.test(line)) return;
+
+    let score = 0;
+    if (/university/i.test(text)) score += 30;
+    else if (/board/i.test(text)) score += 20;
+    else score += 15;
+    score -= Math.min(idx, 20); // institution name is usually printed near the top
+    if (/^[A-Z\s.&'-]+$/.test(text)) score += 5; // printed headers are usually upper-case
+    candidates.push({ text, score });
+  });
+
+  if (known) {
+    out.institution = known;
+  } else if (candidates.length > 0) {
+    candidates.sort((a, b) => b.score - a.score);
+    const best = candidates[0].text;
+    const withoutConnectors = best.replace(/\b(?:of|and)\b/gi, '');
+    const isUpper = withoutConnectors === withoutConnectors.toUpperCase();
+    out.institution = isUpper ? titleCase(best) : best;
+  }
+
+  // ── 3. Passing year ──
+  const currentYear = new Date().getFullYear();
+  const fixedYears = flat.replace(/\b([12])([0-9OoIlS]{3})\b/g, (_m, a: string, rest: string) =>
+    a + rest.replace(/[Oo]/g, '0').replace(/[Il]/g, '1').replace(/S/g, '5'));
+  const validYear = (y: string) => { const n = parseInt(y, 10); return n >= 1950 && n <= currentYear; };
+  const MONTH = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+
+  const labelled = fixedYears.match(new RegExp(
+    `(?:year\\s*of\\s*(?:passing|completion|award|exam(?:ination)?)|passing\\s*year|passed\\s*out|(?:exam(?:ination)?s?\\s*)?held\\s*(?:in|during)|session|batch)[\\s:,.-]*(?:${MONTH}[\\s,.'-]*)?((?:19|20)\\d{2})`, 'i'));
+  if (labelled && validYear(labelled[1])) {
+    out.endYear = labelled[1];
+  } else {
+    const monthYears = Array.from(fixedYears.matchAll(new RegExp(`\\b${MONTH}[\\s,.'-]*((?:19|20)\\d{2})\\b`, 'gi')))
+      .map(m => m[1]).filter(validYear);
+    if (monthYears.length > 0) {
+      // Earliest month-year is the exam session; later ones are usually issue / convocation dates.
+      out.endYear = monthYears.map(Number).sort((a, b) => a - b)[0].toString();
+    } else {
+      const years = Array.from(fixedYears.matchAll(/(?<![\dA-Za-z])((?:19|20)\d{2})(?![\dA-Za-z])/g))
+        .filter(m => !/(?:estd|established|founded|act|since)\.?\s*$/i.test(fixedYears.slice(Math.max(0, (m.index ?? 0) - 15), m.index)))
+        .map(m => m[1]).filter(validYear);
+      if (years.length > 0) out.endYear = years.map(Number).sort((a, b) => b - a)[0].toString();
+    }
+  }
+
+  return out;
+};
+
 /**
  * Detects the document type from OCR recognized text and QR presence.
  */
@@ -1404,6 +1601,8 @@ export const extractDataOffline = async (
           if (/[A-Z]{4}0[A-Z0-9]{6}|ifsc|account\s*no/i.test(t)) score += 50;
           if (/(?:kotak|hdfc|icici|sbi|axis|pnb|canara)\b/i.test(t)) score += 40;
           if (/(?:account\s*number|a\/c\s*no|branch\s*name|holder\s*name)/i.test(t)) score += 40;
+          // Education certificates / marksheets
+          if (/universit|college|institute|certif(?:y|icate)|degree|examination|board\s*of|marks?\s*(?:sheet|card|statement)/i.test(t)) score += 50;
 
           // Only reward DOB if it's an Aadhaar or PAN document, not bank opening dates
           if (!isBankDocCandidate && /\b\d{2}[/-]\d{2}[/-]\d{4}\b/.test(t)) score += 40;
@@ -2732,6 +2931,22 @@ export const extractDataOffline = async (
 
     return null;
   };
+
+  // ─── 0. Education Certificate / Marksheet ─────────────────────────────────
+  // Education docs share no fields with ID / bank docs, so parse them on their own
+  // and return early to avoid leaking unrelated fields (phone, DOB, etc.).
+  if (isEducationDocType(docType)) {
+    const edu = parseEducationText(rawText);
+    if (edu.degree) result.degree = edu.degree;
+    if (edu.degreeLevel) result.degreeLevel = edu.degreeLevel;
+    if (edu.institution) result.institution = edu.institution;
+    if (edu.endYear) result.endYear = edu.endYear;
+    result._expectedDocType = 'Education';
+    result._documentMismatch = false;
+    result._requiredDataMissing = !(edu.degree || edu.institution || edu.endYear);
+    console.log('[Education Offline] Extracted →', edu);
+    return result;
+  }
 
   let effectiveType = docType || '';
   if (/^esi$/i.test(docType || '') || /employees['\s]*state\s*insurance|e-pehchan|insurance\s*(?:no|number)|dispensary.*(?:esis|imp)|esic/i.test(flat)) {

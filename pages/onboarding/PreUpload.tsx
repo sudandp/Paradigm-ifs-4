@@ -1014,25 +1014,40 @@ const PreUpload = () => {
                 
                 setToast({ message: 'Family details extracted and saved.', type: 'success' });
             } else if (docType === 'education' && index !== undefined) {
+                // The Degree field here is a dropdown, so use the broad level (e.g. "Post Graduation")
+                // rather than the specific degree name (e.g. "Master of Commerce (M.Com)").
+                const EDU_LEVELS = ['SSLC / 10th', 'PUC / 12th', 'Graduation', 'Post Graduation', 'Diploma', 'Other'];
+                const extractedDegree = [extractedData.degreeLevel, extractedData.degree].find((d: any) => d && EDU_LEVELS.includes(d)) || '';
+                const extractedInstitution = (extractedData.institution || '').toString().trim();
+                const extractedYear = (extractedData.endYear || '').toString().trim();
+
                 const existingEdu = educationUpdate[index];
                 if (existingEdu) {
                     educationUpdate[index] = {
                         ...existingEdu,
-                        degree: extractedData.degree || existingEdu.degree,
-                        institution: extractedData.institution || existingEdu.institution,
-                        endYear: extractedData.endYear || existingEdu.endYear,
+                        degree: extractedDegree || existingEdu.degree,
+                        institution: extractedInstitution || existingEdu.institution,
+                        endYear: extractedYear || existingEdu.endYear,
                     };
                 } else {
                     educationUpdate[index] = {
                         id: `edu_preupload_${Date.now()}_${index}`,
-                        degree: extractedData.degree || '',
-                        institution: extractedData.institution || '',
+                        degree: extractedDegree,
+                        institution: extractedInstitution,
                         startYear: '',
-                        endYear: extractedData.endYear || '',
+                        endYear: extractedYear,
                         document: null
                     };
                 }
-                setToast({ message: 'Education details extracted and saved.', type: 'success' });
+
+                // Reflect the extracted values in the visible form fields
+                if (extractedDegree) setValue(`education.${index}.degree` as any, extractedDegree, { shouldValidate: true, shouldDirty: true });
+                if (extractedInstitution) setValue(`education.${index}.institution` as any, extractedInstitution, { shouldValidate: true, shouldDirty: true });
+                if (extractedYear) setValue(`education.${index}.endYear` as any, extractedYear, { shouldValidate: true, shouldDirty: true });
+
+                if (extractedDegree || extractedInstitution || extractedYear) {
+                    setToast({ message: 'Education details extracted and saved.', type: 'success' });
+                }
             }
 
             // Attach uploaded file to the respective section and form field

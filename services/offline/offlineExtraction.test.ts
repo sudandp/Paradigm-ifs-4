@@ -3,6 +3,7 @@ import {
   getOfflineWorkerOptions,
   parseAadhaarQrContent,
   extractDataOffline,
+  parseEducationText,
 } from './offlineExtraction';
 
 // Top-level mock for tesseract.js
@@ -589,3 +590,81 @@ MALE
 });
 
 
+
+describe('parseEducationText', () => {
+  it('extracts degree, level, institution and year from a convocation certificate', () => {
+    const text = [
+      '023X06P07584',
+      'ANNAMALAI ) UNIVERSITY',
+      'WITH COURAGE AND FAITH',
+      'The Degree of MASTER OF COMMERCE',
+      'has been conferred on RAMESH KUMAR S',
+      'who was examined and found qualified for the said Degree',
+      'in the examination held in May 2019',
+      'Annamalainagar 12-03-2020',
+    ].join('\n');
+    const r = parseEducationText(text);
+    expect(r.degree).toBe('Master of Commerce');
+    expect(r.degreeLevel).toBe('Post Graduation');
+    expect(r.institution).toBe('Annamalai University');
+    expect(r.endYear).toBe('2019');
+  });
+
+  it('handles "University of X" and abbreviated degrees', () => {
+    const r = parseEducationText('UNIVERSITY OF MADRAS\nB.Com Degree Examination\nApril 2016');
+    expect(r.degree).toBe('B.Com');
+    expect(r.degreeLevel).toBe('Graduation');
+    expect(r.institution).toBe('University of Madras');
+    expect(r.endYear).toBe('2016');
+  });
+
+  it('detects SSLC marks cards', () => {
+    const r = parseEducationText('KARNATAKA SECONDARY EDUCATION EXAMINATION BOARD\nSecondary School Leaving Certificate\nYear of Passing: 2012');
+    expect(r.degreeLevel).toBe('SSLC / 10th');
+    expect(r.endYear).toBe('2012');
+    expect(r.institution).toMatch(/Board/);
+  });
+});
+
+describe('parseEducationText — noisy real-world OCR', () => {
+  it('recognises University of Madras from gothic-font OCR noise ("ANIBERSITY OF FLADRAS")', () => {
+    const text = [
+      'AS, ZB 3702152 L@E SZ BIO SYSIHIL NAN 2 WE X 4 Y DA.',
+      'OFF ( SOE = LWP QO HE OL > | VEA CLR BA LESS & SAR',
+      'Q)VFFICO CMLL OT OP LI FADS. THE SENATE OF THE',
+      'ANIBERSITY OF FLADRAS HEREBY MAKES KNOWN "IAL',
+      'ARMSTRONG - LAS BEEN ADMITTED TO THE DEGREE OF',
+      'BACHELOR OF COMMERCE HE / SHE HAVING BEEN CERLIFIE!',
+      'BY DULY APPOINTED CXAMINERS TO BE QUALIFIED FO',
+      'RECETVE THE SAME AND WAS PLACED IN THE THIRD CLASS *',
+      'AL THE CXAMINATION HELD IN OCTOBER 2000 © VEN UNDER',
+      'THE SEAL OF THE UNIVERSITY HET 5 _ FAS PSA SIS OO',
+      'GOR 55 REGISTRAR VICE-CHANCELLOR ERT , DATEA: 16-3-',
+      '200 GACIIMDSIB, QASIRENEN - 600005, SIIPEN@, QE BUM',
+      '2K-1/ 67426 CHEPAUK, CHENNAI 600 005, TAMILNADU,',
+    ].join('\n');
+    const r = parseEducationText(text);
+    expect(r.institution).toBe('University of Madras');
+    expect(r.degree).toBe('Bachelor of Commerce');
+    expect(r.degreeLevel).toBe('Graduation');
+    expect(r.endYear).toBe('2000');
+  });
+
+  it('falls back to address clues when the name is unreadable', () => {
+    const r = parseEducationText('XYZQ OF QWERTY\nDEGREE OF BACHELOR OF SCIENCE\nAPRIL 2005\nChepauk, Chennai 600 005');
+    expect(r.institution).toBe('University of Madras');
+  });
+
+  it('repairs garbled degree words and finds CBSE', () => {
+    const r = parseEducationText('CENTRAL BOARD OF SECONDARV EDUCATION\nSENIOR SCHOOL CERTIFICATE EXAMINATION 2015\nClass XII');
+    expect(r.institution).toBe('Central Board of Secondary Education (CBSE)');
+    expect(r.degreeLevel).toBe('PUC / 12th');
+    expect(r.endYear).toBe('2015');
+  });
+
+  it('repairs a garbled degree name', () => {
+    const r = parseEducationText('BANGALORE UNIVERSITY\nDEGREE OF BACHFLOR OF COMMFRCE\nMAY 2018');
+    expect(r.degree).toBe('Bachelor of Commerce');
+    expect(r.institution).toBe('Bangalore University');
+  });
+});
