@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type ExcelJS from 'exceljs';
 import { api } from '../../services/api';
 import type { SiteFinanceRecord, SiteInvoiceDefault } from '../../types';
 import { useAuthStore } from '../../store/authStore';
 import { format, startOfMonth, startOfDay, parseISO } from 'date-fns';
+import { getBillingMonthKey, getCurrentBillingPeriod } from '../../utils/billingPeriod';
 
 const getExcelJS = async () => {
     const [ExcelJSModule, { saveAs }] = await Promise.all([
@@ -202,9 +203,9 @@ const SiteFinanceTracker: React.FC = () => {
             setTemplateProgress(20);
             // BUG-01 FIX: Use the selected filter month, not always the current calendar month.
             // This allows downloading templates for July / August when entered in September.
-            const now = new Date();
-            const currentYear = (filters.year !== 'all') ? Number(filters.year) : now.getFullYear();
-            const currentMonth = (filters.month !== 'all') ? Number(filters.month) : now.getMonth() + 1; // 1-indexed
+            const billingPeriod = getCurrentBillingPeriod(); // Oct bill is prepared in Nov → default to the previous month
+            const currentYear = (filters.year !== 'all') ? Number(filters.year) : Number(billingPeriod.year);
+            const currentMonth = (filters.month !== 'all') ? Number(filters.month) : Number(billingPeriod.month); // 1-indexed
             const billingMonthLabel = format(new Date(currentYear, currentMonth - 1, 1), 'MMMM yyyy'); // e.g. "July 2026"
             const billingMonthCode = format(new Date(currentYear, currentMonth - 1, 1), 'yyyy-MM-dd');  // stored in hidden cell
 
@@ -552,8 +553,8 @@ const SiteFinanceTracker: React.FC = () => {
                 effectiveBillingMonth = metaValue;
             } else {
                 // Fallback: use current filter or current month for older/manual templates
-                const uploadYearStr = filters.year === 'all' ? new Date().getFullYear().toString() : filters.year;
-                const uploadMonthStr = filters.month === 'all' ? (new Date().getMonth() + 1).toString() : filters.month;
+                const uploadYearStr = filters.year === 'all' ? getCurrentBillingPeriod().year : filters.year;
+                const uploadMonthStr = filters.month === 'all' ? getCurrentBillingPeriod().month : filters.month;
                 effectiveBillingMonth = format(new Date(Number(uploadYearStr), Number(uploadMonthStr) - 1, 1), 'yyyy-MM-dd');
             }
 
@@ -838,8 +839,8 @@ const SiteFinanceTracker: React.FC = () => {
         try {
             const { ExcelJS, saveAs } = await getExcelJS();
             const workbook = new ExcelJS.Workbook();
-            const exportYear = filters.year === 'all' ? new Date().getFullYear().toString() : filters.year;
-            const exportMonth = filters.month === 'all' ? (new Date().getMonth() + 1).toString() : filters.month;
+            const exportYear = filters.year === 'all' ? getCurrentBillingPeriod().year : filters.year;
+            const exportMonth = filters.month === 'all' ? getCurrentBillingPeriod().month : filters.month;
             const exportDate = format(new Date(Number(exportYear), Number(exportMonth) - 1, 1), 'MMMM yyyy');
 
             const ws = workbook.addWorksheet(exportDate);
@@ -866,8 +867,10 @@ const SiteFinanceTracker: React.FC = () => {
         setExportDropdownOpen(false);
         try {
             const { ExcelJS, saveAs } = await getExcelJS();
-            const exportYear = filters.year === 'all' ? new Date().getFullYear() : Number(filters.year);
-            const currentMonth = new Date().getFullYear() === exportYear ? new Date().getMonth() + 1 : 12;
+            const billingPeriod = getCurrentBillingPeriod();
+            const exportYear = filters.year === 'all' ? Number(billingPeriod.year) : Number(filters.year);
+            // Only months that can have been billed: up to the current billing period (previous month)
+            const currentMonth = Number(billingPeriod.year) === exportYear ? Number(billingPeriod.month) : 12;
 
             // Fetch ALL records for the year (not filtered by month)
             const userRole = (user?.role || '').toLowerCase();
@@ -875,8 +878,7 @@ const SiteFinanceTracker: React.FC = () => {
             const managerId = isSuperAdmin ? undefined : user?.id;
             const allRecords = await api.getSiteFinanceRecords(undefined as any, managerId);
             const yearRecords = allRecords.filter(r => {
-                const d = r.billingMonth || r.createdAt || '';
-                return d.startsWith(exportYear.toString());
+                return (getBillingMonthKey(r) || '').startsWith(exportYear.toString());
             });
 
             const workbook = new ExcelJS.Workbook();
@@ -913,8 +915,7 @@ const SiteFinanceTracker: React.FC = () => {
                 const monthCode  = format(new Date(exportYear, m - 1, 1), 'yyyy-MM');
 
                 const monthRecords = yearRecords.filter(r => {
-                    const d = r.billingMonth || r.createdAt || '';
-                    return d.startsWith(monthCode);
+                    return getBillingMonthKey(r) === monthCode;
                 });
 
                 const ws = workbook.addWorksheet(monthLabel);
@@ -960,8 +961,8 @@ const SiteFinanceTracker: React.FC = () => {
         setExportDropdownOpen(false);
         try {
             const { ExcelJS, saveAs } = await getExcelJS();
-            const exportYear = filters.year === 'all' ? new Date().getFullYear() : Number(filters.year);
-            const exportMonth = filters.month === 'all' ? new Date().getMonth() + 1 : Number(filters.month);
+            const exportYear = filters.year === 'all' ? Number(getCurrentBillingPeriod().year) : Number(filters.year);
+            const exportMonth = filters.month === 'all' ? Number(getCurrentBillingPeriod().month) : Number(filters.month);
             const monthLabel = format(new Date(exportYear, exportMonth - 1, 1), 'MMMM yyyy');
             const billingMonthCode = format(new Date(exportYear, exportMonth - 1, 1), 'yyyy-MM-dd');
 
@@ -1157,6 +1158,65 @@ const SiteFinanceTracker: React.FC = () => {
         return deletedRecords.filter(r => routingScope.isSitePermitted(r.siteName, r.companyName));
     }, [deletedRecords, routingScope]);
 
+    // ── Billing periods that actually have records (drives the Year / Month filters) ──
+    // The current billing period stays selectable even when empty so its template can be downloaded and imported.
+    const currentBillingPeriod = useMemo(() => getDefaultBillingPeriod(), []);
+    const periodsWithData = useMemo(() => {
+        const byYear = new Map<string, Set<string>>();
+        scopedRecords.forEach(r => {
+            const key = getBillingMonthKey(r);
+            if (!key) return;
+            const parsed = parseISO(`${key}-01`);
+            if (isNaN(parsed.getTime())) return;
+            const y = format(parsed, 'yyyy');
+            if (!byYear.has(y)) byYear.set(y, new Set());
+            byYear.get(y)!.add(format(parsed, 'M'));
+        });
+        return byYear;
+    }, [scopedRecords]);
+
+    const latestPeriodWithData = useMemo(() => {
+        let best: { year: string; month: string } | null = null;
+        periodsWithData.forEach((months, year) => months.forEach(month => {
+            if (!best || Number(year) * 12 + Number(month) > Number(best.year) * 12 + Number(best.month)) best = { year, month };
+        }));
+        return best as { year: string; month: string } | null;
+    }, [periodsWithData]);
+
+    const isCurrentBillingPeriod = (year: string, month: string) =>
+        year === currentBillingPeriod.year && month === currentBillingPeriod.month;
+
+    const hasDataFor = (year: string, month: string) => {
+        if (year === 'all') return Array.from(periodsWithData.values()).some(m => month === 'all' || m.has(month));
+        const months = periodsWithData.get(year);
+        if (!months) return false;
+        return month === 'all' || months.has(month);
+    };
+
+    const isPeriodSelectable = (year: string, month: string) =>
+        year === 'all' || month === 'all' || hasDataFor(year, month) || isCurrentBillingPeriod(year, month);
+
+    // If the selected period has no data (e.g. on first load), jump to the latest month that has records.
+    const autoPeriodApplied = useRef(false);
+    useEffect(() => {
+        if (isLoading || autoPeriodApplied.current || !latestPeriodWithData) return;
+        autoPeriodApplied.current = true;
+        if (!hasDataFor(filters.year, filters.month)) {
+            setFilters(prev => ({ ...prev, year: latestPeriodWithData.year, month: latestPeriodWithData.month }));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isLoading, latestPeriodWithData]);
+
+    const handleYearChange = (year: string) => {
+        setFilters(prev => {
+            if (isPeriodSelectable(year, prev.month)) return { ...prev, year };
+            // Keep the year, move to its latest month that has data
+            const months = Array.from(periodsWithData.get(year) || []).map(Number).sort((a, b) => b - a);
+            const fallback = months[0] ? String(months[0]) : (year === currentBillingPeriod.year ? currentBillingPeriod.month : 'all');
+            return { ...prev, year, month: fallback };
+        });
+    };
+
     const scopedSiteDefaults = useMemo(() => {
         return siteDefaults.filter(s => routingScope.isSitePermitted(s.siteName, s.companyName));
     }, [siteDefaults, routingScope]);
@@ -1220,9 +1280,10 @@ const SiteFinanceTracker: React.FC = () => {
         let matchesMonth = true;
         let matchesCustomRange = true;
 
-        const recordDateStr = r.billingMonth || r.createdAt;
-        if (recordDateStr) {
-            const recordDate = parseISO(recordDateStr);
+        // Billing month of the record (created in Nov for October's bill → still October)
+        const recordKey = getBillingMonthKey(r);
+        if (recordKey) {
+            const recordDate = parseISO(`${recordKey}-01`);
             if (filters.year !== 'all') {
                 matchesYear = format(recordDate, 'yyyy') === filters.year;
             }
@@ -1346,13 +1407,14 @@ const SiteFinanceTracker: React.FC = () => {
                     <div className="flex items-center gap-2">
                         <select
                             value={filters.year}
-                            onChange={(e) => setFilters(prev => ({ ...prev, year: e.target.value }))}
+                            onChange={(e) => handleYearChange(e.target.value)}
                             className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[100px]"
                         >
                             <option value="all">Year</option>
                             {Array.from({ length: 5 }, (_, i) => {
-                                const year = new Date().getFullYear() - i;
-                                return <option key={year} value={year.toString()}>{year}</option>;
+                                const year = (new Date().getFullYear() - i).toString();
+                                const enabled = periodsWithData.has(year) || year === currentBillingPeriod.year;
+                                return <option key={year} value={year} disabled={!enabled}>{year}{enabled ? '' : ' (no data)'}</option>;
                             })}
                         </select>
 
@@ -1363,8 +1425,15 @@ const SiteFinanceTracker: React.FC = () => {
                         >
                             <option value="all">Month</option>
                             {Array.from({ length: 12 }, (_, i) => {
-                                const date = new Date(2000, i, 1);
-                                return <option key={i + 1} value={(i + 1).toString()}>{format(date, 'MMMM')}</option>;
+                                const month = (i + 1).toString();
+                                const label = format(new Date(2000, i, 1), 'MMMM');
+                                const hasData = hasDataFor(filters.year, month);
+                                const pending = !hasData && isCurrentBillingPeriod(filters.year, month);
+                                return (
+                                    <option key={month} value={month} disabled={!hasData && !pending}>
+                                        {label}{pending ? ' (upload pending)' : hasData ? '' : ' (no data)'}
+                                    </option>
+                                );
                             })}
                         </select>
 

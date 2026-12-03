@@ -30,6 +30,20 @@ import {
   isSiteActiveForUser
 } from './siteRoutingScope';
 import { getObjectDiff } from '../utils/diff';
+import { buildTrackerOrgMatcher, normName, TRACKER_ONLY_PREFIX } from './invoiceTrackerMatch';
+import { getBillingMonthKey, getBillingMonthKeyFromRow, getCurrentBillingPeriod } from '../utils/billingPeriod';
+
+/** Fetches every row of a query; PostgREST caps a single response at 1000 rows. */
+const fetchAllRows = async <T = any>(build: () => any, pageSize = 1000): Promise<T[]> => {
+  const out: T[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await build().range(from, from + pageSize - 1);
+    if (error) throw error;
+    out.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+  }
+  return out;
+};
 import { 
   differenceInCalendarDays, differenceInCalendarMonths, differenceInMonths, differenceInYears, format, startOfMonth, endOfMonth, 
   startOfDay, endOfDay, eachDayOfInterval, isSameDay, getDay, getDate, getDaysInMonth, addMonths, addDays,
@@ -1164,17 +1178,9 @@ export const api = {
 
       return allData.map(r => {
         const item = toCamelCase(r);
-        const dateRef = item.managerTentativeDate || item.invoiceSharingTentativeDate || item.createdAt;
-        let bMonth = '';
-        if (dateRef) {
-          try {
-            bMonth = format(parseISO(dateRef), 'yyyy-MM-01');
-          } catch {
-            bMonth = (dateRef.substring(0, 7)) + '-01';
-          }
-        } else {
-          bMonth = format(new Date(), 'yyyy-MM-01');
-        }
+        // Billing month: manager cut-off is inside the month; sharing/sent/created dates are in the next month
+        const bKey = getBillingMonthKey(item) || getCurrentBillingPeriod().key;
+        const bMonth = `${bKey}-01`;
         return {
           ...item,
           billingMonth: item.billingMonth || bMonth
@@ -1195,17 +1201,9 @@ export const api = {
       if (error) throw error;
       return (data || []).map(r => {
         const item = toCamelCase(r);
-        const dateRef = item.managerTentativeDate || item.invoiceSharingTentativeDate || item.createdAt;
-        let bMonth = '';
-        if (dateRef) {
-          try {
-            bMonth = format(parseISO(dateRef), 'yyyy-MM-01');
-          } catch {
-            bMonth = (dateRef.substring(0, 7)) + '-01';
-          }
-        } else {
-          bMonth = format(new Date(), 'yyyy-MM-01');
-        }
+        // Billing month: manager cut-off is inside the month; sharing/sent/created dates are in the next month
+        const bKey = getBillingMonthKey(item) || getCurrentBillingPeriod().key;
+        const bMonth = `${bKey}-01`;
         return {
           ...item,
           billingMonth: item.billingMonth || bMonth
@@ -1252,7 +1250,7 @@ export const api = {
 
     const targetMonthStr = record.billingMonth 
       ? record.billingMonth.substring(0, 7) 
-      : (record.managerTentativeDate ? record.managerTentativeDate.substring(0, 7) : format(new Date(), 'yyyy-MM'));
+      : (record.managerTentativeDate ? record.managerTentativeDate.substring(0, 7) : getCurrentBillingPeriod().key);
 
     if (!dbData.manager_tentative_date && targetMonthStr) {
       const [y, m] = targetMonthStr.split('-').map(Number);
@@ -1274,8 +1272,7 @@ export const api = {
 
       if (existingMatches && existingMatches.length > 0) {
         const match = existingMatches.find(m => {
-          const mDate = m.manager_tentative_date || m.invoice_sharing_tentative_date || m.created_at;
-          return mDate && mDate.substring(0, 7) === targetMonthStr;
+          return getBillingMonthKeyFromRow(m) === targetMonthStr;
         });
         if (match) {
           recordIdToUpdate = match.id;
@@ -1527,9 +1524,8 @@ export const api = {
     activeList.forEach(r => {
       idMap.set(r.id, r);
       const sName = (r.site_name || '').toLowerCase().trim();
-      const dateRef = r.manager_tentative_date || r.invoice_sharing_tentative_date || r.created_at;
-      if (sName && dateRef) {
-        const ym = dateRef.substring(0, 7);
+      const ym = getBillingMonthKeyFromRow(r);
+      if (sName && ym) {
         siteMonthMap.set(`${sName}___${ym}`, r);
       }
     });
@@ -1563,7 +1559,7 @@ export const api = {
       
       const targetMonthStr = rec.billingMonth 
         ? rec.billingMonth.substring(0, 7) 
-        : (rec.managerTentativeDate ? rec.managerTentativeDate.substring(0, 7) : format(new Date(), 'yyyy-MM'));
+        : (rec.managerTentativeDate ? rec.managerTentativeDate.substring(0, 7) : getCurrentBillingPeriod().key);
 
       if (!dbData.manager_tentative_date && targetMonthStr) {
         const [y, m] = targetMonthStr.split('-').map(Number);
@@ -11761,13 +11757,149 @@ export const api = {
       throw err;
     }
   },
-  getInvoiceStatuses: async (date: Date): Promise<Record<string, 'Not Generated' | 'Generated' | 'Sent' | 'Paid'>> => {
-    console.log('Mock fetching invoice statuses for', date);
-    return Promise.resolve({});
+  /**
+   * Invoice Summary feed for a month, sourced from the Monthly Invoice Tracker.
+   * Every tracker record = an invoice that can be generated. Records that can't be linked
+   * to an organization are returned in `trackerOnlySites` so they still show up.
+   */
+  getInvoiceMonthOverview: async (date: Date): Promise<{
+    statuses: Record<string, 'Not Generated' | 'Generated' | 'Sent' | 'Paid'>;
+    trackerOnlySites: { id: string; siteName: string; companyName: string }[];
+  }> => {
+    const ym = format(date, 'yyyy-MM');
+    const billingMonth = `${ym}-01`;
+    const [orgs, matrixRows, invRows, finRows] = await Promise.all([
+      fetchAllRows(() => supabase.from('organizations').select('id, short_name, full_name').order('id')),
+      fetchAllRows(() => supabase.from('site_responsibility_matrix').select('site_id, organization_id, site_name, billing_legal_name').order('id')),
+      fetchAllRows(() => supabase.from('site_invoice_tracker').select('id, site_name, invoice_prepared_date, invoice_sent_date, manager_tentative_date, invoice_sharing_tentative_date, created_at').is('deleted_at', null).order('id')),
+      fetchAllRows(() => supabase.from('site_finance_tracker').select('id, site_id, site_name, company_name, billed_amount, contract_amount, status').is('deleted_at', null).eq('billing_month', billingMonth).order('id')),
+    ]);
+    const finRes = { data: finRows };
+    const invRes = { data: invRows };
+
+    const matchOrg = buildTrackerOrgMatcher(orgs as any[], matrixRows as any[]);
+    const statuses: Record<string, 'Not Generated' | 'Generated' | 'Sent' | 'Paid'> = {};
+    const trackerOnlySites: { id: string; siteName: string; companyName: string }[] = [];
+    const rank = { 'Not Generated': 0, 'Generated': 1, 'Sent': 2, 'Paid': 3 } as const;
+    const setStatus = (key: string, s: keyof typeof rank) => {
+      if (!statuses[key] || rank[s] > rank[statuses[key]]) statuses[key] = s;
+    };
+    const keyByNorm = new Map<string, string>();
+
+    (finRes.data || []).forEach((f: any) => {
+      const orgId = matchOrg(f);
+      const key = orgId || `${TRACKER_ONLY_PREFIX}${f.id}`;
+      if (!orgId) trackerOnlySites.push({ id: key, siteName: f.site_name, companyName: f.company_name || '' });
+      keyByNorm.set(normName(f.site_name), key);
+      const st = String(f.status || '').toLowerCase();
+      setStatus(key, st === 'paid' ? 'Paid' : st === 'invoiced' ? 'Sent' : 'Generated');
+    });
+
+    (invRes.data || []).forEach((r: any) => {
+      if (getBillingMonthKeyFromRow(r) !== ym) return;
+      // Attendance Tracker also tells us whether the invoice was prepared / sent, even if amounts aren't entered yet
+      const key = matchOrg({ id: r.id, site_name: r.site_name }) || keyByNorm.get(normName(r.site_name));
+      if (!key) return;
+      if (r.invoice_sent_date) setStatus(key, 'Sent');
+      else if (r.invoice_prepared_date) setStatus(key, 'Generated');
+    });
+
+    return { statuses, trackerOnlySites };
   },
+  /** Billing months ('yyyy-MM') that have at least one Monthly Invoice Tracker record. */
+  getFinanceBillingMonths: async (): Promise<string[]> => {
+    const [fin, inv] = await Promise.all([
+      fetchAllRows(() => supabase.from('site_finance_tracker').select('billing_month').is('deleted_at', null).order('id')),
+      fetchAllRows(() => supabase.from('site_invoice_tracker').select('manager_tentative_date, invoice_sharing_tentative_date, invoice_prepared_date, invoice_sent_date, created_at').is('deleted_at', null).order('id')),
+    ]);
+    const months = new Set<string>();
+    fin.forEach((r: any) => { const k = String(r.billing_month || '').substring(0, 7); if (k) months.add(k); });
+    inv.forEach((r: any) => { const k = getBillingMonthKeyFromRow(r); if (k) months.add(k); });
+    return Array.from(months).sort().reverse();
+  },
+  getInvoiceStatuses: async (date: Date): Promise<Record<string, 'Not Generated' | 'Generated' | 'Sent' | 'Paid'>> => {
+    try {
+      return (await api.getInvoiceMonthOverview(date)).statuses;
+    } catch (err) {
+      console.warn('[API] getInvoiceStatuses failed:', err);
+      return {};
+    }
+  },
+  /** Builds invoice data for a site (or a tracker-only row) from its Monthly Invoice Tracker record(s). */
   getInvoiceSummaryData: async (siteId: string, date: Date): Promise<InvoiceData> => {
-    console.log('Mock fetching invoice data for', siteId, date);
-    return Promise.resolve({ siteName: 'Mock Site', siteAddress: 'Mock Address', invoiceNumber: 'INV-001', invoiceDate: '2023-01-31', statementMonth: 'January-2023', lineItems: [] });
+    const ym = format(date, 'yyyy-MM');
+    const billingMonth = `${ym}-01`;
+    const statementMonth = format(date, 'MMMM yyyy');
+    const endOfMonthDate = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+    const daysInMonth = endOfMonthDate.getDate();
+    const isTrackerOnly = siteId.startsWith(TRACKER_ONLY_PREFIX);
+
+    const [orgRes, finRows, invRows] = await Promise.all([
+      isTrackerOnly
+        ? Promise.resolve({ data: null as any })
+        : supabase.from('organizations').select('id, short_name, full_name, address, manpower_approved_count').eq('id', siteId).maybeSingle(),
+      fetchAllRows(() => supabase.from('site_finance_tracker').select('*').is('deleted_at', null).eq('billing_month', billingMonth).order('id')),
+      fetchAllRows(() => supabase.from('site_invoice_tracker').select('*').is('deleted_at', null).order('id')),
+    ]);
+    const org: any = orgRes.data;
+    const invRes = { data: invRows };
+
+    let records: any[];
+    if (isTrackerOnly) {
+      const recId = siteId.slice(TRACKER_ONLY_PREFIX.length);
+      records = finRows.filter(f => f.id === recId);
+    } else {
+      const [allOrgs, matrixRows] = await Promise.all([
+        fetchAllRows(() => supabase.from('organizations').select('id, short_name, full_name').order('id')),
+        fetchAllRows(() => supabase.from('site_responsibility_matrix').select('site_id, organization_id, site_name, billing_legal_name').order('id')),
+      ]);
+      const matchOrg = buildTrackerOrgMatcher(allOrgs as any[], matrixRows as any[]);
+      records = finRows.filter(f => matchOrg(f) === siteId);
+    }
+
+    const primary = records[0];
+    const siteName = org?.short_name || org?.full_name || primary?.site_name || 'Site';
+    const siteAddress = org?.address || '';
+    const siteNorm = normName(primary?.site_name || siteName);
+
+    const invMatch = (invRes.data || []).find((r: any) =>
+      getBillingMonthKeyFromRow(r) === ym && normName(r.site_name) === siteNorm
+    );
+
+    const approvedCount = Number(org?.manpower_approved_count || 0);
+    const lineItems: InvoiceData['lineItems'] = [];
+    let managementFee = 0;
+    records.forEach(rec => {
+      const billed = Number(rec.billed_amount || 0) || Number(rec.contract_amount || 0);
+      managementFee += Number(rec.billed_management_fee || 0) || Number(rec.contract_management_fee || 0) || Number(rec.management_fee || 0);
+      if (billed <= 0) return;
+      const deployment = records.length === 1 && approvedCount > 0 ? approvedCount : 1;
+      const ratePerMonth = Number((billed / deployment).toFixed(2));
+      lineItems.push({
+        id: `item_${rec.id}`,
+        description: records.length > 1 ? `Manpower Services - ${rec.site_name}` : 'Facility Management & Manpower Services',
+        deployment,
+        noOfDays: daysInMonth,
+        ratePerDay: Number((ratePerMonth / daysInMonth).toFixed(2)),
+        ratePerMonth,
+      });
+    });
+
+    const invCode = siteName.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase() || 'SITE';
+    return {
+      siteName,
+      siteAddress,
+      invoiceNumber: `INV-${format(date, 'yyyyMM')}-${invCode}`,
+      // The bill for month M is raised in M+1: use the actual date if recorded, else the planned sharing date,
+      // else today (when we're already past the billing month) or the 1st of the following month.
+      invoiceDate: invMatch?.invoice_prepared_date || invMatch?.invoice_sent_date || invMatch?.invoice_sharing_tentative_date
+        || (new Date() > endOfMonthDate ? format(new Date(), 'yyyy-MM-dd') : format(addDays(endOfMonthDate, 1), 'yyyy-MM-dd')),
+      statementMonth,
+      lineItems,
+      managementFee: records.length ? managementFee : undefined,
+      companyName: primary?.company_name || undefined,
+      remarks: primary?.remarks || undefined,
+    };
   },
   getSupportTickets: async (): Promise<SupportTicket[]> => {
     const parseAttachmentFallback = (ticket: any): any => {

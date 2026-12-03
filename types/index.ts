@@ -418,6 +418,11 @@ export interface InvoiceData {
   invoiceDate: string;
   statementMonth: string;
   lineItems: InvoiceLineItem[];
+  /** Billed management (admin) fee from the Monthly Invoice Tracker, when available */
+  managementFee?: number;
+  /** Billing company from the tracker record (e.g. PIFS, SWLLP) */
+  companyName?: string;
+  remarks?: string;
 }
 
 export interface BillingRates {

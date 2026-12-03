@@ -13,6 +13,7 @@ import SubmitSiteChangeRequestModal from '../../components/modals/SubmitSiteChan
 import type { SiteResponsibilityMatrix } from '../../types/siteRouting';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
 import { formatFieldLabel } from '../../utils/diff';
+import { getBillingMonthKey, getCurrentBillingPeriod } from '../../utils/billingPeriod';
 
 type ImportStatus = 'new' | 'updated' | 'unchanged';
 type ImportPreviewRow = Partial<SiteInvoiceRecord> & {
@@ -209,18 +210,13 @@ const SiteAttendanceTracker: React.FC = () => {
             // If default billing period has no records, automatically switch to the latest month that has records
             if (fetchedRecords.length > 0) {
                 const defaultPeriod = getDefaultBillingPeriod();
-                const hasDefault = fetchedRecords.some(r => {
-                    const ds = r.billingMonth || r.managerTentativeDate || r.invoiceSharingTentativeDate || r.createdAt;
-                    if (!ds) return false;
-                    const d = parseISO(ds);
-                    return !isNaN(d.getTime()) && d.getFullYear().toString() === defaultPeriod.year && (d.getMonth() + 1).toString() === defaultPeriod.month;
-                });
+                const defaultKey = `${defaultPeriod.year}-${defaultPeriod.month.padStart(2, '0')}`;
+                const hasDefault = fetchedRecords.some(r => getBillingMonthKey(r) === defaultKey);
                 if (!hasDefault) {
                     const validDates = fetchedRecords
-                        .map(r => r.billingMonth || r.managerTentativeDate || r.invoiceSharingTentativeDate || r.createdAt)
+                        .map(r => getBillingMonthKey(r))
                         .filter(Boolean)
-                        .map(ds => parseISO(ds as string))
-                        .filter(d => !isNaN(d.getTime()))
+                        .map(k => parseISO(`${k}-01`))
                         .sort((a, b) => b.getTime() - a.getTime());
                     if (validDates.length > 0) {
                         const latest = validDates[0];
@@ -461,13 +457,7 @@ const SiteAttendanceTracker: React.FC = () => {
         const key = siteName?.toLowerCase().trim();
         if (!key) return undefined;
         return records.find(r =>
-            r.siteName?.toLowerCase().trim() === key &&
-            (
-                (r.billingMonth && r.billingMonth.substring(0, 7) === targetYM) ||
-                (r.managerTentativeDate && r.managerTentativeDate.substring(0, 7) === targetYM) ||
-                (r.invoiceSharingTentativeDate && r.invoiceSharingTentativeDate.substring(0, 7) === targetYM) ||
-                (r.createdAt && r.createdAt.substring(0, 7) === targetYM)
-            )
+            r.siteName?.toLowerCase().trim() === key && getBillingMonthKey(r) === targetYM
         );
     };
 
@@ -484,8 +474,8 @@ const SiteAttendanceTracker: React.FC = () => {
 
             // BUG-04 FIX: Use selected filter month (not current month) and embed BILLING_MONTH
             // metadata so the import function knows which billing period the records belong to.
-            const uploadYearStr = filters.year === 'all' ? new Date().getFullYear().toString() : filters.year;
-            const uploadMonthStr = filters.month === 'all' ? (new Date().getMonth() + 1).toString() : filters.month;
+            const uploadYearStr = filters.year === 'all' ? getCurrentBillingPeriod().year : filters.year;
+            const uploadMonthStr = filters.month === 'all' ? getCurrentBillingPeriod().month : filters.month;
             const templateMonthDate = new Date(Number(uploadYearStr), Number(uploadMonthStr) - 1, 1);
             const templateMonthCode = format(templateMonthDate, 'yyyy-MM-dd');
             const templateMonthLabel = format(templateMonthDate, 'MMMM yyyy');
@@ -793,8 +783,8 @@ const SiteAttendanceTracker: React.FC = () => {
                 importMonthDisplay = format(new Date(metaValue), 'MMMM yyyy');
             } else {
                 // Legacy template: fall back to current filter or current month
-                const uploadYearStr = filters.year === 'all' ? new Date().getFullYear().toString() : filters.year;
-                const uploadMonthStr = filters.month === 'all' ? (new Date().getMonth() + 1).toString() : filters.month;
+                const uploadYearStr = filters.year === 'all' ? getCurrentBillingPeriod().year : filters.year;
+                const uploadMonthStr = filters.month === 'all' ? getCurrentBillingPeriod().month : filters.month;
                 effectiveBillingMonth = format(new Date(Number(uploadYearStr), Number(uploadMonthStr) - 1, 1), 'yyyy-MM-dd');
                 importMonthDisplay = format(new Date(effectiveBillingMonth), 'MMMM yyyy');
             }
@@ -1154,9 +1144,9 @@ const SiteAttendanceTracker: React.FC = () => {
             const matchesBillingCycle = !filters.billingCycle || filters.billingCycle === 'all' || 
                 (effectiveCycle || '').toLowerCase().trim() === filters.billingCycle.toLowerCase().trim();
 
-            // Date filtering (prioritizing billingMonth, then managerTentativeDate, invoiceSharingTentativeDate, or createdAt)
-            const targetDateStr = r.billingMonth || r.managerTentativeDate || r.invoiceSharingTentativeDate || r.createdAt;
-            const recordDate = targetDateStr ? parseISO(targetDateStr) : null;
+            // Billing month filter (Oct bill = Oct services, even though it's prepared/shared in Nov)
+            const billingKey = getBillingMonthKey(r);
+            const recordDate = billingKey ? parseISO(`${billingKey}-01`) : null;
             const matchesYear = filters.year === 'all' || (recordDate && recordDate.getFullYear().toString() === filters.year);
             const matchesMonth = filters.month === 'all' || (recordDate && (recordDate.getMonth() + 1).toString() === filters.month);
 
@@ -1776,8 +1766,8 @@ const SiteAttendanceTracker: React.FC = () => {
                                                     <div className="flex items-center justify-center gap-1">
                                                         {activeSubTab === 'active' ? (
                                                             (() => {
-                                                                const recDateStr = record.billingMonth || record.managerTentativeDate || record.createdAt;
-                                                                const recDate = recDateStr ? parseISO(recDateStr) : new Date();
+                                                                const recKey = getBillingMonthKey(record);
+                                                                const recDate = recKey ? parseISO(`${recKey}-01`) : new Date();
                                                                 const recYear = recDate.getFullYear().toString();
                                                                 const recMonth = (recDate.getMonth() + 1).toString();
                                                                 const isLocked = isHistoricalLockedPeriod(recYear, recMonth, user?.role);
@@ -1969,8 +1959,8 @@ const SiteAttendanceTracker: React.FC = () => {
                                                     </div>
                                                     <div className="flex items-center gap-1">
                                                         {(() => {
-                                                            const recDateStr = record.billingMonth || record.managerTentativeDate || record.createdAt;
-                                                            const recDate = recDateStr ? parseISO(recDateStr) : new Date();
+                                                            const recKey = getBillingMonthKey(record);
+                                                            const recDate = recKey ? parseISO(`${recKey}-01`) : new Date();
                                                             const recYear = recDate.getFullYear().toString();
                                                             const recMonth = (recDate.getMonth() + 1).toString();
                                                             const isLocked = isHistoricalLockedPeriod(recYear, recMonth, user?.role);
