@@ -1381,101 +1381,112 @@ const VerificationDashboard: React.FC = () => {
             </div>
 
             {/* Filters: company → period → site → designation, then department chips */}
-            <div className="bg-white dark:bg-[#092c19] rounded-2xl border border-slate-200/80 dark:border-[#134426] shadow-xs">
-                <div className="flex flex-wrap items-center gap-2 p-3">
-                    <div className="flex items-center bg-slate-50 dark:bg-[#041b0f] p-1 rounded-xl border border-slate-200 dark:border-[#134426]">
-                        <span className="text-[11px] font-bold text-slate-500 dark:text-white/50 px-2 flex items-center gap-1">
-                            <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-[#44D62C]" />
-                            Company:
-                        </span>
+            <div className="bg-white dark:bg-[#092c19] rounded-2xl border border-slate-200/90 dark:border-[#134426] shadow-2xs overflow-hidden">
+                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 px-4 py-3">
+                    {/* Company Segmented Control */}
+                    <div className="inline-flex items-center bg-slate-100/80 dark:bg-[#041b0f] p-1 rounded-xl border border-slate-200/80 dark:border-[#134426] self-start xl:self-auto shrink-0">
                         <button
                             type="button"
                             onClick={() => setCompanyFilter('all')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                                 companyFilter === 'all'
-                                    ? 'bg-emerald-600 dark:bg-[#065f46] text-white shadow-xs border border-transparent dark:border-white/10'
-                                    : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#134426]/50'
+                                    ? 'bg-white dark:bg-[#065f46] text-emerald-700 dark:text-white shadow-2xs border border-slate-200/60 dark:border-white/10'
+                                    : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            All ({baseFilteredSubmissions.length})
+                            All <span className="text-[10px] opacity-75 ml-0.5 tabular-nums">({baseFilteredSubmissions.length})</span>
                         </button>
                         {onboardingScope !== 'paradigm' && (
                         <button
                             type="button"
                             onClick={() => setCompanyFilter('southwall')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                                 companyFilter === 'southwall'
-                                    ? 'bg-amber-600 text-white shadow-xs'
-                                    : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#134426]/50'
+                                    ? 'bg-amber-600 text-white shadow-2xs'
+                                    : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            SouthWall ({baseFilteredSubmissions.filter(s => isSubmissionForSouthWall(s)).length})
+                            SouthWall <span className="text-[10px] opacity-80 ml-0.5 tabular-nums">({baseFilteredSubmissions.filter(s => isSubmissionForSouthWall(s)).length})</span>
                         </button>
                         )}
                         {onboardingScope !== 'southwall' && (
                         <button
                             type="button"
                             onClick={() => setCompanyFilter('paradigm')}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                                 companyFilter === 'paradigm'
-                                    ? 'bg-emerald-700 dark:bg-emerald-600 text-white shadow-xs'
-                                    : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#134426]/50'
+                                    ? 'bg-[#006B3F] dark:bg-emerald-600 text-white shadow-2xs'
+                                    : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            Paradigm ({baseFilteredSubmissions.filter(s => !isSubmissionForSouthWall(s)).length})
+                            Paradigm <span className="text-[10px] opacity-80 ml-0.5 tabular-nums">({baseFilteredSubmissions.filter(s => !isSubmissionForSouthWall(s)).length})</span>
                         </button>
                         )}
                     </div>
-                <Calendar className="w-4 h-4 text-emerald-600 dark:text-[#44D62C] ml-2" />
-                <select
-                    value={periodFilter}
-                    onChange={(e) => setPeriodFilter(e.target.value as PeriodFilter)}
-                    className="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#041b0f] text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-                    title="Submission period"
-                >
-                    <option value="this_month">This Month</option>
-                    <option value="last_month">Last Month</option>
-                    <option value="last_3_months">Last 3 Months</option>
-                    <option value="all">All Time</option>
-                    {availableMonths.length > 0 && (
-                        <optgroup label="Specific month">
-                            {availableMonths.map(m => <option key={m} value={`month:${m}`}>{monthLabel(m)}</option>)}
-                        </optgroup>
-                    )}
-                </select>
-                <MapPin className="w-4 h-4 text-slate-400 ml-2" />
-                <select
-                    value={siteFilter}
-                    onChange={(e) => setSiteFilter(e.target.value)}
-                    className="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#041b0f] text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer max-w-[220px]"
-                    title="Site"
-                >
-                    <option value="all">All Sites ({siteOptions.length})</option>
-                    {siteOptions.map(v => <option key={v} value={v}>{v}</option>)}
-                </select>
-                <Briefcase className="w-4 h-4 text-slate-400 ml-2" />
-                <select
-                    value={designationFilter}
-                    onChange={(e) => setDesignationFilter(e.target.value)}
-                    className="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#041b0f] text-slate-800 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer max-w-[220px]"
-                    title="Designation"
-                >
-                    <option value="all">All Designations ({designationOptions.length})</option>
-                    {designationOptions.map(v => <option key={v} value={v}>{v}</option>)}
-                </select>
-                {hasActiveDataFilters && (
-                    <button
-                        onClick={() => { setPeriodFilter('this_month'); setSiteFilter('all'); setDesignationFilter('all'); }}
-                        className="ml-1 text-xs font-semibold text-emerald-700 dark:text-[#44D62C] hover:underline cursor-pointer"
-                    >
-                        Reset
-                    </button>
-                )}
+
+                    {/* Period, Site, Designation Selects */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 xl:flex xl:items-center gap-2 flex-1 xl:justify-end">
+                        <div className="relative">
+                            <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-[#44D62C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <select
+                                value={periodFilter}
+                                onChange={(e) => setPeriodFilter(e.target.value as PeriodFilter)}
+                                className="w-full xl:w-40 h-9 pl-8 pr-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#134426] bg-slate-50/80 dark:bg-[#041b0f] text-slate-800 dark:text-white focus:outline-none focus:bg-white focus:border-emerald-500 cursor-pointer transition-colors"
+                                title="Submission period"
+                            >
+                                <option value="this_month">This Month</option>
+                                <option value="last_month">Last Month</option>
+                                <option value="last_3_months">Last 3 Months</option>
+                                <option value="all">All Time</option>
+                                {availableMonths.length > 0 && (
+                                    <optgroup label="Specific month">
+                                        {availableMonths.map(m => <option key={m} value={`month:${m}`}>{monthLabel(m)}</option>)}
+                                    </optgroup>
+                                )}
+                            </select>
+                        </div>
+
+                        <div className="relative">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <select
+                                value={siteFilter}
+                                onChange={(e) => setSiteFilter(e.target.value)}
+                                className="w-full xl:w-48 h-9 pl-8 pr-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#134426] bg-slate-50/80 dark:bg-[#041b0f] text-slate-800 dark:text-white focus:outline-none focus:bg-white focus:border-emerald-500 cursor-pointer truncate transition-colors"
+                                title="Site"
+                            >
+                                <option value="all">All Sites ({siteOptions.length})</option>
+                                {siteOptions.map(v => <option key={v} value={v}>{v}</option>)}
+                            </select>
+                        </div>
+
+                        <div className="relative">
+                            <Briefcase className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <select
+                                value={designationFilter}
+                                onChange={(e) => setDesignationFilter(e.target.value)}
+                                className="w-full xl:w-48 h-9 pl-8 pr-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-[#134426] bg-slate-50/80 dark:bg-[#041b0f] text-slate-800 dark:text-white focus:outline-none focus:bg-white focus:border-emerald-500 cursor-pointer truncate transition-colors"
+                                title="Designation"
+                            >
+                                <option value="all">All Designations ({designationOptions.length})</option>
+                                {designationOptions.map(v => <option key={v} value={v}>{v}</option>)}
+                            </select>
+                        </div>
+
+                        {hasActiveDataFilters && (
+                            <button
+                                onClick={() => { setPeriodFilter('this_month'); setSiteFilter('all'); setDesignationFilter('all'); }}
+                                className="h-9 px-3 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/40 hover:bg-rose-100 transition-colors cursor-pointer shrink-0"
+                            >
+                                Reset
+                            </button>
+                        )}
+                    </div>
                 </div>
+
                 {departmentStats.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 border-t border-slate-100 dark:border-[#134426]">
-                        <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-white/50 uppercase tracking-wider mr-1">
-                            <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-[#44D62C]" /> Department
+                    <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 bg-slate-50/70 dark:bg-[#041b0f]/40 border-t border-slate-100 dark:border-[#134426]">
+                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 dark:text-white/50 uppercase tracking-wider mr-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-[#44D62C]" /> Dept
                         </span>
                         {[allDepartmentsCard, ...departmentStats].map(d => {
                             const selected = departmentFilter === d.key;
@@ -1484,17 +1495,17 @@ const VerificationDashboard: React.FC = () => {
                                     key={d.key}
                                     onClick={() => setDepartmentFilter(selected && d.key !== 'all' ? 'all' : d.key)}
                                     title={`${d.label}: ${d.draft} draft · ${d.pending} pending · ${d.verified} verified · ${d.rejected} rejected`}
-                                    className={`inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                                    className={`inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                                         selected
-                                            ? 'bg-emerald-600 dark:bg-[#065f46] text-white border-emerald-600 dark:border-white/10 shadow-xs'
-                                            : 'bg-white dark:bg-[#041b0f] text-slate-700 dark:text-white/80 border-slate-200 dark:border-[#134426] hover:border-emerald-400'
+                                            ? 'bg-[#006B3F] dark:bg-[#065f46] text-white border-[#006B3F] dark:border-white/10 shadow-2xs'
+                                            : 'bg-white dark:bg-[#041b0f] text-slate-600 dark:text-white/80 border-slate-200/90 dark:border-[#134426] hover:border-emerald-400 hover:text-slate-900'
                                     }`}
                                 >
                                     {d.pending > 0 && (
                                         <span className={`w-1.5 h-1.5 rounded-full ${selected ? 'bg-amber-300' : 'bg-amber-500'}`} />
                                     )}
-                                    {d.label}
-                                    <span className={`min-w-[22px] text-center px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    <span>{d.label}</span>
+                                    <span className={`min-w-[20px] text-center px-1.5 py-0.2 rounded-md text-[10px] font-bold tabular-nums ${
                                         selected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-[#092c19] text-slate-600 dark:text-white/70'
                                     }`}>{d.total}</span>
                                 </button>

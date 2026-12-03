@@ -15,7 +15,7 @@ import {
   Users, UserCheck, UserX, Clock, RefreshCw, Database,
   AlertTriangle, TrendingUp, Search, ChevronUp, ChevronDown,
   Calendar, WifiOff, BarChart3, Building2, Shield, Radio, Bug, CheckCircle2,
-  Plus, Trash2, Edit3, Copy, Sliders, Save, RotateCcw, DollarSign, Layers,
+  Plus, Trash2, Edit3, Copy, Sliders, Save, RotateCcw, IndianRupee, Layers,
   Lock, ShieldCheck, CheckSquare, Square, UserPlus, FileText, Camera, Eye, X, Video, Moon, Pencil, Check,
   FileDown, Mail, Filter, Download, FileSpreadsheet, Loader2, Send, Cpu, Sparkles, ArrowLeft,
   LayoutGrid, Table as TableIcon, Fingerprint, Power, Hash, Bell
@@ -11328,7 +11328,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     : 'bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-[#0d3820] dark:text-emerald-200'
                 }`}
               >
-                <DollarSign size={14} />
+                <IndianRupee size={14} />
                 Payable Multipliers Matrix
               </button>
 
@@ -12013,7 +12013,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-[#134426] pb-4">
                     <div>
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <DollarSign size={16} className="text-emerald-600 dark:text-emerald-400" />
+                        <IndianRupee size={16} className="text-emerald-600 dark:text-emerald-400" />
                         Payable Days Status Multiplier Matrix
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-emerald-300/70 mt-0.5">

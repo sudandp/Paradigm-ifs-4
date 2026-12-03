@@ -237,6 +237,12 @@ const AddUserPage: React.FC = () => {
   const locationId = watch('locationId');
   const societyId = watch('societyId');
 
+  // Employment Status & Exit Handover State (Edit User)
+  const [employmentStatus, setEmploymentStatus] = useState<'working' | 'left' | 'resigned' | 'relieved' | 'terminated' | 'inactive'>('working');
+  const [exitDate, setExitDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [handedOverTo, setHandedOverTo] = useState<string>('');
+  const [exitRemark, setExitRemark] = useState<string>('');
+
   useEffect(() => {
     if (locationId !== undefined && locationId !== selectedLocation) {
       setSelectedLocation(locationId || '');
@@ -515,6 +521,27 @@ const AddUserPage: React.FC = () => {
             setValue('societyName', updatedUser.societyName);
             setValue('locationId', targetLocation);
             setValue('location', targetLocation);
+
+            // Pre-populate Employment Status & Handover fields
+            if (user.status === 'left' || user.leftDate || user.isBlocked) {
+              const reasonLower = (user.exitReason || '').toLowerCase();
+              if (reasonLower.includes('resign')) setEmploymentStatus('resigned');
+              else if (reasonLower.includes('reliev')) setEmploymentStatus('relieved');
+              else if (reasonLower.includes('terminat')) setEmploymentStatus('terminated');
+              else if (reasonLower.includes('inactiv')) setEmploymentStatus('inactive');
+              else setEmploymentStatus('left');
+              setExitDate(user.leftDate || new Date().toISOString().split('T')[0]);
+              const rawNotes = user.exitNotes || '';
+              const handoverMatch = rawNotes.match(/Handed over to:\s*([^\n|]+)/i);
+              const remarkMatch = rawNotes.match(/Remark:\s*([\s\S]+)/i);
+              setHandedOverTo(handoverMatch ? handoverMatch[1].trim() : '');
+              setExitRemark(remarkMatch ? remarkMatch[1].trim() : (!handoverMatch ? rawNotes : ''));
+            } else {
+              setEmploymentStatus('working');
+              setExitDate(new Date().toISOString().split('T')[0]);
+              setHandedOverTo('');
+              setExitRemark('');
+            }
 
             // 2. AUTOMATIC MATRIX SITE MAPPING + MANDATORY HEAD OFFICE
             const headOfficeId = targetSocietyId ? `${targetSocietyId}_head_office` : 'head_office';
@@ -1058,6 +1085,29 @@ const AddUserPage: React.FC = () => {
       if (isEditing && id) {
         const { password, noSiteAssignment, location: _loc, ...rest } = processedData;
         const payload = cleanPayload(rest);
+        if (employmentStatus === 'working') {
+          payload.status = 'active';
+          payload.isBlocked = false;
+          payload.leftDate = null;
+          payload.exitReason = null;
+          payload.exitNotes = null;
+        } else {
+          const reasonMap: Record<string, string> = {
+            left: 'Left',
+            resigned: 'Resigned',
+            relieved: 'Relieved',
+            terminated: 'Terminated',
+            inactive: 'Inactive',
+          };
+          const noteParts: string[] = [];
+          if (handedOverTo.trim()) noteParts.push(`Handed over to: ${handedOverTo.trim()}`);
+          if (exitRemark.trim()) noteParts.push(`Remark: ${exitRemark.trim()}`);
+          payload.status = 'left';
+          payload.isBlocked = true;
+          payload.leftDate = exitDate || new Date().toISOString().split('T')[0];
+          payload.exitReason = reasonMap[employmentStatus] || 'Left';
+          payload.exitNotes = noteParts.length > 0 ? noteParts.join('\n') : null;
+        }
         await api.updateUser(id, payload);
 
         // Send alert notification to the user if email or phone was updated
@@ -1499,6 +1549,93 @@ const AddUserPage: React.FC = () => {
               ))
             }
           </Select>
+
+          {isEditing && (
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="employment-status-select" className="block text-sm font-medium text-muted">
+                    Employment Status
+                  </label>
+                  <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                    employmentStatus === 'working'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  }`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${employmentStatus === 'working' ? 'bg-emerald-600' : 'bg-amber-600'}`} />
+                    {employmentStatus === 'working' ? 'Working' : employmentStatus.charAt(0).toUpperCase() + employmentStatus.slice(1)}
+                  </span>
+                </div>
+                <select
+                  id="employment-status-select"
+                  value={employmentStatus}
+                  onChange={(e) => setEmploymentStatus(e.target.value as any)}
+                  className="form-input w-full"
+                >
+                  <option value="working">Working (Active)</option>
+                  <option value="left">Left</option>
+                  <option value="resigned">Resigned</option>
+                  <option value="relieved">Relieved</option>
+                  <option value="terminated">Terminated</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+                <p className="mt-1 text-xs text-muted">
+                  Select Left, Resigned, Relieved, Terminated, or Inactive to record exit &amp; handover details on the server.
+                </p>
+              </div>
+
+              {employmentStatus !== 'working' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-amber-50/50 border border-amber-200/80">
+                  <div>
+                    <label htmlFor="exit-date-input" className="block text-xs font-medium text-gray-700 mb-1">
+                      Left / Exit Date
+                    </label>
+                    <input
+                      id="exit-date-input"
+                      type="date"
+                      value={exitDate}
+                      onChange={(e) => setExitDate(e.target.value)}
+                      className="form-input w-full"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="handed-over-input" className="block text-xs font-medium text-gray-700 mb-1">
+                      Handed Over To (Whom)
+                    </label>
+                    <input
+                      id="handed-over-input"
+                      type="text"
+                      list="handover-staff-list"
+                      value={handedOverTo}
+                      onChange={(e) => setHandedOverTo(e.target.value)}
+                      placeholder="Select or type employee name"
+                      className="form-input w-full"
+                    />
+                    <datalist id="handover-staff-list">
+                      {allUsers
+                        .filter(u => u.id !== id && u.status !== 'left' && !u.leftDate)
+                        .map(u => (
+                          <option key={u.id} value={u.name} />
+                        ))}
+                    </datalist>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="exit-remark-input" className="block text-xs font-medium text-gray-700 mb-1">
+                      Handover / Exit Remark
+                    </label>
+                    <textarea
+                      id="exit-remark-input"
+                      rows={2}
+                      value={exitRemark}
+                      onChange={(e) => setExitRemark(e.target.value)}
+                      placeholder="Enter handover details, assets returned, or exit remark..."
+                      className="form-input w-full"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           {renderResponsibilityAreas()}
           {(() => {
             const selectedIds = watch('organizationId') ? watch('organizationId').split(',').map(s => s.trim()) : [];

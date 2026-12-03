@@ -1,18 +1,20 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { format } from 'date-fns';
 import { useAuthStore } from '../../store/authStore';
 import LoadingScreen from '../../components/ui/LoadingScreen';
 import Toast from '../../components/ui/Toast';
+import { ProfilePlaceholder } from '../../components/ui/ProfilePlaceholder';
 
 // Shared dashboard components
 import { useRoleSiteAccess } from '../../hooks/useRoleSiteAccess';
 import { useDashboardData } from '../../hooks/useDashboardData';
 import DashboardHeader from '../../components/dashboard/DashboardHeader';
-import DashboardKpiCards from '../../components/dashboard/DashboardKpiCards';
+import DashboardKpiCards, { type KpiCardKey } from '../../components/dashboard/DashboardKpiCards';
 import AttendanceTrendChart from '../../components/dashboard/AttendanceTrendChart';
 import DesignationBreakdownChart from '../../components/dashboard/DesignationBreakdownChart';
 import BillingSummaryPanel from '../../components/dashboard/BillingSummaryPanel';
 import PendingLeavesPanel from '../../components/dashboard/PendingLeavesPanel';
-import { BarChart3, Building, Search, MapPin, CheckCircle, XCircle, Compass, Zap, LayoutDashboard } from 'lucide-react';
+import { BarChart3, Building, Search, MapPin, CheckCircle, XCircle, Compass, Zap, LayoutDashboard, X } from 'lucide-react';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
 import EnterpriseProductivityDashboard from '../../components/dashboard/EnterpriseProductivityDashboard';
 
@@ -50,59 +52,108 @@ const ManagementDashboard: React.FC = () => {
     // ── Staff Location Lookup State ─────────────────────────────────────
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState<'all' | 'present' | 'absent'>('all');
+    const [showInactive90d, setShowInactive90d] = useState(false);
+    const locatorRef = useRef<HTMLDivElement>(null);
 
-    const todayStr = useMemo(() => new Date().toDateString(), []);
+    const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
 
     // Process staff users and compute their today's location and active status
     const staffWithLocations = useMemo(() => {
+        const formatEventTime = (ts?: string) => {
+            if (!ts) return 'N/A';
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return 'N/A';
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        };
+
         return dashboard.siteUsers.map((u: any) => {
-            // Find today's events for this user
-            const userEvents = (dashboard.attendanceEvents || []).filter((e: any) => {
-                if (e.userId !== u.id) return false;
-                return new Date(e.timestamp).toDateString() === todayStr;
-            });
+            const allUserEvents = (dashboard.attendanceEvents || [])
+                .filter((e: any) => e.userId === u.id)
+                .sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
-            // Sort by timestamp descending
-            userEvents.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+            // Match todayMetrics date logic (yyyy-MM-dd)
+            const todayEvents = allUserEvents.filter((e: any) => (e.timestamp ? e.timestamp.substring(0, 10) : '') === todayStr);
 
-            const latestEvent = userEvents[0];
-            const isCheckIn = latestEvent && (
-                latestEvent.type?.toLowerCase().includes('in') ||
-                latestEvent.type?.toLowerCase().includes('punch') ||
-                latestEvent.type?.toLowerCase() === 'present'
-            ) && !latestEvent.type?.toLowerCase().includes('out');
+            const todayCheckIns = todayEvents
+                .filter((e: any) => e.type === 'punch-in' || e.type === 'site-in' || (e.type?.toLowerCase().includes('in') && !e.type?.toLowerCase().includes('out')))
+                .sort((a: any, b: any) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
 
-            const location = latestEvent?.locationName || latestEvent?.location_name || 'No Punch Recorded';
-            const time = latestEvent?.timestamp 
-                ? new Date(latestEvent.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
-                : 'N/A';
-            const status = isCheckIn ? 'present' : 'absent';
+            const todayCheckOuts = todayEvents
+                .filter((e: any) => e.type === 'punch-out' || e.type === 'site-out' || e.type?.toLowerCase().includes('out'))
+                .sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+            const firstInToday = todayCheckIns[0];
+            const lastOutToday = todayCheckOuts[0];
+            const latestTodayEvent = todayEvents[0];
+            const latestAnyEvent = allUserEvents[0];
+
+            const isPresentToday = Boolean(firstInToday);
+            const isCurrentlyCheckedIn = Boolean(
+                latestTodayEvent &&
+                !latestTodayEvent.type?.toLowerCase().includes('out') &&
+                (latestTodayEvent.type === 'punch-in' || latestTodayEvent.type === 'site-in' || latestTodayEvent.type?.toLowerCase().includes('in') || latestTodayEvent.type?.toLowerCase().includes('punch'))
+            );
+
+            const location =
+                latestTodayEvent?.locationName ||
+                latestTodayEvent?.location_name ||
+                firstInToday?.locationName ||
+                firstInToday?.location_name ||
+                (latestAnyEvent?.locationName || latestAnyEvent?.location_name ? `Last: ${latestAnyEvent.locationName || latestAnyEvent.location_name}` : 'No Punch Recorded');
+
+            let time = 'N/A';
+            if (firstInToday?.timestamp) {
+                const inTime = formatEventTime(firstInToday.timestamp);
+                if (lastOutToday?.timestamp && new Date(lastOutToday.timestamp).getTime() > new Date(firstInToday.timestamp).getTime()) {
+                    time = `${inTime} – ${formatEventTime(lastOutToday.timestamp)}`;
+                } else {
+                    time = inTime;
+                }
+            } else if (latestTodayEvent?.timestamp) {
+                time = formatEventTime(latestTodayEvent.timestamp);
+            } else if (latestAnyEvent?.timestamp) {
+                const d = new Date(latestAnyEvent.timestamp);
+                if (!isNaN(d.getTime())) {
+                    time = `${format(d, 'dd MMM')}, ${formatEventTime(latestAnyEvent.timestamp)}`;
+                }
+            }
+
+            const status = isPresentToday ? 'present' : 'absent';
 
             return {
                 ...u,
                 location,
                 time,
                 status,
-                latestEvent
+                isCurrentlyCheckedIn,
+                latestEvent: latestTodayEvent || latestAnyEvent
             };
         });
     }, [dashboard.siteUsers, dashboard.attendanceEvents, todayStr]);
 
     const filteredStaff = useMemo(() => {
-        return staffWithLocations.filter(staff => {
-            const matchesSearch =
-                (staff.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (staff.role || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (staff.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                (staff.location || '').toLowerCase().includes(searchTerm.toLowerCase());
+        return staffWithLocations
+            .filter(staff => {
+                const matchesSearch =
+                    (staff.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    (staff.role || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    (staff.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    (staff.location || '').toLowerCase().includes(searchTerm.toLowerCase());
 
-            const matchesStatus =
-                statusFilter === 'all' ||
-                staff.status === statusFilter;
+                const matchesStatus =
+                    statusFilter === 'all' ||
+                    staff.status === statusFilter;
 
-            return matchesSearch && matchesStatus;
-        });
+                return matchesSearch && matchesStatus;
+            })
+            .sort((a, b) => {
+                if (a.status !== b.status) return a.status === 'present' ? -1 : 1;
+                return (a.name || '').localeCompare(b.name || '');
+            });
     }, [staffWithLocations, searchTerm, statusFilter]);
+
+    const presentStaffCount = useMemo(() => staffWithLocations.filter(s => s.status === 'present').length, [staffWithLocations]);
+    const absentStaffCount = useMemo(() => staffWithLocations.length - presentStaffCount, [staffWithLocations, presentStaffCount]);
 
     // ── Loading State (only block when viewing classic HO locator) ─────
     if (masterView === 'ho_locator' && (sitesLoading || (dashboard.isLoading && !selectedSiteId))) {
@@ -187,137 +238,204 @@ const ManagementDashboard: React.FC = () => {
             />
 
             {/* ── Info Bar ─────────────────────────────────────────────── */}
-            <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 flex items-center gap-3">
-                <Building className="h-5 w-5 text-cyan-600 flex-shrink-0" />
-                <span className="text-sm text-cyan-800 font-medium">
-                    This dashboard displays statistics exclusively for head office and back office administration staff. Field/site staff metrics are excluded.
-                </span>
+            <div className="bg-cyan-50/70 border border-cyan-200/80 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                    <Building className="h-4 w-4 text-cyan-700 flex-shrink-0" />
+                    <span className="text-xs text-cyan-900 font-medium">
+                        This dashboard displays statistics exclusively for active head office and back office staff. Directors &amp; 90d+ inactive staff are excluded.
+                    </span>
+                </div>
+                {dashboard.inactive90dUsers.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={() => setShowInactive90d(prev => !prev)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100/90 text-amber-900 border border-amber-300/80 hover:bg-amber-200/70 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                        <span>{showInactive90d ? 'Hide' : 'View'} Left / Inactive 90d+ ({dashboard.inactive90dUsers.length})</span>
+                    </button>
+                )}
             </div>
+
+            {showInactive90d && dashboard.inactive90dUsers.length > 0 && (
+                <div className="bg-white rounded-2xl border border-amber-200/90 p-4 shadow-2xs space-y-3">
+                    <div className="flex items-center justify-between border-b border-amber-100 pb-2.5">
+                        <div>
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-amber-900">
+                                Auto-Excluded: No Attendance in Past 3 Months ({dashboard.inactive90dUsers.length})
+                            </h4>
+                            <p className="text-[11px] text-slate-500">
+                                Treated as Left / Resigned / Inactive and excluded from active headcount KPIs.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto pr-1">
+                        {dashboard.inactive90dUsers.map((u: any) => (
+                            <div key={u.id} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50/50 border border-amber-200/60">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <ProfilePlaceholder
+                                        photoUrl={u.photoUrl || u.avatarUrl || u.photo_url}
+                                        seed={u.id || u.name}
+                                        className="h-8 w-8 rounded-lg border border-amber-200 shrink-0"
+                                    />
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-semibold text-slate-800 truncate">{u.name}</p>
+                                        <p className="text-[11px] text-slate-500 truncate">{formatRoleName(u.role)}</p>
+                                    </div>
+                                </div>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap shrink-0">
+                                    Left / Inactive
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             {/* ── KPI Cards ────────────────────────────────────────────── */}
             <DashboardKpiCards
                 todayMetrics={dashboard.todayMetrics}
                 pendingLeaves={dashboard.leaveRequests.length}
                 approvedLeaves={dashboard.approvedLeavesCount}
+                activeCard={statusFilter === 'all' ? 'total' : statusFilter}
+                onCardClick={(card: KpiCardKey) => {
+                    if (card === 'total') setStatusFilter('all');
+                    else if (card === 'present') setStatusFilter('present');
+                    else if (card === 'absent') setStatusFilter('absent');
+                    locatorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }}
             />
 
             {/* ── Real-time Staff Locator Panel ───────────────────────── */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
+            <div ref={locatorRef} className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-2xs space-y-5">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                     <div className="flex items-center gap-2.5">
-                        <Compass className="h-5 w-5 text-cyan-600" />
+                        <div className="w-9 h-9 rounded-xl bg-cyan-50 border border-cyan-200/70 flex items-center justify-center shrink-0">
+                            <Compass className="h-4 w-4 text-cyan-700" />
+                        </div>
                         <div>
-                            <h3 className="text-base font-bold text-slate-800">
+                            <h3 className="text-base font-bold text-slate-900">
                                 Staff Location Lookup
                             </h3>
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-slate-500">
                                 Find and track active head office staff check-in locations and punch status.
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         {/* Search Input */}
                         <div className="relative">
-                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                             <input
                                 type="text"
                                 placeholder="Search by name, role, location..."
                                 value={searchTerm}
                                 onChange={e => setSearchTerm(e.target.value)}
-                                className="pl-10 pr-4 py-2 w-full sm:w-64 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-cyan-500 focus:bg-white transition-all text-slate-700"
+                                className="pl-8 pr-8 h-9 w-full sm:w-64 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 focus:bg-white transition-all text-slate-700 placeholder:text-slate-400"
                             />
+                            {searchTerm && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchTerm('')}
+                                    aria-label="Clear search"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200/60"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                </button>
+                            )}
                         </div>
 
                         {/* Status Filters */}
-                        <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1">
+                        <div className="flex items-center bg-slate-100/80 border border-slate-200/80 rounded-xl p-1 gap-0.5">
                             <button
                                 onClick={() => setStatusFilter('all')}
-                                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                                     statusFilter === 'all'
-                                        ? 'bg-white text-slate-800 shadow-sm'
+                                        ? 'bg-white text-slate-900 shadow-2xs'
                                         : 'text-slate-500 hover:text-slate-800'
                                 }`}
                             >
-                                All
+                                All <span className="text-[10px] text-slate-400 ml-0.5 tabular-nums">({staffWithLocations.length})</span>
                             </button>
                             <button
                                 onClick={() => setStatusFilter('present')}
-                                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                                     statusFilter === 'present'
-                                        ? 'bg-white text-emerald-700 shadow-sm'
+                                        ? 'bg-white text-emerald-700 shadow-2xs'
                                         : 'text-slate-500 hover:text-emerald-700'
                                 }`}
                             >
-                                Present
+                                Present <span className="text-[10px] text-emerald-600/70 ml-0.5 tabular-nums">({presentStaffCount})</span>
                             </button>
                             <button
                                 onClick={() => setStatusFilter('absent')}
-                                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                                     statusFilter === 'absent'
-                                        ? 'bg-white text-slate-700 shadow-sm'
-                                        : 'text-slate-500 hover:text-slate-700'
+                                        ? 'bg-white text-rose-700 shadow-2xs'
+                                        : 'text-slate-500 hover:text-rose-700'
                                 }`}
                             >
-                                Absent
+                                Absent <span className="text-[10px] text-rose-500/70 ml-0.5 tabular-nums">({absentStaffCount})</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
                 {/* Locator Table */}
-                <div className="overflow-x-auto rounded-xl border border-slate-100">
+                <div className="overflow-x-auto rounded-xl border border-slate-200/80">
                     <table className="w-full text-left border-collapse">
                         <thead>
-                            <tr className="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                <th className="px-5 py-4">Staff Member</th>
-                                <th className="px-5 py-4">Role</th>
-                                <th className="px-5 py-4 text-center">Status</th>
-                                <th className="px-5 py-4">Today's Punch Location</th>
-                                <th className="px-5 py-4 text-right">Punch Time</th>
+                            <tr className="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                <th className="px-5 py-3.5">Staff Member</th>
+                                <th className="px-5 py-3.5">Role</th>
+                                <th className="px-5 py-3.5 text-center whitespace-nowrap">Status</th>
+                                <th className="px-5 py-3.5">Today's Punch Location</th>
+                                <th className="px-5 py-3.5 text-right whitespace-nowrap">Punch Time</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50">
+                        <tbody className="divide-y divide-slate-100">
                             {filteredStaff.length > 0 ? (
                                 filteredStaff.map((staff: any) => (
-                                    <tr key={staff.id} className="hover:bg-slate-50/50 transition-colors group">
+                                    <tr key={staff.id} className="hover:bg-slate-50/70 transition-colors group">
                                         {/* Profile */}
-                                        <td className="px-5 py-4">
+                                        <td className="px-5 py-3.5">
                                             <div className="flex items-center gap-3">
-                                                <div className="h-9 w-9 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center font-bold text-cyan-700 text-sm uppercase">
-                                                    {(staff.name || 'U').substring(0, 2)}
-                                                </div>
-                                                <div>
-                                                    <h4 className="text-sm font-semibold text-slate-800 group-hover:text-cyan-700 transition-colors">
+                                                <ProfilePlaceholder
+                                                    photoUrl={staff.photoUrl || staff.avatarUrl || staff.photo_url}
+                                                    seed={staff.id || staff.name}
+                                                    className="h-9 w-9 rounded-xl border border-slate-200/80 shrink-0"
+                                                />
+                                                <div className="min-w-0">
+                                                    <h4 className="text-sm font-semibold text-slate-800 group-hover:text-[#006B3F] transition-colors truncate">
                                                         {staff.name}
                                                     </h4>
-                                                    <p className="text-xs text-slate-400">{staff.email}</p>
+                                                    <p className="text-xs text-slate-400 truncate">{staff.email}</p>
                                                 </div>
                                             </div>
                                         </td>
 
                                         {/* Designation */}
-                                        <td className="px-5 py-4">
+                                        <td className="px-5 py-3.5">
                                             <span className="text-sm text-slate-600 font-medium">{formatRoleName(staff.role)}</span>
                                         </td>
 
                                         {/* Status */}
-                                        <td className="px-5 py-4 text-center">
+                                        <td className="px-5 py-3.5 text-center whitespace-nowrap">
                                             {staff.status === 'present' ? (
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                                                    <CheckCircle className="h-3 w-3" /> Checked In
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap">
+                                                    <CheckCircle className="h-3 w-3 shrink-0" /> Checked In
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-500 border border-slate-200">
-                                                    <XCircle className="h-3 w-3" /> Checked Out
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/90 whitespace-nowrap">
+                                                    <XCircle className="h-3 w-3 shrink-0 text-slate-400" /> Checked Out
                                                 </span>
                                             )}
                                         </td>
 
                                         {/* Location */}
-                                        <td className="px-5 py-4">
+                                        <td className="px-5 py-3.5">
                                             <div className="flex items-center gap-2">
-                                                <MapPin className={`h-4 w-4 ${staff.status === 'present' ? 'text-cyan-500' : 'text-slate-300'}`} />
+                                                <MapPin className={`h-4 w-4 shrink-0 ${staff.status === 'present' ? 'text-emerald-600' : 'text-slate-300'}`} />
                                                 <span className={`text-sm ${staff.status === 'present' ? 'text-slate-700 font-semibold' : 'text-slate-400 font-normal'}`}>
                                                     {staff.location}
                                                 </span>
@@ -325,8 +443,8 @@ const ManagementDashboard: React.FC = () => {
                                         </td>
 
                                         {/* Time */}
-                                        <td className="px-5 py-4 text-right">
-                                            <span className="text-sm text-slate-500 font-mono">{staff.time}</span>
+                                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                                            <span className="text-sm text-slate-500 font-mono tabular-nums">{staff.time}</span>
                                         </td>
                                     </tr>
                                 ))

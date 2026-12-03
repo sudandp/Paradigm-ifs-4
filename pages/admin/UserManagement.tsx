@@ -132,76 +132,87 @@ interface UserActionProps {
     handleImpersonate: (u: User) => void;
     handleMarkAsLeft: (u: User) => void;
     activityStatus?: UserActivityStatus;
+    inactivityTier?: '90d' | '30d' | null;
 }
 
 // Memoized Row for performance
 const UserRow = React.memo(({ 
-    user, isSelected, onSelect, handleApprove, handleEdit, handleManageLocations, handleResetPasscode, handleDelete, handleToggleBlock, handleImpersonate, handleMarkAsLeft, activityStatus, orgStructure 
+    user, isSelected, onSelect, handleApprove, handleEdit, handleManageLocations, handleResetPasscode, handleDelete, handleToggleBlock, handleImpersonate, handleMarkAsLeft, activityStatus, inactivityTier, orgStructure 
 }: UserActionProps & { orgStructure: OrganizationGroup[] }) => {
     return (
-        <tr className={`hover:bg-slate-50 transition-colors border-b border-border ${isSelected ? 'bg-emerald-50/50' : ''}`}>
-            <td className="p-3 align-top">
+        <tr className={`hover:bg-slate-50/80 transition-colors border-b border-border ${isSelected ? 'bg-emerald-50/50' : ''}`}>
+            <td className="px-2.5 py-2.5 align-middle">
                 <button 
                     onClick={() => onSelect(user.id)}
-                    className={`mt-0.5 transition-colors ${isSelected ? 'text-emerald-500' : 'text-slate-300 hover:text-slate-400'}`}
+                    className={`transition-colors ${isSelected ? 'text-emerald-500' : 'text-slate-300 hover:text-slate-400'}`}
                 >
                     {isSelected ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                 </button>
             </td>
-            <td data-label="Name" className="p-3 align-top">
-                <div className="flex items-center gap-2">
-                    <ActivityDot status={activityStatus} />
-                    <div className="font-semibold text-primary-text truncate" title={user.name}>{user.name}</div>
-                    {user.status === 'left' || user.leftDate ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider whitespace-nowrap" title={`Exit: ${user.leftDate || ''} (${user.exitReason || 'Relieved'})`}>
-                            Left {user.leftDate ? `(${user.leftDate})` : ''}
-                        </span>
-                    ) : user.isBlocked ? (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-800 uppercase tracking-wider">
-                            Blocked
-                        </span>
-                    ) : null}
+            <td data-label="User" className="px-2.5 py-2.5 align-middle">
+                <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                        <ActivityDot status={activityStatus} />
+                        <div className="font-semibold text-primary-text text-xs sm:text-sm truncate" title={user.name}>{user.name}</div>
+                        {user.status === 'left' || user.leftDate ? (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider whitespace-nowrap shrink-0" title={`Exit: ${user.leftDate || ''} (${user.exitReason || 'Relieved'})`}>
+                                Left {user.leftDate ? `(${user.leftDate})` : ''}
+                            </span>
+                        ) : user.isBlocked ? (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-800 uppercase tracking-wider shrink-0">
+                                Blocked
+                            </span>
+                        ) : inactivityTier === '90d' ? (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 3 months — treated as Left / Inactive">
+                                Left / 90d+
+                            </span>
+                        ) : inactivityTier === '30d' ? (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 30 days">
+                                30d+
+                            </span>
+                        ) : null}
+                    </div>
+                    <div className="text-[11px] text-muted truncate pl-3.5" title={user.email}>{user.email}</div>
                 </div>
             </td>
-            <td data-label="Email" className="p-3 align-top">
-                <div className="text-muted truncate" title={user.email}>{user.email}</div>
+            <td data-label="Role" className="px-2.5 py-2.5 align-middle">
+                <div className="flex flex-wrap items-center gap-1 min-w-0">
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider truncate max-w-full ${getRoleBadgeClass(user.role)}`} title={getRoleName(user.role)}>
+                        {getRoleName(user.role)}
+                    </span>
+                    {user.role === 'unverified' && (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 uppercase tracking-tight whitespace-nowrap">Pending</span>
+                    )}
+                    {user.role === 'gate_only' && (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 uppercase tracking-tight whitespace-nowrap">Gate</span>
+                    )}
+                </div>
             </td>
-            <td data-label="Role" className="p-3 align-top">
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider whitespace-nowrap ${getRoleBadgeClass(user.role)}`}>
-                    {getRoleName(user.role)}
-                </span>
-                {user.role === 'unverified' && (
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 ml-1 uppercase tracking-tight whitespace-nowrap">Pending Approval</span>
-                )}
-                {user.role === 'gate_only' && (
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 ml-1 uppercase tracking-tight whitespace-nowrap">Gate Only</span>
-                )}
-            </td>
-            <td data-label="Company" className="p-3 align-top">
-                <div className="text-primary-text truncate" title={user.societyName || ''}>
+            <td data-label="Company" className="px-2.5 py-2.5 align-middle">
+                <div className="text-xs text-primary-text truncate" title={user.societyName || ''}>
                     {user.societyName || '-'}
                 </div>
             </td>
-            <td data-label="Location" className="p-3 align-top">
-                <div className="text-primary-text truncate" title={resolveUserLocation(user, orgStructure) || ''}>
+            <td data-label="Location" className="px-2.5 py-2.5 align-middle">
+                <div className="text-xs text-primary-text truncate" title={resolveUserLocation(user, orgStructure) || ''}>
                     {resolveUserLocation(user, orgStructure) || '-'}
                 </div>
             </td>
-            <td data-label="Biometric ID" className="p-3 align-top">
-                <div className="font-mono text-muted/80 truncate">
+            <td data-label="Biometric ID" className="px-2.5 py-2.5 align-middle">
+                <div className="text-xs font-mono text-muted/80 truncate" title={user.biometricId || ''}>
                     {user.biometricId || '-'}
                 </div>
             </td>
-            <td data-label="Actions" className="p-3 align-top">
-                <div className="flex items-center gap-2 justify-end">
+            <td data-label="Actions" className="px-2.5 py-2.5 align-middle">
+                <div className="flex items-center gap-0.5 justify-end">
                     {(user.role === 'unverified' || user.role === 'gate_only') && (
                         <button 
                             onClick={() => handleApprove(user)} 
                             aria-label={`Approve ${user.name}`} 
                             title={`Approve ${user.name}`} 
-                            className="p-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded transition-all flex items-center gap-1"
+                            className="p-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded transition-all flex items-center"
                         >
-                            <UserCheck className="h-4 w-4" />
+                            <UserCheck className="h-3.5 w-3.5" />
                         </button>
                     )}
                     <button 
@@ -210,7 +221,7 @@ const UserRow = React.memo(({
                         title={`Edit ${user.name}`} 
                         className="p-1 text-blue-500 hover:text-blue-700 hover:bg-blue-50 rounded transition-all"
                     >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-3.5 w-3.5" />
                     </button>
                     <button 
                         onClick={() => handleManageLocations(user)} 
@@ -218,7 +229,7 @@ const UserRow = React.memo(({
                         title={`Geofencing ${user.name}`} 
                         className="p-1 text-emerald-500 hover:text-emerald-700 hover:bg-emerald-50 rounded transition-all"
                     >
-                        <MapPin className="h-4 w-4" />
+                        <MapPin className="h-3.5 w-3.5" />
                     </button>
                     <button 
                         onClick={() => handleResetPasscode(user)} 
@@ -226,7 +237,7 @@ const UserRow = React.memo(({
                         title={`Reset ${user.name}`} 
                         className="p-1 text-amber-500 hover:text-amber-700 hover:bg-amber-50 rounded transition-all"
                     >
-                        <RotateCw className="h-4 w-4" />
+                        <RotateCw className="h-3.5 w-3.5" />
                     </button>
                     <button 
                         onClick={() => handleImpersonate(user)} 
@@ -234,7 +245,7 @@ const UserRow = React.memo(({
                         title={`Login as ${user.name} (Impersonate)`} 
                         className="p-1 text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 rounded transition-all"
                     >
-                        <LogIn className="h-4 w-4" />
+                        <LogIn className="h-3.5 w-3.5" />
                     </button>
                     <button 
                         onClick={() => handleMarkAsLeft(user)} 
@@ -242,7 +253,7 @@ const UserRow = React.memo(({
                         title={user.status === 'left' || user.leftDate ? `Exit Recorded: ${user.leftDate || ''}` : `Mark ${user.name} as Left / Relieved`} 
                         className={`p-1 rounded transition-all ${user.status === 'left' || user.leftDate ? 'text-amber-700 bg-amber-100' : 'text-amber-500 hover:text-amber-700 hover:bg-amber-50'}`}
                     >
-                        <UserMinus className="h-4 w-4" />
+                        <UserMinus className="h-3.5 w-3.5" />
                     </button>
                     <button 
                         onClick={() => handleToggleBlock(user)} 
@@ -250,7 +261,7 @@ const UserRow = React.memo(({
                         title={`${user.isBlocked ? 'Unblock' : 'Block'} ${user.name}`} 
                         className={`p-1 rounded transition-all ${user.isBlocked ? 'text-red-600 hover:text-red-700 hover:bg-red-100' : 'text-slate-400 hover:text-red-600 hover:bg-red-50'}`}
                     >
-                        <Ban className="h-4 w-4" />
+                        <Ban className="h-3.5 w-3.5" />
                     </button>
                     <button 
                         onClick={() => handleDelete(user)} 
@@ -258,7 +269,7 @@ const UserRow = React.memo(({
                         title={`Delete ${user.name}`} 
                         className="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-all"
                     >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                     </button>
                 </div>
             </td>
@@ -414,6 +425,8 @@ const UserManagement: React.FC = () => {
 
     // Activity status map: userId -> 'active' | 'inactive' | 'unknown'
     const [activityMap, setActivityMap] = useState<Record<string, UserActivityStatus>>({});
+    const [lastPunch90dMap, setLastPunch90dMap] = useState<Record<string, string>>({});
+    const [isPunchMapLoaded, setIsPunchMapLoaded] = useState(false);
     // Activity filter for the filter bar: 'all' | 'active' | 'inactive'
     const [activityFilter, setActivityFilter] = useState<'all' | 'active' | 'inactive' | 'app_inactive'>('all');
 
@@ -646,6 +659,12 @@ const UserManagement: React.FC = () => {
                 setActivityMap(prev => ({ ...prev, ...newMap }));
             })
             .catch(() => {}); // fail silently — dots just won't show
+        api.getUsersLastPunchMap(90)
+            .then(map => {
+                setLastPunch90dMap(map);
+                setIsPunchMapLoaded(true);
+            })
+            .catch(() => {});
     }, [users]);
 
     // Recovery Modal Countdown Logic
@@ -1360,7 +1379,7 @@ const UserManagement: React.FC = () => {
 
             {/* Premium Filters Section - Matching Attendance Dashboard */}
             <div className="bg-transparent md:bg-white p-0 md:p-4 rounded-xl shadow-none md:shadow-sm border-none md:border md:border-gray-100 mb-6 flex flex-col gap-6">
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-7 items-end gap-x-3 gap-y-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 items-end gap-x-3 gap-y-3.5">
                     <div className="col-span-1">
                         <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Location</label>
                         <div className="relative">
@@ -1503,10 +1522,10 @@ const UserManagement: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="col-span-2 md:col-span-1 xl:col-span-1">
+                    <div className="col-span-2 md:col-span-1">
                         <button
                             onClick={handleApplyFilters}
-                            className={`w-full text-white shadow-lg flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-sm transition-all duration-300 border border-transparent ${
+                            className={`w-full text-white shadow-sm flex items-center justify-center gap-2 py-2.5 md:py-0 md:h-[38px] px-4 rounded-xl md:rounded-lg font-bold text-sm transition-all duration-300 border border-transparent cursor-pointer ${
                                 isFiltersDirty 
                                     ? "bg-rose-600 hover:bg-rose-700 animate-pulse" 
                                     : "bg-emerald-600 hover:bg-emerald-700"
@@ -1579,10 +1598,10 @@ const UserManagement: React.FC = () => {
                                 <span className="animate-pulse text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">AUTO-REFRESHING...</span>
                             </div>
                         )}
-                        <table className="min-w-full border-collapse text-sm table-fixed">
+                        <table className="w-full border-collapse text-sm table-fixed">
                             <thead className="bg-muted/10 text-primary-text">
                                 <tr>
-                                    <th scope="col" className="p-3 text-left w-[4%] border-b border-border">
+                                    <th scope="col" className="px-2.5 py-3 text-left w-[3.5%] border-b border-border">
                                         <button 
                                             onClick={toggleAllSelection}
                                             className={`transition-colors ${selectedUserIds.length === filteredUsers.length && filteredUsers.length > 0 ? 'text-emerald-500' : 'text-slate-400 hover:text-slate-600'}`}
@@ -1591,18 +1610,17 @@ const UserManagement: React.FC = () => {
                                             {selectedUserIds.length === filteredUsers.length && filteredUsers.length > 0 ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                                         </button>
                                     </th>
-                                    <th scope="col" className="p-3 text-left text-xs font-semibold uppercase tracking-wider w-[15%] border-b border-border">Name</th>
-                                    <th scope="col" className="p-3 text-left text-xs font-semibold uppercase tracking-wider w-[18%] border-b border-border">Email</th>
-                                    <th scope="col" className="p-3 text-left text-xs font-semibold uppercase tracking-wider w-[12%] border-b border-border">Role</th>
-                                    <th scope="col" className="p-3 text-left text-xs font-semibold uppercase tracking-wider w-[18%] border-b border-border">Company</th>
-                                    <th scope="col" className="p-3 text-left text-xs font-semibold uppercase tracking-wider w-[12%] border-b border-border">Location</th>
-                                    <th scope="col" className="p-3 text-left text-xs font-semibold uppercase tracking-wider w-[10%] border-b border-border">Biometric ID</th>
-                                    <th scope="col" className="p-3 text-left text-xs font-semibold uppercase tracking-wider w-[11%] border-b border-border">
-                                        <div className="flex items-center gap-2 justify-end mr-4">
+                                    <th scope="col" className="px-2.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider w-[28.5%] border-b border-border">User</th>
+                                    <th scope="col" className="px-2.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider w-[15%] border-b border-border">Role</th>
+                                    <th scope="col" className="px-2.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider w-[17%] border-b border-border">Company</th>
+                                    <th scope="col" className="px-2.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider w-[11%] border-b border-border">Location</th>
+                                    <th scope="col" className="px-2.5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider w-[9%] border-b border-border">Biometric</th>
+                                    <th scope="col" className="px-2.5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider w-[16%] border-b border-border">
+                                        <div className="flex items-center gap-1.5 justify-end">
                                             Actions
                                             {hasActiveFilters && (
                                                 <button onClick={clearAllFilters} className="text-red-500 hover:text-red-700 transition-colors" title="Clear all filters">
-                                                    <FilterX className="h-4 w-4" />
+                                                    <FilterX className="h-3.5 w-3.5" />
                                                 </button>
                                             )}
                                         </div>
@@ -1613,7 +1631,24 @@ const UserManagement: React.FC = () => {
                                 className="divide-y divide-border md:bg-card md:divide-y-0"
                                 onContextMenu={handleContextMenu}
                             >
-                                {filteredUsers.map((user) => (
+                                {filteredUsers.map((user) => {
+                                    let inactivityTier: '90d' | '30d' | null = null;
+                                    const roleLower = (user.role || '').toLowerCase();
+                                    const isExempt = ['kiosk', 'client_panel', 'gate_only', 'unverified', 'director', 'admin', 'super_admin', 'developer'].includes(roleLower) || roleLower.includes('director');
+                                    if (isPunchMapLoaded && !isExempt && user.status !== 'left' && !user.leftDate && !user.isBlocked) {
+                                        const lastTs = lastPunch90dMap[user.id];
+                                        const createdRef = (user as any).joiningDate || (user as any).createdAt;
+                                        const createdMs = createdRef ? new Date(createdRef).getTime() : 0;
+                                        const ageDays = createdMs ? (Date.now() - createdMs) / (1000 * 60 * 60 * 24) : 999;
+                                        if (!lastTs) {
+                                            if (ageDays > 90) inactivityTier = '90d';
+                                            else if (ageDays > 30) inactivityTier = '30d';
+                                        } else {
+                                            const punchAgeDays = (Date.now() - new Date(lastTs).getTime()) / (1000 * 60 * 60 * 24);
+                                            if (punchAgeDays > 30) inactivityTier = '30d';
+                                        }
+                                    }
+                                    return (
                                     <UserRow 
                                         key={user.id} 
                                         user={user} 
@@ -1629,8 +1664,10 @@ const UserManagement: React.FC = () => {
                                         handleImpersonate={handleImpersonate}
                                         handleMarkAsLeft={handleMarkAsLeft}
                                         activityStatus={activityMap[user.id]}
+                                        inactivityTier={inactivityTier}
                                     />
-                                ))}
+                                    );
+                                })}
                                 {filteredUsers.length === 0 && (
                                     <tr>
                                         <td colSpan={8} className="p-8 text-center text-muted">

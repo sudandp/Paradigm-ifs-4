@@ -3597,6 +3597,141 @@ export const api = {
     await appLookup;
     return result;
   },
+  /**
+   * Returns a map of userId -> latest attendance_events timestamp within the past `days` days.
+   */
+  getUsersLastPunchMap: async (days = 90): Promise<Record<string, string>> => {
+    const sinceIso = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+    const map: Record<string, string> = {};
+    try {
+      const { data, error } = await supabase
+        .from('attendance_events')
+        .select('user_id, timestamp')
+        .gte('timestamp', sinceIso)
+        .order('timestamp', { ascending: false });
+      if (error) throw error;
+      (data || []).forEach((row: any) => {
+        if (row.user_id && row.timestamp && !map[row.user_id]) {
+          map[row.user_id] = row.timestamp;
+        }
+      });
+    } catch (err) {
+      console.warn('[API] getUsersLastPunchMap failed:', err);
+    }
+    return map;
+  },
+  /**
+   * Detects employees inactive for > 30 days (no attendance punch and not on leave)
+   * and sends deduplicated Notification + Task reminders to HR Recruitment and HR Onboarding.
+   */
+  checkAndNotifyInactiveEmployees30d: async (): Promise<{ remindedCount: number }> => {
+    const THROTTLE_KEY = 'paradigm_inactive_30d_check_at';
+    if (typeof window !== 'undefined') {
+      try {
+        const lastRun = Number(localStorage.getItem(THROTTLE_KEY) || '0');
+        if (lastRun && Date.now() - lastRun < 24 * 60 * 60 * 1000) {
+          return { remindedCount: 0 };
+        }
+        localStorage.setItem(THROTTLE_KEY, String(Date.now()));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    try {
+      const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const [usersRes, eventsRes, leavesRes, existingTasksRes] = await Promise.all([
+        supabase.from('users').select('id, name, email, role_id, status, is_blocked, left_date, created_at, joining_date'),
+        supabase.from('attendance_events').select('user_id').gte('timestamp', since30d),
+        supabase.from('leave_requests').select('user_id').in('status', ['approved', 'pending']).gte('end_date', since30d.split('T')[0]).lte('start_date', todayStr),
+        supabase.from('tasks').select('name').ilike('name', 'Update Inactive Employee Record:%').neq('status', 'Done')
+      ]);
+
+      const allUsers: any[] = usersRes.data || [];
+      if (allUsers.length === 0) return { remindedCount: 0 };
+
+      const activePunchIds = new Set((eventsRes.data || []).map((e: any) => e.user_id));
+      const activeLeaveIds = new Set((leavesRes.data || []).map((l: any) => l.user_id));
+      const openTaskNames = new Set((existingTasksRes.data || []).map((t: any) => (t.name || '').toLowerCase()));
+
+      const EXEMPT_ROLES = new Set(['kiosk', 'client_panel', 'gate_only', 'unverified', 'director', 'admin', 'super_admin', 'developer']);
+      const cutoffMs = Date.now() - 30 * 24 * 60 * 60 * 1000;
+
+      const inactive30d = allUsers.filter((u: any) => {
+        const role = (u.role_id || '').toLowerCase();
+        if (EXEMPT_ROLES.has(role) || role.includes('director')) return false;
+        if (u.is_blocked || u.left_date) return false;
+        const st = (u.status || '').toLowerCase();
+        if (['left', 'inactive', 'terminated', 'resigned', 'relieved', 'exited', 'blocked'].includes(st)) return false;
+        if (/\.left\./i.test(u.email || '')) return false;
+        if (activePunchIds.has(u.id) || activeLeaveIds.has(u.id)) return false;
+
+        const createdRef = u.joining_date || u.created_at;
+        if (createdRef) {
+          const ts = new Date(createdRef).getTime();
+          if (!isNaN(ts) && ts > cutoffMs) return false; // Recently joined within 30 days
+        }
+        return !openTaskNames.has(`update inactive employee record: ${(u.name || '').toLowerCase()}`);
+      });
+
+      if (inactive30d.length === 0) return { remindedCount: 0 };
+
+      const hrRecipients = allUsers.filter((u: any) => {
+        const role = (u.role_id || '').toLowerCase();
+        return ['hr_recruitment', 'hr_onboarding', 'hr_onboaring'].includes(role) && !u.is_blocked && !u.left_date;
+      });
+      if (hrRecipients.length === 0) return { remindedCount: 0 };
+
+      const primaryHr = hrRecipients.find((u: any) => (u.role_id || '').toLowerCase() === 'hr_recruitment') || hrRecipients[0];
+      const onboardingHr = hrRecipients.find((u: any) => ['hr_onboarding', 'hr_onboaring'].includes((u.role_id || '').toLowerCase()));
+      const dueDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+      // Create tasks for up to 10 newly flagged employees per run
+      const batch = inactive30d.slice(0, 10);
+      await Promise.all(
+        batch.map((emp: any) =>
+          api.createTask({
+            name: `Update Inactive Employee Record: ${emp.name}`,
+            description: `${emp.name} (${emp.role_id || 'Staff'}) has had no attendance punch for more than 30 days. Please verify their employment status and update their record as Left / Resigned / Inactive in User Management.`,
+            dueDate,
+            priority: 'Medium',
+            status: 'To Do',
+            assignedToId: primaryHr.id,
+            assignedToName: primaryHr.name,
+          }).catch(() => {})
+        )
+      );
+
+      // If onboarding HR is separate from primary HR, also assign/create a review task or notify all
+      const summaryMsg =
+        batch.length === 1
+          ? `⚠️ ${batch[0].name} has been inactive for 30+ days. Please verify and update their record (Left / Resigned / Active) in User Management.`
+          : `⚠️ ${inactive30d.length} employees have been inactive for 30+ days (including ${batch.slice(0, 3).map((e: any) => e.name).join(', ')}). Tasks have been created to update their records in User Management.`;
+
+      await Promise.all(
+        hrRecipients.map((hr: any) =>
+          api.createNotification({
+            userId: hr.id,
+            type: 'warning',
+            message: summaryMsg,
+            linkTo: '/admin/users',
+            metadata: {
+              category: 'inactive_employee_30d',
+              count: inactive30d.length,
+              onboardingRecipientId: onboardingHr?.id,
+            },
+          }).catch(() => {})
+        )
+      );
+
+      return { remindedCount: batch.length };
+    } catch (err) {
+      console.warn('[API] checkAndNotifyInactiveEmployees30d failed:', err);
+      return { remindedCount: 0 };
+    }
+  },
 
   getUserHolidays: async (userId: string): Promise<UserHoliday[]> => {
     await ensureSupabaseAuthSession();
