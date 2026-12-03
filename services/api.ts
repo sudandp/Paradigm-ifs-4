@@ -5422,7 +5422,18 @@ export const api = {
       try {
         const { data, error } = await supabase.from('roles').select('*');
         if (error) throw error;
-        const formatted = (data || []).map(toCamelCase);
+        const normalizeRoleDisplayName = (name?: string) => {
+          if (!name) return name;
+          return name
+            .replace(/\bExcitative\b/gi, 'Executive')
+            .replace(/\bExc\b/gi, 'Executive')
+            .replace(/\bOnboaring\b/gi, 'Onboarding');
+        };
+        const formatted = (data || []).map((row: any) => {
+          const r = toCamelCase(row);
+          if (r.displayName) r.displayName = normalizeRoleDisplayName(r.displayName);
+          return r;
+        });
         await offlineDb.setCache('roles', formatted);
         return formatted;
       } catch (err) {
