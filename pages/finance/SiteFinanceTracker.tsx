@@ -1689,10 +1689,10 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                     <>
                         {/* Desktop Table View */}
                         <div className="hidden md:block overflow-x-auto">
-                            <table className="w-full text-sm">
+                            <table className="w-full text-sm table-fixed">
                                 <thead>
                                     <tr className="bg-[#041b0f] md:bg-gray-50 border-b border-white/5 md:border-gray-200">
-                                        <th className="px-5 py-3 text-left w-10">
+                                        <th className="px-3 py-3 text-left w-[3.5%]">
                                             <input 
                                                 type="checkbox" 
                                                 className="w-4 h-4 rounded border-white/20 md:border-gray-300 bg-white/5 md:bg-white text-[#00D27F] md:text-emerald-600 focus:ring-[#00D27F] cursor-pointer"
@@ -1700,28 +1700,24 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                 onChange={handleSelectAll}
                                             />
                                         </th>
-                                        <th className="px-5 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Client Name</th>
+                                        <th className="px-3 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[22%]">Client Name</th>
                                         {activeSubTab === 'active' ? (
                                             <>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap">Contract Value</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap">Billed Value</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap">Billing Diff</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider hidden md:table-cell whitespace-nowrap">Mgmt Fee</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider hidden md:table-cell whitespace-nowrap">Billed Fee</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider hidden md:table-cell whitespace-nowrap">Fee Diff</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap font-black">Net Variation</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider hidden lg:table-cell whitespace-nowrap">Date</th>
+                                                <th className="px-2.5 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[17%]">Billing (Billed / Contract)</th>
+                                                <th className="px-2.5 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[15%]">Mgmt Fee</th>
+                                                <th className="px-2.5 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[12%] font-black">Net Variation</th>
+                                                <th className="px-2.5 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[9.5%]">Status</th>
+                                                <th className="px-2.5 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[13%]">Date</th>
                                             </>
                                         ) : (
                                             <>
-                                                <th className="px-4 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Deleted By</th>
-                                                <th className="px-4 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Reason</th>
-                                                <th className="px-4 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Deleted At</th>
-                                                <th className="px-4 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Expires In</th>
+                                                <th className="px-3 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Deleted By</th>
+                                                <th className="px-3 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Reason</th>
+                                                <th className="px-3 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Deleted At</th>
+                                                <th className="px-3 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Expires In</th>
                                             </>
                                         )}
-                                        <th className="px-4 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-24">Actions</th>
+                                        <th className="px-3 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[8%]">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5">
@@ -1742,7 +1738,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 
                                         return (
                                             <tr key={record.id} className={`hover:bg-white/5 md:hover:bg-gray-50 transition-colors duration-100 group ${isSelected ? 'bg-emerald-500/10 md:bg-emerald-50' : ''}`}>
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-3 py-3">
                                                     <input 
                                                         type="checkbox" 
                                                         className="w-4 h-4 rounded border-white/20 bg-white/5 text-[#00D27F] focus:ring-[#00D27F] cursor-pointer"
@@ -1750,19 +1746,19 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                         onChange={() => handleSelectRow(record.id)}
                                                     />
                                                 </td>
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-3 py-3">
                                                     {(() => {
                                                         const meta = getSiteMetadataFromMatrix(record.siteName, matrixList);
                                                         const effectiveCompany = record.companyName || meta?.billingCompany || '';
                                                         return (
-                                                            <>
-                                                                <div className="font-bold text-white md:text-gray-900 text-sm">{record.siteName}</div>
-                                                                <div className="text-[10px] text-emerald-400/30 md:text-gray-500 mt-1 font-bold uppercase tracking-wider">{normalizeCompanyShortName(effectiveCompany) || '—'}</div>
-                                                            </>
+                                                            <div className="min-w-0">
+                                                                <div className="font-bold text-white md:text-gray-900 text-xs sm:text-sm truncate" title={record.siteName}>{record.siteName}</div>
+                                                                <div className="text-[10px] text-emerald-400/30 md:text-gray-500 mt-0.5 font-bold uppercase tracking-wider truncate">{normalizeCompanyShortName(effectiveCompany) || '—'}</div>
+                                                            </div>
                                                         );
                                                     })()}
                                                     
-                                                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                                                    <div className="flex items-center gap-2 mt-1 flex-wrap">
                                                         {activeSubTab === 'log' && record.billingMonth && (
                                                             <div className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 md:bg-emerald-50 border border-emerald-500/20 md:border-emerald-100 text-[#00D27F] md:text-emerald-700 font-black uppercase tracking-tighter">
                                                                 For {format(parseISO(record.billingMonth), 'MMM yyyy')}
@@ -1785,44 +1781,52 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 
                                                 {activeSubTab === 'active' ? (
                                                     <>
-                                                        <td className="px-4 py-3.5 text-center font-mono text-xs text-emerald-400/40 md:text-gray-400">{formatCurrency(record.contractAmount)}</td>
-                                                        <td className="px-4 py-3.5 text-center font-mono text-xs font-black text-white md:text-gray-900">{formatCurrency(record.billedAmount)}</td>
-                                                        <td className={`px-4 py-3.5 text-center font-mono text-xs font-black ${bDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
-                                                            {bDiff >= 0 ? '+' : ''}{formatCurrency(bDiff)}
+                                                        <td className="px-2.5 py-3 text-right font-mono tabular-nums">
+                                                            <div className="text-xs font-black text-white md:text-gray-900">{formatCurrency(record.billedAmount)}</div>
+                                                            <div className="text-[10px] text-emerald-400/40 md:text-gray-400 mt-0.5">
+                                                                Ctr: {formatCurrency(record.contractAmount)}
+                                                                <span className={`ml-1.5 font-bold ${bDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
+                                                                    ({bDiff >= 0 ? '+' : ''}{formatCurrency(bDiff)})
+                                                                </span>
+                                                            </div>
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center font-mono text-xs text-emerald-400/40 md:text-gray-400 hidden md:table-cell">{formatCurrency(record.contractManagementFee)}</td>
-                                                        <td className="px-4 py-3.5 text-center font-mono text-xs font-black text-white md:text-gray-900 hidden md:table-cell">{formatCurrency(record.billedManagementFee)}</td>
-                                                        <td className={`px-4 py-3.5 text-center font-mono text-xs font-black hidden md:table-cell ${fDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
-                                                            {fDiff >= 0 ? '+' : ''}{formatCurrency(fDiff)}
+                                                        <td className="px-2.5 py-3 text-right font-mono tabular-nums">
+                                                            <div className="text-xs font-black text-white md:text-gray-900">{formatCurrency(record.billedManagementFee)}</div>
+                                                            <div className="text-[10px] text-emerald-400/40 md:text-gray-400 mt-0.5">
+                                                                Base: {formatCurrency(record.contractManagementFee)}
+                                                                <span className={`ml-1.5 font-bold ${fDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
+                                                                    ({fDiff >= 0 ? '+' : ''}{formatCurrency(fDiff)})
+                                                                </span>
+                                                            </div>
                                                         </td>
-                                                        <td className={`px-4 py-3.5 text-center font-mono text-sm font-black ${isProfit ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
+                                                        <td className={`px-2.5 py-3 text-right font-mono text-xs sm:text-sm font-black tabular-nums whitespace-nowrap ${isProfit ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
                                                             {isProfit ? '+' : ''}{formatCurrency(bDiff + fDiff)}
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center">
-                                                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tight ${isProfit ? 'bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700' : 'bg-rose-500/10 md:bg-rose-50 text-rose-400 md:text-rose-700'}`}>
+                                                        <td className="px-2.5 py-3 text-center whitespace-nowrap">
+                                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tight ${isProfit ? 'bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700' : 'bg-rose-500/10 md:bg-rose-50 text-rose-400 md:text-rose-700'}`}>
                                                                 <span className={`w-1.5 h-1.5 rounded-full ${isProfit ? 'bg-[#00D27F]' : 'bg-rose-400'}`} />
                                                                 {isProfit ? 'Profit' : 'Loss'}
                                                             </span>
                                                         </td>
-                                                        <td className="px-4 py-3.5 hidden lg:table-cell text-center">
+                                                        <td className="px-2.5 py-3 text-center">
                                                             <div className="flex flex-col gap-0.5 items-center">
                                                                 {(record.createdByName || record.createdByRole) && (
-                                                                    <div className="flex items-center gap-1.5">
+                                                                    <div className="flex items-center gap-1">
                                                                         {record.createdByName && (
                                                                             <span className="text-[10px] font-black text-white md:text-gray-900 uppercase tracking-tighter">{record.createdByName.split(' ')[0]}</span>
                                                                         )}
                                                                         {record.createdByRole && (
-                                                                            <span className="text-[8px] px-1.5 py-0.5 bg-white/5 md:bg-gray-100 text-emerald-400/40 md:text-gray-500 rounded-md font-black uppercase tracking-widest border border-white/5 md:border-gray-200">
+                                                                            <span className="text-[8px] px-1 py-0.2 bg-white/5 md:bg-gray-100 text-emerald-400/40 md:text-gray-500 rounded font-black uppercase tracking-wider border border-white/5 md:border-gray-200">
                                                                                 {record.createdByRole.replace('_', ' ')}
                                                                             </span>
                                                                         )}
                                                                     </div>
                                                                 )}
-                                                                {record.createdAt && <div className="text-[9px] font-bold text-emerald-400/20 md:text-gray-400 uppercase tracking-widest">{format(new Date(record.createdAt), 'MMM d, h:mm a')}</div>}
+                                                                {record.createdAt && <div className="text-[9px] font-bold text-emerald-400/20 md:text-gray-400 uppercase tracking-wider whitespace-nowrap">{format(new Date(record.createdAt), 'MMM d, h:mm a')}</div>}
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center">
-                                                            <div className="flex items-center justify-center gap-1 transition-all duration-200">
+                                                        <td className="px-3 py-3 text-right">
+                                                            <div className="flex items-center justify-end gap-1 transition-all duration-200">
                                                                 {(() => {
                                                                     const bDate = record.billingMonth ? new Date(record.billingMonth) : new Date();
                                                                     const recYear = bDate.getFullYear();

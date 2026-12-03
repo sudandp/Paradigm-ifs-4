@@ -206,6 +206,35 @@ const SiteAttendanceTracker: React.FC = () => {
             setDeletedRecords(fetchedDeleted);
             setMatrixList(matrixData || []);
 
+            // If default billing period has no records, automatically switch to the latest month that has records
+            if (fetchedRecords.length > 0) {
+                const defaultPeriod = getDefaultBillingPeriod();
+                const hasDefault = fetchedRecords.some(r => {
+                    const ds = r.billingMonth || r.managerTentativeDate || r.invoiceSharingTentativeDate || r.createdAt;
+                    if (!ds) return false;
+                    const d = parseISO(ds);
+                    return !isNaN(d.getTime()) && d.getFullYear().toString() === defaultPeriod.year && (d.getMonth() + 1).toString() === defaultPeriod.month;
+                });
+                if (!hasDefault) {
+                    const validDates = fetchedRecords
+                        .map(r => r.billingMonth || r.managerTentativeDate || r.invoiceSharingTentativeDate || r.createdAt)
+                        .filter(Boolean)
+                        .map(ds => parseISO(ds as string))
+                        .filter(d => !isNaN(d.getTime()))
+                        .sort((a, b) => b.getTime() - a.getTime());
+                    if (validDates.length > 0) {
+                        const latest = validDates[0];
+                        setFilters(prev => ({
+                            ...prev,
+                            year: latest.getFullYear().toString(),
+                            month: (latest.getMonth() + 1).toString(),
+                        }));
+                    } else {
+                        setFilters(prev => ({ ...prev, year: 'all', month: 'all' }));
+                    }
+                }
+            }
+
             // Auto-cleanup records older than 7 days
             const sevenDaysAgo = subDays(new Date(), 7);
             const recordsToCleanup = fetchedDeleted.filter(r => 
@@ -1214,162 +1243,167 @@ const SiteAttendanceTracker: React.FC = () => {
         <div className="space-y-6 w-full px-4">
       <MobileTopBar title="ATTENDANCE TRACKER" parentPath="/finance" />
             {/* ── Action Bar ── */}
-            <div className="bg-[#06251c] md:bg-white rounded-xl border border-white/5 md:border-gray-200 shadow-sm p-4 md:p-5 space-y-4">
-                {/* Row 1: All Filtering Options */}
-                <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2">
-                        <select
-                            value={filters.year}
-                            onChange={(e) => setFilters(prev => ({ ...prev, year: e.target.value }))}
-                            className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[100px]"
-                        >
-                            <option value="all">Year</option>
-                            {Array.from({ length: 5 }, (_, i) => {
-                                const year = new Date().getFullYear() - i;
-                                return <option key={year} value={year.toString()}>{year}</option>;
-                            })}
-                        </select>
-
-                        <select
-                            value={filters.month}
-                            onChange={(e) => setFilters(prev => ({ ...prev, month: e.target.value }))}
-                            className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[110px]"
-                        >
-                            <option value="all">Month</option>
-                            {Array.from({ length: 12 }, (_, i) => {
-                                const date = new Date(2000, i, 1);
-                                return <option key={i + 1} value={(i + 1).toString()}>{format(date, 'MMMM')}</option>;
-                            })}
-                        </select>
-
-                        <select
-                            value={filters.status}
-                            onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                            className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[110px]"
-                        >
-                            <option value="">Status</option>
-                            <option value="sent">Sent</option>
-                            <option value="pending">Pending</option>
-                        </select>
-
-                        <select
-                            value={filters.company || 'all'}
-                            onChange={(e) => setFilters(prev => ({ ...prev, company: e.target.value }))}
-                            className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[125px]"
-                            title="Filter by Company Entity"
-                        >
-                            <option value="all">All Companies</option>
-                            <option value="PIFS">PIFS</option>
-                            <option value="SWLLP">SWLLP (SOUTHWALL)</option>
-                            <option value="PIFS & SWLLP">PIFS & SWLLP (Split)</option>
-                            <option value="PPFMS">PPFMS</option>
-                            <option value="PIFS & PPFMS">PIFS & PPFMS</option>
-                            <option value="PPFMS & SWLLP">PPFMS & SWLLP</option>
-                        </select>
-
-                        <select
-                            value={filters.opsIncharge || 'all'}
-                            onChange={(e) => setFilters(prev => ({ ...prev, opsIncharge: e.target.value }))}
-                            className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[120px]"
-                            title="Filter by Operations Incharge"
-                        >
-                            <option value="all">All Ops Incharge</option>
-                            {opsInchargeOptions.map(ops => (
-                                <option key={ops.value} value={ops.value}>{ops.label}</option>
-                            ))}
-                        </select>
-
-                        <select
-                            value={filters.hrIncharge || 'all'}
-                            onChange={(e) => setFilters(prev => ({ ...prev, hrIncharge: e.target.value }))}
-                            className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[120px]"
-                            title="Filter by HR Incharge"
-                        >
-                            <option value="all">All HR Incharge</option>
-                            {hrInchargeOptions.map(hr => (
-                                <option key={hr.value} value={hr.value}>{hr.label}</option>
-                            ))}
-                        </select>
-
-                        <select
-                            value={filters.billingCycle || 'all'}
-                            onChange={(e) => setFilters(prev => ({ ...prev, billingCycle: e.target.value }))}
-                            className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[120px]"
-                            title="Filter by Billing Cycle"
-                        >
-                            <option value="all">All Billing Cycles</option>
-                            {billingCycleOptions.map(cycle => (
-                                <option key={cycle} value={cycle}>{cycle}</option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="flex items-center gap-1 bg-[#041b0f] md:bg-gray-50 p-1 rounded-lg border border-white/10 md:border-gray-200 shrink-0">
-                        <input
-                            type="date"
-                            value={filters.startDate}
-                            onChange={(e) => setFilters(prev => ({ ...prev, startDate: e.target.value }))}
-                            className="h-8 px-2 bg-transparent text-[10px] text-white md:text-gray-900 focus:outline-none font-semibold cursor-pointer"
-                            title="Start Date"
-                        />
-                        <span className="text-white/30 md:text-gray-400 text-xs">-</span>
-                        <input
-                            type="date"
-                            value={filters.endDate}
-                            onChange={(e) => setFilters(prev => ({ ...prev, endDate: e.target.value }))}
-                            className="h-8 px-2 bg-transparent text-[10px] text-white md:text-gray-900 focus:outline-none font-semibold cursor-pointer"
-                            title="End Date"
-                        />
-                    </div>
-
-                    <button
-                        onClick={clearFilters}
-                        className="h-10 w-10 flex items-center justify-center text-rose-400 hover:text-rose-500 bg-white/5 md:bg-rose-50 border border-white/10 md:border-rose-100 rounded-lg transition-all hover:scale-105 active:scale-95 shrink-0"
-                        title="Clear All Filters"
+            <div className="bg-[#06251c] md:bg-white rounded-2xl border border-white/5 md:border-slate-200/90 shadow-2xs p-4 space-y-3.5">
+                {/* Row 1 & 2: Uniform 4-Column Filter Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <select
+                        value={filters.year}
+                        onChange={(e) => setFilters(prev => ({ ...prev, year: e.target.value }))}
+                        className="w-full h-9 px-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all font-semibold cursor-pointer"
                     >
-                        <FilterX className="h-4 w-4" />
-                    </button>
+                        <option value="all">All Years</option>
+                        {Array.from({ length: 5 }, (_, i) => {
+                            const year = new Date().getFullYear() - i;
+                            return <option key={year} value={year.toString()}>{year}</option>;
+                        })}
+                    </select>
 
-                    <div className="h-10 w-px bg-white/10 md:bg-gray-200 hidden md:block mx-1" />
+                    <select
+                        value={filters.month}
+                        onChange={(e) => setFilters(prev => ({ ...prev, month: e.target.value }))}
+                        className="w-full h-9 px-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all font-semibold cursor-pointer"
+                    >
+                        <option value="all">All Months</option>
+                        {Array.from({ length: 12 }, (_, i) => {
+                            const date = new Date(2000, i, 1);
+                            return <option key={i + 1} value={(i + 1).toString()}>{format(date, 'MMMM')}</option>;
+                        })}
+                    </select>
 
-                    <div className="flex-1 flex items-center gap-2 min-w-[300px]">
-                        <div className="relative flex-1">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500/50 md:text-gray-400" />
+                    <select
+                        value={filters.status}
+                        onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
+                        className="w-full h-9 px-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all font-semibold cursor-pointer"
+                    >
+                        <option value="">All Status</option>
+                        <option value="sent">Sent</option>
+                        <option value="pending">Pending</option>
+                    </select>
+
+                    <select
+                        value={filters.company || 'all'}
+                        onChange={(e) => setFilters(prev => ({ ...prev, company: e.target.value }))}
+                        className="w-full h-9 px-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all font-semibold cursor-pointer truncate"
+                        title="Filter by Company Entity"
+                    >
+                        <option value="all">All Companies</option>
+                        <option value="PIFS">PIFS</option>
+                        <option value="SWLLP">SWLLP (SOUTHWALL)</option>
+                        <option value="PIFS & SWLLP">PIFS &amp; SWLLP (Split)</option>
+                        <option value="PPFMS">PPFMS</option>
+                        <option value="PIFS & PPFMS">PIFS &amp; PPFMS</option>
+                        <option value="PPFMS & SWLLP">PPFMS &amp; SWLLP</option>
+                    </select>
+
+                    <select
+                        value={filters.opsIncharge || 'all'}
+                        onChange={(e) => setFilters(prev => ({ ...prev, opsIncharge: e.target.value }))}
+                        className="w-full h-9 px-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all font-semibold cursor-pointer truncate"
+                        title="Filter by Operations Incharge"
+                    >
+                        <option value="all">All Ops Incharge</option>
+                        {opsInchargeOptions.map(ops => (
+                            <option key={ops.value} value={ops.value}>{ops.label}</option>
+                        ))}
+                    </select>
+
+                    <select
+                        value={filters.hrIncharge || 'all'}
+                        onChange={(e) => setFilters(prev => ({ ...prev, hrIncharge: e.target.value }))}
+                        className="w-full h-9 px-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all font-semibold cursor-pointer truncate"
+                        title="Filter by HR Incharge"
+                    >
+                        <option value="all">All HR Incharge</option>
+                        {hrInchargeOptions.map(hr => (
+                            <option key={hr.value} value={hr.value}>{hr.label}</option>
+                        ))}
+                    </select>
+
+                    <select
+                        value={filters.billingCycle || 'all'}
+                        onChange={(e) => setFilters(prev => ({ ...prev, billingCycle: e.target.value }))}
+                        className="w-full h-9 px-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all font-semibold cursor-pointer truncate"
+                        title="Filter by Billing Cycle"
+                    >
+                        <option value="all">All Billing Cycles</option>
+                        {billingCycleOptions.map(cycle => (
+                            <option key={cycle} value={cycle}>{cycle}</option>
+                        ))}
+                    </select>
+
+                    <select
+                        value={filters.siteName}
+                        onChange={(e) => setFilters(prev => ({ ...prev, siteName: e.target.value }))}
+                        className="w-full h-9 px-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all font-semibold cursor-pointer truncate"
+                    >
+                        <option value="">All Sites</option>
+                        {siteOptions.map(site => (
+                            <option key={site} value={site}>{site}</option>
+                        ))}
+                    </select>
+
+                    {/* Search (2 cols) */}
+                    <div className="col-span-2 relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-emerald-500/50 md:text-slate-400 pointer-events-none" />
+                        <input
+                            type="text"
+                            placeholder="Search site or company..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="w-full h-9 pl-9 pr-3 bg-[#041b0f] md:bg-slate-50 border border-white/10 md:border-slate-200 rounded-xl text-xs text-white md:text-slate-800 placeholder-emerald-500/30 md:placeholder-slate-400 focus:outline-none focus:border-[#00D27F] md:focus:bg-white transition-all"
+                        />
+                    </div>
+
+                    {/* Date Range + Clear (2 cols) */}
+                    <div className="col-span-2 flex items-center gap-2">
+                        <div className="flex-1 h-9 flex items-center justify-between gap-1 bg-[#041b0f] md:bg-slate-50 px-2.5 rounded-xl border border-white/10 md:border-slate-200 min-w-0">
                             <input
-                                type="text"
-                                placeholder="Search site or company..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full h-10 pl-10 pr-4 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 placeholder-emerald-500/30 md:placeholder-gray-400 focus:outline-none focus:border-[#00D27F] transition-all shadow-sm"
+                                type={filters.startDate ? 'date' : 'text'}
+                                placeholder="From date"
+                                value={filters.startDate}
+                                onFocus={(e) => { e.currentTarget.type = 'date'; }}
+                                onBlur={(e) => { if (!e.currentTarget.value) e.currentTarget.type = 'text'; }}
+                                onChange={(e) => setFilters(prev => ({ ...prev, startDate: e.target.value }))}
+                                className="h-7 bg-transparent text-[11px] text-white md:text-slate-800 placeholder:text-slate-400 focus:outline-none font-semibold cursor-pointer min-w-0 flex-1"
+                                title="Start Date"
+                            />
+                            <span className="text-white/30 md:text-slate-400 text-xs shrink-0">–</span>
+                            <input
+                                type={filters.endDate ? 'date' : 'text'}
+                                placeholder="To date"
+                                value={filters.endDate}
+                                onFocus={(e) => { e.currentTarget.type = 'date'; }}
+                                onBlur={(e) => { if (!e.currentTarget.value) e.currentTarget.type = 'text'; }}
+                                onChange={(e) => setFilters(prev => ({ ...prev, endDate: e.target.value }))}
+                                className="h-7 bg-transparent text-[11px] text-white md:text-slate-800 placeholder:text-slate-400 focus:outline-none font-semibold cursor-pointer min-w-0 flex-1"
+                                title="End Date"
                             />
                         </div>
-                        <select
-                            value={filters.siteName}
-                            onChange={(e) => setFilters(prev => ({ ...prev, siteName: e.target.value }))}
-                            className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold min-w-[160px] shadow-sm cursor-pointer"
+                        <button
+                            onClick={clearFilters}
+                            className="h-9 px-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-400 md:text-rose-600 bg-white/5 md:bg-rose-50 border border-white/10 md:border-rose-200/80 rounded-xl hover:bg-rose-500/15 md:hover:bg-rose-100 transition-all shrink-0 cursor-pointer"
+                            title="Clear All Filters"
                         >
-                            <option value="">All Sites</option>
-                            {siteOptions.map(site => (
-                                <option key={site} value={site}>{site}</option>
-                            ))}
-                        </select>
+                            <FilterX className="h-3.5 w-3.5" />
+                            <span className="hidden sm:inline">Reset</span>
+                        </button>
                     </div>
                 </div>
 
-                {/* Row 2: All Primary Actions */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/5 md:border-gray-100">
-                    <div className="flex items-center gap-3">
+                {/* Row 3: All Primary Actions */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/5 md:border-slate-100">
+                    <div className="flex items-center gap-2.5">
                         <button
                             onClick={() => navigate(`/finance/attendance/add?month=${filters.month}&year=${filters.year}`)}
-                            className="whitespace-nowrap h-11 inline-flex items-center justify-center gap-2 px-6 py-2 text-sm font-bold text-[#041b0f] md:text-white bg-[#00D27F] md:bg-emerald-600 rounded-xl hover:bg-[#00b86e] md:hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-500/10 active:scale-95"
+                            className="whitespace-nowrap h-9 inline-flex items-center justify-center gap-1.5 px-4 text-xs font-bold text-[#041b0f] md:text-white bg-[#00D27F] md:bg-[#006B3F] rounded-xl hover:bg-[#00b86e] md:hover:bg-[#005632] transition-all shadow-2xs active:scale-95 cursor-pointer"
                         >
-                            <Plus className="h-4 w-4" />
+                            <Plus className="h-3.5 w-3.5" />
                             <span>New Entry</span>
                         </button>
 
                         {!routingScope.isGlobalAdmin && (
-                            <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 md:bg-emerald-50 border border-emerald-500/20 md:border-emerald-200 text-xs font-bold text-emerald-400 md:text-emerald-800">
-                                <ShieldCheck className="h-4 w-4 text-[#00D27F] md:text-emerald-600" />
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 md:bg-emerald-50 border border-emerald-500/20 md:border-emerald-200 text-xs font-bold text-emerald-400 md:text-emerald-800">
+                                <ShieldCheck className="h-3.5 w-3.5 text-[#00D27F] md:text-emerald-600" />
                                 <span>
                                     {routingScope.allowedCompanies.length > 0 
                                         ? `Scope: ${routingScope.allowedCompanies.join(', ')} (${routingScope.permittedSiteList.length} sites)` 
@@ -1379,18 +1413,18 @@ const SiteAttendanceTracker: React.FC = () => {
                         )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <button
                             onClick={handleDownloadTemplate}
                             disabled={isExporting}
-                            className="whitespace-nowrap h-11 inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-emerald-400 md:text-emerald-700 bg-emerald-500/10 md:bg-emerald-50 border border-emerald-500/20 md:border-emerald-100 rounded-lg hover:bg-emerald-500/20 md:hover:bg-emerald-100 transition-all disabled:opacity-50"
+                            className="whitespace-nowrap h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-semibold text-emerald-400 md:text-emerald-700 bg-emerald-500/10 md:bg-emerald-50 border border-emerald-500/20 md:border-emerald-200/80 rounded-xl hover:bg-emerald-500/20 md:hover:bg-emerald-100 transition-all disabled:opacity-50 cursor-pointer"
                         >
                             {isExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                             <span>Download Template</span>
                         </button>
                         <button
                             onClick={() => fileInputRef.current?.click()}
-                            className="whitespace-nowrap h-11 inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-amber-400 md:text-amber-700 bg-amber-500/10 md:bg-amber-50 border border-amber-500/20 md:border-amber-100 rounded-lg hover:bg-amber-500/20 md:hover:bg-amber-100 transition-all"
+                            className="whitespace-nowrap h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-semibold text-amber-400 md:text-amber-700 bg-amber-500/10 md:bg-amber-50 border border-amber-500/20 md:border-amber-200/80 rounded-xl hover:bg-amber-500/20 md:hover:bg-amber-100 transition-all cursor-pointer"
                         >
                             <Upload className="h-3.5 w-3.5" />
                             <span>Import Data</span>
@@ -1398,7 +1432,7 @@ const SiteAttendanceTracker: React.FC = () => {
                         <button
                             onClick={handleExport}
                             disabled={isExporting}
-                            className="whitespace-nowrap h-11 inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-blue-400 md:text-blue-700 bg-blue-500/10 md:bg-blue-50 border border-blue-500/20 md:border-blue-100 rounded-lg hover:bg-blue-500/20 md:hover:bg-blue-100 transition-all disabled:opacity-50"
+                            className="whitespace-nowrap h-9 inline-flex items-center gap-1.5 px-3.5 text-xs font-semibold text-blue-400 md:text-blue-700 bg-blue-500/10 md:bg-blue-50 border border-blue-500/20 md:border-blue-200/80 rounded-xl hover:bg-blue-500/20 md:hover:bg-blue-100 transition-all disabled:opacity-50 cursor-pointer"
                         >
                             {isExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
                             <span>Export Data</span>
@@ -1410,54 +1444,64 @@ const SiteAttendanceTracker: React.FC = () => {
 
             {/* ── KPI Summary Cards ── */}
             {!isLoading && (
-                <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-[#06251c] md:bg-white rounded-xl border border-white/5 md:border-gray-200 p-4 md:p-5 shadow-sm">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div className="bg-[#06251c] md:bg-white rounded-2xl border border-white/5 md:border-slate-200/90 p-4 shadow-2xs">
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[10px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Total Sites</p>
-                                <h3 className="text-lg md:text-xl font-bold text-white md:text-gray-900 mt-1.5">{stats.total}</h3>
-                                <p className="text-[9px] md:text-[10px] font-medium text-emerald-400/50 md:text-gray-400 mt-1">Active this month</p>
+                                <p className="text-[11px] font-semibold text-emerald-400/60 md:text-slate-500 uppercase tracking-wider">Total Sites</p>
+                                <h3 className="text-2xl font-black text-white md:text-slate-900 mt-1 tabular-nums">{stats.total}</h3>
+                                <p className="text-[11px] font-medium text-emerald-400/50 md:text-slate-400 mt-1">Active this month</p>
                             </div>
-                            <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-white/5 md:bg-gray-50 flex items-center justify-center border border-white/10 md:border-gray-100">
-                                <Building2 className="h-4 w-4 md:h-5 md:w-5 text-emerald-400/70 md:text-gray-400" />
+                            <div className="w-9 h-9 rounded-xl bg-white/5 md:bg-slate-50 flex items-center justify-center border border-white/10 md:border-slate-200/70">
+                                <Building2 className="h-4 w-4 text-emerald-400/70 md:text-slate-500" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-[#06251c] md:bg-white rounded-xl border border-white/5 md:border-gray-200 p-4 md:p-5 shadow-sm">
+                    <div className="bg-[#06251c] md:bg-white rounded-2xl border border-white/5 md:border-slate-200/90 p-4 shadow-2xs">
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[10px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Sent Status</p>
-                                <h3 className="text-lg md:text-xl font-bold text-emerald-400 md:text-emerald-600 mt-1.5">{stats.sent}</h3>
-                                <p className="text-[9px] md:text-[10px] font-medium text-emerald-400 md:text-emerald-600/60 mt-1 font-bold">Ready for billing</p>
+                                <p className="text-[11px] font-semibold text-emerald-400/60 md:text-slate-500 uppercase tracking-wider">Sent Status</p>
+                                <h3 className="text-2xl font-black text-emerald-400 md:text-emerald-600 mt-1 tabular-nums">{stats.sent}</h3>
+                                <p className="text-[11px] font-semibold text-emerald-400 md:text-emerald-600/80 mt-1">Ready for billing</p>
                             </div>
-                            <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-white/5 md:bg-emerald-50 flex items-center justify-center border border-white/10 md:border-emerald-100">
-                                <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5 text-emerald-400 md:text-emerald-600" />
+                            <div className="w-9 h-9 rounded-xl bg-white/5 md:bg-emerald-50 flex items-center justify-center border border-white/10 md:border-emerald-200/70">
+                                <CheckCircle2 className="h-4 w-4 text-emerald-400 md:text-emerald-600" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-[#06251c] md:bg-white rounded-xl border border-white/5 md:border-gray-200 p-4 md:p-5 shadow-sm">
+                    <div className="bg-[#06251c] md:bg-white rounded-2xl border border-white/5 md:border-slate-200/90 p-4 shadow-2xs">
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[10px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Pending</p>
-                                <h3 className="text-lg md:text-xl font-bold text-amber-400 md:text-amber-600 mt-1.5">{stats.pending}</h3>
-                                <p className="text-[9px] md:text-[10px] font-medium text-amber-400/80 md:text-amber-600/60 mt-1 font-bold">In processing</p>
+                                <p className="text-[11px] font-semibold text-emerald-400/60 md:text-slate-500 uppercase tracking-wider">Pending</p>
+                                <h3 className="text-2xl font-black text-amber-400 md:text-amber-600 mt-1 tabular-nums">{stats.pending}</h3>
+                                <p className="text-[11px] font-semibold text-amber-400/80 md:text-amber-600/80 mt-1">In processing</p>
                             </div>
-                            <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-amber-400/10 md:bg-amber-50 flex items-center justify-center border border-amber-400/20 md:border-amber-100">
-                                <Clock className="h-4 w-4 md:h-5 md:w-5 text-amber-400 md:text-amber-600" />
+                            <div className="w-9 h-9 rounded-xl bg-amber-400/10 md:bg-amber-50 flex items-center justify-center border border-amber-400/20 md:border-amber-200/70">
+                                <Clock className="h-4 w-4 text-amber-400 md:text-amber-600" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-[#FFF1F2] rounded-xl border border-rose-200 p-4 md:p-5 shadow-sm">
+                    <div className={`rounded-2xl border p-4 shadow-2xs ${
+                        stats.due.length > 0
+                            ? 'bg-[#FFF1F2] border-rose-200'
+                            : 'bg-[#06251c] md:bg-white border-white/5 md:border-slate-200/90'
+                    }`}>
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[10px] md:text-[11px] font-semibold text-rose-600 uppercase tracking-wider">Due / Overdue</p>
-                                <h3 className="text-lg md:text-xl font-bold text-rose-700 mt-1.5">{stats.due.length}</h3>
-                                <p className="text-[9px] md:text-[10px] font-medium text-rose-600 mt-1 font-bold">Action required</p>
+                                <p className={`text-[11px] font-semibold uppercase tracking-wider ${stats.due.length > 0 ? 'text-rose-600' : 'text-emerald-400/60 md:text-slate-500'}`}>Due / Overdue</p>
+                                <h3 className={`text-2xl font-black mt-1 tabular-nums ${stats.due.length > 0 ? 'text-rose-700' : 'text-white md:text-slate-900'}`}>{stats.due.length}</h3>
+                                <p className={`text-[11px] font-semibold mt-1 ${stats.due.length > 0 ? 'text-rose-600' : 'text-emerald-400/50 md:text-slate-400'}`}>
+                                    {stats.due.length > 0 ? 'Action required' : 'All on schedule'}
+                                </p>
                             </div>
-                            <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-rose-100 flex items-center justify-center border border-rose-200 shadow-sm md:shadow-none">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center border ${
+                                stats.due.length > 0
+                                    ? 'bg-rose-100 border-rose-200'
+                                    : 'bg-white/5 md:bg-slate-50 border-white/10 md:border-slate-200/70'
+                            }`}>
                                 <AlertCircle className="h-4 w-4 md:h-5 md:w-5 text-rose-600" />
                             </div>
                         </div>
@@ -1539,11 +1583,19 @@ const SiteAttendanceTracker: React.FC = () => {
                         </h3>
                         <p className="text-sm text-emerald-400/60 md:text-gray-500 mt-1.5 max-w-md leading-relaxed">
                             {activeSubTab === 'active' 
-                                ? `No attendance records found for ${filters.month !== 'all' ? format(new Date(2000, Number(filters.month) - 1, 1), 'MMMM') : ''} ${filters.year !== 'all' ? filters.year : ''}. You have ${routingScope.permittedSiteList.length} assigned site(s) in your authorized scope.` 
+                                ? `No attendance records found for ${filters.month !== 'all' ? format(new Date(2000, Number(filters.month) - 1, 1), 'MMMM') : 'All Months'} ${filters.year !== 'all' ? filters.year : ''}. ${currentRecords.length > 0 ? `${currentRecords.length} record(s) exist in other months/filters.` : `You have ${routingScope.permittedSiteList.length} assigned site(s) in your authorized scope.`}` 
                                 : 'Records deleted in the last 7 days will appear here.'}
                         </p>
                         {activeSubTab === 'active' && (
-                            <div className="flex items-center gap-3 mt-5">
+                            <div className="flex flex-wrap items-center justify-center gap-3 mt-5">
+                                {currentRecords.length > 0 && (
+                                    <button
+                                        onClick={() => setFilters(prev => ({ ...prev, year: 'all', month: 'all', status: '', company: 'all', opsIncharge: 'all', hrIncharge: 'all', billingCycle: 'all', siteName: '', startDate: '', endDate: '' }))}
+                                        className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-[#006B3F] rounded-lg hover:bg-[#005632] transition-all shadow-sm active:scale-95 cursor-pointer"
+                                    >
+                                        Show All Records ({currentRecords.length})
+                                    </button>
+                                )}
                                 <button
                                     onClick={() => navigate(`/finance/attendance/add?month=${filters.month}&year=${filters.year}`)}
                                     className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-[#041b0f] bg-[#00D27F] rounded-lg hover:bg-[#00b86e] transition-all shadow-lg shadow-emerald-500/20 active:scale-95"
