@@ -1648,7 +1648,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                         <th className="px-4 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-24">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-white/5">
+                                <tbody className="divide-y divide-white/5 md:divide-slate-100">
                                     {paginatedRecords.map((record, idx) => {
                                         const mgrDelay = calculateDelay(record.managerReceivedDate!, record.managerTentativeDate!);
                                         const hrDelay = calculateDelay(record.hrReceivedDate!, record.hrTentativeDate!);
@@ -1656,8 +1656,8 @@ const SiteAttendanceTracker: React.FC = () => {
                                         const isSelected = selectedIds.has(record.id);
 
                                         return (
-                                            <tr key={record.id} className={`hover:bg-white/5 md:hover:bg-gray-50 transition-colors duration-100 group ${isSelected ? 'bg-emerald-500/10 md:bg-emerald-50' : ''}`}>
-                                                <td className="px-5 py-3.5">
+                                            <tr key={record.id} className={`hover:bg-white/5 md:hover:bg-slate-50/80 transition-colors duration-100 group ${isSelected ? 'bg-emerald-500/10 md:bg-emerald-50' : ''}`}>
+                                                <td className="px-4 py-3">
                                                     <input 
                                                         type="checkbox" 
                                                         className="w-4 h-4 rounded border-white/20 bg-white/5 text-[#00D27F] focus:ring-[#00D27F] cursor-pointer"
@@ -1665,24 +1665,24 @@ const SiteAttendanceTracker: React.FC = () => {
                                                         onChange={() => handleSelectRow(record.id)}
                                                     />
                                                 </td>
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-4 py-3">
                                                     {(() => {
                                                         const meta = getSiteMetadataFromMatrix(record.siteName, matrixList);
                                                         const effectiveCompany = record.companyName || meta?.billingCompany || '';
                                                         const effectiveCycle = record.billingCycle || meta?.billingCycle || '';
                                                         return (
                                                             <>
-                                                                <div className="font-bold text-white md:text-gray-900 text-sm">{record.siteName}</div>
-                                                                <div className="text-[11px] text-emerald-400/50 md:text-gray-500 mt-0.5 font-bold uppercase tracking-wider">{normalizeCompanyShortName(effectiveCompany) || '—'}</div>
-                                                                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                                                                    {effectiveCycle && <span className="inline-block px-1.5 py-0.5 rounded bg-emerald-500/10 md:bg-gray-100 text-[#00D27F] md:text-gray-600 text-[10px] font-black uppercase tracking-tighter border border-emerald-500/20 md:border-gray-200">{effectiveCycle}</span>}
+                                                                <div className="font-bold text-white md:text-slate-900 text-sm leading-snug">{record.siteName}</div>
+                                                                <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                                                                    <span className="text-[11px] text-emerald-400/50 md:text-slate-500 font-bold uppercase tracking-wider">{normalizeCompanyShortName(effectiveCompany) || '—'}</span>
+                                                                    {effectiveCycle && <span className="inline-block px-1.5 py-0.2 rounded bg-emerald-500/10 md:bg-slate-100 text-[#00D27F] md:text-slate-600 text-[10px] font-bold uppercase tracking-tight border border-emerald-500/20 md:border-slate-200">{effectiveCycle}</span>}
                                                                     {record.revisionCount && record.revisionCount > 0 ? (
                                                                         <button 
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 setRevisionModal({ isOpen: true, recordId: record.id, siteName: record.siteName });
                                                                             }}
-                                                                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 md:bg-blue-50 text-blue-400 md:text-blue-600 border border-blue-500/20 md:border-blue-100 text-[10px] font-bold uppercase tracking-tighter hover:bg-blue-500/20 md:hover:bg-blue-100 transition-colors cursor-pointer"
+                                                                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-blue-500/10 md:bg-blue-50 text-blue-400 md:text-blue-600 border border-blue-500/20 md:border-blue-100 text-[10px] font-bold uppercase tracking-tight hover:bg-blue-500/20 md:hover:bg-blue-100 transition-colors cursor-pointer"
                                                                         >
                                                                             <RotateCcw className="h-2.5 w-2.5" />
                                                                             Revised ({record.revisionCount})
@@ -1693,55 +1693,61 @@ const SiteAttendanceTracker: React.FC = () => {
                                                         );
                                                     })()}
                                                 </td>
-                                                <td className="px-4 py-3.5 hidden md:table-cell">
+                                                <td className="px-4 py-3 hidden md:table-cell">
                                                     {(() => {
                                                         const meta = getSiteMetadataFromMatrix(record.siteName, matrixList);
                                                         const effectiveOps = record.opsIncharge || meta?.opsManagerName || '';
                                                         const effectiveHr = record.hrIncharge || meta?.hrInchargeName || '';
                                                         return (
                                                             <>
-                                                                <div className="text-xs text-emerald-400 md:text-gray-600 font-medium">Ops: {normalizeOpsInchargeName(effectiveOps) || effectiveOps || '—'}</div>
-                                                                <div className="text-[11px] text-emerald-400/40 md:text-gray-400 mt-0.5">HR: {normalizeHrInchargeName(effectiveHr) || effectiveHr || '—'}</div>
+                                                                <div className="text-xs text-emerald-400 md:text-slate-700 font-medium whitespace-nowrap">Ops: {normalizeOpsInchargeName(effectiveOps) || effectiveOps || '—'}</div>
+                                                                <div className="text-[11px] text-emerald-400/40 md:text-slate-400 mt-0.5 whitespace-nowrap">HR: {normalizeHrInchargeName(effectiveHr) || effectiveHr || '—'}</div>
                                                             </>
                                                         );
                                                     })()}
                                                 </td>
                                                 {activeSubTab === 'active' ? (
                                                     <>
-                                                        <td className="px-4 py-3.5 text-center text-xs">
-                                                            <span className={getDelayColor(mgrDelay)}>
+                                                        <td className="px-3 py-3 text-center text-xs tabular-nums">
+                                                            <span className={`${getDelayColor(mgrDelay)} min-w-[38px] justify-center`}>
                                                                 {mgrDelay !== null ? `${mgrDelay}d` : '—'}
                                                             </span>
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center text-xs">
-                                                            <span className={getDelayColor(hrDelay)}>
+                                                        <td className="px-3 py-3 text-center text-xs tabular-nums">
+                                                            <span className={`${getDelayColor(hrDelay)} min-w-[38px] justify-center`}>
                                                                 {hrDelay !== null ? `${hrDelay}d` : '—'}
                                                             </span>
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center text-xs">
-                                                            <span className={getDelayColor(sharingDelay)}>
+                                                        <td className="px-3 py-3 text-center text-xs tabular-nums">
+                                                            <span className={`${getDelayColor(sharingDelay)} min-w-[38px] justify-center`}>
                                                                 {sharingDelay !== null ? `${sharingDelay}d` : '—'}
                                                             </span>
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center">
+                                                        <td className="px-3 py-3 text-center whitespace-nowrap">
                                                             {record.invoiceSentDate ? (
-                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-[#00D27F] text-[10px] font-black uppercase tracking-tight">
+                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700 md:border md:border-emerald-200/80 text-[10px] font-black uppercase tracking-tight">
                                                                     <CheckCircle2 className="h-3 w-3" />
                                                                     Sent
                                                                 </span>
                                                             ) : (
-                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[10px] font-black uppercase tracking-tight whitespace-nowrap">
+                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 md:bg-amber-50 text-amber-400 md:text-amber-700 md:border md:border-amber-200/80 text-[10px] font-black uppercase tracking-tight whitespace-nowrap">
                                                                     <Clock className="h-3 w-3" />
                                                                     Pending
                                                                 </span>
                                                             )}
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center">
-                                                            <div className="text-[11px] font-bold text-white md:text-gray-900">{format(parseISO(record.createdAt!), 'dd MMM yyyy')}</div>
-                                                            <div className="flex items-center justify-center gap-1 mt-1">
-                                                                <span className="text-[10px] text-emerald-400/40 md:text-gray-400">{record.createdByName || 'System'}</span>
+                                                        <td className="px-3 py-3 text-center whitespace-nowrap">
+                                                            <div className="text-[11px] font-bold text-white md:text-slate-800 tabular-nums">
+                                                                {record.invoiceSentDate
+                                                                    ? format(parseISO(record.invoiceSentDate), 'dd MMM yyyy')
+                                                                    : record.createdAt
+                                                                        ? format(parseISO(record.createdAt), 'dd MMM yyyy')
+                                                                        : '—'}
+                                                            </div>
+                                                            <div className="flex items-center justify-center gap-1 mt-0.5">
+                                                                <span className="text-[10px] text-emerald-400/40 md:text-slate-400">{record.createdByName || 'System'}</span>
                                                                 {record.createdByRole && (
-                                                                    <span className="px-1 py-0.5 rounded bg-white/5 md:bg-gray-100 text-[9px] font-black text-emerald-400/60 md:text-gray-500 uppercase border border-white/5 md:border-gray-200 tracking-tighter">
+                                                                    <span className="px-1 py-0.2 rounded bg-white/5 md:bg-slate-100 text-[9px] font-bold text-emerald-400/60 md:text-slate-500 uppercase border border-white/5 md:border-slate-200 tracking-tight">
                                                                         {record.createdByRole.replace('_', ' ')}
                                                                     </span>
                                                                 )}

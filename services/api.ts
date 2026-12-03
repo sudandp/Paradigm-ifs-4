@@ -1144,16 +1144,25 @@ export const api = {
 
   getSiteInvoiceRecords: async (managerId?: string): Promise<SiteInvoiceRecord[]> => {
     return fetchWithCache(`site_invoice_records_${managerId || 'all'}`, async () => {
-      const query = supabase
-        .from('site_invoice_tracker')
-        .select('*')
-        .is('deleted_at', null)
-        .order('site_name');
-      
-      const { data, error } = await query;
-      if (error) throw error;
+      const allData: any[] = [];
+      let from = 0;
+      const PAGE_SIZE = 1000;
+      while (true) {
+        const { data, error } = await supabase
+          .from('site_invoice_tracker')
+          .select('*')
+          .is('deleted_at', null)
+          .order('site_name')
+          .order('id')
+          .range(from, from + PAGE_SIZE - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        allData.push(...data);
+        if (data.length < PAGE_SIZE) break;
+        from += PAGE_SIZE;
+      }
 
-      return (data || []).map(r => {
+      return allData.map(r => {
         const item = toCamelCase(r);
         const dateRef = item.managerTentativeDate || item.invoiceSharingTentativeDate || item.createdAt;
         let bMonth = '';
@@ -13680,15 +13689,24 @@ export const api = {
     const status = await Network.getStatus();
     if (status.connected) {
       try {
-        const query = supabase
-          .from('site_finance_tracker')
-          .select('*')
-          .is('deleted_at', null)
-          .order('site_name');
-
-        const { data, error } = await query;
-        if (error) throw error;
-        const formatted = (data || []).map(toCamelCase);
+        const allData: any[] = [];
+        let from = 0;
+        const PAGE_SIZE = 1000;
+        while (true) {
+          const { data, error } = await supabase
+            .from('site_finance_tracker')
+            .select('*')
+            .is('deleted_at', null)
+            .order('site_name')
+            .order('id')
+            .range(from, from + PAGE_SIZE - 1);
+          if (error) throw error;
+          if (!data || data.length === 0) break;
+          allData.push(...data);
+          if (data.length < PAGE_SIZE) break;
+          from += PAGE_SIZE;
+        }
+        const formatted = allData.map(toCamelCase);
         await offlineDb.setCache('site_finance_records', formatted);
         return formatted;
       } catch (err) {
