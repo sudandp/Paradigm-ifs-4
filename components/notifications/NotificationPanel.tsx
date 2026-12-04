@@ -31,7 +31,48 @@ import type { Notification, NotificationType, AttendanceUnlockRequest, LeaveRequ
 import Button from '../ui/Button';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
-import { CheckCircle, XCircle, Calendar, FileText, MapPin, IndianRupee, Key, Cake, Sparkles } from 'lucide-react';
+import { CheckCircle, XCircle, Calendar, FileText, MapPin, IndianRupee, Key, Cake, Sparkles, UserRoundPlus, PhoneCall, UserCheck } from 'lucide-react';
+import { hrmApi } from '../../services/hrm.api';
+
+interface ReferralLead {
+    id: string;
+    candidateName: string;
+    candidateMobile?: string;
+    candidateRole?: string;
+    siteLocation?: string;
+    referrerName?: string;
+    createdAt: string;
+    currentStage?: string;
+    assignedHrId?: string | null;
+    assignedHrName?: string | null;
+    isOverdue: boolean;
+    overdueDays: number;
+}
+
+const toReferralLead = (c: any): ReferralLead => ({
+    id: c.id,
+    candidateName: c.candidateName || c.candidate_name || 'Unnamed candidate',
+    candidateMobile: c.candidateMobile || c.candidate_mobile,
+    candidateRole: c.candidateRole || c.candidate_role || c.referredPersonRole,
+    siteLocation: c.siteLocation || c.site_location || c.locationCluster,
+    referrerName: c.referrerName || c.referrer_name,
+    createdAt: c.createdAt || c.created_at,
+    currentStage: c.currentStage || c.current_stage,
+    assignedHrId: c.assignedHrId || c.assigned_hr_id || c.assignedHr?.id || null,
+    assignedHrName: c.assignedHr?.name || null,
+    isOverdue: !!(c.slaDetails?.isOverdue ?? c.isOverdue),
+    overdueDays: Number(c.slaDetails?.overdueDays || 0),
+});
+
+/** Candidate-referral alerts get their own "New Referrals" section instead of Recent Updates */
+const REFERRAL_CATEGORIES = new Set(['new_candidate_referral', 'candidate_re_referral', 'unassigned_referrals_summary']);
+const isReferralNotification = (n: { metadata?: any }) => {
+    let meta = n.metadata;
+    if (typeof meta === 'string') {
+        try { meta = JSON.parse(meta); } catch { meta = {}; }
+    }
+    return REFERRAL_CATEGORIES.has(meta?.category);
+};
 import { ProfilePlaceholder } from '../ui/ProfilePlaceholder';
 import { supabase } from '../../services/supabase';
 import { isAdmin } from '../../utils/auth';
@@ -123,6 +164,18 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
     const [onboardingApprovals, setOnboardingApprovals] = React.useState<OnboardingData[]>([]);
     // HR Onboarding: submissions of their company awaiting document verification
     const [onboardingQueue, setOnboardingQueue] = React.useState<OnboardingData[]>([]);
+    // Referred candidates still waiting at the "new" stage (shown in the New Referrals section)
+    // Same data as the HR Call Queue page (hrmApi.getQueue) so both screens always show the same numbers
+    const [newLeads, setNewLeads] = React.useState<ReferralLead[]>([]);
+    const [canSeeReferralQueue, setCanSeeReferralQueue] = React.useState(false);
+    const [referralsShowAll, setReferralsShowAll] = React.useState(false);
+    const [assigningLeadId, setAssigningLeadId] = React.useState<string | null>(null);
+
+    // Let the floating call bubble step aside while the panel is open (it overlapped the footer)
+    React.useEffect(() => {
+        window.dispatchEvent(new CustomEvent('notification-panel:toggle', { detail: { open: isOpen } }));
+        return () => { window.dispatchEvent(new CustomEvent('notification-panel:toggle', { detail: { open: false } })); };
+    }, [isOpen]);
     
     const [expandedSections, setExpandedSections] = React.useState({
         unlocks: false,
@@ -138,9 +191,10 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
         reportAccess: false,
         onboarding: false,
         onboardingQueue: true,
-        birthdays: false
+        birthdays: false,
+        referrals: true
     });
-    const [webTab, setWebTab] = React.useState<'all' | 'approvals' | 'alerts' | 'updates'>('all');
+    const [webTab, setWebTab] = React.useState<'all' | 'approvals' | 'referrals' | 'alerts' | 'updates'>('all');
     const [searchQuery, setSearchQuery] = React.useState('');
 
     // Close drawer on Escape key (web only)
@@ -261,7 +315,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
     const otRequests = useMemo(() => extraWorkClaims.filter(c => c.claimType === 'OT'), [extraWorkClaims]);
     const otherClaims = useMemo(() => extraWorkClaims.filter(c => c.claimType !== 'OT'), [extraWorkClaims]);
 
-    const toggleSection = (section: 'unlocks' | 'leaves' | 'otRequests' | 'claims' | 'finance' | 'invoices' | 'general' | 'violations' | 'inactive' | 'team' | 'reportAccess' | 'onboarding' | 'onboardingQueue' | 'birthdays') => {
+    const toggleSection = (section: 'unlocks' | 'leaves' | 'otRequests' | 'claims' | 'finance' | 'invoices' | 'general' | 'violations' | 'inactive' | 'team' | 'reportAccess' | 'onboarding' | 'onboardingQueue' | 'birthdays' | 'referrals') => {
         setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
     };
 
@@ -417,6 +471,18 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                 setOnboardingApprovals(onboardingResult.value || []);
             } else {
                 setOnboardingApprovals([]);
+            }
+
+            // New candidate referrals for recruitment / HR / admin roles
+            const leadRole = String((user as any).roleId || user.role || '').toLowerCase();
+            if (['hr_recruitment', 'hr', 'hr_admin', 'hr_ops', 'admin', 'super_admin', 'superadmin'].includes(leadRole)) {
+                setCanSeeReferralQueue(true);
+                hrmApi.getQueue({ status: 'all' })
+                    .then((rows: any[]) => setNewLeads((rows || []).map(toReferralLead)))
+                    .catch(() => setNewLeads([]));
+            } else {
+                setCanSeeReferralQueue(false);
+                setNewLeads([]);
             }
 
             // HR Onboarding queue (company-scoped server-side; honours "Viewing as")
@@ -887,6 +953,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
         const normalizedQuery = !isMobile ? searchQuery.trim().toLowerCase() : '';
         const filteredNotifs = notifications.filter(notif => {
             if (notif.isRead) return false;
+            if (isReferralNotification(notif)) return false; // shown in "New Referrals"
             if (normalizedQuery && !(notif.message || '').toLowerCase().includes(normalizedQuery)) {
                 return false;
             }
@@ -960,8 +1027,74 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
         });
     }, [notifications, isTeamMemberNotification]);
 
+    // Unread referral alerts (new referral / re-referral / unassigned summary), newest first
+    const referralAlerts = useMemo(() =>
+        notifications
+            .filter(n => !n.isRead && isReferralNotification(n))
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+    [notifications]);
+
+    // Candidates that have an unread referral alert → tagged "New" in the list
+    const unreadReferralCandidateIds = useMemo(() => {
+        const ids = new Set<string>();
+        referralAlerts.forEach(n => {
+            let m = n.metadata as any || {};
+            if (typeof m === 'string') { try { m = JSON.parse(m); } catch { m = {}; } }
+            if (m.candidateId) ids.add(m.candidateId);
+            (m.candidateIds || []).forEach((id: string) => ids.add(id));
+        });
+        return ids;
+    }, [referralAlerts]);
+    const reReferralAlerts = referralAlerts.filter(n => {
+        let m = n.metadata as any || {};
+        if (typeof m === 'string') { try { m = JSON.parse(m); } catch { m = {}; } }
+        return m.category === 'candidate_re_referral';
+    });
+    // Referrals count = the HR Call Queue's total (same source) for recruitment roles, else unread referral alerts
+    const referralCount = canSeeReferralQueue ? newLeads.length : referralAlerts.length;
+    const referralUnassigned = newLeads.filter(l => !l.assignedHrId).length;
+    const referralOverdue = newLeads.filter(l => l.isOverdue).length;
+    const showReferralSection = referralCount > 0 || reReferralAlerts.length > 0;
+
+    // Quick actions on a referral row
+    const assignLeadToMe = async (lead: ReferralLead, e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (!user) return;
+        setAssigningLeadId(lead.id);
+        try {
+            await hrmApi.assignHr([lead.id], user.id);
+            setNewLeads(prev => prev.map(l => l.id === lead.id ? { ...l, assignedHrId: user.id, assignedHrName: user.name } : l));
+        } catch (err) {
+            console.warn('[Referrals] Assign to me failed:', err);
+        } finally {
+            setAssigningLeadId(null);
+        }
+    };
+    const callLead = (lead: ReferralLead, e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (!lead.candidateMobile) return;
+        if ((window as any).__voipDialerReady) {
+            window.dispatchEvent(new CustomEvent('voip:dial', { detail: { number: lead.candidateMobile, name: lead.candidateName } }));
+        } else {
+            window.location.href = `tel:${lead.candidateMobile}`;
+        }
+    };
+
+    // Open a referred candidate and clear the alerts that pointed at them
+    const openReferralLead = (candidateId: string) => {
+        const related = referralAlerts.filter(n => {
+            let m = n.metadata as any || {};
+            if (typeof m === 'string') { try { m = JSON.parse(m); } catch { m = {}; } }
+            return m.candidateId === candidateId;
+        });
+        if (related.length) markNotificationsAsRead(related.map(n => n.id));
+        navigate(`/hrm/candidate/${candidateId}`);
+        if (window.innerWidth < 768) onClose();
+    };
+
     const filteredNotifCount = notifications.filter(notif => {
         if (notif.isRead) return false;
+        if (isReferralNotification(notif)) return false; // shown in "New Referrals"
         const normalizedQuery = !isMobile ? searchQuery.trim().toLowerCase() : '';
         if (normalizedQuery && !(notif.message || '').toLowerCase().includes(normalizedQuery)) {
             return false;
@@ -986,7 +1119,8 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
         return true;
     }).length;
     const totalPages = Math.ceil(filteredNotifCount / pageSize);
-    const alertsCount = securityViolations.length + teamActivityNotifications.length;
+    const securityTeamCount = securityViolations.length + teamActivityNotifications.length;
+    const alertsCount = securityTeamCount;
 
     const isUserAdmin = user && isAdmin(user.role);
     const pendingCount = (isManagerRole 
@@ -995,10 +1129,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
 
     const visibleUnreadCount = useMemo(() => {
         if (isManagerRole) {
-            return pendingCount + securityViolations.length + teamActivityNotifications.length + filteredNotifCount;
+            // Exactly the sum of the tab counts, so the header and tabs always agree
+            return pendingCount + referralCount + securityViolations.length + teamActivityNotifications.length + filteredNotifCount;
         }
-        return unreadCount + pendingCount;
-    }, [isManagerRole, pendingCount, securityViolations.length, teamActivityNotifications.length, filteredNotifCount, unreadCount]);
+        return Math.max(0, unreadCount - referralAlerts.length) + pendingCount + referralCount;
+    }, [isManagerRole, pendingCount, referralCount, securityViolations.length, teamActivityNotifications.length, filteredNotifCount, unreadCount, referralAlerts.length]);
 
     if (!isOpen) return null;
 
@@ -1014,7 +1149,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                             ? 'bg-accent text-[#041b0f] shadow-[0_0_10px_rgba(34,197,94,0.2)]' 
                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         }`}>
-                            {visibleUnreadCount} New
+                            {visibleUnreadCount} to review
                         </span>
                     )}
                 </div>
@@ -1036,6 +1171,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                     {visibleUnreadCount > 0 && (
                         <button
                             onClick={() => markAllAsRead()}
+                            title="Marks notifications as read. Pending approvals and the referral queue stay until they are actioned."
                             className={`text-xs font-semibold px-2.5 py-1 rounded-md transition-colors whitespace-nowrap shrink-0 ${
                                 isMobile 
                                     ? 'text-accent hover:bg-white/10' 
@@ -1073,18 +1209,21 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
             {!isMobile && (
                 <div className="px-4 pt-2.5 pb-3 border-b border-gray-100 bg-gray-50/60 space-y-2.5 shrink-0">
                     {/* Segmented Filter Tabs */}
-                    <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-gray-200/70">
+                    <div className={`grid ${showReferralSection ? 'grid-cols-5' : 'grid-cols-4'} gap-1 p-1 rounded-xl bg-gray-200/70`} role="tablist">
                         {([
-                            { id: 'all', label: 'All', count: visibleUnreadCount },
-                            { id: 'approvals', label: 'Approvals', count: pendingCount },
-                            { id: 'alerts', label: 'Alerts', count: alertsCount },
-                            { id: 'updates', label: 'Updates', count: filteredNotifCount },
-                        ] as const).map(tab => {
+                            { id: 'all' as const, label: 'All', count: visibleUnreadCount },
+                            { id: 'approvals' as const, label: 'Approvals', count: pendingCount },
+                            ...(showReferralSection ? [{ id: 'referrals' as const, label: 'Referrals', count: referralCount }] : []),
+                            { id: 'alerts' as const, label: 'Alerts', count: alertsCount },
+                            { id: 'updates' as const, label: 'Updates', count: filteredNotifCount },
+                        ]).map(tab => {
                             const isActive = webTab === tab.id;
                             return (
                                 <button
                                     key={tab.id}
                                     type="button"
+                                    role="tab"
+                                    aria-selected={isActive}
                                     onClick={() => {
                                         setWebTab(tab.id);
                                         if (tab.id === 'updates') {
@@ -1099,7 +1238,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                 >
                                     <span className="truncate">{tab.label}</span>
                                     {tab.count > 0 && (
-                                        <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
+                                        <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
                                             isActive
                                                 ? 'bg-emerald-50 text-emerald-700'
                                                 : 'bg-gray-300/70 text-gray-700'
@@ -1151,19 +1290,19 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                 className={`flex-1 overflow-y-auto custom-scrollbar ${isMobile ? 'bg-[#0A3D2E]' : 'bg-white'}`}
             >
                 {/* Pending Approvals Section */}
-                {((isMobile && (pendingCount > 0 || securityViolations.length > 0 || teamActivityNotifications.length > 0)) || (!isMobile && ((webTab === 'all' && (pendingCount > 0 || alertsCount > 0)) || (webTab === 'approvals' && pendingCount > 0) || (webTab === 'alerts' && alertsCount > 0)))) && (
+                {((isMobile && (pendingCount > 0 || securityViolations.length > 0 || teamActivityNotifications.length > 0 || showReferralSection)) || (!isMobile && ((webTab === 'all' && (pendingCount > 0 || alertsCount > 0 || showReferralSection)) || (webTab === 'approvals' && pendingCount > 0) || (webTab === 'referrals' && showReferralSection) || (webTab === 'alerts' && alertsCount > 0)))) && (
                     <div className={`border-b ${isMobile ? 'border-white/10 bg-gradient-to-b from-white/5 to-transparent' : 'border-gray-100 bg-white'}`}>
                         {(isMobile || ((webTab === 'all' || webTab === 'approvals') && pendingCount > 0)) && (
                         <div className={`${isMobile ? 'px-6 py-4' : 'px-5 pt-3.5 pb-2.5'} flex items-center justify-between`}>
                             <div className="flex items-center gap-2">
-                                <div className={`p-1.5 rounded-lg ${isMobile ? 'bg-amber-500/20 text-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]' : 'bg-amber-100 text-amber-700'}`}>
+                                <div className={`p-1.5 rounded-lg ${isMobile ? 'bg-white/10 text-white/80' : 'bg-gray-100 text-gray-700'}`}>
                                     <Clock className="w-3.5 h-3.5" />
                                 </div>
-                                <h5 className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/90' : 'text-amber-900'}`}>
-                                    {isManagerRole ? 'Pending Approvals' : 'Important Alerts'}
+                                <h5 className={`text-[13px] font-bold tracking-tight ${isMobile ? 'text-white' : 'text-gray-900'}`}>
+                                    {isManagerRole ? 'Pending approvals' : 'Important alerts'}
                                 </h5>
                             </div>
-                            <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${isMobile ? 'bg-white/10 text-white border border-white/5' : 'bg-amber-100 text-amber-700'}`}>
+                            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${isMobile ? 'bg-amber-500 text-[#041b0f]' : 'bg-amber-50 text-amber-800 border border-amber-200'}`}>
                                 {pendingCount}
                             </span>
                         </div>
@@ -1191,12 +1330,12 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                 <p className={`text-xs font-black ${isMobile ? 'text-white' : 'text-gray-900'} flex items-center gap-1.5`}>
                                                     Birthdays & Celebrations
                                                     {birthdayCandidates.some(b => b.isToday) && (
-                                                        <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black uppercase tracking-wider animate-pulse">
+                                                        <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black uppercase tracking-wider animate-pulse">
                                                             TODAY 🎂
                                                         </span>
                                                     )}
                                                 </p>
-                                                <p className={`text-[10px] font-semibold ${isMobile ? 'text-amber-400' : 'text-amber-800/80'}`}>
+                                                <p className={`text-[11px] font-semibold ${isMobile ? 'text-amber-400' : 'text-amber-800/80'}`}>
                                                     {birthdayCandidates.filter(b => b.isToday).length > 0 
                                                         ? `${birthdayCandidates.filter(b => b.isToday).length} today • ${birthdayCandidates.filter(b => !b.isToday).length} upcoming`
                                                         : `${birthdayCandidates.length} upcoming this month`}
@@ -1204,7 +1343,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${
                                                 isMobile ? 'bg-amber-500 text-black shadow-[0_0_10px_rgba(245,158,11,0.4)]' : 'bg-amber-100 text-amber-800 border border-amber-300'
                                             }`}>
                                                 {birthdayCandidates.length}
@@ -1241,7 +1380,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                 <p className={`text-xs font-black truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>
                                                                     {candidate.name}
                                                                 </p>
-                                                                <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                                                <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded-full ${
                                                                     candidate.isToday
                                                                         ? 'bg-rose-500 text-white shadow-2xs animate-bounce'
                                                                         : candidate.isTomorrow
@@ -1251,7 +1390,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                     {candidate.formattedDate}
                                                                 </span>
                                                             </div>
-                                                            <p className={`text-[9px] truncate ${isMobile ? 'text-white/60' : 'text-gray-500'}`}>
+                                                            <p className={`text-[11px] truncate ${isMobile ? 'text-white/60' : 'text-gray-500'}`}>
                                                                 {candidate.roleId} • {candidate.locationName}
                                                             </p>
                                                         </div>
@@ -1261,7 +1400,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                     <div className="flex gap-2">
                                                         <button
                                                             type="button"
-                                                            className="flex-1 h-7 rounded-lg text-[10px] font-black uppercase tracking-wider text-white bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+                                                            className="flex-1 h-7 rounded-lg text-[11px] font-black uppercase tracking-wider text-white bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
                                                             onClick={() => {
                                                                 window.dispatchEvent(new CustomEvent('open_send_birthday_wish', {
                                                                     detail: {
@@ -1298,11 +1437,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Leave Requests</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Approvals needed</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Approvals needed</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-orange-500 text-black shadow-[0_0_10px_rgba(249,115,22,0.4)]' : 'bg-orange-100 text-orange-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-orange-500 text-black shadow-[0_0_10px_rgba(249,115,22,0.4)]' : 'bg-orange-100 text-orange-700'}`}>
                                                 {leaveRequests.length}
                                             </span>
                                             {expandedSections.leaves ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -1313,7 +1452,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-white/5' : 'border-orange-100/50'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
                                                     Attention: Leave Verification
                                                 </span>
                                             </div>
@@ -1330,9 +1469,9 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{req.userName}</p>
-                                                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-500 border border-orange-500/20`}>{req.leaveType}</span>
+                                                                <span className={`text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-500 border border-orange-500/20`}>{req.leaveType}</span>
                                                             </div>
-                                                            <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-orange-700/60'}`}>
+                                                            <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-orange-700/60'}`}>
                                                                 {format(parseISO(req.startDate), 'dd MMM')} - {format(parseISO(req.endDate), 'dd MMM')}
                                                             </p>
                                                         </div>
@@ -1344,7 +1483,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <Button 
                                                             size="sm" 
                                                             variant="outline"
-                                                            className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-orange-200 text-orange-700 hover:bg-orange-50'}`}
+                                                            className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-orange-200 text-orange-700 hover:bg-orange-50'}`}
                                                             onClick={() => {
                                                                 onClose();
                                                                 navigate(`/hr/leave-management?employeeId=${req.userId}`);
@@ -1355,7 +1494,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <Button 
                                                             size="sm" 
                                                             disabled={isActionLoading === req.id}
-                                                            className="flex-1 bg-orange-600 hover:bg-orange-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-orange-900/20"
+                                                            className="flex-1 bg-orange-600 hover:bg-orange-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-orange-900/20"
                                                             onClick={() => handleRespondToLeave(req.id, req.status === 'pending_hr_confirmation' ? 'confirm' : 'approve')}
                                                         >
                                                             <CheckCircle className="w-3 h-3 mr-1" /> {req.status === 'pending_hr_confirmation' ? 'Confirm' : 'Approve'}
@@ -1364,7 +1503,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             size="sm" 
                                                             variant="outline"
                                                             disabled={isActionLoading === req.id}
-                                                            className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-orange-200 text-orange-700 hover:bg-orange-50'}`}
+                                                            className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-orange-200 text-orange-700 hover:bg-orange-50'}`}
                                                             onClick={() => handleRespondToLeave(req.id, 'reject')}
                                                         >
                                                             <XCircle className="w-3 h-3 mr-1" /> Reject
@@ -1390,11 +1529,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>OT Requests</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Approvals needed</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Approvals needed</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-indigo-500 text-white shadow-[0_0_10px_rgba(99,102,241,0.4)]' : 'bg-indigo-100 text-indigo-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-indigo-500 text-white shadow-[0_0_10px_rgba(99,102,241,0.4)]' : 'bg-indigo-100 text-indigo-700'}`}>
                                                 {otRequests.length}
                                             </span>
                                             {expandedSections.otRequests ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -1405,7 +1544,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-white/5' : 'border-indigo-100/50'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
                                                     Attention: Overtime Approval Required
                                                 </span>
                                             </div>
@@ -1422,9 +1561,9 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{claim.userName}</p>
-                                                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-500 border border-indigo-500/20`}>SITE OT</span>
+                                                                <span className={`text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-500 border border-indigo-500/20`}>SITE OT</span>
                                                             </div>
-                                                            <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-indigo-700/60'}`}>
+                                                            <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-indigo-700/60'}`}>
                                                                 {format(parseISO(claim.workDate), 'dd MMM yyyy')} {claim.hoursWorked ? `· ${claim.hoursWorked} hrs` : ''}
                                                             </p>
                                                         </div>
@@ -1436,7 +1575,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <Button 
                                                             size="sm" 
                                                             disabled={isActionLoading === claim.id}
-                                                            className="flex-1 bg-indigo-600 hover:bg-indigo-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-indigo-900/20"
+                                                            className="flex-1 bg-indigo-600 hover:bg-indigo-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-indigo-900/20"
                                                             onClick={() => handleRespondToClaim(claim.id, 'approve')}
                                                         >
                                                             <CheckCircle className="w-3 h-3 mr-1" /> Approve
@@ -1445,7 +1584,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             size="sm" 
                                                             variant="outline"
                                                             disabled={isActionLoading === claim.id}
-                                                            className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}
+                                                            className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}
                                                             onClick={() => handleRespondToClaim(claim.id, 'reject')}
                                                         >
                                                             <XCircle className="w-3 h-3 mr-1" /> Reject
@@ -1471,11 +1610,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Punch In Requests</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Approvals needed</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Approvals needed</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-emerald-500 text-black shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-emerald-100 text-emerald-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-emerald-500 text-black shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-emerald-100 text-emerald-700'}`}>
                                                 {unlockRequests.length}
                                             </span>
                                             {expandedSections.unlocks ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -1486,7 +1625,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-white/5' : 'border-emerald-100/50'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
                                                     Attention: Approval Required
                                                 </span>
                                             </div>
@@ -1499,9 +1638,9 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{req.userName}</p>
-                                                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20`}>Unlock</span>
+                                                                <span className={`text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20`}>Unlock</span>
                                                             </div>
-                                                            <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-emerald-700/60'}`}>{formatDistanceToNow(parseISO(req.requestedAt), { addSuffix: true })}</p>
+                                                            <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-emerald-700/60'}`}>{formatDistanceToNow(parseISO(req.requestedAt), { addSuffix: true })}</p>
                                                         </div>
                                                     </div>
                                                     <div className={`rounded-lg p-2.5 border mb-3 ${isMobile ? 'bg-black/20 border-white/5' : 'bg-white border-emerald-100/50'}`}>
@@ -1511,7 +1650,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <Button 
                                                             size="sm" 
                                                             disabled={isActionLoading === req.id}
-                                                            className="flex-1 bg-emerald-600 hover:bg-emerald-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-emerald-900/20"
+                                                            className="flex-1 bg-emerald-600 hover:bg-emerald-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-emerald-900/20"
                                                             onClick={() => handleRespondToUnlock(req.id, 'approved')}
                                                         >
                                                             <CheckCircle className="w-3 h-3 mr-1" /> Approve
@@ -1520,7 +1659,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             size="sm" 
                                                             variant="outline"
                                                             disabled={isActionLoading === req.id}
-                                                            className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`}
+                                                            className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`}
                                                             onClick={() => handleRespondToUnlock(req.id, 'rejected')}
                                                         >
                                                             <XCircle className="w-3 h-3 mr-1" /> Reject
@@ -1546,11 +1685,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Extra Work Claims</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Review claims</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Review claims</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-blue-500 text-black shadow-[0_0_10px_rgba(59,130,246,0.4)]' : 'bg-blue-100 text-blue-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-blue-500 text-black shadow-[0_0_10px_rgba(59,130,246,0.4)]' : 'bg-blue-100 text-blue-700'}`}>
                                                 {otherClaims.length}
                                             </span>
                                             {expandedSections.claims ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -1561,7 +1700,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-white/5' : 'border-blue-100/50'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
                                                     Attention: Extra Work Review
                                                 </span>
                                             </div>
@@ -1578,9 +1717,9 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{claim.userName}</p>
-                                                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500 border border-blue-500/20`}>{claim.claimType}</span>
+                                                                <span className={`text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500 border border-blue-500/20`}>{claim.claimType}</span>
                                                             </div>
-                                                            <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-blue-700/60'}`}>{format(parseISO(claim.workDate), 'dd MMM yyyy')}</p>
+                                                            <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-blue-700/60'}`}>{format(parseISO(claim.workDate), 'dd MMM yyyy')}</p>
                                                         </div>
                                                     </div>
                                                     <div className={`rounded-lg p-2.5 border mb-3 ${isMobile ? 'bg-black/20 border-white/5' : 'bg-white border-blue-100/50'}`}>
@@ -1590,7 +1729,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <Button 
                                                             size="sm" 
                                                             disabled={isActionLoading === claim.id}
-                                                            className="flex-1 bg-blue-600 hover:bg-blue-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-blue-900/20"
+                                                            className="flex-1 bg-blue-600 hover:bg-blue-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-blue-900/20"
                                                             onClick={() => handleRespondToClaim(claim.id, 'approve')}
                                                         >
                                                             <CheckCircle className="w-3 h-3 mr-1" /> Approve
@@ -1599,7 +1738,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             size="sm" 
                                                             variant="outline"
                                                             disabled={isActionLoading === claim.id}
-                                                            className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-blue-200 text-blue-700 hover:bg-blue-50'}`}
+                                                            className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-blue-200 text-blue-700 hover:bg-blue-50'}`}
                                                             onClick={() => handleRespondToClaim(claim.id, 'reject')}
                                                         >
                                                             <XCircle className="w-3 h-3 mr-1" /> Reject
@@ -1625,11 +1764,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Tracker Updates</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Review updates</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Review updates</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-rose-500 text-black shadow-[0_0_10px_rgba(244,63,94,0.4)]' : 'bg-rose-100 text-rose-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-rose-500 text-black shadow-[0_0_10px_rgba(244,63,94,0.4)]' : 'bg-rose-100 text-rose-700'}`}>
                                                 {financeRequests.length}
                                             </span>
                                             {expandedSections.finance ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -1640,7 +1779,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-white/5' : 'border-rose-100/50'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
                                                     Attention: Tracker Approval Required
                                                 </span>
                                             </div>
@@ -1656,16 +1795,16 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{req.createdByName}</p>
-                                                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500 border border-rose-500/20`}>Tracker</span>
+                                                                <span className={`text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-500 border border-rose-500/20`}>Tracker</span>
                                                             </div>
                                                             <div className="flex items-center justify-between mt-0.5">
-                                                                <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-rose-700/60'}`}>
+                                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-rose-700/60'}`}>
                                                                     {req.createdByRole ? (
                                                                         <span className="uppercase tracking-tighter mr-2">{req.createdByRole.replace('_', ' ')}</span>
                                                                     ) : null}
                                                                     {req.createdAt && format(parseISO(req.createdAt), 'dd MMM, hh:mm a')}
                                                                 </p>
-                                                                <span className="text-[10px] font-bold text-gray-900">
+                                                                <span className="text-[11px] font-bold text-gray-900">
                                                                     ₹{(req.totalBilledAmount || (req.billedAmount + req.billedManagementFee)).toLocaleString()}
                                                                 </span>
                                                             </div>
@@ -1673,13 +1812,13 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                     </div>
                                                     <div className={`rounded-lg p-2.5 border mb-3 ${isMobile ? 'bg-black/20 border-white/5' : 'bg-white border-rose-100/50'}`}>
                                                       <p className={`text-[11px] font-bold ${isMobile ? 'text-white/90' : 'text-gray-900'}`}>{req.siteName}</p>
-                                                      <p className={`text-[10px] italic leading-relaxed ${isMobile ? 'text-white/70' : 'text-gray-600'}`}>{req.remarks || 'No remarks provided'}</p>
+                                                      <p className={`text-[11px] italic leading-relaxed ${isMobile ? 'text-white/70' : 'text-gray-600'}`}>{req.remarks || 'No remarks provided'}</p>
                                                     </div>
                                                     <div className="flex gap-2">
                                                         <Button 
                                                             size="sm" 
                                                             disabled={isActionLoading === req.id}
-                                                            className="flex-1 bg-rose-600 hover:bg-rose-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-rose-900/20"
+                                                            className="flex-1 bg-rose-600 hover:bg-rose-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-rose-900/20"
                                                             onClick={() => handleRespondToFinance(req.id, 'approved')}
                                                         >
                                                             <CheckCircle className="w-3 h-3 mr-1" /> Approve
@@ -1688,7 +1827,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             size="sm" 
                                                             variant="outline"
                                                             disabled={isActionLoading === req.id}
-                                                            className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-rose-200 text-rose-700 hover:bg-rose-50'}`}
+                                                            className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-rose-200 text-rose-700 hover:bg-rose-50'}`}
                                                             onClick={() => handleRespondToFinance(req.id, 'rejected')}
                                                         >
                                                             <XCircle className="w-3 h-3 mr-1" /> Reject
@@ -1714,11 +1853,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Report Access Requests</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Approvals needed</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Approvals needed</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-emerald-500 text-black shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-emerald-100 text-emerald-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-emerald-500 text-black shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-emerald-100 text-emerald-700'}`}>
                                                 {reportAccessRequests.filter(r => r.status === 'Pending').length}
                                             </span>
                                             {expandedSections.reportAccess ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -1729,7 +1868,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-white/5' : 'border-emerald-100/50'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
                                                     Attention: Report Unlock Required
                                                 </span>
                                             </div>
@@ -1739,11 +1878,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{req.requestedByName || 'Employee'}</p>
-                                                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${req.status === 'Approved' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' : req.status === 'Rejected' ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20' : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'}`}>
+                                                                <span className={`text-[11px] font-black uppercase px-1.5 py-0.5 rounded ${req.status === 'Approved' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' : req.status === 'Rejected' ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20' : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'}`}>
                                                                     {req.status}
                                                                 </span>
                                                             </div>
-                                                            <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-emerald-700/60'}`}>{req.title}</p>
+                                                            <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-emerald-700/60'}`}>{req.title}</p>
                                                         </div>
                                                     </div>
 
@@ -1759,7 +1898,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             <Button 
                                                                 size="sm" 
                                                                 disabled={isActionLoading === req.id}
-                                                                className="flex-1 bg-emerald-600 hover:bg-emerald-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-emerald-900/20"
+                                                                className="flex-1 bg-emerald-600 hover:bg-emerald-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-emerald-900/20"
                                                                 onClick={() => handleRespondToReportAccess(req.id, 'Approved')}
                                                             >
                                                                 Approve
@@ -1768,7 +1907,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                 size="sm" 
                                                                 variant="outline"
                                                                 disabled={isActionLoading === req.id}
-                                                                className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`}
+                                                                className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'}`}
                                                                 onClick={() => handleRejectClick(req.id)}
                                                             >
                                                                 Reject
@@ -1778,14 +1917,14 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="space-y-3">
                                                             <div className="p-2.5 bg-emerald-500/5 border border-emerald-500/10 rounded-xl flex items-center justify-between">
                                                                 <div className="text-left">
-                                                                    <p className="text-[9px] uppercase font-bold tracking-wider text-emerald-500/70">Passcode</p>
+                                                                    <p className="text-[11px] uppercase font-bold tracking-wider text-emerald-500/70">Passcode</p>
                                                                     <p className="text-sm font-black text-emerald-500 font-mono tracking-widest">
                                                                         {extractPasscode(req.comments) || generateDeterministicPasscode(req.id)}
                                                                     </p>
                                                                 </div>
                                                                 <Button 
                                                                     size="sm"
-                                                                    className="bg-emerald-600 hover:bg-emerald-700 text-[9px] uppercase font-bold h-7 py-0 px-3 border-none text-white"
+                                                                    className="bg-emerald-600 hover:bg-emerald-700 text-[11px] uppercase font-bold h-7 py-0 px-3 border-none text-white"
                                                                     onClick={() => handleSharePasscode(req)}
                                                                 >
                                                                     Share / Send
@@ -1794,7 +1933,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         </div>
                                                     ) : (
                                                         <div className="p-2 bg-rose-500/5 border border-rose-500/10 rounded-xl">
-                                                            <p className="text-[9px] uppercase font-bold tracking-wider text-rose-500/70">Rejection Reason</p>
+                                                            <p className="text-[11px] uppercase font-bold tracking-wider text-rose-500/70">Rejection Reason</p>
                                                             <p className="text-xs text-rose-500 font-medium italic">
                                                                 {req.comments?.split('|')[0] || 'Rejected'}
                                                             </p>
@@ -1820,11 +1959,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Awaiting Verification</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-indigo-300' : 'text-indigo-500'}`}>New enrollments — verify documents</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-indigo-300' : 'text-indigo-500'}`}>New enrollments — verify documents</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-indigo-500 text-white' : 'bg-indigo-100 text-indigo-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-indigo-500 text-white' : 'bg-indigo-100 text-indigo-700'}`}>
                                                 {onboardingQueue.length}
                                             </span>
                                             {expandedSections.onboardingQueue ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -1844,23 +1983,23 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex items-start justify-between gap-2 mb-2">
                                                             <div className="min-w-0">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{candidateName}</p>
-                                                                <p className={`text-[9px] truncate ${isMobile ? 'text-white/50' : 'text-indigo-700/60'}`}>
+                                                                <p className={`text-[11px] truncate ${isMobile ? 'text-white/50' : 'text-indigo-700/60'}`}>
                                                                     {designation}{siteName ? ` · ${siteName}` : ''}
                                                                 </p>
                                                             </div>
                                                             {wasRejected && (
-                                                                <span className="shrink-0 text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                                                                <span className="shrink-0 text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 border border-amber-500/20">
                                                                     Resubmitted
                                                                 </span>
                                                             )}
                                                         </div>
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <span className={`text-[9px] ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
+                                                            <span className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
                                                                 {submittedAt ? `Submitted ${formatDistanceToNow(parseISO(submittedAt), { addSuffix: true })}` : ''}
                                                             </span>
                                                             <Button
                                                                 size="sm"
-                                                                className="bg-indigo-600 hover:bg-indigo-700 border-none text-[9px] uppercase font-bold h-7 px-3"
+                                                                className="bg-indigo-600 hover:bg-indigo-700 border-none text-[11px] uppercase font-bold h-7 px-3"
                                                                 onClick={() => {
                                                                     onClose();
                                                                     navigate(`/onboarding/add/review?id=${sub.id}`);
@@ -1890,11 +2029,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Onboarding Approvals</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-teal-400' : 'text-teal-500'}`}>AI Verified — Acknowledge for FCU</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-teal-400' : 'text-teal-500'}`}>AI Verified — Acknowledge for FCU</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-teal-500 text-white shadow-[0_0_10px_rgba(20,184,166,0.4)]' : 'bg-teal-100 text-teal-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-teal-500 text-white shadow-[0_0_10px_rgba(20,184,166,0.4)]' : 'bg-teal-100 text-teal-700'}`}>
                                                 {onboardingApprovals.length}
                                             </span>
                                             {expandedSections.onboarding ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -1905,7 +2044,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-teal-500/10' : 'border-teal-100/50'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <CheckCircle className="w-3.5 h-3.5 text-teal-500" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-teal-400' : 'text-teal-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-teal-400' : 'text-teal-700'}`}>
                                                     Documents Verified — Start Field Check
                                                 </span>
                                             </div>
@@ -1926,25 +2065,25 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             <div className="flex-1 min-w-0">
                                                                 <div className="flex items-center justify-between">
                                                                     <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{candidateName}</p>
-                                                                    <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-500 border border-teal-500/20">
+                                                                    <span className="text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-500 border border-teal-500/20">
                                                                         {empId}
                                                                     </span>
                                                                 </div>
-                                                                <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-teal-700/60'}`}>
+                                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-teal-700/60'}`}>
                                                                     {designation}{siteName ? ` · ${siteName}` : ''}
                                                                 </p>
                                                             </div>
                                                         </div>
                                                         <div className={`grid grid-cols-2 gap-2 mb-3`}>
                                                             <div className={`rounded-lg p-2 ${isMobile ? 'bg-black/20' : 'bg-white/50 border border-teal-100/50'}`}>
-                                                                <p className={`text-[8px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Verified By</p>
-                                                                <p className={`text-[10px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
+                                                                <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Verified By</p>
+                                                                <p className={`text-[11px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
                                                                     {verifiedBy === 'Paradigm AI Agent' ? '🤖 AI Agent' : verifiedBy}
                                                                 </p>
                                                             </div>
                                                             <div className={`rounded-lg p-2 ${isMobile ? 'bg-black/20' : 'bg-white/50 border border-teal-100/50'}`}>
-                                                                <p className={`text-[8px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Verified On</p>
-                                                                <p className={`text-[10px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
+                                                                <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Verified On</p>
+                                                                <p className={`text-[11px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
                                                                     {verifiedAt ? format(parseISO(verifiedAt), 'dd MMM yyyy, hh:mm a') : '—'}
                                                                 </p>
                                                             </div>
@@ -1953,7 +2092,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             <Button 
                                                                 size="sm" 
                                                                 disabled={isActionLoading === sub.id}
-                                                                className="flex-1 bg-teal-600 hover:bg-teal-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-teal-900/20"
+                                                                className="flex-1 bg-teal-600 hover:bg-teal-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-teal-900/20"
                                                                 onClick={() => sub.id && handleAcknowledgeOnboarding(sub.id)}
                                                             >
                                                                 <CheckCircle className="w-3 h-3 mr-1" /> Acknowledge & Start FCU
@@ -1961,7 +2100,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             <Button 
                                                                 size="sm" 
                                                                 variant="outline"
-                                                                className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-teal-200 text-teal-700 hover:bg-teal-50'}`}
+                                                                className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-teal-200 text-teal-700 hover:bg-teal-50'}`}
                                                                 onClick={() => {
                                                                     onClose();
                                                                     navigate(`/onboarding/add/review?id=${sub.id}`);
@@ -1991,11 +2130,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Invoice Alerts</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Due for sharing</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Due for sharing</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-amber-500 text-black shadow-[0_0_10px_rgba(245,158,11,0.4)]' : 'bg-amber-100 text-amber-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-amber-500 text-black shadow-[0_0_10px_rgba(245,158,11,0.4)]' : 'bg-amber-100 text-amber-700'}`}>
                                                 {invoiceAlerts.length}
                                             </span>
                                             {expandedSections.invoices ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -2006,7 +2145,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-white/5' : 'border-amber-100/50'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-amber-400' : 'text-amber-700'}`}>
                                                     Warning: Invoices Due for Sharing
                                                 </span>
                                             </div>
@@ -2020,16 +2159,16 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{inv.siteName}</p>
-                                                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20`}>Due</span>
+                                                                <span className={`text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20`}>Due</span>
                                                             </div>
-                                                            <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-amber-700/60'}`}>
+                                                            <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-amber-700/60'}`}>
                                                                 Tentative: {inv.invoiceSharingTentativeDate ? format(parseISO(inv.invoiceSharingTentativeDate), 'dd MMM yyyy') : 'N/A'}
                                                             </p>
                                                         </div>
                                                     </div>
                                                     <Button 
                                                         size="sm" 
-                                                        className="w-full bg-amber-600 hover:bg-amber-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-amber-900/20"
+                                                        className="w-full bg-amber-600 hover:bg-amber-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-amber-900/20"
                                                         onClick={() => {
                                                             navigate('/finance?tab=attendance');
                                                             onClose();
@@ -2057,11 +2196,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Inactive Employees</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-red-400' : 'text-red-500'}`}>Zero activity - may have left</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-red-400' : 'text-red-500'}`}>Zero activity - may have left</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-red-500 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]' : 'bg-red-100 text-red-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-red-500 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]' : 'bg-red-100 text-red-700'}`}>
                                                 {inactiveEmployees.length}
                                             </span>
                                             {expandedSections.inactive ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -2072,7 +2211,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-red-500/10' : 'border-red-100'}`}>
                                             <div className="flex items-center gap-2 px-1 py-1">
                                                 <AlertTriangle className="w-3.5 h-3.5 text-red-500 animate-pulse" />
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-red-400' : 'text-red-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-red-400' : 'text-red-700'}`}>
                                                     All scores are zero — review for removal
                                                 </span>
                                             </div>
@@ -2083,9 +2222,9 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center justify-between">
                                                                 <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{emp.userName}</p>
-                                                                <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 border border-red-500/20`}>Inactive</span>
+                                                                <span className={`text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 border border-red-500/20`}>Inactive</span>
                                                             </div>
-                                                            <p className={`text-[9px] ${isMobile ? 'text-white/50' : 'text-red-700/60'}`}>
+                                                            <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-red-700/60'}`}>
                                                                 {emp.userRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                                                             </p>
                                                         </div>
@@ -2099,7 +2238,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <Button 
                                                             size="sm" 
                                                             disabled={isActionLoading === emp.userId}
-                                                            className="flex-1 bg-red-600 hover:bg-red-700 border-none text-[9px] uppercase font-bold h-8 shadow-lg shadow-red-900/20"
+                                                            className="flex-1 bg-red-600 hover:bg-red-700 border-none text-[11px] uppercase font-bold h-8 shadow-lg shadow-red-900/20"
                                                             onClick={() => handleRemoveInactiveEmployee(emp)}
                                                         >
                                                             <Trash2 className="w-3 h-3 mr-1" /> Approve Removal
@@ -2107,7 +2246,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         <Button 
                                                             size="sm" 
                                                             variant="outline"
-                                                            className={`flex-1 text-[9px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-red-200 text-red-700 hover:bg-red-50'}`}
+                                                            className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-red-200 text-red-700 hover:bg-red-50'}`}
                                                             onClick={() => handleDenyInactive(emp)}
                                                         >
                                                             <XCircle className="w-3 h-3 mr-1" /> Deny
@@ -2124,18 +2263,156 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                             )}
 
                             {/* Web-only Security & Team Alerts Section Header */}
-                            {!isMobile && (webTab === 'all' || webTab === 'alerts') && alertsCount > 0 && (
-                                <div className={`${webTab === 'all' && pendingCount > 0 ? 'pt-3 mt-1 border-t border-gray-100' : 'pt-2'} pb-1 flex items-center justify-between px-1`}>
+                            {(isMobile || webTab === 'all' || webTab === 'referrals') && showReferralSection && (() => {
+                                const visibleLeads = referralsShowAll || webTab === 'referrals' ? newLeads : newLeads.slice(0, 3);
+                                const urgentBadge = referralOverdue > 0;
+                                return (
+                                <section aria-label="New referrals" className={`${!isMobile && webTab === 'all' && pendingCount > 0 ? 'pt-3 mt-1 border-t border-gray-100' : 'pt-2'} space-y-2`}>
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleSection('referrals')}
+                                        aria-expanded={expandedSections.referrals}
+                                        className="w-full pb-1 flex items-center justify-between px-1 text-left"
+                                    >
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <div className={`p-1.5 rounded-lg ${isMobile ? 'bg-white/10 text-white/80' : 'bg-gray-100 text-gray-700'}`}>
+                                                <UserRoundPlus className="w-3.5 h-3.5" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <h5 className={`text-[13px] font-bold tracking-tight ${isMobile ? 'text-white' : 'text-gray-900'}`}>New referrals</h5>
+                                                {canSeeReferralQueue && newLeads.length > 0 && (
+                                                    <p className={`text-[11px] ${isMobile ? 'text-white/60' : 'text-gray-600'}`}>
+                                                        {referralUnassigned} unassigned{referralOverdue ? ` · ${referralOverdue} past 48h SLA` : ''}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${urgentBadge
+                                                ? (isMobile ? 'bg-red-500 text-white' : 'bg-red-50 text-red-700 border border-red-200')
+                                                : (isMobile ? 'bg-amber-500 text-[#041b0f]' : 'bg-amber-50 text-amber-800 border border-amber-200')}`}>
+                                                {referralCount}
+                                            </span>
+                                            {expandedSections.referrals ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
+                                        </div>
+                                    </button>
+
+                                    {expandedSections.referrals && (
+                                        <div className="space-y-1.5">
+                                            {reReferralAlerts.map(notif => (
+                                                <div key={notif.id} role="button" tabIndex={0} onClick={() => handleNotificationClick(notif)}
+                                                    onKeyDown={(e) => { if (e.key === 'Enter') handleNotificationClick(notif); }}
+                                                    className={`rounded-xl px-3 py-2.5 border cursor-pointer ${isMobile ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 hover:border-gray-300'}`}>
+                                                    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${isMobile ? 'text-sky-300' : 'text-sky-800'}`}>🔁 Re-referred</span>
+                                                    <p className={`text-xs mt-0.5 leading-snug ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>{notif.message}</p>
+                                                </div>
+                                            ))}
+
+                                            {visibleLeads.map(lead => {
+                                                const isFresh = unreadReferralCandidateIds.has(lead.id)
+                                                    || (Date.now() - new Date(lead.createdAt).getTime()) < 24 * 60 * 60 * 1000;
+                                                const details = [lead.candidateRole, lead.siteLocation].filter(Boolean).join(' · ');
+                                                return (
+                                                    <div
+                                                        key={lead.id}
+                                                        role="button"
+                                                        tabIndex={0}
+                                                        onClick={() => openReferralLead(lead.id)}
+                                                        onKeyDown={(e) => { if (e.key === 'Enter') openReferralLead(lead.id); }}
+                                                        className={`rounded-xl px-3 py-2.5 border cursor-pointer transition-colors ${isMobile ? 'bg-white/5 border-white/10 hover:bg-white/10' : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50/60'}`}
+                                                    >
+                                                        <div className="flex items-start justify-between gap-3">
+                                                            <div className="min-w-0">
+                                                                <p className={`text-[13px] font-semibold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>
+                                                                    {lead.candidateName}
+                                                                    {isFresh && <span className={`ml-1.5 align-middle text-[11px] font-semibold ${isMobile ? 'text-emerald-300' : 'text-emerald-700'}`}>• New</span>}
+                                                                </p>
+                                                                {details && <p className={`text-xs truncate ${isMobile ? 'text-white/60' : 'text-gray-600'}`}>{details}</p>}
+                                                                <p className={`text-[11px] truncate mt-0.5 ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>
+                                                                    {lead.referrerName ? `Referred by ${lead.referrerName} · ` : ''}{lead.createdAt ? formatDistanceToNow(parseISO(lead.createdAt), { addSuffix: true }) : ''}
+                                                                </p>
+                                                            </div>
+                                                            <div className="flex flex-col items-end gap-1 shrink-0">
+                                                                {lead.isOverdue && (
+                                                                    <span className={`text-[11px] font-semibold ${isMobile ? 'text-red-300' : 'text-red-700'}`}>⚠ Overdue{lead.overdueDays ? ` ${lead.overdueDays}d` : ''}</span>
+                                                                )}
+                                                                <span className={`text-[11px] font-medium ${lead.assignedHrId ? (isMobile ? 'text-white/60' : 'text-gray-600') : (isMobile ? 'text-amber-300' : 'text-amber-800')}`}>
+                                                                    {lead.assignedHrId ? `→ ${lead.assignedHrName?.split(' ')[0] || 'Assigned'}` : 'Unassigned'}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 mt-2">
+                                                            {!lead.assignedHrId && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => assignLeadToMe(lead, e)}
+                                                                    disabled={assigningLeadId === lead.id}
+                                                                    className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-semibold transition-colors disabled:opacity-60 ${isMobile ? 'bg-emerald-500 text-[#041b0f] hover:bg-emerald-400' : 'bg-emerald-700 text-white hover:bg-emerald-800'}`}
+                                                                >
+                                                                    <UserCheck className="w-3.5 h-3.5" /> {assigningLeadId === lead.id ? 'Assigning…' : 'Assign to me'}
+                                                                </button>
+                                                            )}
+                                                            {lead.candidateMobile && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => callLead(lead, e)}
+                                                                    aria-label={`Call ${lead.candidateName}`}
+                                                                    className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-semibold border transition-colors ${isMobile ? 'border-white/20 text-white hover:bg-white/10' : 'border-gray-300 text-gray-800 hover:bg-gray-100'}`}
+                                                                >
+                                                                    <PhoneCall className="w-3.5 h-3.5" /> Call {lead.candidateMobile}
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+
+                                            {!canSeeReferralQueue && referralAlerts.filter(n => !reReferralAlerts.includes(n)).map(notif => (
+                                                <div key={notif.id} role="button" tabIndex={0} onClick={() => handleNotificationClick(notif)}
+                                                    onKeyDown={(e) => { if (e.key === 'Enter') handleNotificationClick(notif); }}
+                                                    className={`rounded-xl px-3 py-2.5 border cursor-pointer ${isMobile ? 'bg-white/5 border-white/10' : 'bg-white border-gray-200 hover:border-gray-300'}`}>
+                                                    <p className={`text-xs leading-snug ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>{notif.message}</p>
+                                                </div>
+                                            ))}
+
+                                            <div className="flex items-center justify-between gap-2 pt-1 px-1">
+                                                {webTab !== 'referrals' && newLeads.length > 3 ? (
+                                                    <button type="button" onClick={() => setReferralsShowAll(v => !v)}
+                                                        className={`text-xs font-semibold ${isMobile ? 'text-emerald-300' : 'text-emerald-800 hover:underline'}`}>
+                                                        {referralsShowAll ? 'Show less' : `Show all ${newLeads.length}`}
+                                                    </button>
+                                                ) : <span />}
+                                                <div className="flex items-center gap-3">
+                                                    {referralAlerts.length > 0 && (
+                                                        <button type="button" onClick={() => markNotificationsAsRead(referralAlerts.map(n => n.id))}
+                                                            className={`text-xs font-semibold ${isMobile ? 'text-white/70' : 'text-gray-600 hover:text-gray-900'}`}>
+                                                            Mark alerts read
+                                                        </button>
+                                                    )}
+                                                    <button type="button" onClick={() => { navigate('/hrm/calls/queue'); if (window.innerWidth < 768) onClose(); }}
+                                                        className={`text-xs font-semibold ${isMobile ? 'text-emerald-300' : 'text-emerald-800 hover:underline'}`}>
+                                                        Open HR Call Queue →
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </section>
+                                );
+                            })()}
+
+                            {!isMobile && (webTab === 'all' || webTab === 'alerts') && securityTeamCount > 0 && (
+                                <div className={`${webTab === 'all' && (pendingCount > 0 || showReferralSection) ? 'pt-3 mt-1 border-t border-gray-100' : 'pt-2'} pb-1 flex items-center justify-between px-1`}>
                                     <div className="flex items-center gap-2">
-                                        <div className="p-1.5 rounded-lg bg-rose-100 text-rose-700">
+                                        <div className="p-1.5 rounded-lg bg-gray-100 text-gray-700">
                                             <Shield className="w-3.5 h-3.5" />
                                         </div>
-                                        <h5 className="text-[11px] font-black uppercase tracking-widest text-rose-900">
-                                            Security &amp; Team Alerts
+                                        <h5 className="text-[13px] font-bold tracking-tight text-gray-900">
+                                            Security &amp; team alerts
                                         </h5>
                                     </div>
-                                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full tabular-nums bg-rose-100 text-rose-700">
-                                        {alertsCount}
+                                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums bg-red-50 text-red-700 border border-red-200">
+                                        {securityTeamCount}
                                     </span>
                                 </div>
                             )}
@@ -2155,11 +2432,11 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Security Violations</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-red-400' : 'text-red-500'}`}>Urgent Attention Needed</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-red-400' : 'text-red-500'}`}>Urgent Attention Needed</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-red-500 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]' : 'bg-red-100 text-red-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-red-500 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]' : 'bg-red-100 text-red-700'}`}>
                                                 {securityViolations.length}
                                             </span>
                                             {expandedSections.violations ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -2171,7 +2448,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <div className="flex items-center justify-between px-1 py-1">
                                                 <div className="flex items-center gap-2">
                                                     <AlertTriangle className="w-3.5 h-3.5 text-red-500 animate-pulse" />
-                                                    <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-red-400' : 'text-red-700'}`}>
+                                                    <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-red-400' : 'text-red-700'}`}>
                                                         Priority Warning: Attendance Violations
                                                     </span>
                                                 </div>
@@ -2180,7 +2457,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         e.stopPropagation();
                                                         markNotificationsAsRead(securityViolations.map(n => n.id));
                                                     }}
-                                                    className={`text-[9px] font-bold px-2 py-1 rounded-lg transition-colors ${isMobile ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'bg-red-100 text-red-700 hover:bg-red-200'}`}
+                                                    className={`text-[11px] font-bold px-2 py-1 rounded-lg transition-colors ${isMobile ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30' : 'bg-red-100 text-red-700 hover:bg-red-200'}`}
                                                 >
                                                     Mark All Read
                                                 </button>
@@ -2206,10 +2483,10 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                 </div>
                                                                 <div className="flex-1 min-w-0">
                                                                     <div className="flex items-center justify-between mb-1">
-                                                                        <span className={`text-[10px] font-black uppercase tracking-tight ${sevStyles.text}`}>
+                                                                        <span className={`text-[11px] font-black uppercase tracking-tight ${sevStyles.text}`}>
                                                                             {metadata.violationType?.replace(/_/g, ' ') || 'Attendance Violation'}
                                                                         </span>
-                                                                        <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded-full ${sevStyles.badge}`}>
+                                                                        <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${sevStyles.badge}`}>
                                                                             {notif.severity || 'Medium'}
                                                                         </span>
                                                                     </div>
@@ -2233,14 +2510,14 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                     
                                                                     <div className="grid grid-cols-2 gap-2 mb-3">
                                                                         <div className={`rounded-lg p-2 ${isMobile ? 'bg-black/20' : 'bg-white/50 border border-white/20'}`}>
-                                                                            <p className={`text-[8px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Violation Date</p>
-                                                                            <p className={`text-[10px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
+                                                                            <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Violation Date</p>
+                                                                            <p className={`text-[11px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
                                                                                 {metadata.date ? format(parseISO(metadata.date), 'dd MMM yyyy') : format(parseISO(notif.createdAt), 'dd MMM yyyy')}
                                                                             </p>
                                                                         </div>
                                                                         <div className={`rounded-lg p-2 ${isMobile ? 'bg-black/20' : 'bg-white/50 border border-white/20'}`}>
-                                                                            <p className={`text-[8px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Escalated To</p>
-                                                                            <p className={`text-[10px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
+                                                                            <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Escalated To</p>
+                                                                            <p className={`text-[11px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
                                                                                 HR Operation & Admin
                                                                             </p>
                                                                         </div>
@@ -2250,7 +2527,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                         <Button 
                                                                             size="sm" 
                                                                             variant="outline"
-                                                                            className={`flex-1 h-7 text-[9px] uppercase font-bold py-0 ${isMobile ? 'border-white/20 text-white hover:bg-white/5' : 'border-gray-200 text-gray-600'}`}
+                                                                            className={`flex-1 h-7 text-[11px] uppercase font-bold py-0 ${isMobile ? 'border-white/20 text-white hover:bg-white/5' : 'border-gray-200 text-gray-600'}`}
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 markAsRead(notif.id);
@@ -2261,7 +2538,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                         {metadata.details && (
                                                                             <button 
                                                                                 onClick={(e) => toggleDetails(notif.id, e)}
-                                                                                className={`text-[9px] font-bold h-7 px-2 flex items-center gap-1 transition-colors ${sevStyles.text} hover:underline`}
+                                                                                className={`text-[11px] font-bold h-7 px-2 flex items-center gap-1 transition-colors ${sevStyles.text} hover:underline`}
                                                                             >
                                                                                 {isExpanded ? 'Hide Details' : 'View Details'}
                                                                                 {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -2271,19 +2548,19 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
 
                                                                     {isExpanded && metadata.details && (
                                                                         <div className="mb-3">
-                                                                            <div className={`p-2 rounded-lg text-[9px] font-mono whitespace-pre overflow-x-auto ${isMobile ? 'bg-black/40 text-green-400/80' : 'bg-gray-900 text-green-400'}`}>
+                                                                            <div className={`p-2 rounded-lg text-[11px] font-mono whitespace-pre overflow-x-auto ${isMobile ? 'bg-black/40 text-green-400/80' : 'bg-gray-900 text-green-400'}`}>
                                                                                 {JSON.stringify(metadata.details, null, 2)}
                                                                             </div>
                                                                         </div>
                                                                     )}
 
                                                                     <div className="flex items-center justify-between mt-1 pt-2 border-t border-white/5">
-                                                                        <span className={`text-[9px] flex items-center gap-1 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
+                                                                        <span className={`text-[11px] flex items-center gap-1 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
                                                                             <Clock className="h-2.5 w-2.5" />
                                                                             {formatDistanceToNow(parseISO(notif.createdAt), { addSuffix: true })}
                                                                         </span>
                                                                         <div className="flex items-center gap-2">
-                                                                            {notif.isRead && <span className="text-[8px] font-bold text-green-500 flex items-center gap-0.5"><Check className="w-2 h-2" /> Resolved</span>}
+                                                                            {notif.isRead && <span className="text-[11px] font-bold text-green-500 flex items-center gap-0.5"><Check className="w-2 h-2" /> Resolved</span>}
                                                                             {!notif.isRead && <span className={`w-1.5 h-1.5 rounded-full shadow-[0_0_8px_rgba(239,68,68,0.5)] ${
                                                                                 notif.severity === 'High' ? 'bg-red-500 animate-pulse' : 
                                                                                 notif.severity === 'Medium' ? 'bg-orange-500' : 'bg-yellow-500'
@@ -2309,16 +2586,16 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         className="w-full p-3 flex items-center justify-between bg-transparent"
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className={`p-2 rounded-xl flex items-center justify-center ${isMobile ? 'bg-sky-500/20 text-sky-500 shadow-[0_0_10px_rgba(14,165,233,0.2)]' : 'bg-sky-100 text-sky-600'}`}>
+                                            <div className={`p-2 rounded-xl flex items-center justify-center ${isMobile ? 'bg-sky-500/20 text-sky-500 shadow-[0_0_10px_rgba(14,165,233,0.2)]' : 'bg-sky-100 text-sky-700'}`}>
                                                 <UserPlus className="w-4 h-4" />
                                             </div>
                                             <div className="text-left">
                                                 <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Team Activity</p>
-                                                <p className={`text-[10px] ${isMobile ? 'text-sky-400' : 'text-sky-500'}`}>Track member status</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-sky-400' : 'text-sky-700'}`}>Track member status</p>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[10px] font-bold ${isMobile ? 'bg-sky-500 text-white shadow-[0_0_10px_rgba(14,165,233,0.4)]' : 'bg-sky-100 text-sky-700'}`}>
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-sky-500 text-white shadow-[0_0_10px_rgba(14,165,233,0.4)]' : 'bg-sky-100 text-sky-700'}`}>
                                                 {teamActivityNotifications.length}
                                             </span>
                                             {expandedSections.team ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -2328,7 +2605,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                     {expandedSections.team && (
                                         <div className={`p-3 space-y-2 border-t ${isMobile ? 'border-sky-500/10' : 'border-sky-100'}`}>
                                             <div className="flex items-center justify-between px-1 py-1">
-                                                <span className={`text-[10px] font-black uppercase tracking-wider ${isMobile ? 'text-sky-400' : 'text-sky-700'}`}>
+                                                <span className={`text-[11px] font-black uppercase tracking-wider ${isMobile ? 'text-sky-400' : 'text-sky-700'}`}>
                                                     Routine Activity Logs
                                                 </span>
                                                 <button
@@ -2336,7 +2613,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         e.stopPropagation();
                                                         markNotificationsAsRead(teamActivityNotifications.map(n => n.id));
                                                     }}
-                                                    className={`text-[9px] font-bold px-2 py-1 rounded-lg transition-colors ${isMobile ? 'bg-sky-500/20 text-sky-400 hover:bg-sky-500/30' : 'bg-sky-100 text-sky-700 hover:bg-sky-200'}`}
+                                                    className={`text-[11px] font-bold px-2 py-1 rounded-lg transition-colors ${isMobile ? 'bg-sky-500/20 text-sky-400 hover:bg-sky-500/30' : 'bg-sky-100 text-sky-700 hover:bg-sky-200'}`}
                                                 >
                                                     Mark All Read
                                                 </button>
@@ -2379,7 +2656,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                     <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>
                                                                         {displayName}
                                                                     </p>
-                                                                    <span className={`text-[9px] ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
+                                                                    <span className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
                                                                         {formatDistanceToNow(parseISO(notif.createdAt), { addSuffix: true })}
                                                                     </span>
                                                                 </div>
@@ -2402,7 +2679,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                         <div className="flex items-center gap-2 mt-2" onClick={(e) => e.stopPropagation()}>
                                                                             <Button
                                                                                 size="sm"
-                                                                                className="flex-1 h-7 text-[10px] uppercase font-black tracking-wider bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-all"
+                                                                                className="flex-1 h-7 text-[11px] uppercase font-black tracking-wider bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-all"
                                                                                 onClick={(e) => handlePunchOutClick(notif, e)}
                                                                             >
                                                                                 Punch Out
@@ -2410,7 +2687,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                             <Button
                                                                                 size="sm"
                                                                                 variant="outline"
-                                                                                className={`flex-1 h-7 text-[10px] uppercase font-black tracking-wider rounded-lg transition-all ${
+                                                                                className={`flex-1 h-7 text-[11px] uppercase font-black tracking-wider rounded-lg transition-all ${
                                                                                     isMobile 
                                                                                         ? 'border-white/20 text-white hover:bg-white/5' 
                                                                                         : 'border-gray-200 text-gray-600 hover:bg-gray-50'
@@ -2445,15 +2722,15 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                     onClick={() => toggleSection('general')}
                 >
                     <div className="flex items-center gap-2">
-                        <div className={`p-1.5 rounded-lg ${isMobile ? 'bg-sky-500/20 text-sky-400' : 'bg-sky-100 text-sky-700'}`}>
+                        <div className={`p-1.5 rounded-lg ${isMobile ? 'bg-white/10 text-white/80' : 'bg-gray-100 text-gray-700'}`}>
                             <Bell className="w-3.5 h-3.5" />
                         </div>
-                        <h5 className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/90' : 'text-sky-900'}`}>
-                            Recent Updates
+                        <h5 className={`text-[13px] font-bold tracking-tight ${isMobile ? 'text-white' : 'text-gray-900'}`}>
+                            Recent updates
                         </h5>
                     </div>
                     <div className="flex items-center gap-3">
-                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${isMobile ? 'bg-white/10 text-white' : 'bg-sky-100 text-sky-700'}`}>
+                        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${isMobile ? 'bg-white/10 text-white' : 'bg-gray-100 text-gray-700 border border-gray-200'}`}>
                             {filteredNotifCount}
                         </span>
                         {expandedSections.general ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
@@ -2467,7 +2744,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                 {groupedNotifications.map((group) => (
                                     <div key={group.title} className="pb-4">
                                         <div className={`px-6 py-3 ${isMobile ? 'bg-white/5' : 'bg-gray-50/50'}`}>
-                                            <h5 className={`text-[10px] font-black uppercase tracking-[0.15em] flex items-center gap-2 ${isMobile ? 'text-white/50' : 'text-muted/60'}`}>
+                                            <h5 className={`text-[11px] font-black uppercase tracking-[0.15em] flex items-center gap-2 ${isMobile ? 'text-white/50' : 'text-muted/60'}`}>
                                                 <div className="w-1 h-3 bg-accent/40 rounded-full" />
                                                 {group.title}
                                             </h5>
@@ -2564,7 +2841,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                             
                             {/* Page Size Selector */}
                             <div className="flex flex-col items-center gap-3 w-full">
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+                                <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/40">
                                     Items per page
                                 </span>
                                 <div className="flex items-center justify-center gap-2 flex-wrap">
@@ -2590,7 +2867,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                             {/* Navigation Controls */}
                             {totalPages > 1 && (
                                 <div className="flex flex-col items-center gap-3 w-full">
-                                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+                                    <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/40">
                                         Navigation
                                     </span>
                                     <div className="flex items-center justify-center gap-6">
@@ -2606,7 +2883,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                         
                                         <div className="flex items-baseline gap-2 text-white">
                                             <span className="text-lg font-black tracking-wider">{currentPage}</span>
-                                            <span className="text-[10px] font-bold text-muted/40 uppercase">of</span>
+                                            <span className="text-[11px] font-bold text-muted/40 uppercase">of</span>
                                             <span className="text-lg font-black tracking-wider">{totalPages}</span>
                                         </div>
                                         

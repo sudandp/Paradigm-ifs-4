@@ -33,6 +33,56 @@ import { getObjectDiff } from '../utils/diff';
 import { buildTrackerOrgMatcher, normName, TRACKER_ONLY_PREFIX } from './invoiceTrackerMatch';
 import { getBillingMonthKey, getBillingMonthKeyFromRow, getCurrentBillingPeriod } from '../utils/billingPeriod';
 
+/**
+ * Alerts HR Recruitment about a candidate referral: every active hr_recruitment user
+ * (falls back to HR / HR admin when nobody has that role) gets an in-app notification and a push.
+ * Never throws — a failed alert must not fail the referral itself.
+ */
+const notifyHrOfReferral = async (ref: Record<string, any>, isReReferral: boolean) => {
+  try {
+    const pick = async (roles: string[]) => {
+      const { data } = await supabase.from('users').select('id, role_id, is_blocked, left_date').in('role_id', roles);
+      return (data || []).filter((u: any) => !u.is_blocked && !u.left_date).map((u: any) => u.id as string);
+    };
+    let recipients = await pick(['hr_recruitment']);
+    if (!recipients.length) recipients = await pick(['hr', 'hr_admin']);
+    if (ref.assigned_hr_id && !recipients.includes(ref.assigned_hr_id)) recipients.push(ref.assigned_hr_id);
+    recipients = Array.from(new Set(recipients)).filter(id => id !== ref.created_by);
+    if (!recipients.length) return;
+
+    const candidate = ref.candidate_name || 'A candidate';
+    const role = ref.candidate_role || ref.referred_person_role;
+    const where = ref.site_location || ref.location;
+    const by = ref.referrer_name ? ` by ${ref.referrer_name}` : '';
+    const details = [role, where].filter(Boolean).join(' · ');
+    const title = isReReferral ? 'Candidate Re-referred' : 'New Referral Received';
+    const message = isReReferral
+      ? `🔁 ${candidate} was referred again${by}${details ? ` (${details})` : ''}. Please follow up.`
+      : `🆕 New referral: ${candidate}${details ? ` (${details})` : ''}${by}. Please contact the candidate.`;
+    const linkTo = ref.id ? `/hrm/candidate/${ref.id}` : '/hrm/calls/queue';
+
+    await Promise.all(recipients.map(userId =>
+      api.createNotification({
+        userId,
+        title,
+        message,
+        type: 'task_assigned',
+        linkTo,
+        severity: 'Medium',
+        metadata: {
+          category: isReReferral ? 'candidate_re_referral' : 'new_candidate_referral',
+          candidateId: ref.id,
+          candidateName: ref.candidate_name,
+          candidateMobile: ref.candidate_mobile,
+          assignedToMe: userId === ref.assigned_hr_id,
+        },
+      }).catch(err => console.warn('[Referral] HR alert failed for', userId, err))
+    ));
+  } catch (err) {
+    console.warn('[Referral] HR alert failed:', err);
+  }
+};
+
 /** Fetches every row of a query; PostgREST caps a single response at 1000 rows. */
 const fetchAllRows = async <T = any>(build: () => any, pageSize = 1000): Promise<T[]> => {
   const out: T[] = [];
@@ -11826,58 +11876,92 @@ export const api = {
     }
   },
   /** Builds invoice data for a site (or a tracker-only row) from its Monthly Invoice Tracker record(s). */
+  /**
+   * Builds invoice data for a site (or a tracker-only row) for one billing month.
+   * Amount source, in order:
+   *   1. that month's Monthly Invoice Tracker entries (billed amount + billed management fee)
+   *   2. no entry for the month → contract amount + contract fee from the site's latest earlier month
+   *   3. otherwise the site's invoice defaults (contract amount / fee)
+   */
   getInvoiceSummaryData: async (siteId: string, date: Date): Promise<InvoiceData> => {
     const ym = format(date, 'yyyy-MM');
-    const billingMonth = `${ym}-01`;
     const statementMonth = format(date, 'MMMM yyyy');
     const endOfMonthDate = new Date(date.getFullYear(), date.getMonth() + 1, 0);
     const daysInMonth = endOfMonthDate.getDate();
     const isTrackerOnly = siteId.startsWith(TRACKER_ONLY_PREFIX);
 
-    const [orgRes, finRows, invRows] = await Promise.all([
+    const [orgRes, finAll, invRows, allOrgs, matrixRows, defaultsRows] = await Promise.all([
       isTrackerOnly
         ? Promise.resolve({ data: null as any })
         : supabase.from('organizations').select('id, short_name, full_name, address, manpower_approved_count').eq('id', siteId).maybeSingle(),
-      fetchAllRows(() => supabase.from('site_finance_tracker').select('*').is('deleted_at', null).eq('billing_month', billingMonth).order('id')),
+      fetchAllRows(() => supabase.from('site_finance_tracker').select('*').is('deleted_at', null).order('id')),
       fetchAllRows(() => supabase.from('site_invoice_tracker').select('*').is('deleted_at', null).order('id')),
+      fetchAllRows(() => supabase.from('organizations').select('id, short_name, full_name').order('id')),
+      fetchAllRows(() => supabase.from('site_responsibility_matrix').select('site_id, organization_id, site_name, billing_legal_name').order('id')),
+      fetchAllRows(() => supabase.from('site_invoice_defaults').select('*').order('id')),
     ]);
     const org: any = orgRes.data;
-    const invRes = { data: invRows };
+    const matchOrg = buildTrackerOrgMatcher(allOrgs as any[], matrixRows as any[]);
 
-    let records: any[];
+    // Every tracker row (any month) that belongs to this site
+    let belongs: (row: any) => boolean;
     if (isTrackerOnly) {
-      const recId = siteId.slice(TRACKER_ONLY_PREFIX.length);
-      records = finRows.filter(f => f.id === recId);
+      const anchor = finAll.find((f: any) => f.id === siteId.slice(TRACKER_ONLY_PREFIX.length));
+      const anchorNorm = normName(anchor?.site_name);
+      belongs = row => !!anchorNorm && normName(row.site_name) === anchorNorm;
     } else {
-      const [allOrgs, matrixRows] = await Promise.all([
-        fetchAllRows(() => supabase.from('organizations').select('id, short_name, full_name').order('id')),
-        fetchAllRows(() => supabase.from('site_responsibility_matrix').select('site_id, organization_id, site_name, billing_legal_name').order('id')),
-      ]);
-      const matchOrg = buildTrackerOrgMatcher(allOrgs as any[], matrixRows as any[]);
-      records = finRows.filter(f => matchOrg(f) === siteId);
+      belongs = row => matchOrg(row) === siteId;
+    }
+    const siteFin = finAll.filter(belongs);
+    const monthKey = (f: any) => String(f.billing_month || '').substring(0, 7);
+
+    let records = siteFin.filter(f => monthKey(f) === ym);
+    let amountSource: InvoiceData['amountSource'] = records.length ? 'billed' : 'none';
+    let amountSourceMonth: string | undefined;
+
+    if (!records.length) {
+      const earlierMonths = Array.from(new Set(siteFin.map(monthKey).filter(k => k && k < ym))).sort();
+      const latest = earlierMonths[earlierMonths.length - 1];
+      if (latest) {
+        records = siteFin.filter(f => monthKey(f) === latest);
+        amountSource = 'contract';
+        amountSourceMonth = format(parseISO(`${latest}-01`), 'MMMM yyyy');
+      } else {
+        const def = (defaultsRows as any[]).find(d => (d.contract_amount || 0) > 0 && belongs({ id: d.id, site_id: null, site_name: d.site_name }));
+        if (def) {
+          records = [{ id: def.id, site_name: def.site_name, company_name: def.company_name, contract_amount: def.contract_amount, contract_management_fee: def.contract_management_fee }];
+          amountSource = 'contract';
+          amountSourceMonth = 'site invoice defaults';
+        }
+      }
     }
 
-    const primary = records[0];
+    const primary = records[0] || siteFin[0];
     const siteName = org?.short_name || org?.full_name || primary?.site_name || 'Site';
     const siteAddress = org?.address || '';
-    const siteNorm = normName(primary?.site_name || siteName);
 
-    const invMatch = (invRes.data || []).find((r: any) =>
-      getBillingMonthKeyFromRow(r) === ym && normName(r.site_name) === siteNorm
-    );
+    const invMatch = (invRows as any[]).find(r => getBillingMonthKeyFromRow(r) === ym && belongs({ id: r.id, site_id: null, site_name: r.site_name }));
 
+    const useContract = amountSource === 'contract';
     const approvedCount = Number(org?.manpower_approved_count || 0);
     const lineItems: InvoiceData['lineItems'] = [];
     let managementFee = 0;
     records.forEach(rec => {
-      const billed = Number(rec.billed_amount || 0) || Number(rec.contract_amount || 0);
-      managementFee += Number(rec.billed_management_fee || 0) || Number(rec.contract_management_fee || 0) || Number(rec.management_fee || 0);
-      if (billed <= 0) return;
+      const amount = useContract
+        ? (Number(rec.contract_amount || 0) || Number(rec.billed_amount || 0))
+        : (Number(rec.billed_amount || 0) || Number(rec.contract_amount || 0));
+      managementFee += useContract
+        ? (Number(rec.contract_management_fee || 0) || Number(rec.billed_management_fee || 0))
+        : (Number(rec.billed_management_fee || 0) || Number(rec.contract_management_fee || 0));
+      if (amount <= 0) return;
       const deployment = records.length === 1 && approvedCount > 0 ? approvedCount : 1;
-      const ratePerMonth = Number((billed / deployment).toFixed(2));
+      const ratePerMonth = Number((amount / deployment).toFixed(2));
+      const company = String(rec.company_name || '').trim();
       lineItems.push({
         id: `item_${rec.id}`,
-        description: records.length > 1 ? `Manpower Services - ${rec.site_name}` : 'Facility Management & Manpower Services',
+        description: records.length > 1
+          ? `Facility Management & Manpower Services${company ? ` (${company})` : ` - ${rec.site_name}`}`
+          : 'Facility Management & Manpower Services',
         deployment,
         noOfDays: daysInMonth,
         ratePerDay: Number((ratePerMonth / daysInMonth).toFixed(2)),
@@ -11897,8 +11981,10 @@ export const api = {
       statementMonth,
       lineItems,
       managementFee: records.length ? managementFee : undefined,
-      companyName: primary?.company_name || undefined,
+      companyName: Array.from(new Set(records.map(r => r.company_name).filter(Boolean))).join(' & ') || undefined,
       remarks: primary?.remarks || undefined,
+      amountSource,
+      amountSourceMonth,
     };
   },
   getSupportTickets: async (): Promise<SupportTicket[]> => {
@@ -14375,6 +14461,7 @@ export const api = {
             payload: { from: 'new', to: 'contacted', reason: 'Duplicate referral submitted' }
           });
         }
+        await notifyHrOfReferral({ ...snaked, id: existing.id }, true);
         return; // Don't insert a new record
       }
     }
@@ -14417,38 +14504,15 @@ export const api = {
       console.warn('Auto-assignment to HR failed:', e);
     }
 
+    if (!snaked.id) snaked.id = crypto.randomUUID();
     const { error } = await supabase
       .from('candidate_referrals')
       .insert(snaked);
     if (error) throw error;
+
+    // Alert every HR Recruitment user that a new referral came in (in-app + push)
+    await notifyHrOfReferral(snaked, false);
     
-    // Trigger in-app notification and FCM push for the assigned HR
-    if (snaked.assigned_hr_id) {
-      try {
-        const title = 'New Lead Assigned';
-        const msg = `You have been assigned a new lead: ${snaked.candidate_name}`;
-
-        // In-app Notification
-        await supabase.from('notifications').insert({
-          user_id: snaked.assigned_hr_id,
-          message: msg,
-          type: 'task_assigned',
-          is_read: false
-        });
-
-        // FCM Push Notification
-        await supabase.functions.invoke('send-notification', {
-          body: {
-            userIds: [snaked.assigned_hr_id],
-            title: title,
-            message: msg,
-            data: { type: 'task_assigned' }
-          }
-        });
-      } catch (e) {
-        console.warn('Failed to send assignment notification:', e);
-      }
-    }
   },
 
   saveBusinessReferral: async (referral: any): Promise<void> => {

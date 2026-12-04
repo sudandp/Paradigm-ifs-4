@@ -140,6 +140,43 @@ const findUserLocationKey = (
 
   return null;
 };
+// ── Today's punch state for the status dot ───────────────────────────────────
+// Last attendance event today decides it: punch-in / site-in / break events = still on duty → 'in';
+// punch-out = 'out'. Live-location pings are not punches and are ignored.
+const ON_DUTY_EVENTS = new Set(['punch-in', 'site-in', 'site-ot-in', 'break-in', 'break-out']);
+const OFF_DUTY_EVENTS = new Set(['punch-out']);
+
+const fetchTodayPunchStatus = async (userIds: string[]): Promise<Record<string, 'in' | 'out'>> => {
+  if (!userIds.length) return {};
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const events = await api.getAttendanceEventsForUsers(userIds, start.toISOString(), new Date().toISOString());
+  const map: Record<string, 'in' | 'out'> = {};
+  // Events come back oldest → newest, so the last punch wins
+  events.forEach(ev => {
+    if (ON_DUTY_EVENTS.has(ev.type)) map[ev.userId] = 'in';
+    else if (OFF_DUTY_EVENTS.has(ev.type)) map[ev.userId] = 'out';
+  });
+  return map;
+};
+
+type MemberDotState = 'in' | 'out' | 'active' | 'idle';
+
+/** green = punched in, red = punched out, orange = active today without a punch, grey = no activity today */
+const getMemberDotState = (punch: 'in' | 'out' | undefined, lastSeen?: string): MemberDotState => {
+  if (punch === 'in') return 'in';
+  if (punch === 'out') return 'out';
+  if (lastSeen && isToday(new Date(lastSeen))) return 'active';
+  return 'idle';
+};
+
+const MEMBER_DOT_STYLES: Record<MemberDotState, { cls: string; label: string }> = {
+  in: { cls: 'bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]', label: 'Punched in' },
+  out: { cls: 'bg-red-500 shadow-[0_0_8px_rgba(239,44,44,0.45)]', label: 'Punched out' },
+  active: { cls: 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.5)]', label: 'Active today (not punched in)' },
+  idle: { cls: 'bg-slate-400', label: 'No activity today' },
+};
+
 
 const MyTeamPage: React.FC = () => {
   const navigate = useNavigate();
@@ -148,6 +185,8 @@ const MyTeamPage: React.FC = () => {
   const { isMobile, isTablet } = useDevice();
   const [teamMembers, setTeamMembers] = useState<User[]>([]);
   const [latestLocations, setLatestLocations] = useState<Record<string, { latitude: number; longitude: number; timestamp: string }>>({});
+  // Today's punch state per member: 'in' = punched in (green), 'out' = punched out (red)
+  const [punchStatus, setPunchStatus] = useState<Record<string, 'in' | 'out'>>({});
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLocation, setSelectedLocation] = useState('All');
@@ -188,6 +227,7 @@ const MyTeamPage: React.FC = () => {
         api.getLatestLocations(userIds).then(locations => {
           setLatestLocations(locations);
         }).catch(console.error);
+        fetchTodayPunchStatus(userIds).then(setPunchStatus).catch(console.error);
       }
     }, intervalMs);
     console.log(`[MyTeam] Dashboard poll started — every ${intervalMinutes} min(s)`);
@@ -255,6 +295,11 @@ const MyTeamPage: React.FC = () => {
     api.getLatestLocations(userIds).then(locations => {
       if (!isStale()) setLatestLocations(locations);
     }).catch(err => console.error('Error fetching latest locations:', err));
+
+    setPunchStatus({});
+    fetchTodayPunchStatus(userIds).then(map => {
+      if (!isStale()) setPunchStatus(map);
+    }).catch(err => console.error('Error fetching punch status:', err));
 
     api.getTeamLocations(userIds).then(locMap => {
       if (isStale()) return;
@@ -880,11 +925,10 @@ const MyTeamPage: React.FC = () => {
                               className="absolute inset-0 w-full h-full object-cover"
                             />
                           </div>
-                          <div className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#102418] z-20 ${
-                            isUserActive
-                              ? 'bg-emerald-500 shadow-[0_0_6px_rgba(34,197,94,0.6)]'
-                              : 'bg-red-500 shadow-[0_0_6px_rgba(239,44,44,0.6)]'
-                          }`} />
+                          {(() => {
+                            const dot = MEMBER_DOT_STYLES[getMemberDotState(punchStatus[member.id], loc?.timestamp)];
+                            return <div title={dot.label} className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#102418] z-20 ${dot.cls}`} />;
+                          })()}
                         </div>
 
                         <div className="flex-1 min-w-0">
@@ -1185,6 +1229,14 @@ const MyTeamPage: React.FC = () => {
             {filteredMembers.length}
           </span>
         </h2>
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-muted ${isTablet ? 'mt-1.5' : ''}`}>
+          {(['in', 'out', 'active', 'idle'] as const).map(state => (
+            <span key={state} className="inline-flex items-center gap-1.5">
+              <span className={`w-2.5 h-2.5 rounded-full ${MEMBER_DOT_STYLES[state].cls}`} />
+              {MEMBER_DOT_STYLES[state].label}
+            </span>
+          ))}
+        </div>
       </div>
  
       {/* Team Grid */}
@@ -1223,11 +1275,10 @@ const MyTeamPage: React.FC = () => {
                           className="absolute inset-0 w-full h-full object-cover"
                         />
                       </div>
-                      <div className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-card z-20 ${
-                        loc && isToday(new Date(loc.timestamp))
-                          ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' 
-                          : 'bg-red-500 shadow-[0_0_8px_rgba(239,44,44,0.4)]'
-                      }`} />
+                      {(() => {
+                        const dot = MEMBER_DOT_STYLES[getMemberDotState(punchStatus[member.id], loc?.timestamp)];
+                        return <div title={dot.label} className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-card z-20 ${dot.cls}`} />;
+                      })()}
                     </div>
                     
                     <div className="flex-1 min-w-0">

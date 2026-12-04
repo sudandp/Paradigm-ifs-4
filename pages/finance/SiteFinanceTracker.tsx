@@ -6,6 +6,7 @@ import type { SiteFinanceRecord, SiteInvoiceDefault } from '../../types';
 import { useAuthStore } from '../../store/authStore';
 import { format, startOfMonth, startOfDay, parseISO } from 'date-fns';
 import { getBillingMonthKey, getCurrentBillingPeriod } from '../../utils/billingPeriod';
+import { buildSiteKeyer, buildTemplateRows } from '../../utils/trackerSiteKey';
 
 const getExcelJS = async () => {
     const [ExcelJSModule, { saveAs }] = await Promise.all([
@@ -189,10 +190,14 @@ const SiteFinanceTracker: React.FC = () => {
         }).format(amount);
     };
 
+    // Canonical site key: "Trans Indus" / "Trans Indus Residents Association" / "Paradigm …(Trans Indus)" are one site;
+    // "(PPFMS)" style company tags stay separate billing entries.
+    const siteKeyer = useMemo(() => buildSiteKeyer(matrixList), [matrixList]);
+
     const findExistingFinanceRecord = (siteName: string | undefined, targetYM: string) => {
-        const key = siteName?.toLowerCase().trim();
+        const key = siteKeyer(siteName);
         if (!key) return undefined;
-        return records.find(r => r.siteName?.toLowerCase().trim() === key && r.billingMonth?.substring(0, 7) === targetYM);
+        return records.find(r => getBillingMonthKey(r) === targetYM && siteKeyer(r.siteName) === key);
     };
 
     const handleDownloadTemplate = async () => {
@@ -266,68 +271,35 @@ const SiteFinanceTracker: React.FC = () => {
             ws.getRow(4).height = 20;
 
             // ── Data rows ─────────────────────────────────────────────────────────
-            // Build merged site list: records (dashboard data) + siteDefaults
-            // This ensures sites added via "New Entry" form are also included
-            type TemplateSite = { siteName: string; companyName: string; contractAmount: number; contractManagementFee: number };
-            const siteMap = new Map<string, TemplateSite>();
-            // Keyed case/space-insensitively so "Trans Indus" and "TRANS INDUS " become one template row.
-            const siteKey = (name: string) => name.trim().toLowerCase();
-
-            // Start with siteDefaults as base
-            siteDefaults.forEach(s => {
-                if (!s.siteName) return;
-                siteMap.set(siteKey(s.siteName), {
-                    siteName: s.siteName.trim(),
-                    companyName: s.companyName || '',
-                    contractAmount: s.contractAmount || 0,
-                    contractManagementFee: s.contractManagementFee || 0,
-                });
-            });
-
-            // Also add matrix sites
-            matrixList.forEach(m => {
-                if (m.siteName && !siteMap.has(siteKey(m.siteName))) {
-                    siteMap.set(siteKey(m.siteName), {
-                        siteName: m.siteName.trim(),
-                        companyName: m.billingCompany || 'PIFS',
-                        contractAmount: 0,
-                        contractManagementFee: 0,
-                    });
-                }
-            });
-
-            // Also add permitted sites
-            routingScope.permittedSiteList.forEach(sName => {
-                if (sName && !siteMap.has(siteKey(sName))) {
-                    siteMap.set(siteKey(sName), {
-                        siteName: sName.trim(),
-                        companyName: 'PIFS',
-                        contractAmount: 0,
-                        contractManagementFee: 0,
-                    });
-                }
-            });
-
-            // Enrich / add from records — records always have the latest contract values
-            records.forEach(r => {
-                if (!r.siteName) return;
-                const existing = siteMap.get(siteKey(r.siteName));
-                siteMap.set(siteKey(r.siteName), {
-                    siteName: existing?.siteName || r.siteName.trim(),
-                    companyName: r.companyName || existing?.companyName || '',
-                    contractAmount: r.contractAmount || existing?.contractAmount || 0,
-                    contractManagementFee: r.contractManagementFee || existing?.contractManagementFee || 0,
-                });
-            });
-
-            const templateSites = Array.from(siteMap.values())
-                .filter(s => routingScope.isSitePermitted(s.siteName, s.companyName))
-                .sort((a, b) => a.siteName.localeCompare(b.siteName));
-
+            // One row per canonical site (no repeats for name variants). Values come from this month's record,
+            // else are carried forward from the site's latest earlier record, else from site invoice defaults.
             const targetYM = billingMonthCode.substring(0, 7);
+            const seeds = buildTemplateRows({
+                matrix: matrixList,
+                records,
+                monthOf: r => getBillingMonthKey(r),
+                targetYM,
+                keyer: siteKeyer,
+                extraNames: [...siteDefaults.map(d => d.siteName), ...routingScope.permittedSiteList],
+            });
+            const templateSites = seeds
+                .map(seed => {
+                    const def = siteDefaults.find(d => siteKeyer(d.siteName) === seed.key);
+                    const src = seed.current || seed.previous;
+                    return {
+                        siteName: seed.siteName,
+                        scopeName: seed.matrix?.siteName || seed.siteName,
+                        companyName: src?.companyName || seed.matrix?.billingCompany || def?.companyName || '',
+                        contractAmount: src?.contractAmount || def?.contractAmount || 0,
+                        contractManagementFee: src?.contractManagementFee || def?.contractManagementFee || 0,
+                        existing: seed.current,
+                    };
+                })
+                .filter(s => routingScope.isSitePermitted(s.scopeName, s.companyName) || routingScope.isSitePermitted(s.siteName, s.companyName));
+
             templateSites.forEach((site, i) => {
                 const row = ws.getRow(5 + i);
-                const existingRec = findExistingFinanceRecord(site.siteName, targetYM);
+                const existingRec = site.existing;
 
                 // Pre-filled (grey / locked visually) ─ cols 1-4
                 const preFilled = [
@@ -577,12 +549,13 @@ const SiteFinanceTracker: React.FC = () => {
                     rowErrors.push({ rowNumber, siteName: '(blank)', companyName: cellText(row, 2), reason: 'Site Name is missing' });
                     return;
                 }
-                const firstSeenRow = seenSites.get(siteName.toLowerCase());
+                const dupKey = siteKeyer(siteName) || siteName.toLowerCase();
+                const firstSeenRow = seenSites.get(dupKey);
                 if (firstSeenRow) {
-                    rowErrors.push({ rowNumber, siteName, companyName: cellText(row, 2), reason: `Duplicate site — already listed in row ${firstSeenRow}` });
+                    rowErrors.push({ rowNumber, siteName, companyName: cellText(row, 2), reason: `Duplicate site — same site as row ${firstSeenRow}` });
                     return;
                 }
-                seenSites.set(siteName.toLowerCase(), rowNumber);
+                seenSites.set(dupKey, rowNumber);
                 if (row.getCell(1).protection?.locked === false) addedRows.add(rowNumber);
 
                 const amountErrors: string[] = [];
