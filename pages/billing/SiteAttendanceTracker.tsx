@@ -13,7 +13,8 @@ import SubmitSiteChangeRequestModal from '../../components/modals/SubmitSiteChan
 import type { SiteResponsibilityMatrix } from '../../types/siteRouting';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
 import { formatFieldLabel } from '../../utils/diff';
-import { getBillingMonthKey, getCurrentBillingPeriod } from '../../utils/billingPeriod';
+import { getBillingMonthKey, getCurrentBillingPeriod, placeDateForBillingMonth } from '../../utils/billingPeriod';
+import { buildSiteKeyer, buildTemplateRows } from '../../utils/trackerSiteKey';
 
 type ImportStatus = 'new' | 'updated' | 'unchanged';
 type ImportPreviewRow = Partial<SiteInvoiceRecord> & {
@@ -39,6 +40,8 @@ const DATE_FIELDS = new Set<string>([
     'invoiceSharingTentativeDate', 'invoicePreparedDate', 'invoiceSentDate',
 ]);
 // 1-based column indexes of DATE_FIELDS in the template
+/** Tentative dates the template pre-fills for a new month */
+const PLANNED_DATE_FIELDS = new Set<string>(['managerTentativeDate', 'hrTentativeDate', 'invoiceSharingTentativeDate']);
 const DATE_COLUMNS = TEMPLATE_FIELDS.map((f, i) => (DATE_FIELDS.has(f) ? i + 1 : 0)).filter(Boolean);
 
 const normalizeField = (field: string, value: unknown): string => {
@@ -453,12 +456,14 @@ const SiteAttendanceTracker: React.FC = () => {
         }
     };
 
+    // Canonical site key: name variants of one site are one row / one record per month;
+    // "(PPFMS)" / "(FM)" company tags stay separate entries.
+    const siteKeyer = useMemo(() => buildSiteKeyer(matrixList), [matrixList]);
+
     const findExistingRecord = (siteName: string | undefined, targetYM: string) => {
-        const key = siteName?.toLowerCase().trim();
+        const key = siteKeyer(siteName);
         if (!key) return undefined;
-        return records.find(r =>
-            r.siteName?.toLowerCase().trim() === key && getBillingMonthKey(r) === targetYM
-        );
+        return records.find(r => getBillingMonthKey(r) === targetYM && siteKeyer(r.siteName) === key);
     };
 
     const handleDownloadTemplate = async () => {
@@ -522,44 +527,55 @@ const SiteAttendanceTracker: React.FC = () => {
                 cell.value = h.header;
             });
             headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-            // Collect all authorized sites for the user, pre-filled with official matrix metadata
-            // Keyed case/space-insensitively so "Trans Indus" and "TRANS INDUS " become one template row.
-            const allAuthorizedSiteNames = new Map<string, string>();
-            const addSite = (name?: string | null) => {
-                const key = name?.trim().toLowerCase();
-                if (key && !allAuthorizedSiteNames.has(key)) allAuthorizedSiteNames.set(key, name!.trim());
-            };
-            routingScope.permittedSiteList.forEach(s => addSite(s));
-            siteDefaults.forEach(d => {
-                if (d.siteName && routingScope.isSitePermitted(d.siteName, d.companyName)) addSite(d.siteName);
+            // One row per canonical site (no repeats for name variants), pre-filled with matrix metadata,
+            // this month's saved values, or — for a month with no record yet — tentative dates carried
+            // forward from the site's previous month / invoice defaults.
+            const seeds = buildTemplateRows({
+                matrix: matrixList,
+                records,
+                monthOf: r => getBillingMonthKey(r),
+                targetYM,
+                keyer: siteKeyer,
+                extraNames: [...routingScope.permittedSiteList, ...siteDefaults.map(d => d.siteName)],
+            }).filter(seed => {
+                const company = seed.current?.companyName || seed.matrix?.billingCompany || seed.previous?.companyName;
+                return routingScope.isSitePermitted(seed.matrix?.siteName || seed.siteName, company)
+                    || routingScope.isSitePermitted(seed.siteName, company);
             });
-            matrixList.forEach(m => {
-                if (m.siteName && routingScope.isSitePermitted(m.siteName, m.billingCompany)) addSite(m.siteName);
-            });
+            const templateSites = seeds.map(s => s.siteName);
 
-            const templateSites = Array.from(allAuthorizedSiteNames.values()).sort((a, b) => a.localeCompare(b));
-            templateSites.forEach(sName => {
-                const meta = getSiteMetadataFromMatrix(sName, matrixList);
-                const defaultItem = siteDefaults.find(d => d.siteName === sName);
+            seeds.forEach(seed => {
+                const sName = seed.siteName;
+                const meta = seed.matrix || getSiteMetadataFromMatrix(sName, matrixList);
+                const defaultItem: any = siteDefaults.find(d => siteKeyer(d.siteName) === seed.key);
+                const existingRec = seed.current;
+                const prev = seed.previous;
 
-                const existingRec = findExistingRecord(sName, targetYM);
+                // Planned dates for a new month: same day-of-month as last month (or the site defaults),
+                // manager cut-off inside the billing month, HR / invoice sharing after it.
+                const plannedManager = existingRec ? existingRec.managerTentativeDate
+                    : (placeDateForBillingMonth(prev?.managerTentativeDate || defaultItem?.managerTentativeDate, templateMonthCode) || undefined);
+                const plannedHr = existingRec ? existingRec.hrTentativeDate
+                    : (placeDateForBillingMonth(prev?.hrTentativeDate || defaultItem?.hrTentativeDate, templateMonthCode, plannedManager) || undefined);
+                const plannedSharing = existingRec ? existingRec.invoiceSharingTentativeDate
+                    : (placeDateForBillingMonth(prev?.invoiceSharingTentativeDate || defaultItem?.invoiceSharingTentativeDate, templateMonthCode, plannedManager) || undefined);
 
                 ws.addRow({
                     siteName: sName,
-                    companyName: existingRec?.companyName || meta?.billingCompany || defaultItem?.companyName || 'PIFS',
-                    billingCycle: existingRec?.billingCycle || meta?.billingCycle || '1st Billing Cycle',
-                    opsIncharge: existingRec?.opsIncharge || meta?.opsManagerName || '',
-                    hrIncharge: existingRec?.hrIncharge || meta?.hrInchargeName || '',
-                    invoiceIncharge: existingRec?.invoiceIncharge || meta?.accountsInchargeName || '',
+                    companyName: existingRec?.companyName || meta?.billingCompany || prev?.companyName || defaultItem?.companyName || 'PIFS',
+                    billingCycle: existingRec?.billingCycle || meta?.billingCycle || prev?.billingCycle || '1st Billing Cycle',
+                    opsIncharge: existingRec?.opsIncharge || meta?.opsManagerName || prev?.opsIncharge || '',
+                    hrIncharge: existingRec?.hrIncharge || meta?.hrInchargeName || prev?.hrIncharge || '',
+                    invoiceIncharge: existingRec?.invoiceIncharge || meta?.accountsInchargeName || prev?.invoiceIncharge || '',
                     opsRemarks: existingRec?.opsRemarks || '',
                     hrRemarks: existingRec?.hrRemarks || '',
                     financeRemarks: existingRec?.financeRemarks || '',
-                    managerTentativeDate: toExcelDate(existingRec?.managerTentativeDate),
+                    managerTentativeDate: toExcelDate(plannedManager),
                     managerReceivedDate: toExcelDate(existingRec?.managerReceivedDate),
-                    hrTentativeDate: toExcelDate(existingRec?.hrTentativeDate),
+                    hrTentativeDate: toExcelDate(plannedHr),
                     hrReceivedDate: toExcelDate(existingRec?.hrReceivedDate),
                     attendanceReceivedTime: existingRec?.attendanceReceivedTime || '',
-                    invoiceSharingTentativeDate: toExcelDate(existingRec?.invoiceSharingTentativeDate),
+                    invoiceSharingTentativeDate: toExcelDate(plannedSharing),
                     invoicePreparedDate: toExcelDate(existingRec?.invoicePreparedDate),
                     invoiceSentDate: toExcelDate(existingRec?.invoiceSentDate),
                     invoiceSentTime: existingRec?.invoiceSentTime || '',
@@ -800,12 +816,13 @@ const SiteAttendanceTracker: React.FC = () => {
                     rowErrors.push({ rowNumber: i, siteName: '(blank)', companyName: cellText(row, 2), reason: 'Site Name is missing' });
                     return;
                 }
-                const firstSeenRow = seenSites.get(rawSiteName.toLowerCase());
+                const dupKey = siteKeyer(rawSiteName) || rawSiteName.toLowerCase();
+                const firstSeenRow = seenSites.get(dupKey);
                 if (firstSeenRow) {
-                    rowErrors.push({ rowNumber: i, siteName: rawSiteName, companyName: cellText(row, 2), reason: `Duplicate site — already listed in row ${firstSeenRow}` });
+                    rowErrors.push({ rowNumber: i, siteName: rawSiteName, companyName: cellText(row, 2), reason: `Duplicate site — same site as row ${firstSeenRow}` });
                     return;
                 }
-                seenSites.set(rawSiteName.toLowerCase(), i);
+                seenSites.set(dupKey, i);
                 if (row.getCell(1).protection?.locked === false) addedRows.add(i);
 
                 const dateErrors: string[] = [];
@@ -865,7 +882,10 @@ const SiteAttendanceTracker: React.FC = () => {
                 const existing = findExistingRecord(row.siteName, targetYM);
                 if (!existing) {
                     // A pre-filled site with no record this month and nothing typed in its editable columns is not new data.
-                    const hasUserData = addedRows.has(row._rowNumber) || TEMPLATE_FIELDS.slice(6).some(f => normalizeField(f, (row as any)[f]) !== '');
+                    // Planned (tentative) dates are pre-filled by the template, so they alone don't count as new data.
+                    const hasUserData = addedRows.has(row._rowNumber) || TEMPLATE_FIELDS.slice(6)
+                        .filter(f => !PLANNED_DATE_FIELDS.has(f))
+                        .some(f => normalizeField(f, (row as any)[f]) !== '');
                     return { ...row, _status: hasUserData ? 'new' as const : 'unchanged' as const, _changes: {} };
                 }
                 const changes = diffTemplateFields(existing, row);

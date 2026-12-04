@@ -832,9 +832,24 @@ const InvoiceSummary: React.FC = () => {
                                         Reset to tracker values
                                     </button>
                                 )}
-                                <span className="ml-auto self-center text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1">
-                                    Auto-filled from Monthly Invoice Tracker
-                                </span>
+                                {(() => {
+                                    const d = modalState.invoiceData;
+                                    if (d.amountSource === 'billed') return (
+                                        <span className="ml-auto self-center text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1">
+                                            Billed amounts · Monthly Invoice Tracker, {d.statementMonth}
+                                        </span>
+                                    );
+                                    if (d.amountSource === 'contract') return (
+                                        <span className="ml-auto self-center text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 max-w-md">
+                                            No {d.statementMonth} entry in the Monthly Invoice Tracker — showing contract values from {d.amountSourceMonth}. Enter billed amounts there for the final invoice.
+                                        </span>
+                                    );
+                                    return (
+                                        <span className="ml-auto self-center text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1 max-w-md">
+                                            No amounts found for this site in the Monthly Invoice Tracker or site invoice defaults.
+                                        </span>
+                                    );
+                                })()}
                                 {!invoiceBuyer?.gstin && (
                                     <p className="text-[11px] text-amber-600 self-center">Buyer GSTIN missing — add it in the Site Responsibility Matrix.</p>
                                 )}
