@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import FloatingChatbotWidget from '../assist/FloatingChatbotWidget';
 import { useAuthStore } from '../../store/authStore';
 import { usePermissionsStore } from '../../store/permissionsStore';
+import { useIsReportingManager } from '../../hooks/useIsReportingManager';
 import Logo from '../ui/Logo';
 import type { Permission } from '../../types';
 import Button from '../ui/Button';
@@ -235,6 +236,7 @@ const EXECUTIVE_CATEGORY_ORDER = [
 const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void, onExpand?: () => void, hideHeader?: boolean, mode?: 'light' | 'dark', isMobile?: boolean }> = React.memo(({ isCollapsed, onLinkClick, onExpand, hideHeader = false, mode = 'light', isMobile = false }) => {
     const { user } = useAuthStore();
     const { permissions } = usePermissionsStore();
+    const { isManager: isReportingManager } = useIsReportingManager();
 
     const location = useLocation();
     const userPermissions = useMemo(() => {
@@ -270,10 +272,14 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                 if (isDirector && (link.category === 'Finance & Invoicing' || link.category === 'Finance Hub' || link.permission === 'view_verification_costing')) {
                     return false;
                 }
+                // My Team is for reporting managers only, not individual contributors.
+                if (link.permission === 'view_my_team' && !isAdmin(user.role) && !isReportingManager) {
+                    return false;
+                }
                 return isAdmin(user.role) || userPermissions.includes(link.permission);
             })
             .sort((a, b) => a.label.localeCompare(b.label));
-    }, [user, userPermissions]);
+    }, [user, userPermissions, isReportingManager]);
 
     const groupedLinks = useMemo(() => {
         const groups: Record<string, SidebarNavLink[]> = {};
@@ -290,7 +296,9 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
             const policyRestricted =
                 (link.category === 'Enterprise Controls' && !isAdmin(user.role)) ||
                 (isDirector && (link.category === 'Finance & Invoicing' || link.category === 'Finance Hub' || link.permission === 'view_verification_costing'));
-            const locked = policyRestricted || !(isAdmin(user.role) || userPermissions.includes(link.permission));
+            const managerOnlyRestricted =
+                link.permission === 'view_my_team' && !isAdmin(user.role) && !isReportingManager;
+            const locked = policyRestricted || managerOnlyRestricted || !(isAdmin(user.role) || userPermissions.includes(link.permission));
             const cat = link.category || 'Other';
             if (!groups[cat]) groups[cat] = [];
             groups[cat].push({ ...link, locked });
@@ -322,7 +330,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
         const ordered: Record<string, SidebarNavLink[]> = {};
         [...accessible, ...fullyLocked].forEach(k => { ordered[k] = sortedGroups[k]; });
         return ordered;
-    }, [user, userPermissions]);
+    }, [user, userPermissions, isReportingManager]);
 
     const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 

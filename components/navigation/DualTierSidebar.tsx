@@ -67,6 +67,7 @@ import {
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { useAuthStore } from '../../store/authStore';
 import { usePermissionsStore } from '../../store/permissionsStore';
+import { useIsReportingManager } from '../../hooks/useIsReportingManager';
 import { useNotificationStore, isHrNotification } from '../../store/notificationStore';
 import { isAdmin } from '../../utils/auth';
 import { APP_VERSION } from '../../src/config/appVersion';
@@ -628,6 +629,7 @@ interface DualTierSidebarProps {
 export const DualTierSidebar: React.FC<DualTierSidebarProps> = ({ onLinkClick, isMobile = false }) => {
   const { user } = useAuthStore();
   const { permissions } = usePermissionsStore();
+  const { isManager: isReportingManager } = useIsReportingManager();
   const { pendingHrCount, pendingApprovalsCount, notifications } = useNotificationStore();
   const location = useLocation();
   const navigate = useNavigate();
@@ -738,6 +740,8 @@ export const DualTierSidebar: React.FC<DualTierSidebarProps> = ({ onLinkClick, i
     if (!perm) return true;
     if (!user) return false;
     if (isAdmin(user.role)) return true;
+    // My Team is for reporting managers only, not individual contributors.
+    if (perm === 'view_my_team' && !isReportingManager) return false;
     return userPermissions.includes(perm);
   };
 
@@ -772,7 +776,7 @@ export const DualTierSidebar: React.FC<DualTierSidebarProps> = ({ onLinkClick, i
         locked: !hasAnyAccess
       };
     });
-  }, [user, userPermissions, hasPendingHrBadge]);
+  }, [user, userPermissions, hasPendingHrBadge, isReportingManager]);
 
   // Active link check helper (handles query parameters like ?tab=...)
   const isLinkActive = (to: string): boolean => {

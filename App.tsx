@@ -267,6 +267,7 @@ const OnboardingReviewRedirect: React.FC = () => {
 
 // Components
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import ReportingManagerRoute from './components/auth/ReportingManagerRoute';
 import ScrollToTop from './components/ScrollToTop';
 import { App as CapacitorApp } from '@capacitor/app';
 import { VoipDialer } from './components/hr/VoipDialer';
@@ -2474,9 +2475,12 @@ const App: React.FC = () => {
             <Route path="admin/ht-master-data" element={<HTMasterDataAdmin />} />
           </Route>
           <Route element={<ProtectedRoute requiredPermission="view_my_team" />}>
-            <Route path="my-team" element={<MyTeam />} />
-            <Route path="my-team/reporting" element={<ReportingStructure />} />
-            <Route path="my-team/:id" element={<TeamMemberProfile />} />
+            {/* My Team is for admins and actual reporting managers only, not individuals */}
+            <Route element={<ReportingManagerRoute />}>
+              <Route path="my-team" element={<MyTeam />} />
+              <Route path="my-team/reporting" element={<ReportingStructure />} />
+              <Route path="my-team/:id" element={<TeamMemberProfile />} />
+            </Route>
           </Route>
           <Route element={<ProtectedRoute requiredPermission="view_field_reports" />}>
             <Route path="my-team/field-reports" element={<FieldReports />} />
