@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 208,
-  "latestVersionName": "29.7.0",
+  "latestVersionCode": 209,
+  "latestVersionName": "29.8.0",
   "whatsappGroupUrl": "https://chat.whatsapp.com/JCwpUeBwX3NKgOTROhY8MZ",
   "apkDownloadUrl": "https://play.google.com/store/apps/details?id=com.paradigm.ifs",
-  "releaseNotes": "feat: display locked sidebar navigation items with permission indicators\nfeat: add attendance calendar and leave dashboard components\nfeat: add BlurhashImage and ProfilePlaceholder UI components\nrefactor: optimize MyTeamPage load performance by lazy loading locations per department\nfeat: implement department-based approval routing and optimize team map rendering",
+  "releaseNotes": "feat: add dual-tier sidebar layout and reporting manager route protection\nfeat: add PreUpload onboarding step and offline extraction services\nstyle: add desktop-specific theme styles for education and family sections in PreUpload\nfeat: add verification dashboard and active site synchronization script\nfeat: implement site responsibility matrix and organization selection pages with backend sync services",
   "isMandatory": false
 }

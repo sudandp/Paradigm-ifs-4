@@ -1,11 +1,11 @@
 export const RELEASE_NOTES = {
-  version: '29.7.0',
-  date: '2026-11-27',
+  version: '29.8.0',
+  date: '2026-12-07',
   notes: [
-  "feat: display locked sidebar navigation items with permission indicators",
-  "feat: add attendance calendar and leave dashboard components",
-  "feat: add BlurhashImage and ProfilePlaceholder UI components",
-  "refactor: optimize MyTeamPage load performance by lazy loading locations per department",
-  "feat: implement department-based approval routing and optimize team map rendering"
+  "feat: add dual-tier sidebar layout and reporting manager route protection",
+  "feat: add PreUpload onboarding step and offline extraction services",
+  "style: add desktop-specific theme styles for education and family sections in PreUpload",
+  "feat: add verification dashboard and active site synchronization script",
+  "feat: implement site responsibility matrix and organization selection pages with backend sync services"
 ]
 };

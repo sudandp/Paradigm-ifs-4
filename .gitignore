@@ -70,6 +70,7 @@ eslint_report.json
 compile_errors.txt
 *.pyc
 dist_old/
+dist_stale_*/
 
 # Backups
 _backups/

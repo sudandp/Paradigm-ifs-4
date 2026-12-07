@@ -261,7 +261,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
             }
             setIsLoadingBalance(true);
             try {
-                const b = await api.getLeaveBalancesForUser(selectedUserId);
+                const b = await api.getLeaveBalancesForUser(selectedUserId, startDate);
                 if (!cancelled) setBalance(b);
             } catch (err) {
                 console.error('Error fetching balance:', err);
@@ -271,7 +271,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
         };
         fetchBalance();
         return () => { cancelled = true; };
-    }, [selectedUserId, isOpen]);
+    }, [selectedUserId, isOpen, startDate]);
 
     useEffect(() => {
         if (!isOpen || !selectedUserId || !isSingleDay || !isAttendanceFix) return;
@@ -448,13 +448,25 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
             'Pink Leave': 'pinkUsed'
         };
 
+        const pendingKeyMap: Record<string, keyof LeaveBalance> = {
+            'Earned': 'earnedPending',
+            'Sick': 'sickPending',
+            'Floating': 'floatingPending',
+            'Comp Off': 'compOffPending',
+            'Maternity': 'maternityPending',
+            'Child Care': 'childCarePending',
+            'Pink Leave': 'pinkPending'
+        };
+
         const totalKey = typeKeyMap[leaveType];
         const usedKey = usedKeyMap[leaveType];
+        const pendingKey = pendingKeyMap[leaveType];
         if (!totalKey || !usedKey) return 0;
 
         const total = (balance[totalKey] as number) || 0;
         const used = (balance[usedKey] as number) || 0;
-        return total - used;
+        const pending = pendingKey ? ((balance[pendingKey] as number) || 0) : 0;
+        return Math.max(0, total - used - pending);
     }, [balance, leaveType]);
 
     const needsBalance = !BALANCE_EXEMPT_TYPES.includes(leaveType);
