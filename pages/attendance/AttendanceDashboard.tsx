@@ -1423,8 +1423,20 @@ const AttendanceDashboard: React.FC = () => {
     const isSmallScreen = useMediaQuery('(max-width: 639px)');
     const { user } = useAuthStore();
     const currentUserRole = user?.role;
-    const [dashboardViewMode, setDashboardViewMode] = useState<'productivity' | 'hr_attendance'>('productivity');
-    const { permissions } = usePermissionsStore();    const isOfficeUser = (role?: string) => getStaffCategory(role, undefined, { attendance }) === 'office';
+    const [dashboardViewMode, setDashboardViewMode] = useState<'productivity' | 'hr_attendance'>('hr_attendance');
+    const { permissions } = usePermissionsStore();
+    const canViewFmsCommandCenter = Boolean(
+        user && (
+            isAdmin(user.role) ||
+            permissions[user.role]?.includes('view_fms_productivity_command_center')
+        )
+    );
+
+    useEffect(() => {
+        if (!canViewFmsCommandCenter && dashboardViewMode !== 'hr_attendance') {
+            setDashboardViewMode('hr_attendance');
+        }
+    }, [canViewFmsCommandCenter, dashboardViewMode]);    const isOfficeUser = (role?: string) => getStaffCategory(role, undefined, { attendance }) === 'office';
 
     const { attendance, recurringHolidays, officeHolidays, fieldHolidays, siteHolidays } = useSettingsStore();
 
@@ -5681,6 +5693,7 @@ const AttendanceDashboard: React.FC = () => {
             )}
 
             {/* ── FMS PRODUCTIVITY VS HR ATTENDANCE VIEW SWITCHER ── */}
+            {canViewFmsCommandCenter && (
             <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#062414] border border-slate-200 dark:border-[#134426] rounded-2xl p-2.5 shadow-2xs mb-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -5716,8 +5729,9 @@ const AttendanceDashboard: React.FC = () => {
                     {dashboardViewMode === 'productivity' ? 'Operational FMS Command Center' : 'Department Attendance Registry'}
                 </span>
             </div>
+            )}
 
-            {dashboardViewMode === 'productivity' ? (
+            {canViewFmsCommandCenter && dashboardViewMode === 'productivity' ? (
                 <FmsProductivityDashboard />
             ) : (
                 <>

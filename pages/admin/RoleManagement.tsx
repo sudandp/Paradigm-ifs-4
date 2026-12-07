@@ -61,6 +61,7 @@ export const allPermissions: { key: Permission; name: string; description: strin
     { key: 'view_all_attendance', name: 'View All Attendance', description: 'Allows users to see attendance records for all employees.', category: 'Attendance Logs' },
     { key: 'view_attendance_tracker', name: 'View Site Attendance Tracker', description: 'Monitor and track site-level attendance records.', category: 'Attendance Logs' },
     { key: 'download_attendance_report', name: 'Download Attendance Report', description: 'Generate and download attendance reports in CSV format.', category: 'Attendance Logs' },
+    { key: 'view_fms_productivity_command_center', name: 'View FMS Productivity Command Center', description: 'Access the 30-item live FMS Operational Productivity Command Center inside Attendance.', category: 'Attendance Logs' },
 
     // Real-time Tracking
     { key: 'view_field_staff_tracking', name: 'View Field Staff Tracking', description: 'Track user check-in/out locations and activity on a map.', category: 'Real-time Tracking' },

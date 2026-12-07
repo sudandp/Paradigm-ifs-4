@@ -22,6 +22,7 @@ export type Permission =
   | 'manage_attendance_rules'
   | 'view_own_attendance'
   | 'view_all_attendance'
+  | 'view_fms_productivity_command_center'
   | 'apply_for_leave'
   | 'manage_leave_requests'
   | 'manage_approval_workflow'
