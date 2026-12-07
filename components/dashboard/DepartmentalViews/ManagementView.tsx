@@ -3,7 +3,7 @@ import {
   Building2, 
   TrendingUp, 
   Users, 
-  DollarSign, 
+  IndianRupee, 
   AlertTriangle, 
   ShieldCheck, 
   Award, 
@@ -121,7 +121,7 @@ export const ManagementView: React.FC<{
               Monthly Run Rate (MRR)
             </span>
             <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
-              <DollarSign className="w-4 h-4" />
+              <IndianRupee className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-2">

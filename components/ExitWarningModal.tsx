@@ -4,7 +4,7 @@
 // with a premium dark modal matching the app's emerald/dark green theme.
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, MapPin, DollarSign, X, ArrowDown } from 'lucide-react';
+import { AlertTriangle, MapPin, IndianRupee, X, ArrowDown } from 'lucide-react';
 
 interface ExitWarningModalProps {
     isOpen: boolean;
@@ -106,7 +106,7 @@ const ExitWarningModal: React.FC<ExitWarningModalProps> = ({ isOpen, onConfirm, 
                                 >
                                     <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
                                          style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.2)' }}>
-                                        <DollarSign className="w-4 h-4 text-red-400" />
+                                        <IndianRupee className="w-4 h-4 text-red-400" />
                                     </div>
                                     <div>
                                         <p className="text-[11px] font-bold text-white/80 leading-snug">

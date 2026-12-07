@@ -11,6 +11,7 @@ import Input from '../../components/ui/Input';
 import Toast from '../../components/ui/Toast';
 import SearchableSelect from '../../components/ui/SearchableSelect';
 import { format, startOfMonth } from 'date-fns';
+import { getCurrentBillingPeriod, shiftMonthKey } from '../../utils/billingPeriod';
 import LoadingScreen from '../../components/ui/LoadingScreen';
 
 
@@ -40,8 +41,8 @@ const AddSiteFinanceRecord: React.FC = () => {
             billedAmount: '' as any,
             billedManagementFee: '' as any,
             status: 'pending',
-            // BUG-02 FIX: Store as yyyy-MM for the month picker. startOfMonth keeps the day=01.
-            billingMonth: format(startOfMonth(new Date()), 'yyyy-MM-dd')
+            // Default to the current billing period: October's bill is entered in November.
+            billingMonth: `${getCurrentBillingPeriod().key}-01`
         }
     });
 
@@ -393,10 +394,11 @@ const AddSiteFinanceRecord: React.FC = () => {
                                     // BUG-02 FIX: Use type="month" (yyyy-MM) so users pick month, not a specific day.
                                     // Convert stored yyyy-MM-dd <-> yyyy-MM for the input.
                                     const monthValue = field.value ? field.value.slice(0, 7) : '';
-                                    const now = new Date();
-                                    const maxMonth = format(now, 'yyyy-MM');
+                                    // A month can only be billed once it is over, so the latest selectable month is the previous one.
+                                    const maxMonth = getCurrentBillingPeriod().key;
                                     const selectedMonthLabel = monthValue ? format(new Date(monthValue + '-01'), 'MMMM yyyy') : '';
                                     const isCurrentMonth = monthValue === maxMonth;
+                                    const invoicedInLabel = monthValue ? format(new Date(shiftMonthKey(monthValue, 1) + '-01'), 'MMMM yyyy') : '';
                                     return (
                                         <div className="space-y-2">
                                             <Input
@@ -410,11 +412,14 @@ const AddSiteFinanceRecord: React.FC = () => {
                                                 }}
                                                 className="h-12 !pl-4 border-gray-200 focus:border-emerald-500"
                                             />
+                                            {selectedMonthLabel && (
+                                                <p className="text-[11px] text-gray-500 ml-1">Services for {selectedMonthLabel} · invoice raised in {invoicedInLabel}</p>
+                                            )}
                                             {!isCurrentMonth && selectedMonthLabel && (
                                                 <div className="flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg">
                                                     <span className="text-amber-600 text-xs">⚠️</span>
                                                     <span className="text-xs font-semibold text-amber-700">
-                                                        You are entering data for <strong>{selectedMonthLabel}</strong> (past month)
+                                                        You are entering data for <strong>{selectedMonthLabel}</strong> (older billing period)
                                                     </span>
                                                 </div>
                                             )}

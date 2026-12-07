@@ -19,7 +19,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 import {
   ArrowLeft, Save, Plus, Phone, Mail, MapPin, Building2,
   Calendar, MessageSquare, Clock, User, ChevronDown, ChevronUp,
-  FileText, DollarSign, ClipboardCheck, Loader2, Trash2, Send,
+  FileText, IndianRupee, ClipboardCheck, Loader2, Trash2, Send,
   ArrowRightCircle, Download, Users, ArrowUpRight, UserCheck
 } from 'lucide-react';
 
@@ -840,7 +840,7 @@ const LeadDetail: React.FC = () => {
                           </>
                         )}
                         {ev.timelineType === 'submission' && <ClipboardCheck className="w-4 h-4 text-emerald-400 md:text-accent" />}
-                        {ev.timelineType === 'quotation' && <DollarSign className="w-4 h-4 text-emerald-400 md:text-accent" />}
+                        {ev.timelineType === 'quotation' && <IndianRupee className="w-4 h-4 text-emerald-400 md:text-accent" />}
                       </div>
                       <div className="bg-white/[0.02] md:bg-page/40 p-6 rounded-[2rem] md:rounded-2xl border border-transparent group-hover:border-white/5 md:group-hover:border-border group-hover:bg-white/[0.04] md:group-hover:bg-white transition-all">
                         <div className="flex items-center justify-between gap-3 mb-2">
@@ -918,7 +918,7 @@ const LeadDetail: React.FC = () => {
                 {leadQuotations.length === 0 ? (
                   <div className="text-center py-20">
                     <div className="w-16 h-16 bg-white/[0.05] md:bg-page rounded-full flex items-center justify-center mx-auto mb-4 border border-dashed border-white/10 md:border-border">
-                      <DollarSign className="w-8 h-8 text-white/10 md:text-muted/30" />
+                      <IndianRupee className="w-8 h-8 text-white/10 md:text-muted/30" />
                     </div>
                     <p className="text-[10px] md:text-sm font-black md:font-bold text-white/20 md:text-muted uppercase tracking-[0.2em] md:tracking-widest mb-4">No quotations created yet</p>
                     <button
@@ -1065,7 +1065,7 @@ const LeadDetail: React.FC = () => {
                   className="w-full flex items-center gap-4 p-5 rounded-2xl bg-white/5 md:bg-page hover:bg-white/10 md:hover:bg-accent/5 border border-white/10 md:border-border transition-all text-left"
                 >
                   <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/20">
-                    <DollarSign className="w-5 h-5 text-white" />
+                    <IndianRupee className="w-5 h-5 text-white" />
                   </div>
                   <div>
                     <div className="text-sm font-black text-white md:text-primary-text">Build Proposal</div>

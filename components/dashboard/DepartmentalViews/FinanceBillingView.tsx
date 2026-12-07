@@ -1,15 +1,15 @@
 import React from 'react';
-import { 
-  DollarSign, 
-  TrendingUp, 
-  Flame, 
-  Zap, 
-  Receipt, 
-  AlertTriangle, 
-  Calendar, 
-  FileSpreadsheet, 
-  CheckCircle2, 
-  ArrowUpRight 
+import {
+  IndianRupee,
+  TrendingUp,
+  Flame,
+  Zap,
+  Receipt,
+  AlertTriangle,
+  Calendar,
+  FileSpreadsheet,
+  CheckCircle2,
+  ArrowUpRight
 } from 'lucide-react';
 
 export const FinanceBillingView: React.FC<{
@@ -56,7 +56,7 @@ export const FinanceBillingView: React.FC<{
               Total Invoiced (Oct)
             </span>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#006B3F] flex items-center justify-center">
-              <DollarSign className="w-4 h-4" />
+              <IndianRupee className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-2 mt-2">
@@ -176,13 +176,12 @@ export const FinanceBillingView: React.FC<{
                 </div>
                 <div className="text-right">
                   <span className="text-sm font-black text-slate-900 block">{inv.amount}</span>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                    inv.status === 'Paid'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : inv.status.includes('Sent')
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${inv.status === 'Paid'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : inv.status.includes('Sent')
                       ? 'bg-blue-50 text-blue-700 border border-blue-200'
                       : 'bg-amber-50 text-amber-800 border border-amber-200'
-                  }`}>
+                    }`}>
                     {inv.status}
                   </span>
                 </div>
@@ -196,7 +195,7 @@ export const FinanceBillingView: React.FC<{
           <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
-                <DollarSign className="w-4 h-4" />
+                <IndianRupee className="w-4 h-4" />
               </div>
               <div>
                 <h3 className="text-sm font-bold text-slate-900">
@@ -216,15 +215,14 @@ export const FinanceBillingView: React.FC<{
                 </div>
                 <div className="text-right">
                   <span className="text-sm font-black text-slate-900 block">{ar.amount}</span>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                    ar.risk === 'low'
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : ar.risk === 'medium'
+                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${ar.risk === 'low'
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : ar.risk === 'medium'
                       ? 'bg-blue-50 text-blue-700'
                       : ar.risk === 'high'
-                      ? 'bg-amber-50 text-amber-800'
-                      : 'bg-rose-100 text-rose-800 font-black'
-                  }`}>
+                        ? 'bg-amber-50 text-amber-800'
+                        : 'bg-rose-100 text-rose-800 font-black'
+                    }`}>
                     {ar.risk} risk
                   </span>
                 </div>

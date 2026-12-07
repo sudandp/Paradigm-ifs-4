@@ -1536,6 +1536,7 @@ const EmailConfigPanel: React.FC = () => {
                                     <option value="attendance_site_ot">🏗️ Site OT Report</option>
                                     <option value="attendance_audit">🔍 Audit Log Report</option>
                                     <option value="leave_summary">🌴 Leave Summary</option>
+                                    <option value="manager_pending_leave_reminder">⏳ Pending Leave Manager Reminder (Month-End)</option>
                                     <option value="invoice_summary">💰 Invoice Summary</option>
                                     <option value="crm_bd_daily">💼 CRM BD Daily Report</option>
                                 </Select>
@@ -2931,6 +2932,7 @@ const EmailConfigPanel: React.FC = () => {
                     { value: 'mmr_report', label: 'MMR Report' },
                     { value: 'payroll_report', label: 'Payroll Report' },
                     { value: 'leave_report', label: 'Leave Report' },
+                    { value: 'manager_pending_leave_reminder', label: 'Pending Leave Manager Reminder (Month-End)' },
                     { value: 'overtime_report', label: 'Overtime Report' },
                     { value: 'compliance_report', label: 'Compliance Report' },
                     { value: 'custom_report', label: 'Custom Report' },

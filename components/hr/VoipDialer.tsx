@@ -89,6 +89,18 @@ export const VoipDialer: React.FC = () => {
     }
   }, [isOpen, activeTab]);
 
+  // Hide the idle bubble while the notification panel is open so it doesn't cover the panel footer
+  const [notifPanelOpen, setNotifPanelOpen] = useState(false);
+  useEffect(() => {
+    (window as any).__voipDialerReady = true; // lets other screens use 'voip:dial' instead of tel: links
+    const onToggle = (e: Event) => setNotifPanelOpen(!!(e as CustomEvent).detail?.open);
+    window.addEventListener('notification-panel:toggle', onToggle);
+    return () => {
+      (window as any).__voipDialerReady = false;
+      window.removeEventListener('notification-panel:toggle', onToggle);
+    };
+  }, []);
+
   // Sync window listener for click-to-call events from other pages (e.g. CandidateDetailPage)
   useEffect(() => {
     const handleDialEvent = (e: Event) => {
@@ -429,6 +441,8 @@ export const VoipDialer: React.FC = () => {
     { digit: '0', letters: '+' },
     { digit: '#', letters: '' }
   ];
+
+  if (notifPanelOpen && !isOpen && callStatus === 'idle') return null;
 
   return (
     <div className="fixed bottom-6 right-6 z-[9999] font-sans select-none">

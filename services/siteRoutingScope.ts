@@ -72,7 +72,7 @@ export const normalizeOpsInchargeName = (rawName: string | null | undefined): st
   const lower = trimmed.toLowerCase();
   if (lower === 'sandeep biswas') return 'Sandeep Biswas';
   if (lower === 'sandeep' || lower === 'sandeep b') return 'Sandeep B';
-  if (lower === 'keshav' || lower === 'keshav murthy' || lower === 'keshav setlur' || lower === 'keshav s') return 'Keshav Setlur';
+  if (lower === 'keshav' || lower === 'keshav murthy' || lower === 'keshav setlur' || lower === 'keshav s') return 'Keshav Murthy';
   if (lower === 'isaac' || lower === 'isaac roy' || lower === 'issac') return 'Isaac Roy';
   if (lower === 'venkat' || lower === 'venkatachalam' || lower === 'venkatesh') return 'Venkatachalam';
   if (lower === 'shilpa' || lower === 'shilpa m') return 'Shilpa M';

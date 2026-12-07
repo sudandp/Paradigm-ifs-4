@@ -183,29 +183,29 @@ export const FmsProductivityDashboard: React.FC = () => {
       {/* ────────────────────────────────────────────────────────────────── */}
       {/* 1. TOP HEADER: FMS COMMAND TITLE, REFRESH & QUICK ACTIONS */}
       {/* ────────────────────────────────────────────────────────────────── */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-[#006B3F] text-white flex items-center justify-center shadow-sm">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#006B3F] text-white flex items-center justify-center shadow-sm shrink-0">
               <Zap className="w-5 h-5 text-white" />
             </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight truncate">
                   FMS Operational Productivity Command Center
                 </h1>
                 {error && !snapshot ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-300">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-300 shrink-0">
                     Offline
                   </span>
                 ) : (
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0FDF4] text-[#006B3F] border border-emerald-300 flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0FDF4] text-[#006B3F] border border-emerald-300 inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
                     <span className={`w-1.5 h-1.5 rounded-full bg-emerald-500 ${isFetching ? 'animate-ping' : ''}`} />
                     {isLoading ? 'Loading…' : 'Live'}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5 truncate">
                 {snapshot
                   ? `Updated ${fmtTime(snapshot.generatedAt)} • auto-refreshes on every change. Widgets tagged SAMPLE are not connected yet.`
                   : 'Loading live operational data…'}
@@ -215,179 +215,243 @@ export const FmsProductivityDashboard: React.FC = () => {
         </div>
 
         {/* Header Right Actions */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           {/* Site Selector */}
           <div className="relative">
             <select
               value={selectedSiteId}
               onChange={(e) => setSelectedSiteId(e.target.value)}
-              className="appearance-none bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 pr-8 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer hover:bg-slate-100 transition focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+              className="appearance-none w-full sm:w-52 max-w-[230px] truncate bg-slate-50 border border-slate-200 rounded-xl pl-3.5 pr-8 h-9 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer hover:bg-slate-100 transition focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
             >
               <option value="all">🏢 All {sites.length || ''} Managed Sites</option>
               {sites.map((site) => (
                 <option key={site.id} value={site.id}>{site.name}</option>
               ))}
             </select>
-            <Building2 className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Building2 className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Quick Refresh */}
           <button
             onClick={handleRefresh}
             disabled={isFetching}
-            className="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-xl shadow-2xs transition active:scale-95 flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+            className="h-9 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-xl shadow-2xs transition active:scale-95 flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
             title="Refresh Field Metrics"
           >
-            <RefreshCw className={`w-4 h-4 text-emerald-700 ${isFetching ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-emerald-700 ${isFetching ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Sync Live</span>
           </button>
 
           {/* Item #29: Quick Action Launchpad */}
           <button
             onClick={() => setQuickActionModal('log_visit')}
-            className="px-4 py-2 bg-[#006B3F] hover:bg-[#005632] text-white rounded-xl shadow-xs font-bold text-xs flex items-center space-x-1.5 transition active:scale-95 cursor-pointer"
+            className="h-9 px-3.5 bg-[#006B3F] hover:bg-[#005632] text-white rounded-xl shadow-xs font-bold text-xs flex items-center gap-1.5 transition active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Quick Dispatch</span>
           </button>
         </div>
       </div>
 
       {/* ────────────────────────────────────────────────────────────────── */}
-      {/* 2. TOP HERO ROW: PRODUCTIVITY SCORE (#30) + 4 URGENCY GAUGES */}
+      {/* 2. TOP HERO ROW: PRODUCTIVITY SCORE (#30) + 3 URGENCY GAUGES */}
       {/* ────────────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Item #30: Daily FMS Productivity Score */}
-        <div className="bg-gradient-to-br from-[#006B3F] to-[#04331C] text-white rounded-2xl p-4 shadow-sm relative overflow-hidden flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200">
-              #30 Daily Productivity Score
-            </span>
-            <span className="p-1 rounded-lg bg-emerald-800/60 text-emerald-300">
-              <Sparkles className="w-4 h-4" />
-            </span>
-          </div>
-
-          <div className="my-3 flex items-baseline space-x-2">
-            <span className="text-4xl font-black tracking-tight">{score?.value ?? '—'}</span>
-            <span className="text-sm font-semibold text-emerald-200">/ 100</span>
-            {score?.value != null && (
-              <span className="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950">
-                {score.value >= 85 ? 'Optimal' : score.value >= 65 ? 'Steady' : 'Needs Attention'}
+        <div className="bg-gradient-to-br from-[#006B3F] via-[#045431] to-[#04331C] text-white rounded-2xl p-4 sm:p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-emerald-400/10 pointer-events-none" />
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200 truncate">
+                #30 Daily Productivity
               </span>
-            )}
+              <span className="w-8 h-8 rounded-xl bg-emerald-800/70 border border-emerald-500/30 text-emerald-300 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </span>
+            </div>
+
+            <div className="mt-3 mb-2.5 flex items-baseline gap-2">
+              <span className="text-3xl font-black tracking-tight tabular-nums leading-none">
+                {score?.value ?? '—'}
+              </span>
+              <span className="text-xs font-semibold text-emerald-200/80">/ 100</span>
+              {score?.value != null ? (
+                <span className="ml-auto text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950 whitespace-nowrap">
+                  {score.value >= 85 ? 'Optimal' : score.value >= 65 ? 'Steady' : 'Needs Attention'}
+                </span>
+              ) : (
+                <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-emerald-100 border border-white/15 whitespace-nowrap">
+                  Awaiting Data
+                </span>
+              )}
+            </div>
+
+            <div className="w-full bg-emerald-950/60 rounded-full h-1.5 overflow-hidden">
+              <div className="bg-emerald-400 h-full rounded-full transition-all duration-700" style={{ width: `${score?.value ?? 0}%` }} />
+            </div>
           </div>
 
-          <div className="w-full bg-emerald-950/60 rounded-full h-2 overflow-hidden">
-            <div className="bg-emerald-400 h-full rounded-full transition-all duration-700" style={{ width: `${score?.value ?? 0}%` }} />
-          </div>
-          <span className="text-[10px] text-emerald-200/80 mt-2 block">
-            Equal weight: tasks closed today ({fmtPct(score?.tasksPct)}), PPM on schedule ({fmtPct(score?.ppmPct)}), open tickets within SLA ({fmtPct(score?.slaPct)}).
-          </span>
+          <p className="text-[11px] text-emerald-100/75 mt-3 pt-2.5 border-t border-white/10 leading-snug">
+            Tasks ({fmtPct(score?.tasksPct)}) • PPM ({fmtPct(score?.ppmPct)}) • SLA ({fmtPct(score?.slaPct)})
+          </p>
         </div>
 
         {/* Item #26: Pending Approvals Waiting on Me */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              #26 Approvals Waiting On You
-            </span>
-            <span className="p-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">
-              <FileCheck className="w-4 h-4" />
-            </span>
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-slate-300/80 transition-all duration-200 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                #26 Approvals Waiting
+              </span>
+              <span className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/80 flex items-center justify-center shrink-0">
+                <FileCheck className="w-4 h-4" />
+              </span>
+            </div>
+
+            <div className="mt-3 mb-2 flex items-center gap-2">
+              <span className="text-3xl font-black text-slate-900 tracking-tight tabular-nums leading-none">
+                {approvals?.live ? approvals.data.total : '—'}
+              </span>
+              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                approvals?.live && approvals.data.total === 0
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200'
+              }`}>
+                {approvals?.live && approvals.data.total === 0 ? 'All Clear' : 'Action Required'}
+              </span>
+            </div>
+
+            <p className="text-[11px] text-slate-500 truncate">
+              {approvals?.live
+                ? `${approvals.data.leaveCount} leave • ${approvals.data.opsCount} workflow • ${approvals.data.gatePassCount} gate pass`
+                : 'Approval sources unavailable.'}
+            </p>
           </div>
-          <div className="my-2">
-            <span className="text-3xl font-black text-slate-900">{approvals?.live ? approvals.data.total : '—'}</span>
-            <span className="text-xs text-amber-700 font-bold ml-2">
-              {approvals?.live && approvals.data.total === 0 ? 'All clear' : 'Action Required'}
-            </span>
+
+          <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+            <button
+              onClick={() => navigate('/enterprise/approvals')}
+              className="text-xs font-bold text-[#006B3F] hover:text-[#005632] inline-flex items-center gap-1 cursor-pointer group"
+            >
+              <span>Review &amp; Authorize</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </button>
           </div>
-          <p className="text-[11px] text-slate-500">
-            {approvals?.live
-              ? `${approvals.data.leaveCount} leave, ${approvals.data.opsCount} workflow, ${approvals.data.gatePassCount} gate pass.`
-              : 'Approval sources unavailable.'}
-          </p>
-          <button
-            onClick={() => navigate('/enterprise/approvals')}
-            className="mt-2 text-xs font-bold text-[#006B3F] hover:underline flex items-center space-x-1"
-          >
-            <span>Review & Authorize</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
 
         {/* Item #7: Helpdesk SLA Countdown */}
-        <div className="bg-white border border-rose-200/90 rounded-2xl p-4 shadow-xs flex flex-col justify-between bg-rose-50/20">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              #7 SLA Breach Threat (&lt; 2h)
-            </span>
-            {topThreat && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white animate-pulse">
-                Urgent
+        <div className={`bg-white rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col justify-between border ${
+          topThreat ? 'border-rose-200 bg-rose-50/20' : 'border-slate-200/90 hover:border-slate-300/80'
+        }`}>
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className={`text-[11px] font-bold uppercase tracking-wider truncate ${topThreat ? 'text-rose-700' : 'text-slate-500'}`}>
+                #7 SLA Breach Threat (&lt; 2h)
               </span>
-            )}
-          </div>
-          {topThreat ? (
-            <>
-              <div className="my-2">
-                <span className="text-3xl font-black text-rose-700">
+              {topThreat ? (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white animate-pulse shrink-0">
+                  Urgent
+                </span>
+              ) : (
+                <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
+                  tk?.live
+                    ? 'bg-emerald-50 text-emerald-600 border-emerald-200/80'
+                    : 'bg-slate-50 text-slate-400 border-slate-200/80'
+                }`}>
+                  <Clock className="w-4 h-4" />
+                </span>
+              )}
+            </div>
+
+            {topThreat ? (
+              <div className="mt-3 mb-2">
+                <span className="text-3xl font-black text-rose-700 tracking-tight tabular-nums leading-none">
                   {fmtDuration(new Date(topThreat.dueAt).getTime() - now)}
                 </span>
-                <span className="text-xs text-slate-600 font-semibold block mt-0.5 truncate" title={topThreat.title}>
+                <span className="text-xs text-slate-600 font-semibold block mt-1.5 truncate" title={topThreat.title}>
                   {topThreat.title} ({topThreat.site})
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-rose-100">
+            ) : (
+              <div className="mt-3 mb-2 flex items-center gap-2">
+                <span className={`text-3xl font-black tracking-tight tabular-nums leading-none ${tk?.live ? 'text-emerald-700' : 'text-slate-400'}`}>
+                  {tk?.live ? '0' : '—'}
+                </span>
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${
+                  tk?.live
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-slate-50 text-slate-500 border-slate-200'
+                }`}>
+                  {tk?.live ? 'All Clear' : 'Disconnected'}
+                </span>
+              </div>
+            )}
+
+            {!topThreat && (
+              <p className="text-[11px] text-slate-500 truncate">
+                {tk?.live
+                  ? `No tickets due in next 2h${tk.data.breachedCount ? ` • ${tk.data.breachedCount} breached` : ''}`
+                  : 'Ticket source unavailable'}
+              </p>
+            )}
+          </div>
+
+          <div className={`mt-3 pt-2.5 border-t flex items-center justify-between text-[11px] ${topThreat ? 'border-rose-100 text-slate-600' : 'border-slate-100 text-slate-500'}`}>
+            {topThreat ? (
+              <>
                 <span className="truncate mr-2">
-                  Assigned: {topThreat.assignee}
+                  {topThreat.assignee}
                   {tk!.data.slaThreats.length > 1 && ` • +${tk!.data.slaThreats.length - 1} more`}
                 </span>
                 <button
                   onClick={() => navigate('/operations/tickets')}
-                  className="text-[11px] font-bold text-rose-600 hover:text-rose-800 shrink-0"
+                  className="text-xs font-bold text-rose-600 hover:text-rose-800 shrink-0 cursor-pointer"
                 >
-                  Open Ticket
+                  Open Ticket →
                 </button>
-              </div>
-            </>
-          ) : (
-            <div className="my-2">
-              <span className="text-3xl font-black text-emerald-700">{tk?.live ? 'None' : '—'}</span>
-              <span className="text-xs text-slate-600 font-semibold block mt-0.5">
-                {tk?.live
-                  ? `No tickets due in the next 2h${tk.data.breachedCount ? ` • ${tk.data.breachedCount} already breached` : ''}`
-                  : 'Ticket source unavailable'}
-              </span>
-            </div>
-          )}
+              </>
+            ) : (
+              <button
+                onClick={() => navigate('/operations/tickets')}
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>View Helpdesk Queue</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Item #16: Manpower Deficit Bar */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              #16 Manpower Deficit (Today)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <SampleBadge />
-              <span className="p-1.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200">
-                <Users className="w-4 h-4" />
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-slate-300/80 transition-all duration-200 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                #16 Manpower Deficit
               </span>
-            </span>
+              <span className="flex items-center gap-1.5 shrink-0">
+                <SampleBadge />
+                <span className="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 border border-orange-200/80 flex items-center justify-center">
+                  <Users className="w-4 h-4" />
+                </span>
+              </span>
+            </div>
+
+            <div className="mt-3 mb-2 flex items-center gap-2">
+              <span className="text-3xl font-black text-orange-600 tracking-tight tabular-nums leading-none">
+                -{manpowerDeficits.reduce((a, m) => a + m.deficit, 0)}
+              </span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 whitespace-nowrap">
+                {manpowerDeficits.length} Sites Short
+              </span>
+            </div>
           </div>
-          <div className="my-2">
-            <span className="text-3xl font-black text-orange-600">
-              -{manpowerDeficits.reduce((a, m) => a + m.deficit, 0)} Staff
-            </span>
-            <span className="text-xs text-slate-600 font-semibold ml-2">Shortfall Across {manpowerDeficits.length} Sites</span>
-          </div>
-          <div className="text-[11px] text-slate-500 space-y-1">
+
+          <div className="mt-2 pt-2.5 border-t border-slate-100 text-[11px] text-slate-600 space-y-1">
             {manpowerDeficits.map((m) => (
-              <div key={m.site} className="flex justify-between">
-                <span>{m.site}:</span>
-                <span className="font-bold text-orange-700">{m.deployed}/{m.required} (-{m.deficit})</span>
+              <div key={m.site} className="flex items-center justify-between gap-2">
+                <span className="truncate text-slate-500">{m.site}</span>
+                <span className="font-bold text-orange-700 tabular-nums shrink-0">{m.deployed}/{m.required} (-{m.deficit})</span>
               </div>
             ))}
           </div>

@@ -26,8 +26,9 @@ import {
     Info
 } from 'lucide-react';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { format, getDate, getMonth, getYear, set, parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import LoadingScreen from '../../components/ui/LoadingScreen';
+import { getBillingMonthKey, getCurrentBillingPeriod, placeDateForBillingMonth } from '../../utils/billingPeriod';
 
 import { getUserRoutingScope, getSiteMetadataFromMatrix, getUserFormPermissions, normalizeHrInchargeName, normalizeOpsInchargeName, normalizeAccountsInchargeName } from '../../services/siteRoutingScope';
 import type { SiteResponsibilityMatrix } from '../../types/siteRouting';
@@ -48,10 +49,7 @@ const AddSiteAttendanceRecord: React.FC = () => {
         if (queryYear && queryYear !== 'all' && queryMonth && queryMonth !== 'all') {
             return `${queryYear}-${queryMonth.padStart(2, '0')}-01`;
         }
-        const d = new Date();
-        d.setDate(1);
-        d.setMonth(d.getMonth() - 1);
-        return format(d, 'yyyy-MM-01');
+        return `${getCurrentBillingPeriod().key}-01`;
     }, [queryMonth, queryYear]);
 
     const [selectedBillingMonth, setSelectedBillingMonth] = useState<string>(initialBillingMonth);
@@ -102,14 +100,9 @@ const AddSiteAttendanceRecord: React.FC = () => {
     const checkAndApplyExistingRecord = useCallback((targetSiteName: string, monthDateStr: string, recordsList: SiteInvoiceRecord[]): boolean => {
         if (!targetSiteName || isEditing) return false;
         const targetYM = monthDateStr.substring(0, 7);
-        const match = recordsList.find(r => 
+        const match = recordsList.find(r =>
             r.siteName?.toLowerCase().trim() === targetSiteName.toLowerCase().trim() &&
-            (
-                (r.billingMonth && r.billingMonth.substring(0, 7) === targetYM) ||
-                (r.managerTentativeDate && r.managerTentativeDate.substring(0, 7) === targetYM) ||
-                (r.invoiceSharingTentativeDate && r.invoiceSharingTentativeDate.substring(0, 7) === targetYM) ||
-                (r.createdAt && r.createdAt.substring(0, 7) === targetYM)
-            )
+            getBillingMonthKey(r) === targetYM
         );
 
         if (match) {
@@ -286,26 +279,12 @@ const AddSiteAttendanceRecord: React.FC = () => {
                     if (!updated.hrIncharge) updated.hrIncharge = defs.hrIncharge;
                     if (!updated.invoiceIncharge) updated.invoiceIncharge = defs.invoiceIncharge;
 
-                    const adjustDateToSelectedPeriod = (dateStr: string | undefined): string => {
-                        if (!dateStr) return '';
-                        try {
-                            const defaultDate = parseISO(dateStr);
-                            const baseDate = parseISO(selectedBillingMonth);
-                            const adjustedDate = set(baseDate, { 
-                                date: getDate(defaultDate),
-                                month: getMonth(baseDate), 
-                                year: getYear(baseDate) 
-                            });
-                            return format(adjustedDate, 'yyyy-MM-dd');
-                        } catch (e) {
-                            console.error('Date adjustment error:', e);
-                            return '';
-                        }
-                    };
-
-                    updated.managerTentativeDate = adjustDateToSelectedPeriod(defs.managerTentativeDate) || updated.managerTentativeDate;
-                    updated.hrTentativeDate = adjustDateToSelectedPeriod(defs.hrTentativeDate) || updated.hrTentativeDate;
-                    updated.invoiceSharingTentativeDate = adjustDateToSelectedPeriod(defs.invoiceSharingTentativeDate) || updated.invoiceSharingTentativeDate;
+                    // Manager cut-off sits inside the billing month; HR attendance and invoice sharing
+                    // happen after the cut-off, which usually means the following month (Oct bill → shared in Nov).
+                    const managerCutoff = placeDateForBillingMonth(defs.managerTentativeDate, selectedBillingMonth) || updated.managerTentativeDate;
+                    updated.managerTentativeDate = managerCutoff;
+                    updated.hrTentativeDate = placeDateForBillingMonth(defs.hrTentativeDate, selectedBillingMonth, managerCutoff) || updated.hrTentativeDate;
+                    updated.invoiceSharingTentativeDate = placeDateForBillingMonth(defs.invoiceSharingTentativeDate, selectedBillingMonth, managerCutoff) || updated.invoiceSharingTentativeDate;
                 }
 
                 // If managerTentativeDate still empty, set to end of month based on billingCycle

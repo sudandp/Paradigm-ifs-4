@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Building2, 
-  Briefcase, 
-  Users, 
-  DollarSign, 
-  Wrench, 
-  CheckCircle2, 
-  Bell, 
-  Calendar, 
-  Clock, 
-  Sparkles, 
-  Filter, 
-  RefreshCw, 
-  Layers, 
-  Search, 
+import {
+  Building2,
+  Briefcase,
+  Users,
+  IndianRupee,
+  Wrench,
+  CheckCircle2,
+  Bell,
+  Calendar,
+  Clock,
+  Sparkles,
+  Filter,
+  RefreshCw,
+  Layers,
+  Search,
   ChevronRight,
   ShieldCheck,
   Zap,
@@ -44,7 +44,7 @@ const DEPARTMENTS = [
   { id: 'management' as const, label: 'Executive Management', shortLabel: 'Management', icon: Building2, desc: 'Portfolio Health, MRR, P0 Incidents & Collections' },
   { id: 'backoffice' as const, label: 'Back Office & Admin', shortLabel: 'Back Office', icon: Briefcase, desc: 'Helpdesk Dispatch, PO Approvals & Warehouse Spares' },
   { id: 'hr' as const, label: 'HR & Manpower', shortLabel: 'HR & Manpower', icon: Users, desc: 'Shift A/B/C Muster, Biometric Sync & 2.0x Double Duty' },
-  { id: 'finance' as const, label: 'Finance & Billing', shortLabel: 'Finance', icon: DollarSign, desc: 'Monthly Billing Pipeline, AR Aging & Energy Costs' },
+  { id: 'finance' as const, label: 'Finance & Billing', shortLabel: 'Finance', icon: IndianRupee, desc: 'Monthly Billing Pipeline, AR Aging & Energy Costs' },
   { id: 'site_ops' as const, label: 'Site Operations & MEP', shortLabel: 'Site Ops', icon: Wrench, desc: 'Live Team Radar, PPM Execution & Water Quality' }
 ];
 
@@ -62,7 +62,7 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
       if (saved && ['management', 'backoffice', 'hr', 'finance', 'site_ops'].includes(saved)) {
         return saved as DashboardDepartment;
       }
-    } catch {}
+    } catch { }
 
     const role = (user?.role || '').toLowerCase();
     if (role.includes('finance') || role.includes('billing') || role.includes('account')) return 'finance';
@@ -80,7 +80,7 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
     setActiveDepartment(dept);
     try {
       localStorage.setItem('paradigm_active_dash_dept', dept);
-    } catch {}
+    } catch { }
   };
 
   // Load sites
@@ -194,20 +194,18 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
               <button
                 key={dept.id}
                 onClick={() => handleDepartmentChange(dept.id)}
-                className={`p-3 rounded-xl border flex flex-col items-start text-left transition-all relative overflow-hidden group ${
-                  isActive
-                    ? 'bg-[#F0FDF4] border-emerald-400 text-slate-900 shadow-2xs ring-1 ring-emerald-400/50'
-                    : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-600'
-                }`}
+                className={`p-3 rounded-xl border flex flex-col items-start text-left transition-all relative overflow-hidden group ${isActive
+                  ? 'bg-[#F0FDF4] border-emerald-400 text-slate-900 shadow-2xs ring-1 ring-emerald-400/50'
+                  : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-600'
+                  }`}
               >
                 {isActive && (
                   <span className="absolute top-0 right-0 w-8 h-8 bg-[#006B3F] text-white flex items-center justify-center rounded-bl-xl shadow-2xs">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                   </span>
                 )}
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2 transition-colors ${
-                  isActive ? 'bg-[#006B3F] text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200'
-                }`}>
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2 transition-colors ${isActive ? 'bg-[#006B3F] text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200'
+                  }`}>
                   <Icon className="w-4 h-4" />
                 </div>
                 <span className={`text-xs font-bold leading-tight ${isActive ? 'text-[#006B3F]' : 'text-slate-800'}`}>
@@ -254,11 +252,10 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
               <button
                 key={sec}
                 onClick={() => setProductivitySection(sec)}
-                className={`px-2.5 py-1 rounded-lg font-semibold capitalize transition-all ${
-                  productivitySection === sec
-                    ? 'bg-[#006B3F] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`px-2.5 py-1 rounded-lg font-semibold capitalize transition-all ${productivitySection === sec
+                  ? 'bg-[#006B3F] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 {sec === 'all' ? 'All Hubs' : sec.toUpperCase()}
               </button>
@@ -273,9 +270,9 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* MOM Action Tracker (2/3 col) */}
               <div className="lg:col-span-2">
-                <MomActionTracker 
-                  departmentFilter={activeDepartment} 
-                  siteFilter={selectedSiteId} 
+                <MomActionTracker
+                  departmentFilter={activeDepartment}
+                  siteFilter={selectedSiteId}
                 />
               </div>
 

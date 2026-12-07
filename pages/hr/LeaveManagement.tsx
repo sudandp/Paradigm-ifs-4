@@ -15,7 +15,7 @@ import {
 
 Chart.register(BarController, BarElement, DoughnutController, ArcElement, CategoryScale, LinearScale, Tooltip, Legend);
 import { LeaveRequest, LeaveRequestStatus, ExtraWorkLog, UserHoliday, LeaveType } from '../../types';
-import { Loader2, Check, X, Plus, XCircle, User, Calendar, FilterX, ChevronLeft, ChevronRight, Info, Pencil, Download, RotateCcw, PenTool, FileText, FileSpreadsheet, ChevronDown, Trash2, Eye, Undo2, ArrowLeft, Clock } from 'lucide-react';
+import { Loader2, Check, X, Plus, XCircle, User, Calendar, FilterX, ChevronLeft, ChevronRight, Info, Pencil, Download, RotateCcw, PenTool, FileText, FileSpreadsheet, ChevronDown, Trash2, Eye, Undo2, ArrowLeft, Clock, Lock, Mail } from 'lucide-react';
 import ManualAttendanceModal from '../../components/attendance/ManualAttendanceModal';
 import Button from '../../components/ui/Button';
 import Toast from '../../components/ui/Toast';
@@ -28,6 +28,7 @@ import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import RejectClaimModal from '../../components/hr/RejectClaimModal';
 import { isAdmin } from '../../utils/auth';
 import { HOLIDAY_SELECTION_POOL } from '../../utils/constants';
+import { isLeaveApprovalLocked } from '../../utils/date';
 import { calculateEligibleOptionalHolidays, getAnnualOptionalPoolCap } from '../../utils/holidayRules';
 import LoadingScreen from '../../components/ui/LoadingScreen';
 import EditLeaveTypeModal from '../../components/hr/EditLeaveTypeModal';
@@ -123,6 +124,7 @@ const LeaveManagement: React.FC = () => {
     const [pageSize, setPageSize] = useState(20);
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [isSendingReminder, setIsSendingReminder] = useState(false);
     const [isInitialLoading, setIsInitialLoading] = useState(true);
     const [filter, setFilter] = useState<LeaveRequestStatus | 'all' | 'claims' | 'ot_approvals' | 'holiday_selection' | 'corrections' | 'sick_leave' | 'earned_leave' | 'lop_leave' | 'comp_off_leave' | 'permission' | 'child_care_leave' | 'blue_leave_work'>(urlEmployeeId ? 'all' : 'pending_manager_approval');
     const [allUsers, setAllUsers] = useState<any[]>([]);
@@ -136,6 +138,27 @@ const LeaveManagement: React.FC = () => {
     const [endDate, setEndDate] = useState<string>('');
 
     const [activePreset, setActivePreset] = useState<string>('This Month');
+
+    const handleSendPendingReminders = async () => {
+        if (isSendingReminder) return;
+        setIsSendingReminder(true);
+        try {
+            const res = await api.triggerPendingLeaveReminders('sudhan@paradigmfms.com');
+            if (res.sentCount === 0) {
+                setToast({ message: res.message || 'No pending manager leave approvals found.', type: 'info' as any });
+            } else {
+                setToast({
+                    message: `Reminder sent to ${res.managersCount} manager(s) (${res.sentCount} email(s), CC: sudhan@paradigmfms.com). Logged in Delivery Logs.`,
+                    type: 'success',
+                });
+            }
+        } catch (err: any) {
+            console.error('Failed to send pending leave reminders:', err);
+            setToast({ message: err?.message || 'Failed to send pending leave reminders.', type: 'error' });
+        } finally {
+            setIsSendingReminder(false);
+        }
+    };
 
     const handleApplyPreset = useCallback((preset: string) => {
         setActivePreset(preset);
@@ -432,6 +455,14 @@ const LeaveManagement: React.FC = () => {
 
     const handleAction = async (id: string, action: 'approve' | 'reject' | 'confirm') => {
         if (!user) return;
+        if (action === 'approve' || action === 'confirm') {
+            const targetReq = requests.find(r => r.id === id);
+            const lockStatus = isLeaveApprovalLocked(targetReq?.startDate);
+            if (lockStatus.locked) {
+                setToast({ message: lockStatus.reason || 'Approval locked after the 30th of the month.', type: 'error' });
+                return;
+            }
+        }
         setActioningId(id);
 
         // Capture previous state for potential rollback
@@ -887,14 +918,6 @@ const LeaveManagement: React.FC = () => {
         return `${s}_to_${e}`;
     };
 
-    const handleExportReport = async () => {
-        await handleExportExcel(
-            (filter === 'claims' || filter === 'ot_approvals' || filter === 'holiday_selection' || filter === 'corrections') 
-                ? 'all' 
-                : filter
-        );
-    };
-
     type ExportStatusOption = { label: string; value: LeaveRequestStatus | 'all'; color: string; icon: string };
     const EXPORT_STATUS_OPTIONS: ExportStatusOption[] = [
         { label: 'Approved Leaves', value: 'approved', color: '#16a34a', icon: '✓' },
@@ -973,21 +996,35 @@ const LeaveManagement: React.FC = () => {
         const isAuthorizedToManage = isGlobalHR || isManagerWithControl;
         const isMyTurn = request.currentApproverId === user.id || isSuperAdmin || (isManagerWithControl && (request.status === 'pending_manager_approval' || request.status === 'pending_hr_confirmation'));
 
+        const approvalLock = isLeaveApprovalLocked(request.startDate);
+
         if (isSuperAdmin || isAuthorizedToManage || isMyTurn) {
             return (
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center">
                     {/* Approval Actions */}
                     {(isMyTurn || isAuthorizedToManage) && (
                         <>
                             {request.status === 'pending_manager_approval' && (
-                                <div className="flex gap-2">
-                                    <Button size="sm" variant="icon" onClick={() => handleAction(request.id, 'approve')} disabled={actioningId === request.id} title="Approve" aria-label="Approve request"><Check className="h-4 w-4 text-green-600" /></Button>
+                                <div className="flex gap-2 items-center">
+                                    {approvalLock.locked ? (
+                                        <Button size="sm" variant="icon" disabled title={approvalLock.reason || 'Locked after 30th of the month'} aria-label="Approval locked after 30th">
+                                            <Lock className="h-4 w-4 text-amber-600 opacity-75" />
+                                        </Button>
+                                    ) : (
+                                        <Button size="sm" variant="icon" onClick={() => handleAction(request.id, 'approve')} disabled={actioningId === request.id} title="Approve" aria-label="Approve request"><Check className="h-4 w-4 text-green-600" /></Button>
+                                    )}
                                     <Button size="sm" variant="icon" onClick={() => handleAction(request.id, 'reject')} disabled={actioningId === request.id} title="Reject" aria-label="Reject request"><X className="h-4 w-4 text-red-600" /></Button>
                                 </div>
                             )}
                             {request.status === 'pending_hr_confirmation' && (
-                                <div className="flex gap-2">
-                                    <Button size="sm" variant="icon" onClick={() => handleAction(request.id, 'confirm')} disabled={actioningId === request.id} title="Confirm & Finalize" aria-label="Confirm and finalize request"><Check className="h-4 w-4 text-blue-600" /></Button>
+                                <div className="flex gap-2 items-center">
+                                    {approvalLock.locked ? (
+                                        <Button size="sm" variant="icon" disabled title={approvalLock.reason || 'Locked after 30th of the month'} aria-label="Approval locked after 30th">
+                                            <Lock className="h-4 w-4 text-amber-600 opacity-75" />
+                                        </Button>
+                                    ) : (
+                                        <Button size="sm" variant="icon" onClick={() => handleAction(request.id, 'confirm')} disabled={actioningId === request.id} title="Confirm & Finalize" aria-label="Confirm and finalize request"><Check className="h-4 w-4 text-blue-600" /></Button>
+                                    )}
                                     <Button size="sm" variant="icon" onClick={() => handleAction(request.id, 'reject')} disabled={actioningId === request.id} title="Reject" aria-label="Reject request"><X className="h-4 w-4 text-red-600" /></Button>
                                 </div>
                             )}
@@ -1282,150 +1319,40 @@ const LeaveManagement: React.FC = () => {
                 </div>
             )}
 
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
                 <h2 className="text-2xl font-bold text-primary-text">Leave Approval Inbox</h2>
-                <div className="flex gap-2">
-                    <Button
-                        variant="secondary"
-                        onClick={handleExportReport}
-                        className="border border-border hover:bg-page transition-colors"
-                        disabled={requests.length === 0}
-                    >
-                        <Download className="mr-2 h-4 w-4" /> Export Report
-                    </Button>
-                    {!isMobile && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                    {['admin', 'super_admin', 'hr', 'hr_ops'].includes(user?.role || '') && (
                         <Button
-                            onClick={() => navigate('/hr/leave-management/grant-comp-off')}
-                            disabled={!isCompOffFeatureEnabled}
-                            title={!isCompOffFeatureEnabled ? "Feature disabled: 'comp_off_logs' table missing in database." : "Grant a compensatory off day"}
-                            style={{ backgroundColor: '#006B3F', color: '#FFFFFF', borderColor: '#005632' }}
-                            className="border hover:opacity-90 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                            variant="secondary"
+                            onClick={handleSendPendingReminders}
+                            disabled={isSendingReminder}
+                            title="Send pending leave reminder emails to managers (CC: sudhan@paradigmfms.com)"
+                            className="h-10 px-4 rounded-xl font-semibold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-all whitespace-nowrap"
                         >
-                            <Plus className="mr-2 h-4 w-4" /> Grant Comp Off
+                            {isSendingReminder ? (
+                                <Loader2 className="h-4 w-4 mr-2 animate-spin shrink-0" />
+                            ) : (
+                                <Mail className="h-4 w-4 mr-2 shrink-0" />
+                            )}
+                            <span>{isSendingReminder ? 'Sending...' : 'Send Reminder'}</span>
                         </Button>
                     )}
-                </div>
-            </div>
-
-            {isMobile && (
-                <div className="mb-6">
-                    <Button
-                        onClick={() => navigate('/hr/leave-management/grant-comp-off')}
-                        disabled={!isCompOffFeatureEnabled}
-                        title={!isCompOffFeatureEnabled ? "Feature disabled: 'comp_off_logs' table missing in database." : "Grant a compensatory off day"}
-                        style={{ backgroundColor: '#006B3F', color: '#FFFFFF', borderColor: '#005632' }}
-                        className="w-full justify-center border hover:opacity-90 text-white shadow-lg hover:shadow-xl transition-all duration-300"
-                    >
-                        <Plus className="mr-2 h-4 w-4" /> Grant Comp Off
-                    </Button>
-                </div>
-            )}
-
-            {/* Filter Bar */}
-            <div className="bg-card p-5 rounded-xl border border-border shadow-sm mb-8">
-                <div className="flex flex-col lg:flex-row gap-5 items-end flex-wrap lg:flex-nowrap">
-                    <div className="w-full lg:w-64">
-                        <label htmlFor="filter-employee" className="block text-xs font-bold text-muted uppercase mb-2 ml-1 tracking-wider">Filter by Employee</label>
-                        <div className="relative">
-                            <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
-                            <select 
-                                id="filter-employee"
-                                value={selectedUserId}
-                                onChange={(e) => setSelectedUserId(e.target.value)}
-                                className="w-full !pl-10 pr-10 h-11 rounded-xl bg-page border border-border text-primary-text focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all appearance-none text-sm font-medium"
-                            >
-                                <option value="all">All Employees</option>
-                                {allUsers.map(u => (
-                                    <option key={u.id} value={u.id}>{u.name}</option>
-                                ))}
-                            </select>
-                            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                                <ChevronDown className="h-4 w-4 text-muted" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="w-full lg:w-48">
-                        <label className="block text-xs font-bold text-muted uppercase mb-2 ml-1 tracking-wider">Quick Filters</label>
-                        <div className="relative">
-                            <FilterX className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
-                            <select 
-                                value={activePreset}
-                                onChange={(e) => handleApplyPreset(e.target.value)}
-                                className="w-full !pl-10 pr-10 h-11 rounded-xl bg-page border border-border text-primary-text focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all appearance-none text-sm font-medium"
-                            >
-                                {['All Time', 'Today', 'Yesterday', 'This Month', 'Last Month', 'This Year'].map(p => (
-                                    <option key={p} value={p}>{p}</option>
-                                ))}
-                            </select>
-                            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                                <ChevronDown className="h-4 w-4 text-muted" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="w-full lg:w-44">
-                        <label htmlFor="filter-start-date" className="block text-xs font-bold text-muted uppercase mb-2 ml-1 tracking-wider">Start Date</label>
-                        <div className="relative">
-                            <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
-                            <input 
-                                id="filter-start-date"
-                                type="date"
-                                value={startDate}
-                                onChange={(e) => { setStartDate(e.target.value); setActivePreset('Custom'); }}
-                                className="w-full !pl-10 pr-4 h-11 rounded-xl bg-page border border-border text-primary-text focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all text-sm font-medium"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="w-full lg:w-44">
-                        <label htmlFor="filter-end-date" className="block text-xs font-bold text-muted uppercase mb-2 ml-1 tracking-wider">End Date</label>
-                        <div className="relative">
-                            <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
-                            <input 
-                                id="filter-end-date"
-                                type="date"
-                                value={endDate}
-                                onChange={(e) => { setEndDate(e.target.value); setActivePreset('Custom'); }}
-                                className="w-full !pl-10 pr-4 h-11 rounded-xl bg-page border border-border text-primary-text focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all text-sm font-medium"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="flex gap-3 w-full lg:w-auto">
-                        <Button 
-                            variant="secondary" 
-                            onClick={() => { setSelectedUserId('all'); setStartDate(''); setEndDate(''); setActivePreset('All Time'); }}
-                            className="h-11 px-5 rounded-xl flex-1 lg:flex-none font-semibold border-border bg-page hover:bg-page/80"
-                            disabled={selectedUserId === 'all' && !startDate && !endDate}
-                        >
-                            <FilterX className="h-4 w-4 mr-2" /> Clear
-                        </Button>
-                        <Button 
-                            onClick={() => fetchData()}
-                            className="h-11 px-6 rounded-xl flex-1 lg:flex-none font-semibold text-white shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                            style={{ backgroundColor: '#10b981' }} // Emerald 500
-                        >
-                            <Loader2 className={`h-4 w-4 mr-2 ${isRefreshing ? 'animate-spin' : 'hidden'}`} />
-                            Refresh
-                        </Button>
-                    </div>
-
                     {/* Export Dropdown */}
-                    <div className="relative w-full lg:w-auto" ref={exportMenuRef}>
+                    <div className="relative" ref={exportMenuRef}>
                         <Button
                             variant="secondary"
                             onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-                            className="h-11 w-full lg:w-auto px-5 rounded-xl font-semibold border border-border bg-page hover:bg-page/80 transition-all"
+                            className="h-10 px-4 rounded-xl font-semibold border border-border bg-page hover:bg-page/80 transition-all whitespace-nowrap"
                             disabled={isExporting}
                         >
                             {isExporting ? (
-                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                <Loader2 className="h-4 w-4 mr-2 animate-spin shrink-0" />
                             ) : (
-                                <Download className="h-4 w-4 mr-2" />
+                                <Download className="h-4 w-4 mr-2 shrink-0" />
                             )}
-                            Export Report
-                            <ChevronDown className={`h-4 w-4 ml-2 transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
+                            <span>Export Report</span>
+                            <ChevronDown className={`h-4 w-4 ml-2 shrink-0 transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
                         </Button>
 
                         {isExportMenuOpen && (
@@ -1464,6 +1391,123 @@ const LeaveManagement: React.FC = () => {
                                 </div>
                             </div>
                         )}
+                    </div>
+                    {!isMobile && (
+                        <Button
+                            onClick={() => navigate('/hr/leave-management/grant-comp-off')}
+                            disabled={!isCompOffFeatureEnabled}
+                            title={!isCompOffFeatureEnabled ? "Feature disabled: 'comp_off_logs' table missing in database." : "Grant a compensatory off day"}
+                            style={{ backgroundColor: '#006B3F', color: '#FFFFFF', borderColor: '#005632' }}
+                            className="h-10 px-4 rounded-xl border hover:opacity-90 text-white shadow-lg hover:shadow-xl transition-all duration-300 whitespace-nowrap"
+                        >
+                            <Plus className="mr-2 h-4 w-4 shrink-0" /> Grant Comp Off
+                        </Button>
+                    )}
+                </div>
+            </div>
+
+            {isMobile && (
+                <div className="mb-6">
+                    <Button
+                        onClick={() => navigate('/hr/leave-management/grant-comp-off')}
+                        disabled={!isCompOffFeatureEnabled}
+                        title={!isCompOffFeatureEnabled ? "Feature disabled: 'comp_off_logs' table missing in database." : "Grant a compensatory off day"}
+                        style={{ backgroundColor: '#006B3F', color: '#FFFFFF', borderColor: '#005632' }}
+                        className="w-full justify-center border hover:opacity-90 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                    >
+                        <Plus className="mr-2 h-4 w-4" /> Grant Comp Off
+                    </Button>
+                </div>
+            )}
+
+            {/* Filter Bar */}
+            <div className="bg-card p-5 rounded-xl border border-border shadow-sm mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-4 lg:items-end">
+                    <div className="w-full lg:flex-1 lg:min-w-[200px]">
+                        <label htmlFor="filter-employee" className="block text-xs font-bold text-muted uppercase mb-2 ml-1 tracking-wider">Filter by Employee</label>
+                        <div className="relative">
+                            <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
+                            <select 
+                                id="filter-employee"
+                                value={selectedUserId}
+                                onChange={(e) => setSelectedUserId(e.target.value)}
+                                className="w-full !pl-10 pr-10 h-11 rounded-xl bg-page border border-border text-primary-text focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all appearance-none text-sm font-medium"
+                            >
+                                <option value="all">All Employees</option>
+                                {allUsers.map(u => (
+                                    <option key={u.id} value={u.id}>{u.name}</option>
+                                ))}
+                            </select>
+                            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                <ChevronDown className="h-4 w-4 text-muted" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="w-full lg:w-44 shrink-0">
+                        <label className="block text-xs font-bold text-muted uppercase mb-2 ml-1 tracking-wider">Quick Filters</label>
+                        <div className="relative">
+                            <FilterX className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
+                            <select 
+                                value={activePreset}
+                                onChange={(e) => handleApplyPreset(e.target.value)}
+                                className="w-full !pl-10 pr-10 h-11 rounded-xl bg-page border border-border text-primary-text focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all appearance-none text-sm font-medium"
+                            >
+                                {['All Time', 'Today', 'Yesterday', 'This Month', 'Last Month', 'This Year'].map(p => (
+                                    <option key={p} value={p}>{p}</option>
+                                ))}
+                            </select>
+                            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                <ChevronDown className="h-4 w-4 text-muted" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="w-full lg:w-44 shrink-0">
+                        <label htmlFor="filter-start-date" className="block text-xs font-bold text-muted uppercase mb-2 ml-1 tracking-wider">Start Date</label>
+                        <div className="relative">
+                            <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
+                            <input 
+                                id="filter-start-date"
+                                type="date"
+                                value={startDate}
+                                onChange={(e) => { setStartDate(e.target.value); setActivePreset('Custom'); }}
+                                className="w-full !pl-10 pr-4 h-11 rounded-xl bg-page border border-border text-primary-text focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all text-sm font-medium"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="w-full lg:w-44 shrink-0">
+                        <label htmlFor="filter-end-date" className="block text-xs font-bold text-muted uppercase mb-2 ml-1 tracking-wider">End Date</label>
+                        <div className="relative">
+                            <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
+                            <input 
+                                id="filter-end-date"
+                                type="date"
+                                value={endDate}
+                                onChange={(e) => { setEndDate(e.target.value); setActivePreset('Custom'); }}
+                                className="w-full !pl-10 pr-4 h-11 rounded-xl bg-page border border-border text-primary-text focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all text-sm font-medium"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex gap-3 w-full sm:col-span-2 lg:w-auto shrink-0">
+                        <Button 
+                            variant="secondary" 
+                            onClick={() => { setSelectedUserId('all'); setStartDate(''); setEndDate(''); setActivePreset('All Time'); }}
+                            className="h-11 px-5 rounded-xl flex-1 lg:flex-none font-semibold border-border bg-page hover:bg-page/80 whitespace-nowrap"
+                            disabled={selectedUserId === 'all' && !startDate && !endDate}
+                        >
+                            <FilterX className="h-4 w-4 mr-2 shrink-0" /> Clear
+                        </Button>
+                        <Button 
+                            onClick={() => fetchData()}
+                            className="h-11 px-6 rounded-xl flex-1 lg:flex-none font-semibold text-white shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap"
+                            style={{ backgroundColor: '#10b981' }} // Emerald 500
+                        >
+                            <Loader2 className={`h-4 w-4 mr-2 shrink-0 ${isRefreshing ? 'animate-spin' : 'hidden'}`} />
+                            Refresh
+                        </Button>
                     </div>
                 </div>
             </div>

@@ -1423,8 +1423,20 @@ const AttendanceDashboard: React.FC = () => {
     const isSmallScreen = useMediaQuery('(max-width: 639px)');
     const { user } = useAuthStore();
     const currentUserRole = user?.role;
-    const [dashboardViewMode, setDashboardViewMode] = useState<'productivity' | 'hr_attendance'>('productivity');
-    const { permissions } = usePermissionsStore();    const isOfficeUser = (role?: string) => getStaffCategory(role, undefined, { attendance }) === 'office';
+    const [dashboardViewMode, setDashboardViewMode] = useState<'productivity' | 'hr_attendance'>('hr_attendance');
+    const { permissions } = usePermissionsStore();
+    const canViewFmsCommandCenter = Boolean(
+        user && (
+            isAdmin(user.role) ||
+            permissions[user.role]?.includes('view_fms_productivity_command_center')
+        )
+    );
+
+    useEffect(() => {
+        if (!canViewFmsCommandCenter && dashboardViewMode !== 'hr_attendance') {
+            setDashboardViewMode('hr_attendance');
+        }
+    }, [canViewFmsCommandCenter, dashboardViewMode]);    const isOfficeUser = (role?: string) => getStaffCategory(role, undefined, { attendance }) === 'office';
 
     const { attendance, recurringHolidays, officeHolidays, fieldHolidays, siteHolidays } = useSettingsStore();
 
@@ -5681,6 +5693,7 @@ const AttendanceDashboard: React.FC = () => {
             )}
 
             {/* ── FMS PRODUCTIVITY VS HR ATTENDANCE VIEW SWITCHER ── */}
+            {canViewFmsCommandCenter && (
             <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#062414] border border-slate-200 dark:border-[#134426] rounded-2xl p-2.5 shadow-2xs mb-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -5716,8 +5729,9 @@ const AttendanceDashboard: React.FC = () => {
                     {dashboardViewMode === 'productivity' ? 'Operational FMS Command Center' : 'Department Attendance Registry'}
                 </span>
             </div>
+            )}
 
-            {dashboardViewMode === 'productivity' ? (
+            {canViewFmsCommandCenter && dashboardViewMode === 'productivity' ? (
                 <FmsProductivityDashboard />
             ) : (
                 <>
@@ -5955,7 +5969,7 @@ const AttendanceDashboard: React.FC = () => {
                 </div>
 
                 {/* Dropdowns Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:flex xl:flex-wrap items-end gap-x-3 gap-y-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 items-end gap-x-3 gap-y-3.5">
                     <div className="col-span-1">
                         <label htmlFor={reportTypeId} className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Report Type</label>
                         <div className="relative">
@@ -6168,7 +6182,7 @@ const AttendanceDashboard: React.FC = () => {
                     )}
 
                     {(isAdmin(user?.role) || isReportingManager || user?.role?.toLowerCase().replace(/_/g, ' ') === 'hr ops') && (
-                        <div className="col-span-1">
+                        <div className="col-span-1 xl:col-span-2">
                             <label htmlFor={employeeId} className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Employee</label>
                             <div className="relative">
                                 <select
@@ -6295,16 +6309,16 @@ const AttendanceDashboard: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="col-span-2 md:col-span-1 xl:ml-auto">
+                    <div className="col-span-2 md:col-span-1">
                         <button
                             onClick={handleApplyFilters}
-                            className={`w-full md:w-auto md:min-w-[180px] shadow-sm flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold text-sm md:text-base transition-all duration-300 border ${
+                            className={`w-full shadow-sm flex items-center justify-center gap-2 py-3 md:py-0 md:h-[38px] px-6 md:px-4 rounded-xl md:rounded-lg font-semibold text-sm transition-all duration-300 border cursor-pointer whitespace-nowrap ${
                                 isFiltersDirty 
                                     ? "bg-rose-600 hover:bg-rose-700 text-white border-none animate-pulse" 
                                     : "bg-[#006b3f] hover:bg-[#005632] text-white border-[#005632]"
                             }`}
                         >
-                            <Filter className="w-5 h-5" />
+                            <Filter className="w-4 h-4 shrink-0" />
                             Apply Filters
                         </button>
                     </div>

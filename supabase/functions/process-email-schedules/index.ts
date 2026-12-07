@@ -24,6 +24,7 @@ async function sendEmailViaHTTP(
   html: string,
   ruleId?: string,
   templateId?: string,
+  cc?: string[],
 ): Promise<void> {
   // Try Vercel API first
   const vercelUrl = Deno.env.get('VERCEL_APP_URL') || 'https://app.paradigmfms.com';
@@ -40,6 +41,7 @@ async function sendEmailViaHTTP(
     },
     body: JSON.stringify({
       to,
+      cc: cc && cc.length > 0 ? cc : undefined,
       subject,
       html,
       ruleId,
@@ -302,8 +304,10 @@ serve(async (req: Request) => {
         
         if (freq === 'monthly') {
           const targetDay = config.dayOfMonth !== undefined ? config.dayOfMonth : 1; // Default to 1st
-          if (targetDay !== istDayOfMonth) {
-            const reason = `Wrong day of month (need: ${targetDay}, current IST: ${istDayOfMonth})`;
+          const lastDayOfMonth = new Date(Date.UTC(nowIST.getUTCFullYear(), nowIST.getUTCMonth() + 1, 0)).getUTCDate();
+          const effectiveTargetDay = Math.min(targetDay, lastDayOfMonth);
+          if (effectiveTargetDay !== istDayOfMonth) {
+            const reason = `Wrong day of month (need: ${effectiveTargetDay}, current IST: ${istDayOfMonth})`;
             console.log(`  → SKIPPED: ${reason}`);
             processingLog.push({ rule: rule.name, status: 'skipped', reason });
             continue;
@@ -382,6 +386,9 @@ serve(async (req: Request) => {
       } else if (rule.report_type === 'hrm_pending_approvals') {
         console.log(`  Generating HRM pending approvals report...`);
         reportData = await generateHRMPendingApprovalsReport(supabase, nowIST);
+      } else if (rule.report_type === 'manager_pending_leave_reminder') {
+        console.log(`  Generating per-manager pending leave reminders...`);
+        reportData = await generateManagerPendingLeaveReminders(supabase, nowIST) as any;
       } else if (rule.report_type === 'hrm_payroll_snapshot') {
         console.log(`  Generating HRM payroll snapshot...`);
         reportData = await generateHRMPayrollSnapshot(supabase, nowIST);
@@ -420,6 +427,12 @@ serve(async (req: Request) => {
 
       // Check if report data is missing/empty before sending email
       if (!reportData || reportDataList.length === 0) {
+        if (rule.report_type === 'manager_pending_leave_reminder') {
+          const reason = 'No pending manager leave approvals found';
+          console.log(`  → SKIPPED: ${reason}`);
+          processingLog.push({ rule: rule.name, status: 'skipped', reason });
+          continue;
+        }
         const errorMsg = `Report generation returned no data for rule "${rule.name}" (${rule.report_type})`;
         console.error(`  ❌ DATA ERROR: ${errorMsg}`);
         processingLog.push({ rule: rule.name, status: 'failed', error: errorMsg });
@@ -440,13 +453,17 @@ serve(async (req: Request) => {
       }
 
       for (const dataItem of reportDataList) {
-        let subject = template?.subject_template || rule.name;
+        let subject = template?.subject_template || (dataItem as any)._subject || rule.name;
         
         // Use premium template for monthly report if no database template exists
         let html = template?.body_template;
         if (!html) {
           console.log(`  [INFO] Using default premium template for ${rule.report_type}`);
-          html = (rule.report_type === 'attendance_monthly') ? getMonthlyReportPremiumTemplate() : getDefaultPremiumTemplate();
+          html = (rule.report_type === 'attendance_monthly')
+            ? getMonthlyReportPremiumTemplate()
+            : (rule.report_type === 'manager_pending_leave_reminder')
+              ? getManagerPendingLeaveReminderTemplate()
+              : getDefaultPremiumTemplate();
         }
 
         console.log(`  [DEBUG] dataItem keys: ${Object.keys(dataItem).join(', ')}`);
@@ -483,6 +500,8 @@ serve(async (req: Request) => {
             greetingMessage = `Dear Team,<br/><br/>${periodText} site attendance for <strong>{date}</strong> stands at <strong>{attendancePercentage}%</strong>. A total of <strong>{totalAbsent}</strong> site staff were absent, and <strong>{lateCount}</strong> reported late.<br/><br/>Site attendance summary:`;
         } else if (rule.report_type === 'crm_bd_daily' || rule.report_type === 'bd_daily') {
             greetingMessage = `Dear Management,<br/><br/>Daily Activity Report for <strong>{bd_name}</strong> for <strong>{report_date}</strong>.`;
+        } else if (rule.report_type === 'manager_pending_leave_reminder') {
+            greetingMessage = `Dear <strong>{managerName}</strong>,<br/><br/>You have <strong>{pendingCount}</strong> pending leave/attendance request(s) awaiting your approval or rejection.<br/><br/>Please complete this activity on the <strong>Paradigm IFS</strong> app on or before the <strong>30th</strong> of the month. <strong style="color:#b91c1c;">After the 30th, approvals will be locked and the system will not allow you to approve them.</strong>`;
         }
 
         // Check for template-specific custom message override
@@ -535,7 +554,9 @@ serve(async (req: Request) => {
         html = html.replace(/\{greetingMessage\}/gi, greetingMessage || '').replace(/\{greeting_message\}/gi, greetingMessage || '');
 
         // ── Resolve recipients ──
-        let emails = await resolveRecipients(supabase, rule);
+        let emails: string[] = Array.isArray((dataItem as any)._targetEmails) && (dataItem as any)._targetEmails.length > 0
+          ? (dataItem as any)._targetEmails
+          : await resolveRecipients(supabase, rule);
         
         // If this is a test and a specific test email was provided, use it
         if (test && typeof testEmail === 'string' && testEmail.includes('@')) {
@@ -554,7 +575,8 @@ serve(async (req: Request) => {
 
         // ── Send email via HTTP API (Deno Deploy blocks SMTP ports) ──
         try {
-          await sendEmailViaHTTP(emailConfig, emails, subject, html, rule.id, rule.template_id);
+          const ccList = rule.report_type === 'manager_pending_leave_reminder' ? ['sudhan@paradigmfms.com'] : undefined;
+          await sendEmailViaHTTP(emailConfig, emails, subject, html, rule.id, rule.template_id, ccList);
 
           // Update last_sent_at and log
           const logTasks = emails.map(email => supabase.from('email_logs').insert({ 
@@ -1605,6 +1627,136 @@ async function generateHRMPendingApprovalsReport(supabase: any, nowIST: Date): P
     table: rows || '<tr><td colspan="4" style="padding:20px;text-align:center;color:#6b7280">No pending approvals</td></tr>',
     generatedTime, year,
   };
+}
+
+function getManagerPendingLeaveReminderTemplate(): string {
+  return `<!DOCTYPE html>
+<html>
+<body style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f8fafc;margin:0;padding:24px;color:#0f172a;">
+  <div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+    <div style="background:#047857;padding:20px 24px;color:#ffffff;">
+      <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;opacity:0.85;">Paradigm IFS — Month-End Action Required</div>
+      <h2 style="margin:6px 0 0;font-size:20px;font-weight:700;">Pending Leave Approvals Reminder</h2>
+    </div>
+    <div style="padding:24px;">
+      <p style="font-size:14px;line-height:1.6;margin:0 0 16px;">{greetingMessage}</p>
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 16px;margin:0 0 20px;font-size:13px;color:#991b1b;">
+        <strong>Important Cutoff Notice:</strong> All pending leave requests must be approved or rejected on the Paradigm IFS app on or before the <strong>30th</strong>. Afterwards, approvals will be <strong>locked</strong>.
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;">
+        <thead>
+          <tr style="background:#f1f5f9;text-align:left;color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">
+            <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Employee</th>
+            <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Type</th>
+            <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Dates</th>
+            <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Raised On</th>
+            <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Reason</th>
+          </tr>
+        </thead>
+        <tbody>{table}</tbody>
+      </table>
+      <div style="margin-top:24px;text-align:center;">
+        <a href="https://app.paradigmfms.com/#/hr/leave-management" style="display:inline-block;background:#047857;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:10px;">
+          Approve / Reject on Paradigm IFS
+        </a>
+      </div>
+      <p style="margin:20px 0 0;font-size:11px;color:#64748b;text-align:center;">Generated on {date} at {generatedTime} IST</p>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+async function generateManagerPendingLeaveReminders(supabase: any, nowIST: Date): Promise<Array<Record<string, any>>> {
+  const { data: pendingLeaves, error } = await supabase
+    .from('leave_requests')
+    .select('id, user_id, leave_type, start_date, end_date, day_option, reason, status, current_approver_id, created_at')
+    .eq('status', 'pending_manager_approval')
+    .order('start_date', { ascending: true });
+
+  if (error) {
+    console.error('[generateManagerPendingLeaveReminders] Failed to fetch leave_requests:', error.message);
+    return [];
+  }
+
+  const leaves = pendingLeaves || [];
+  if (leaves.length === 0) return [];
+
+  const userIds = [...new Set(leaves.map((l: any) => l.user_id).filter(Boolean))];
+  const { data: employees } = userIds.length
+    ? await supabase.from('users').select('id, name, email, reporting_manager_id, is_blocked, status').in('id', userIds)
+    : { data: [] };
+
+  const empMap: Record<string, any> = {};
+  (employees || []).forEach((u: any) => { empMap[u.id] = u; });
+
+  const managerIdsSet = new Set<string>();
+  leaves.forEach((l: any) => {
+    const emp = empMap[l.user_id];
+    const mgrId = l.current_approver_id || emp?.reporting_manager_id;
+    if (mgrId) managerIdsSet.add(mgrId);
+  });
+
+  const managerIds = [...managerIdsSet];
+  if (managerIds.length === 0) return [];
+
+  const { data: managers } = await supabase
+    .from('users')
+    .select('id, name, email, is_blocked, status')
+    .in('id', managerIds);
+
+  const mgrMap: Record<string, any> = {};
+  (managers || []).forEach((m: any) => { mgrMap[m.id] = m; });
+
+  const groupedByManager: Record<string, any[]> = {};
+  for (const l of leaves) {
+    const emp = empMap[l.user_id];
+    const mgrId = l.current_approver_id || emp?.reporting_manager_id;
+    if (!mgrId) continue;
+    const mgr = mgrMap[mgrId];
+    if (!mgr || mgr.is_blocked || mgr.status === 'left' || !mgr.email || !String(mgr.email).includes('@')) continue;
+    if (!groupedByManager[mgrId]) groupedByManager[mgrId] = [];
+    groupedByManager[mgrId].push(l);
+  }
+
+  const dateStr = format(nowIST, 'EEEE, MMMM do, yyyy');
+  const generatedTime = format(nowIST, 'hh:mm a');
+  const year = format(nowIST, 'yyyy');
+
+  const results: Array<Record<string, any>> = [];
+  for (const [mgrId, items] of Object.entries(groupedByManager)) {
+    const mgr = mgrMap[mgrId];
+    const rows = items.map((l: any, idx: number) => {
+      const empName = empMap[l.user_id]?.name || 'Employee';
+      const dayOpt = l.day_option ? ` (${l.day_option})` : '';
+      const datesText = l.start_date === l.end_date ? l.start_date : `${l.start_date} to ${l.end_date}`;
+      const raisedOn = l.created_at
+        ? format(new Date(new Date(l.created_at).getTime() + 5.5 * 3600 * 1000), 'dd MMM, hh:mm a')
+        : '—';
+      const reasonText = (l.reason || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return `<tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${empName}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${l.leave_type || 'Leave'}${dayOpt}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap;">${datesText}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;white-space:nowrap;">${raisedOn}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#475569;">${reasonText}</td>
+      </tr>`;
+    }).join('');
+
+    results.push({
+      managerName: mgr.name || 'Manager',
+      managerEmail: mgr.email,
+      pendingCount: String(items.length),
+      date: dateStr,
+      generatedTime,
+      year,
+      table: rows,
+      _targetEmails: [mgr.email],
+      _subject: `Action Required: ${items.length} Pending Leave Request${items.length > 1 ? 's' : ''} — Approve or Reject Before 30th`,
+    });
+  }
+
+  return results;
 }
 
 async function generateHRMPayrollSnapshot(supabase: any, nowIST: Date): Promise<Record<string, string>> {

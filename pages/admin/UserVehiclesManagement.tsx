@@ -3,7 +3,7 @@ import { api } from '../../services/api';
 import {
     Car, Search, Edit, Trash2, Camera, RotateCw, Eye, Download, BarChart2,
     Users, Bike, TrendingUp, FileText, ChevronDown, X, Fuel, MapPin,
-    DollarSign, Zap, Activity, ArrowUp, ArrowDown
+    IndianRupee, Zap, Activity, ArrowUp, ArrowDown
 } from 'lucide-react';
 import AdminPageHeader from '../../components/admin/AdminPageHeader';
 import Button from '../../components/ui/Button';
@@ -508,7 +508,7 @@ export default function UserVehiclesManagement() {
                     label="Petrol Today"
                     value={`₹${TODAY_PETROL}/L`}
                     sub={`Diesel ₹${TODAY_DIESEL}/L`}
-                    icon={<DollarSign className="h-5 w-5 text-violet-600" />}
+                    icon={<IndianRupee className="h-5 w-5 text-violet-600" />}
                     trend="+₹0.03"
                     trendUp
                 />

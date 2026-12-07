@@ -203,19 +203,19 @@ const CandidateRow = React.memo<{
             </div>
           </div>
         ) : (
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-[125px]">
             <button
               type="button"
               onClick={() => onSelfAssign?.(cand.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-[11px] font-black uppercase tracking-wider shadow-sm hover:shadow transition-all cursor-pointer"
+              className="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#006B3F] hover:bg-[#005632] active:scale-95 text-white text-[11px] font-bold shadow-2xs transition-all cursor-pointer"
               title="Assign this candidate to yourself"
             >
-              <UserCheck className="w-3.5 h-3.5" />
+              <UserCheck className="w-3.5 h-3.5 shrink-0" />
               <span>Assign to Me</span>
             </button>
-            <div className={`text-[10px] flex items-center gap-1 text-amber-500 font-semibold`}>
-              <UserX className="w-3 h-3" />
-              <span>Unassigned · Needs allocation</span>
+            <div className="text-[11px] flex items-center gap-1 text-amber-600 font-medium whitespace-nowrap">
+              <UserX className="w-3 h-3 shrink-0" />
+              <span>Unassigned</span>
             </div>
           </div>
         )}

@@ -5,7 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import StageBadge from '../../components/hr/StageBadge';
 import Modal from '../../components/ui/Modal';
 import {
-  Users, Building, Plus, RefreshCw, Calendar, Phone, Award, DollarSign, ChevronRight,
+  Users, Building, Plus, RefreshCw, Calendar, Phone, Award, IndianRupee, ChevronRight,
   Mail, Info, User, ShieldCheck, MapPin, Hash, Landmark, Wallet, Briefcase, Eye, Trash2,
   ArrowLeft, CheckCircle2, Clock
 } from 'lucide-react';
@@ -266,7 +266,7 @@ const MyReferralsPage: React.FC = () => {
         />
         <StatCard
           isMobile={isMobile}
-          icon={<DollarSign className="w-5 h-5 md:w-6 md:h-6" />}
+          icon={<IndianRupee className="w-5 h-5 md:w-6 md:h-6" />}
           label="Pending Payouts"
           value={eligibleBonusCount}
           color="#f59e0b"
@@ -932,7 +932,7 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
           <div className="bg-white rounded-3xl border border-border p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-amber-50 text-amber-600">
-                <DollarSign className="w-5 h-5" />
+                <IndianRupee className="w-5 h-5" />
               </div>
               <h3 className="text-base font-black uppercase tracking-wider text-primary-text">
                 Referral Bonus
@@ -969,7 +969,7 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
               ) : (
                 <>
                   <span className="w-12 h-12 rounded-full flex items-center justify-center bg-slate-100 text-slate-400 mb-3">
-                    <DollarSign className="w-6 h-6" />
+                    <IndianRupee className="w-6 h-6" />
                   </span>
                   <span className="text-xs font-black uppercase tracking-widest text-slate-400 px-3 py-1 bg-slate-50 rounded-lg border border-slate-200">
                     Not Eligible

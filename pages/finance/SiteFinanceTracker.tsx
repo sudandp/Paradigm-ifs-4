@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type ExcelJS from 'exceljs';
 import { api } from '../../services/api';
 import type { SiteFinanceRecord, SiteInvoiceDefault } from '../../types';
 import { useAuthStore } from '../../store/authStore';
 import { format, startOfMonth, startOfDay, parseISO } from 'date-fns';
+import { getBillingMonthKey, getCurrentBillingPeriod } from '../../utils/billingPeriod';
+import { buildSiteKeyer, buildTemplateRows } from '../../utils/trackerSiteKey';
 
 const getExcelJS = async () => {
     const [ExcelJSModule, { saveAs }] = await Promise.all([
@@ -188,10 +190,14 @@ const SiteFinanceTracker: React.FC = () => {
         }).format(amount);
     };
 
+    // Canonical site key: "Trans Indus" / "Trans Indus Residents Association" / "Paradigm …(Trans Indus)" are one site;
+    // "(PPFMS)" style company tags stay separate billing entries.
+    const siteKeyer = useMemo(() => buildSiteKeyer(matrixList), [matrixList]);
+
     const findExistingFinanceRecord = (siteName: string | undefined, targetYM: string) => {
-        const key = siteName?.toLowerCase().trim();
+        const key = siteKeyer(siteName);
         if (!key) return undefined;
-        return records.find(r => r.siteName?.toLowerCase().trim() === key && r.billingMonth?.substring(0, 7) === targetYM);
+        return records.find(r => getBillingMonthKey(r) === targetYM && siteKeyer(r.siteName) === key);
     };
 
     const handleDownloadTemplate = async () => {
@@ -202,9 +208,9 @@ const SiteFinanceTracker: React.FC = () => {
             setTemplateProgress(20);
             // BUG-01 FIX: Use the selected filter month, not always the current calendar month.
             // This allows downloading templates for July / August when entered in September.
-            const now = new Date();
-            const currentYear = (filters.year !== 'all') ? Number(filters.year) : now.getFullYear();
-            const currentMonth = (filters.month !== 'all') ? Number(filters.month) : now.getMonth() + 1; // 1-indexed
+            const billingPeriod = getCurrentBillingPeriod(); // Oct bill is prepared in Nov → default to the previous month
+            const currentYear = (filters.year !== 'all') ? Number(filters.year) : Number(billingPeriod.year);
+            const currentMonth = (filters.month !== 'all') ? Number(filters.month) : Number(billingPeriod.month); // 1-indexed
             const billingMonthLabel = format(new Date(currentYear, currentMonth - 1, 1), 'MMMM yyyy'); // e.g. "July 2026"
             const billingMonthCode = format(new Date(currentYear, currentMonth - 1, 1), 'yyyy-MM-dd');  // stored in hidden cell
 
@@ -265,68 +271,35 @@ const SiteFinanceTracker: React.FC = () => {
             ws.getRow(4).height = 20;
 
             // ── Data rows ─────────────────────────────────────────────────────────
-            // Build merged site list: records (dashboard data) + siteDefaults
-            // This ensures sites added via "New Entry" form are also included
-            type TemplateSite = { siteName: string; companyName: string; contractAmount: number; contractManagementFee: number };
-            const siteMap = new Map<string, TemplateSite>();
-            // Keyed case/space-insensitively so "Trans Indus" and "TRANS INDUS " become one template row.
-            const siteKey = (name: string) => name.trim().toLowerCase();
-
-            // Start with siteDefaults as base
-            siteDefaults.forEach(s => {
-                if (!s.siteName) return;
-                siteMap.set(siteKey(s.siteName), {
-                    siteName: s.siteName.trim(),
-                    companyName: s.companyName || '',
-                    contractAmount: s.contractAmount || 0,
-                    contractManagementFee: s.contractManagementFee || 0,
-                });
-            });
-
-            // Also add matrix sites
-            matrixList.forEach(m => {
-                if (m.siteName && !siteMap.has(siteKey(m.siteName))) {
-                    siteMap.set(siteKey(m.siteName), {
-                        siteName: m.siteName.trim(),
-                        companyName: m.billingCompany || 'PIFS',
-                        contractAmount: 0,
-                        contractManagementFee: 0,
-                    });
-                }
-            });
-
-            // Also add permitted sites
-            routingScope.permittedSiteList.forEach(sName => {
-                if (sName && !siteMap.has(siteKey(sName))) {
-                    siteMap.set(siteKey(sName), {
-                        siteName: sName.trim(),
-                        companyName: 'PIFS',
-                        contractAmount: 0,
-                        contractManagementFee: 0,
-                    });
-                }
-            });
-
-            // Enrich / add from records — records always have the latest contract values
-            records.forEach(r => {
-                if (!r.siteName) return;
-                const existing = siteMap.get(siteKey(r.siteName));
-                siteMap.set(siteKey(r.siteName), {
-                    siteName: existing?.siteName || r.siteName.trim(),
-                    companyName: r.companyName || existing?.companyName || '',
-                    contractAmount: r.contractAmount || existing?.contractAmount || 0,
-                    contractManagementFee: r.contractManagementFee || existing?.contractManagementFee || 0,
-                });
-            });
-
-            const templateSites = Array.from(siteMap.values())
-                .filter(s => routingScope.isSitePermitted(s.siteName, s.companyName))
-                .sort((a, b) => a.siteName.localeCompare(b.siteName));
-
+            // One row per canonical site (no repeats for name variants). Values come from this month's record,
+            // else are carried forward from the site's latest earlier record, else from site invoice defaults.
             const targetYM = billingMonthCode.substring(0, 7);
+            const seeds = buildTemplateRows({
+                matrix: matrixList,
+                records,
+                monthOf: r => getBillingMonthKey(r),
+                targetYM,
+                keyer: siteKeyer,
+                extraNames: [...siteDefaults.map(d => d.siteName), ...routingScope.permittedSiteList],
+            });
+            const templateSites = seeds
+                .map(seed => {
+                    const def = siteDefaults.find(d => siteKeyer(d.siteName) === seed.key);
+                    const src = seed.current || seed.previous;
+                    return {
+                        siteName: seed.siteName,
+                        scopeName: seed.matrix?.siteName || seed.siteName,
+                        companyName: src?.companyName || seed.matrix?.billingCompany || def?.companyName || '',
+                        contractAmount: src?.contractAmount || def?.contractAmount || 0,
+                        contractManagementFee: src?.contractManagementFee || def?.contractManagementFee || 0,
+                        existing: seed.current,
+                    };
+                })
+                .filter(s => routingScope.isSitePermitted(s.scopeName, s.companyName) || routingScope.isSitePermitted(s.siteName, s.companyName));
+
             templateSites.forEach((site, i) => {
                 const row = ws.getRow(5 + i);
-                const existingRec = findExistingFinanceRecord(site.siteName, targetYM);
+                const existingRec = site.existing;
 
                 // Pre-filled (grey / locked visually) ─ cols 1-4
                 const preFilled = [
@@ -552,8 +525,8 @@ const SiteFinanceTracker: React.FC = () => {
                 effectiveBillingMonth = metaValue;
             } else {
                 // Fallback: use current filter or current month for older/manual templates
-                const uploadYearStr = filters.year === 'all' ? new Date().getFullYear().toString() : filters.year;
-                const uploadMonthStr = filters.month === 'all' ? (new Date().getMonth() + 1).toString() : filters.month;
+                const uploadYearStr = filters.year === 'all' ? getCurrentBillingPeriod().year : filters.year;
+                const uploadMonthStr = filters.month === 'all' ? getCurrentBillingPeriod().month : filters.month;
                 effectiveBillingMonth = format(new Date(Number(uploadYearStr), Number(uploadMonthStr) - 1, 1), 'yyyy-MM-dd');
             }
 
@@ -576,12 +549,13 @@ const SiteFinanceTracker: React.FC = () => {
                     rowErrors.push({ rowNumber, siteName: '(blank)', companyName: cellText(row, 2), reason: 'Site Name is missing' });
                     return;
                 }
-                const firstSeenRow = seenSites.get(siteName.toLowerCase());
+                const dupKey = siteKeyer(siteName) || siteName.toLowerCase();
+                const firstSeenRow = seenSites.get(dupKey);
                 if (firstSeenRow) {
-                    rowErrors.push({ rowNumber, siteName, companyName: cellText(row, 2), reason: `Duplicate site — already listed in row ${firstSeenRow}` });
+                    rowErrors.push({ rowNumber, siteName, companyName: cellText(row, 2), reason: `Duplicate site — same site as row ${firstSeenRow}` });
                     return;
                 }
-                seenSites.set(siteName.toLowerCase(), rowNumber);
+                seenSites.set(dupKey, rowNumber);
                 if (row.getCell(1).protection?.locked === false) addedRows.add(rowNumber);
 
                 const amountErrors: string[] = [];
@@ -838,8 +812,8 @@ const SiteFinanceTracker: React.FC = () => {
         try {
             const { ExcelJS, saveAs } = await getExcelJS();
             const workbook = new ExcelJS.Workbook();
-            const exportYear = filters.year === 'all' ? new Date().getFullYear().toString() : filters.year;
-            const exportMonth = filters.month === 'all' ? (new Date().getMonth() + 1).toString() : filters.month;
+            const exportYear = filters.year === 'all' ? getCurrentBillingPeriod().year : filters.year;
+            const exportMonth = filters.month === 'all' ? getCurrentBillingPeriod().month : filters.month;
             const exportDate = format(new Date(Number(exportYear), Number(exportMonth) - 1, 1), 'MMMM yyyy');
 
             const ws = workbook.addWorksheet(exportDate);
@@ -866,8 +840,10 @@ const SiteFinanceTracker: React.FC = () => {
         setExportDropdownOpen(false);
         try {
             const { ExcelJS, saveAs } = await getExcelJS();
-            const exportYear = filters.year === 'all' ? new Date().getFullYear() : Number(filters.year);
-            const currentMonth = new Date().getFullYear() === exportYear ? new Date().getMonth() + 1 : 12;
+            const billingPeriod = getCurrentBillingPeriod();
+            const exportYear = filters.year === 'all' ? Number(billingPeriod.year) : Number(filters.year);
+            // Only months that can have been billed: up to the current billing period (previous month)
+            const currentMonth = Number(billingPeriod.year) === exportYear ? Number(billingPeriod.month) : 12;
 
             // Fetch ALL records for the year (not filtered by month)
             const userRole = (user?.role || '').toLowerCase();
@@ -875,8 +851,7 @@ const SiteFinanceTracker: React.FC = () => {
             const managerId = isSuperAdmin ? undefined : user?.id;
             const allRecords = await api.getSiteFinanceRecords(undefined as any, managerId);
             const yearRecords = allRecords.filter(r => {
-                const d = r.billingMonth || r.createdAt || '';
-                return d.startsWith(exportYear.toString());
+                return (getBillingMonthKey(r) || '').startsWith(exportYear.toString());
             });
 
             const workbook = new ExcelJS.Workbook();
@@ -913,8 +888,7 @@ const SiteFinanceTracker: React.FC = () => {
                 const monthCode  = format(new Date(exportYear, m - 1, 1), 'yyyy-MM');
 
                 const monthRecords = yearRecords.filter(r => {
-                    const d = r.billingMonth || r.createdAt || '';
-                    return d.startsWith(monthCode);
+                    return getBillingMonthKey(r) === monthCode;
                 });
 
                 const ws = workbook.addWorksheet(monthLabel);
@@ -960,8 +934,8 @@ const SiteFinanceTracker: React.FC = () => {
         setExportDropdownOpen(false);
         try {
             const { ExcelJS, saveAs } = await getExcelJS();
-            const exportYear = filters.year === 'all' ? new Date().getFullYear() : Number(filters.year);
-            const exportMonth = filters.month === 'all' ? new Date().getMonth() + 1 : Number(filters.month);
+            const exportYear = filters.year === 'all' ? Number(getCurrentBillingPeriod().year) : Number(filters.year);
+            const exportMonth = filters.month === 'all' ? Number(getCurrentBillingPeriod().month) : Number(filters.month);
             const monthLabel = format(new Date(exportYear, exportMonth - 1, 1), 'MMMM yyyy');
             const billingMonthCode = format(new Date(exportYear, exportMonth - 1, 1), 'yyyy-MM-dd');
 
@@ -1157,6 +1131,65 @@ const SiteFinanceTracker: React.FC = () => {
         return deletedRecords.filter(r => routingScope.isSitePermitted(r.siteName, r.companyName));
     }, [deletedRecords, routingScope]);
 
+    // ── Billing periods that actually have records (drives the Year / Month filters) ──
+    // The current billing period stays selectable even when empty so its template can be downloaded and imported.
+    const currentBillingPeriod = useMemo(() => getDefaultBillingPeriod(), []);
+    const periodsWithData = useMemo(() => {
+        const byYear = new Map<string, Set<string>>();
+        scopedRecords.forEach(r => {
+            const key = getBillingMonthKey(r);
+            if (!key) return;
+            const parsed = parseISO(`${key}-01`);
+            if (isNaN(parsed.getTime())) return;
+            const y = format(parsed, 'yyyy');
+            if (!byYear.has(y)) byYear.set(y, new Set());
+            byYear.get(y)!.add(format(parsed, 'M'));
+        });
+        return byYear;
+    }, [scopedRecords]);
+
+    const latestPeriodWithData = useMemo(() => {
+        let best: { year: string; month: string } | null = null;
+        periodsWithData.forEach((months, year) => months.forEach(month => {
+            if (!best || Number(year) * 12 + Number(month) > Number(best.year) * 12 + Number(best.month)) best = { year, month };
+        }));
+        return best as { year: string; month: string } | null;
+    }, [periodsWithData]);
+
+    const isCurrentBillingPeriod = (year: string, month: string) =>
+        year === currentBillingPeriod.year && month === currentBillingPeriod.month;
+
+    const hasDataFor = (year: string, month: string) => {
+        if (year === 'all') return Array.from(periodsWithData.values()).some(m => month === 'all' || m.has(month));
+        const months = periodsWithData.get(year);
+        if (!months) return false;
+        return month === 'all' || months.has(month);
+    };
+
+    const isPeriodSelectable = (year: string, month: string) =>
+        year === 'all' || month === 'all' || hasDataFor(year, month) || isCurrentBillingPeriod(year, month);
+
+    // If the selected period has no data (e.g. on first load), jump to the latest month that has records.
+    const autoPeriodApplied = useRef(false);
+    useEffect(() => {
+        if (isLoading || autoPeriodApplied.current || !latestPeriodWithData) return;
+        autoPeriodApplied.current = true;
+        if (!hasDataFor(filters.year, filters.month)) {
+            setFilters(prev => ({ ...prev, year: latestPeriodWithData.year, month: latestPeriodWithData.month }));
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isLoading, latestPeriodWithData]);
+
+    const handleYearChange = (year: string) => {
+        setFilters(prev => {
+            if (isPeriodSelectable(year, prev.month)) return { ...prev, year };
+            // Keep the year, move to its latest month that has data
+            const months = Array.from(periodsWithData.get(year) || []).map(Number).sort((a, b) => b - a);
+            const fallback = months[0] ? String(months[0]) : (year === currentBillingPeriod.year ? currentBillingPeriod.month : 'all');
+            return { ...prev, year, month: fallback };
+        });
+    };
+
     const scopedSiteDefaults = useMemo(() => {
         return siteDefaults.filter(s => routingScope.isSitePermitted(s.siteName, s.companyName));
     }, [siteDefaults, routingScope]);
@@ -1220,9 +1253,10 @@ const SiteFinanceTracker: React.FC = () => {
         let matchesMonth = true;
         let matchesCustomRange = true;
 
-        const recordDateStr = r.billingMonth || r.createdAt;
-        if (recordDateStr) {
-            const recordDate = parseISO(recordDateStr);
+        // Billing month of the record (created in Nov for October's bill → still October)
+        const recordKey = getBillingMonthKey(r);
+        if (recordKey) {
+            const recordDate = parseISO(`${recordKey}-01`);
             if (filters.year !== 'all') {
                 matchesYear = format(recordDate, 'yyyy') === filters.year;
             }
@@ -1346,13 +1380,14 @@ const SiteFinanceTracker: React.FC = () => {
                     <div className="flex items-center gap-2">
                         <select
                             value={filters.year}
-                            onChange={(e) => setFilters(prev => ({ ...prev, year: e.target.value }))}
+                            onChange={(e) => handleYearChange(e.target.value)}
                             className="h-10 px-3 bg-[#041b0f] md:bg-gray-50 border border-white/10 md:border-gray-200 rounded-lg text-xs md:text-sm text-white md:text-gray-900 focus:outline-none focus:border-[#00D27F] transition-all font-semibold cursor-pointer min-w-[100px]"
                         >
                             <option value="all">Year</option>
                             {Array.from({ length: 5 }, (_, i) => {
-                                const year = new Date().getFullYear() - i;
-                                return <option key={year} value={year.toString()}>{year}</option>;
+                                const year = (new Date().getFullYear() - i).toString();
+                                const enabled = periodsWithData.has(year) || year === currentBillingPeriod.year;
+                                return <option key={year} value={year} disabled={!enabled}>{year}{enabled ? '' : ' (no data)'}</option>;
                             })}
                         </select>
 
@@ -1363,8 +1398,15 @@ const SiteFinanceTracker: React.FC = () => {
                         >
                             <option value="all">Month</option>
                             {Array.from({ length: 12 }, (_, i) => {
-                                const date = new Date(2000, i, 1);
-                                return <option key={i + 1} value={(i + 1).toString()}>{format(date, 'MMMM')}</option>;
+                                const month = (i + 1).toString();
+                                const label = format(new Date(2000, i, 1), 'MMMM');
+                                const hasData = hasDataFor(filters.year, month);
+                                const pending = !hasData && isCurrentBillingPeriod(filters.year, month);
+                                return (
+                                    <option key={month} value={month} disabled={!hasData && !pending}>
+                                        {label}{pending ? ' (upload pending)' : hasData ? '' : ' (no data)'}
+                                    </option>
+                                );
                             })}
                         </select>
 
@@ -1689,10 +1731,10 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                     <>
                         {/* Desktop Table View */}
                         <div className="hidden md:block overflow-x-auto">
-                            <table className="w-full text-sm">
+                            <table className="w-full text-sm table-fixed">
                                 <thead>
                                     <tr className="bg-[#041b0f] md:bg-gray-50 border-b border-white/5 md:border-gray-200">
-                                        <th className="px-5 py-3 text-left w-10">
+                                        <th className="px-3 py-3 text-left w-[3.5%]">
                                             <input 
                                                 type="checkbox" 
                                                 className="w-4 h-4 rounded border-white/20 md:border-gray-300 bg-white/5 md:bg-white text-[#00D27F] md:text-emerald-600 focus:ring-[#00D27F] cursor-pointer"
@@ -1700,28 +1742,24 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                 onChange={handleSelectAll}
                                             />
                                         </th>
-                                        <th className="px-5 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Client Name</th>
+                                        <th className="px-3 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[22%]">Client Name</th>
                                         {activeSubTab === 'active' ? (
                                             <>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap">Contract Value</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap">Billed Value</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap">Billing Diff</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider hidden md:table-cell whitespace-nowrap">Mgmt Fee</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider hidden md:table-cell whitespace-nowrap">Billed Fee</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider hidden md:table-cell whitespace-nowrap">Fee Diff</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap font-black">Net Variation</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
-                                                <th className="px-4 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider hidden lg:table-cell whitespace-nowrap">Date</th>
+                                                <th className="px-2.5 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[17%]">Billing (Billed / Contract)</th>
+                                                <th className="px-2.5 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[15%]">Mgmt Fee</th>
+                                                <th className="px-2.5 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[12%] font-black">Net Variation</th>
+                                                <th className="px-2.5 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[9.5%]">Status</th>
+                                                <th className="px-2.5 py-3 text-center text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[13%]">Date</th>
                                             </>
                                         ) : (
                                             <>
-                                                <th className="px-4 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Deleted By</th>
-                                                <th className="px-4 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Reason</th>
-                                                <th className="px-4 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Deleted At</th>
-                                                <th className="px-4 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Expires In</th>
+                                                <th className="px-3 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Deleted By</th>
+                                                <th className="px-3 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Reason</th>
+                                                <th className="px-3 py-3 text-left text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Deleted At</th>
+                                                <th className="px-3 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Expires In</th>
                                             </>
                                         )}
-                                        <th className="px-4 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-24">Actions</th>
+                                        <th className="px-3 py-3 text-right text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider w-[8%]">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5">
@@ -1742,7 +1780,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 
                                         return (
                                             <tr key={record.id} className={`hover:bg-white/5 md:hover:bg-gray-50 transition-colors duration-100 group ${isSelected ? 'bg-emerald-500/10 md:bg-emerald-50' : ''}`}>
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-3 py-3">
                                                     <input 
                                                         type="checkbox" 
                                                         className="w-4 h-4 rounded border-white/20 bg-white/5 text-[#00D27F] focus:ring-[#00D27F] cursor-pointer"
@@ -1750,19 +1788,19 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                         onChange={() => handleSelectRow(record.id)}
                                                     />
                                                 </td>
-                                                <td className="px-5 py-3.5">
+                                                <td className="px-3 py-3">
                                                     {(() => {
                                                         const meta = getSiteMetadataFromMatrix(record.siteName, matrixList);
                                                         const effectiveCompany = record.companyName || meta?.billingCompany || '';
                                                         return (
-                                                            <>
-                                                                <div className="font-bold text-white md:text-gray-900 text-sm">{record.siteName}</div>
-                                                                <div className="text-[10px] text-emerald-400/30 md:text-gray-500 mt-1 font-bold uppercase tracking-wider">{normalizeCompanyShortName(effectiveCompany) || '—'}</div>
-                                                            </>
+                                                            <div className="min-w-0">
+                                                                <div className="font-bold text-white md:text-gray-900 text-xs sm:text-sm truncate" title={record.siteName}>{record.siteName}</div>
+                                                                <div className="text-[10px] text-emerald-400/30 md:text-gray-500 mt-0.5 font-bold uppercase tracking-wider truncate">{normalizeCompanyShortName(effectiveCompany) || '—'}</div>
+                                                            </div>
                                                         );
                                                     })()}
                                                     
-                                                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                                                    <div className="flex items-center gap-2 mt-1 flex-wrap">
                                                         {activeSubTab === 'log' && record.billingMonth && (
                                                             <div className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 md:bg-emerald-50 border border-emerald-500/20 md:border-emerald-100 text-[#00D27F] md:text-emerald-700 font-black uppercase tracking-tighter">
                                                                 For {format(parseISO(record.billingMonth), 'MMM yyyy')}
@@ -1785,44 +1823,52 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 
                                                 {activeSubTab === 'active' ? (
                                                     <>
-                                                        <td className="px-4 py-3.5 text-center font-mono text-xs text-emerald-400/40 md:text-gray-400">{formatCurrency(record.contractAmount)}</td>
-                                                        <td className="px-4 py-3.5 text-center font-mono text-xs font-black text-white md:text-gray-900">{formatCurrency(record.billedAmount)}</td>
-                                                        <td className={`px-4 py-3.5 text-center font-mono text-xs font-black ${bDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
-                                                            {bDiff >= 0 ? '+' : ''}{formatCurrency(bDiff)}
+                                                        <td className="px-2.5 py-3 text-right font-mono tabular-nums">
+                                                            <div className="text-xs font-black text-white md:text-gray-900">{formatCurrency(record.billedAmount)}</div>
+                                                            <div className="text-[10px] text-emerald-400/40 md:text-gray-400 mt-0.5">
+                                                                Ctr: {formatCurrency(record.contractAmount)}
+                                                                <span className={`ml-1.5 font-bold ${bDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
+                                                                    ({bDiff >= 0 ? '+' : ''}{formatCurrency(bDiff)})
+                                                                </span>
+                                                            </div>
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center font-mono text-xs text-emerald-400/40 md:text-gray-400 hidden md:table-cell">{formatCurrency(record.contractManagementFee)}</td>
-                                                        <td className="px-4 py-3.5 text-center font-mono text-xs font-black text-white md:text-gray-900 hidden md:table-cell">{formatCurrency(record.billedManagementFee)}</td>
-                                                        <td className={`px-4 py-3.5 text-center font-mono text-xs font-black hidden md:table-cell ${fDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
-                                                            {fDiff >= 0 ? '+' : ''}{formatCurrency(fDiff)}
+                                                        <td className="px-2.5 py-3 text-right font-mono tabular-nums">
+                                                            <div className="text-xs font-black text-white md:text-gray-900">{formatCurrency(record.billedManagementFee)}</div>
+                                                            <div className="text-[10px] text-emerald-400/40 md:text-gray-400 mt-0.5">
+                                                                Base: {formatCurrency(record.contractManagementFee)}
+                                                                <span className={`ml-1.5 font-bold ${fDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
+                                                                    ({fDiff >= 0 ? '+' : ''}{formatCurrency(fDiff)})
+                                                                </span>
+                                                            </div>
                                                         </td>
-                                                        <td className={`px-4 py-3.5 text-center font-mono text-sm font-black ${isProfit ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
+                                                        <td className={`px-2.5 py-3 text-right font-mono text-xs sm:text-sm font-black tabular-nums whitespace-nowrap ${isProfit ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
                                                             {isProfit ? '+' : ''}{formatCurrency(bDiff + fDiff)}
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center">
-                                                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tight ${isProfit ? 'bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700' : 'bg-rose-500/10 md:bg-rose-50 text-rose-400 md:text-rose-700'}`}>
+                                                        <td className="px-2.5 py-3 text-center whitespace-nowrap">
+                                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tight ${isProfit ? 'bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700' : 'bg-rose-500/10 md:bg-rose-50 text-rose-400 md:text-rose-700'}`}>
                                                                 <span className={`w-1.5 h-1.5 rounded-full ${isProfit ? 'bg-[#00D27F]' : 'bg-rose-400'}`} />
                                                                 {isProfit ? 'Profit' : 'Loss'}
                                                             </span>
                                                         </td>
-                                                        <td className="px-4 py-3.5 hidden lg:table-cell text-center">
+                                                        <td className="px-2.5 py-3 text-center">
                                                             <div className="flex flex-col gap-0.5 items-center">
                                                                 {(record.createdByName || record.createdByRole) && (
-                                                                    <div className="flex items-center gap-1.5">
+                                                                    <div className="flex items-center gap-1">
                                                                         {record.createdByName && (
                                                                             <span className="text-[10px] font-black text-white md:text-gray-900 uppercase tracking-tighter">{record.createdByName.split(' ')[0]}</span>
                                                                         )}
                                                                         {record.createdByRole && (
-                                                                            <span className="text-[8px] px-1.5 py-0.5 bg-white/5 md:bg-gray-100 text-emerald-400/40 md:text-gray-500 rounded-md font-black uppercase tracking-widest border border-white/5 md:border-gray-200">
+                                                                            <span className="text-[8px] px-1 py-0.2 bg-white/5 md:bg-gray-100 text-emerald-400/40 md:text-gray-500 rounded font-black uppercase tracking-wider border border-white/5 md:border-gray-200">
                                                                                 {record.createdByRole.replace('_', ' ')}
                                                                             </span>
                                                                         )}
                                                                     </div>
                                                                 )}
-                                                                {record.createdAt && <div className="text-[9px] font-bold text-emerald-400/20 md:text-gray-400 uppercase tracking-widest">{format(new Date(record.createdAt), 'MMM d, h:mm a')}</div>}
+                                                                {record.createdAt && <div className="text-[9px] font-bold text-emerald-400/20 md:text-gray-400 uppercase tracking-wider whitespace-nowrap">{format(new Date(record.createdAt), 'MMM d, h:mm a')}</div>}
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3.5 text-center">
-                                                            <div className="flex items-center justify-center gap-1 transition-all duration-200">
+                                                        <td className="px-3 py-3 text-right">
+                                                            <div className="flex items-center justify-end gap-1 transition-all duration-200">
                                                                 {(() => {
                                                                     const bDate = record.billingMonth ? new Date(record.billingMonth) : new Date();
                                                                     const recYear = bDate.getFullYear();

@@ -1070,6 +1070,88 @@ const reportGenerators = {
   },
   bd_daily: async (supabase: SupabaseClient, nowIST: Date, filters?: any) => {
     return (reportGenerators as any).crm_bd_daily(supabase, nowIST, filters);
+  },
+  manager_pending_leave_reminder: async (supabase: SupabaseClient, nowIST: Date) => {
+    const { data: pendingLeaves, error } = await supabase
+      .from('leave_requests')
+      .select('id, user_id, leave_type, start_date, end_date, day_option, reason, status, current_approver_id, created_at')
+      .eq('status', 'pending_manager_approval')
+      .order('start_date', { ascending: true });
+
+    if (error || !pendingLeaves || pendingLeaves.length === 0) return [];
+
+    const userIds = [...new Set(pendingLeaves.map((l: any) => l.user_id).filter(Boolean))];
+    const { data: employees } = userIds.length
+      ? await supabase.from('users').select('id, name, email, reporting_manager_id, is_blocked, status').in('id', userIds)
+      : { data: [] };
+
+    const empMap: Record<string, any> = {};
+    (employees || []).forEach((u: any) => { empMap[u.id] = u; });
+
+    const managerIdsSet = new Set<string>();
+    pendingLeaves.forEach((l: any) => {
+      const emp = empMap[l.user_id];
+      const mgrId = l.current_approver_id || emp?.reporting_manager_id;
+      if (mgrId) managerIdsSet.add(mgrId);
+    });
+
+    const managerIds = [...managerIdsSet];
+    if (managerIds.length === 0) return [];
+
+    const { data: managers } = await supabase
+      .from('users')
+      .select('id, name, email, is_blocked, status')
+      .in('id', managerIds);
+
+    const mgrMap: Record<string, any> = {};
+    (managers || []).forEach((m: any) => { mgrMap[m.id] = m; });
+
+    const groupedByManager: Record<string, any[]> = {};
+    for (const l of pendingLeaves) {
+      const emp = empMap[l.user_id];
+      const mgrId = l.current_approver_id || emp?.reporting_manager_id;
+      if (!mgrId) continue;
+      const mgr = mgrMap[mgrId];
+      if (!mgr || mgr.is_blocked || mgr.status === 'left' || !mgr.email || !String(mgr.email).includes('@')) continue;
+      if (!groupedByManager[mgrId]) groupedByManager[mgrId] = [];
+      groupedByManager[mgrId].push(l);
+    }
+
+    const dateStr = format(nowIST, 'EEEE, MMMM do, yyyy');
+    const generatedTime = format(nowIST, 'hh:mm a');
+    const year = format(nowIST, 'yyyy');
+
+    return Object.entries(groupedByManager).map(([mgrId, items]) => {
+      const mgr = mgrMap[mgrId];
+      const rows = items.map((l: any, idx: number) => {
+        const empName = empMap[l.user_id]?.name || 'Employee';
+        const dayOpt = l.day_option ? ` (${l.day_option})` : '';
+        const datesText = l.start_date === l.end_date ? l.start_date : `${l.start_date} to ${l.end_date}`;
+        const raisedOn = l.created_at
+          ? format(new Date(new Date(l.created_at).getTime() + 5.5 * 3600 * 1000), 'dd MMM, hh:mm a')
+          : '—';
+        const reasonText = (l.reason || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${empName}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${l.leave_type || 'Leave'}${dayOpt}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap;">${datesText}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;white-space:nowrap;">${raisedOn}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#475569;">${reasonText}</td>
+        </tr>`;
+      }).join('');
+
+      return {
+        managerName: mgr.name || 'Manager',
+        managerEmail: mgr.email,
+        pendingCount: String(items.length),
+        date: dateStr,
+        generatedTime,
+        year,
+        table: rows,
+        _targetEmails: [mgr.email],
+        _subject: `Action Required: ${items.length} Pending Leave Request${items.length > 1 ? 's' : ''} — Approve or Reject Before 30th`,
+      };
+    });
   }
 };
 
@@ -1133,9 +1215,27 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
   if (!config.user || !config.pass) throw new Error('SMTP credentials not found.');
 
   // If html is provided, we skip the rule-based rendering (consolidation)
-  if (ruleId && !html) {
-    const { data: rule } = await supabase.from('email_schedule_rules').select('*').eq('id', ruleId).single();
-    if (!rule) throw new Error('Rule not found');
+  if ((ruleId || reportType === 'manager_pending_leave_reminder') && !html) {
+    let rule: any = null;
+    if (ruleId) {
+      const { data } = await supabase.from('email_schedule_rules').select('*').eq('id', ruleId).single();
+      rule = data;
+      if (!rule) throw new Error('Rule not found');
+    } else {
+      const { data } = await supabase
+        .from('email_schedule_rules')
+        .select('*')
+        .eq('report_type', 'manager_pending_leave_reminder')
+        .limit(1)
+        .maybeSingle();
+      rule = data || {
+        id: null,
+        name: 'Month-End Pending Leave Reminder to Managers',
+        report_type: 'manager_pending_leave_reminder',
+        template_id: null,
+        schedule_config: { dateRangeMode: 'current_month' },
+      };
+    }
     
     const { data: template } = rule.template_id ? await supabase.from('email_templates').select('*').eq('id', rule.template_id).single() : { data: null };
     
@@ -1197,18 +1297,28 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
     const reportData = await generator(supabase, targetDateIST, reportFilters);
     const reportDataList: Record<string, any>[] = Array.isArray(reportData) ? reportData : [reportData];
 
+    if (reportTypeKey === 'manager_pending_leave_reminder' && reportDataList.length === 0) {
+      return { sentCount: 0, managersCount: 0, message: 'No pending manager leave approvals found.' };
+    }
+
     if (test && typeof testEmail === 'string' && testEmail.includes('@')) {
       to = [testEmail];
       console.log(`[send-email] Test mode: Overriding recipients with ${testEmail}`);
     } else if (!to || (Array.isArray(to) && to.length === 0)) {
-      to = await resolveRecipientsInternal(supabase, rule);
-      console.log(`[send-email] Resolved recipients from rule ${ruleId}: ${to.join(', ')}`);
+      to = rule.id ? await resolveRecipientsInternal(supabase, rule) : [];
+      console.log(`[send-email] Resolved recipients from rule ${rule.id || 'virtual'}: ${to.join(', ')}`);
     }
 
     const toAddresses = (Array.isArray(to) ? to : [to]).filter(e => typeof e === 'string' && e.includes('@'));
-    if (toAddresses.length === 0) throw new Error('No valid recipients found');
+    if (toAddresses.length === 0 && reportTypeKey !== 'manager_pending_leave_reminder') {
+      throw new Error('No valid recipients found');
+    }
 
-    const ccAddresses = (Array.isArray(cc) ? cc : [cc]).filter(e => typeof e === 'string' && e.includes('@'));
+    const baseCc = (Array.isArray(cc) ? cc : [cc]).filter(e => typeof e === 'string' && e.includes('@'));
+    if (reportTypeKey === 'manager_pending_leave_reminder' && !baseCc.some(e => e.toLowerCase() === 'sudhan@paradigmfms.com')) {
+      baseCc.push('sudhan@paradigmfms.com');
+    }
+    const ccAddresses = baseCc;
 
     const authUser = (config.user || config.smtpUser || '').trim();
     let authPass = (config.pass || config.smtpPass || '').trim();
@@ -1252,6 +1362,8 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
         greetingMessage = `Dear Team,<br/><br/>${periodText} site attendance for <strong>{date}</strong> stands at <strong>{attendancePercentage}%</strong>. A total of <strong>{totalAbsent}</strong> site staff were absent, and <strong>{lateCount}</strong> reported late.<br/><br/>Site attendance summary:`;
       } else if (rule.report_type === 'crm_bd_daily' || rule.report_type === 'bd_daily') {
         greetingMessage = `Dear Management,<br/><br/>Daily Activity Report for <strong>${dataItem.bd_name || dataItem.bdName || 'Business Developer'}</strong> for <strong>${dataItem.report_date || dataItem.reportDate || 'Today'}</strong>.`;
+      } else if (rule.report_type === 'manager_pending_leave_reminder') {
+        greetingMessage = `Dear <strong>{managerName}</strong>,<br/><br/>You have <strong>{pendingCount}</strong> pending leave/attendance request(s) awaiting your approval or rejection.<br/><br/>Please complete this activity on the <strong>Paradigm IFS</strong> app on or before the <strong>30th</strong> of the month. <strong style="color:#b91c1c;">After the 30th, approvals will be locked and the system will not allow you to approve them.</strong>`;
       }
 
       if (template?.variables && Array.isArray(template.variables)) {
@@ -1273,8 +1385,13 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
       let itemHtml = template?.body_template;
       if (!itemHtml) {
         const getMonthlyReportPremiumTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>Monthly Attendance</h2><p>{greetingMessage}</p>{table}</body></html>`;
+        const getManagerReminderTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;background:#f8fafc;"><div style="max-width:720px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;"><div style="background:#047857;padding:18px 24px;color:#fff;"><h2 style="margin:0;font-size:18px;">Pending Leave Approvals Reminder</h2></div><div style="padding:24px;"><p style="font-size:14px;line-height:1.6;">{greetingMessage}</p><table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;"><thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:10px 12px;">Employee</th><th style="padding:10px 12px;">Type</th><th style="padding:10px 12px;">Dates</th><th style="padding:10px 12px;">Raised On</th><th style="padding:10px 12px;">Reason</th></tr></thead><tbody>{table}</tbody></table><div style="margin-top:20px;text-align:center;"><a href="https://app.paradigmfms.com/#/hr/leave-management" style="display:inline-block;background:#047857;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;">Approve / Reject on Paradigm IFS</a></div></div></div></body></html>`;
         const getDefaultPremiumTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>Attendance Summary</h2><p>{greetingMessage}</p>{table}</body></html>`;
-        itemHtml = (rule.report_type === 'attendance_monthly') ? getMonthlyReportPremiumTemplate() : getDefaultPremiumTemplate();
+        itemHtml = (rule.report_type === 'attendance_monthly')
+          ? getMonthlyReportPremiumTemplate()
+          : (rule.report_type === 'manager_pending_leave_reminder')
+            ? getManagerReminderTemplate()
+            : getDefaultPremiumTemplate();
       }
 
       const hasGreetingPlaceholder = itemHtml.includes('{greetingMessage}') || 
@@ -1301,7 +1418,7 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
         }
       }
 
-      let itemSubject = render(evaluateConditionalsInternal(template?.subject_template || rule.name, dataItem), dataItem);
+      let itemSubject = render(evaluateConditionalsInternal(template?.subject_template || dataItem._subject || rule.name, dataItem), dataItem);
       if (test) {
         // Appending a time badge for test sends prevents Gmail from merging test emails into a single conversation thread that collapses identical sections with "..."
         const timeBadge = format(new Date(), 'hh:mm a');
@@ -1327,7 +1444,11 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
         itemHtml = itemHtml + dispatchToken;
       }
 
-      for (const recipient of toAddresses) {
+      const itemRecipients = (!test && Array.isArray(dataItem._targetEmails) && dataItem._targetEmails.length > 0)
+        ? dataItem._targetEmails.filter((e: any) => typeof e === 'string' && e.includes('@'))
+        : toAddresses;
+
+      for (const recipient of itemRecipients) {
         const mailOptions: any = {
           from: `"${config.fromName || config.smtpFromName || 'Paradigm FMS'}" <${fromEmail}>`,
           to: recipient,
@@ -1338,7 +1459,8 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
             'X-Entity-Ref-ID': `${dataItem.bd_id || 'bd'}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
           }
         };
-        if (ccAddresses.length > 0) mailOptions.cc = ccAddresses.join(', ');
+        const effectiveCc = ccAddresses.filter(e => e.toLowerCase() !== recipient.toLowerCase());
+        if (effectiveCc.length > 0) mailOptions.cc = effectiveCc.join(', ');
         if (body.attachments && Array.isArray(body.attachments)) {
           mailOptions.attachments = body.attachments.map((att: any) => {
             const isBase64 = att.encoding === 'base64' || (typeof att.content === 'string' && !att.content.startsWith('%PDF'));
@@ -1358,9 +1480,12 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
             recipient_email: recipient, 
             subject: itemSubject, 
             status: 'sent', 
-            rule_id: ruleId || null, 
+            rule_id: rule.id || null,
+            template_id: rule.template_id || null,
+            trigger_type: triggerType || (test ? 'manual' : 'automatic'),
             metadata: { 
               trigger_type: triggerType || (test ? 'manual' : 'automatic'),
+              cc: ccAddresses.length > 0 ? ccAddresses : undefined,
               vercel_env: process.env.VERCEL_ENV || 'development',
               individual_send: true,
               bd_name: dataItem.bd_name || undefined
@@ -1373,8 +1498,15 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
       }
     }
 
-    await supabase.from('email_schedule_rules').update({ last_sent_at: new Date().toISOString() }).eq('id', ruleId);
-    return results[0] || { messageId: 'batch-complete' };
+    if (rule.id && !test && triggerType !== 'manual') {
+      await supabase.from('email_schedule_rules').update({ last_sent_at: new Date().toISOString() }).eq('id', rule.id);
+    }
+    return {
+      sentCount: results.length,
+      managersCount: reportDataList.length,
+      cc: ccAddresses,
+      messageId: results[0]?.messageId || 'batch-complete',
+    };
   } else if (reportType && triggerType === 'manual' && !html) {
     // Handle manual triggers from dashboard without a ruleId
     const reportTypeKey = reportType.toLowerCase().replace(/\s+/g, '_');

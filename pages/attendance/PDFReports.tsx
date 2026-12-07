@@ -15,6 +15,7 @@ import { format, startOfMonth, endOfMonth, eachDayOfInterval } from 'date-fns';
 import { calculateStatsForDateRange, resolveMonthlyDayHeaders, formatDepartment } from '../../utils/attendanceCalculations';
 import { FIXED_HOLIDAYS } from '../../utils/constants';
 import { isSecurityEmployee } from '../../utils/reportLogos';
+import { INVOICE_SELLER, INVOICE_HSN_SAC, INVOICE_PAYMENT_TERMS_DAYS, GST_RATE, formatINR, formatPercent, getInvoiceDates, getStateFromGstin, amountInWords, isDeductionItem } from '../../utils/taxInvoice';
 
 // Register a standard font if needed, or use defaults
 // Font.register({ family: 'Inter', src: '...' });
@@ -1025,90 +1026,240 @@ export const InsuranceSummaryDocument: React.FC<{ data: any }> = ({ data }) => {
   );
 };
 
-export const InvoiceSummaryDocument: React.FC<{ invoiceData: any; calculations: any; discount: number; roundOff: number }> = ({ invoiceData, calculations, discount, roundOff }) => {
-  const formatCurrency = (amount: number) => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+// ── Tax Invoice PDF (Tally-style e-invoice layout) ──
+const inv = StyleSheet.create({
+  page: { padding: 24, fontFamily: 'Helvetica', fontSize: 8, color: '#000', backgroundColor: '#fff' },
+  b: { fontFamily: 'Helvetica-Bold' },
+  i: { fontFamily: 'Helvetica-Oblique' },
+  bi: { fontFamily: 'Helvetica-BoldOblique' },
+  label: { fontSize: 7, color: '#444' },
+  box: { borderWidth: 1, borderColor: '#000' },
+  row: { flexDirection: 'row' },
+  bb: { borderBottomWidth: 1, borderColor: '#000' },
+  br: { borderRightWidth: 1, borderColor: '#000' },
+  bt: { borderTopWidth: 1, borderColor: '#000' },
+  cell: { paddingHorizontal: 3, paddingVertical: 2.5 },
+  right: { textAlign: 'right' },
+  center: { textAlign: 'center' },
+});
+
+// Line-item column widths (must add up to 100%)
+const IC = { sl: '5%', part: '35%', hsn: '9%', days: '8%', dep: '11%', rate: '11%', per: '7%', amt: '14%' } as const;
+
+export const InvoiceSummaryDocument: React.FC<{
+  invoiceData: any;
+  buyer: { legalName: string; address: string; gstin?: string | null };
+  calculations: { subTotal: number; serviceCharge: number; grandTotal: number; gst: number; totalTax: number; finalTotal: number };
+  adminPercent: number;
+  discount: number;
+  roundOff: number;
+  logoUrl?: string;
+}> = ({ invoiceData, buyer, calculations, adminPercent, discount, roundOff, logoUrl }) => {
+  const seller = INVOICE_SELLER;
+  const dates = getInvoiceDates(invoiceData);
+  const buyerState = getStateFromGstin(buyer.gstin);
+  const lineItems: any[] = invoiceData.lineItems || [];
+  const totalDeployment = lineItems.reduce((a, i) => a + (Number(i.deployment) || 0), 0);
+
+  const Meta = ({ label, value, last = false, left = false }: { label: string; value?: string; last?: boolean; left?: boolean }) => (
+    <View style={[{ width: '50%', minHeight: 26 }, inv.cell, last ? {} : inv.bb, left ? inv.br : {}]}>
+      <Text style={inv.label}>{label}</Text>
+      <Text style={inv.b}>{value || ' '}</Text>
+    </View>
+  );
+
+  const Party = ({ title, bottomBorder }: { title: string; bottomBorder?: boolean }) => (
+    <View style={[{ padding: 4 }, bottomBorder ? inv.bb : {}]}>
+      <Text style={inv.label}>{title}</Text>
+      <Text style={[inv.b, { fontSize: 9, textTransform: 'uppercase' }]}>{buyer.legalName}</Text>
+      <Text>{buyer.address}</Text>
+      <View style={inv.row}><Text style={{ width: 62 }}>GSTIN/UIN</Text><Text>: {buyer.gstin || '-'}</Text></View>
+      <View style={inv.row}><Text style={{ width: 62 }}>State Name</Text><Text>: {buyerState.name}, Code : {buyerState.code}</Text></View>
+    </View>
+  );
+
+  const ItemRow = ({ sl = '', part, sub, hsn = '', days = '', dep = '', rate = '', per = '', amt = '', partStyle, amtStyle, rowStyle }: any) => (
+    <View style={[inv.row, rowStyle || {}]} wrap={false}>
+      <Text style={[{ width: IC.sl }, inv.cell, inv.br, inv.center]}>{sl}</Text>
+      <View style={[{ width: IC.part }, inv.cell, inv.br]}>
+        {typeof part === 'string' ? <Text style={partStyle || inv.b}>{part}</Text> : part}
+        {sub ? <Text style={[inv.i, { fontSize: 7 }]}>{sub}</Text> : null}
+      </View>
+      <Text style={[{ width: IC.hsn }, inv.cell, inv.br, inv.center]}>{hsn}</Text>
+      <Text style={[{ width: IC.days }, inv.cell, inv.br, inv.right]}>{days}</Text>
+      <Text style={[{ width: IC.dep }, inv.cell, inv.br, inv.right]}>{dep}</Text>
+      <Text style={[{ width: IC.rate }, inv.cell, inv.br, inv.right]}>{rate}</Text>
+      <Text style={[{ width: IC.per }, inv.cell, inv.br, inv.center]}>{per}</Text>
+      <Text style={[{ width: IC.amt }, inv.cell, inv.right, amtStyle || inv.b]}>{amt}</Text>
+    </View>
+  );
+
+  let sl = 0;
+  const red = { color: '#C00000' };
 
   return (
-    <Document>
-      <Page size="A4" style={[styles.page, { padding: 40, fontSize: 10 }]}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 }}>
-          <View style={{ flex: 1 }}>
-            <Text>Name : {invoiceData.siteName}</Text>
-            <Text>Address : {invoiceData.siteAddress}</Text>
-            <Text>City : {invoiceData.siteAddress.split(',').pop()?.trim()}</Text>
+    <Document title={`Tax Invoice ${invoiceData.invoiceNumber}`}>
+      <Page size="A4" style={inv.page}>
+        {/* Title bar */}
+        <View style={[inv.row, { alignItems: 'flex-end', marginBottom: 5 }]}>
+          <View style={{ width: '33%' }}>
+            {logoUrl ? <Image src={logoUrl} style={{ height: 24, width: 156, objectFit: 'contain', objectPosition: 'left' }} /> : null}
           </View>
-          <View style={{ flex: 1, borderWidth: 1, borderColor: '#000' }}>
-             <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000' }}>
-               <Text style={{ flex: 1, padding: 4, borderRightWidth: 1, borderColor: '#000', fontWeight: 'bold' }}>Invoice No</Text>
-               <Text style={{ flex: 1, padding: 4 }}>{invoiceData.invoiceNumber}</Text>
-             </View>
-             <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000' }}>
-               <Text style={{ flex: 1, padding: 4, borderRightWidth: 1, borderColor: '#000', fontWeight: 'bold' }}>Date</Text>
-               <Text style={{ flex: 1, padding: 4 }}>{invoiceData.invoiceDate}</Text>
-             </View>
-             <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000' }}>
-               <Text style={{ flex: 1, padding: 4, borderRightWidth: 1, borderColor: '#000', fontWeight: 'bold' }}>Month</Text>
-               <Text style={{ flex: 1, padding: 4 }}>{invoiceData.statementMonth.split('-')[0]}</Text>
-             </View>
-             <View style={{ flexDirection: 'row' }}>
-               <Text style={{ flex: 1, padding: 4, borderRightWidth: 1, borderColor: '#000', fontWeight: 'bold' }}>Due Date</Text>
-               <Text style={{ flex: 1, padding: 4 }}>{format(new Date(), 'MMMM dd, yyyy')}</Text>
-             </View>
-          </View>
+          <Text style={[inv.b, { width: '34%', textAlign: 'center', fontSize: 13 }]}>Tax Invoice</Text>
+          <Text style={[inv.i, { width: '33%', textAlign: 'right', fontSize: 7, color: '#444' }]}>(Original for Recipient)</Text>
         </View>
 
-        <Text style={{ textAlign: 'center', fontWeight: 'bold', fontSize: 12, textDecoration: 'underline', marginBottom: 10 }}>
-          {invoiceData.siteName} Summary Statement for the month of {invoiceData.statementMonth}
-        </Text>
-
-        <View style={{ borderWidth: 1, borderColor: '#000' }}>
-          <View style={{ flexDirection: 'row', backgroundColor: '#E5E7EB', fontWeight: 'bold', borderBottomWidth: 1, borderColor: '#000', padding: 4 }}>
-            <Text style={{ width: 30, borderRightWidth: 1, borderColor: '#000' }}>Sl</Text>
-            <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>Description</Text>
-            <Text style={{ width: 60, borderRightWidth: 1, borderColor: '#000', textAlign: 'center' }}>Deploy</Text>
-            <Text style={{ width: 80, textAlign: 'right' }}>Amount(Rs)</Text>
-          </View>
-          {invoiceData.lineItems.map((item: any, i: number) => (
-            <View key={i} style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000', padding: 4 }}>
-              <Text style={{ width: 30, borderRightWidth: 1, borderColor: '#000' }}>{i + 1}</Text>
-              <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>{item.description}</Text>
-              <Text style={{ width: 60, borderRightWidth: 1, borderColor: '#000', textAlign: 'center' }}>{item.deployment}</Text>
-              <Text style={{ width: 80, textAlign: 'right' }}>{formatCurrency(item.deployment * item.ratePerMonth)}</Text>
+        <View style={inv.box}>
+          {/* Seller + meta */}
+          <View style={[inv.row, inv.bb]}>
+            <View style={[{ width: '50%', padding: 4 }, inv.br]}>
+              <Text style={[inv.b, { fontSize: 9.5 }]}>{seller.name}</Text>
+              {seller.addressLines.map(l => <Text key={l}>{l}</Text>)}
+              <Text>Ph No: {seller.phone}</Text>
+              <Text>UDYAM : {seller.udyam}</Text>
+              <Text>GSTIN/UIN: {seller.gstin}</Text>
+              <Text>State Name : {seller.stateName}, Code : {seller.stateCode}</Text>
+              <Text>CIN: {seller.cin}</Text>
+              <Text>E-Mail : {seller.email}</Text>
             </View>
+            <View style={[{ width: '50%', flexDirection: 'row', flexWrap: 'wrap' }]}>
+              <Meta left label="Invoice No." value={invoiceData.invoiceNumber} />
+              <Meta label="Dated" value={dates.invoiceDate} />
+              <Meta left label="Billing Period" value={dates.periodLabel} />
+              <Meta label="Mode/Terms of Payment" value={`${INVOICE_PAYMENT_TERMS_DAYS} Days`} />
+              <Meta left label="Service Period" value={dates.periodRange} />
+              <Meta label="Due Date" value={dates.dueDate} />
+              <Meta left last label="Buyer's Order No." />
+              <Meta last label="Place of Supply" value={`${buyerState.name} (${buyerState.code})`} />
+            </View>
+          </View>
+
+          {/* Consignee / Buyer */}
+          <View style={[inv.row, inv.bb]}>
+            <View style={[{ width: '50%' }, inv.br]}>
+              <Party title="Consignee (Ship to)" bottomBorder />
+              <Party title="Buyer (Bill to)" />
+            </View>
+            <View style={{ width: '50%', padding: 4 }}>
+              <Text style={inv.label}>Terms of Delivery</Text>
+              <Text style={{ marginTop: 2 }}>Facility management services rendered at {invoiceData.siteName} for the month of {dates.periodLabel}.</Text>
+            </View>
+          </View>
+
+          {/* Items header */}
+          <View style={[inv.row, inv.bb, inv.b]}>
+            {[['Sl No.', IC.sl], ['Particulars', IC.part], ['HSN/SAC', IC.hsn], ['No. of Days', IC.days], ['Deployment', IC.dep], ['Rate', IC.rate], ['per', IC.per], ['Amount', IC.amt]].map(([t, w], idx, arr) => (
+              <Text key={t} style={[{ width: w }, inv.cell, inv.center, idx < arr.length - 1 ? inv.br : {}]}>{t}</Text>
+            ))}
+          </View>
+
+          {lineItems.length === 0 && <ItemRow part="No billable line items found for this period." partStyle={[inv.i, { color: '#666' }]} />}
+          {lineItems.map((item: any) => {
+            const deduction = isDeductionItem(item.description);
+            const special = item.deployment === 0;
+            sl += 1;
+            return (
+              <ItemRow
+                key={item.id}
+                sl={String(sl)}
+                part={item.description}
+                partStyle={deduction ? [inv.b, red] : inv.b}
+                hsn={INVOICE_HSN_SAC}
+                days={special ? '' : String(item.noOfDays)}
+                dep={special ? '' : String(item.deployment)}
+                rate={special ? '' : formatINR(item.ratePerMonth)}
+                per={special ? '' : 'Month'}
+                amt={`${deduction ? '-' : ''}${formatINR(item.deployment * item.ratePerMonth)}`}
+                amtStyle={deduction ? [inv.b, red] : inv.b}
+              />
+            );
+          })}
+          <ItemRow
+            sl={String(++sl)}
+            part="Admin Charges-FM"
+            sub={`Admin, Overheads and Service Charges @ ${formatPercent(adminPercent)}%`}
+            hsn={INVOICE_HSN_SAC}
+            rate={`${formatPercent(adminPercent)} %`}
+            amt={formatINR(calculations.serviceCharge)}
+          />
+          {discount !== 0 && (
+            <ItemRow part={<Text style={[inv.bi, red, inv.right]}>Less : Discount</Text>} amt={`-${formatINR(discount)}`} amtStyle={red} />
+          )}
+          {/* Spacer keeps column rules running down the page */}
+          <ItemRow part=" " rowStyle={{ height: 120 }} />
+          {(['CGST', 'SGST'] as const).map(t => (
+            <ItemRow key={t} part={<Text style={[inv.bi, inv.right]}>{t} Output @ {GST_RATE}%</Text>} rate={String(GST_RATE)} per="%" amt={formatINR(calculations.gst)} />
           ))}
-          <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000', padding: 4, fontWeight: 'bold' }}>
-            <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>Sub Total</Text>
-            <Text style={{ width: 80, textAlign: 'right' }}>{formatCurrency(calculations.subTotal)}</Text>
+          {roundOff !== 0 && (
+            <ItemRow part={<Text style={[inv.i, inv.right]}>Round Off</Text>} amt={`${roundOff < 0 ? '-' : ''}${formatINR(Math.abs(roundOff))}`} amtStyle={{}} />
+          )}
+          <ItemRow
+            rowStyle={inv.bt}
+            part={<Text style={[inv.b, inv.right]}>Total</Text>}
+            dep={totalDeployment ? String(totalDeployment) : ''}
+            amt={`Rs. ${formatINR(calculations.finalTotal)}`}
+            amtStyle={[inv.b, { fontSize: 9 }]}
+          />
+
+          {/* Amount in words */}
+          <View style={[inv.row, inv.bt, { padding: 4, justifyContent: 'space-between' }]}>
+            <View style={{ width: '88%' }}>
+              <Text style={inv.label}>Amount Chargeable (in words)</Text>
+              <Text style={[inv.b, { fontSize: 8.5 }]}>{amountInWords(calculations.finalTotal)}</Text>
+            </View>
+            <Text style={[inv.i, { fontSize: 7 }]}>E. &amp; O.E</Text>
           </View>
-          <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000', padding: 4 }}>
-            <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>Admin & Service Charges (10%)</Text>
-            <Text style={{ width: 80, textAlign: 'right' }}>{formatCurrency(calculations.serviceCharge)}</Text>
+
+          {/* HSN tax summary */}
+          {(() => {
+            const W = ['18%', '18%', '10%', '14%', '10%', '14%', '16%'];
+            const SRow = ({ cells, bold, top }: { cells: string[]; bold?: boolean; top?: boolean }) => (
+              <View style={[inv.row, top ? inv.bt : {}, bold ? inv.b : {}]}>
+                {cells.map((c, idx) => (
+                  <Text key={idx} style={[{ width: W[idx] }, inv.cell, idx === 0 ? {} : (idx === 2 || idx === 4 ? inv.center : inv.right), idx < 6 ? inv.br : {}]}>{c}</Text>
+                ))}
+              </View>
+            );
+            const g = formatINR(calculations.gst);
+            return (
+              <View style={inv.bt}>
+                <View style={[inv.row, inv.bb, inv.b]}>
+                  <Text style={[{ width: W[0] }, inv.cell, inv.br, inv.center]}>HSN/SAC</Text>
+                  <Text style={[{ width: W[1] }, inv.cell, inv.br, inv.center]}>Taxable Value</Text>
+                  <View style={[{ width: '24%' }, inv.br]}>
+                    <Text style={[inv.cell, inv.center, inv.bb]}>Central Tax</Text>
+                    <View style={inv.row}><Text style={[{ width: '41.67%' }, inv.cell, inv.center, inv.br]}>Rate</Text><Text style={[{ width: '58.33%' }, inv.cell, inv.center]}>Amount</Text></View>
+                  </View>
+                  <View style={[{ width: '24%' }, inv.br]}>
+                    <Text style={[inv.cell, inv.center, inv.bb]}>State Tax</Text>
+                    <View style={inv.row}><Text style={[{ width: '41.67%' }, inv.cell, inv.center, inv.br]}>Rate</Text><Text style={[{ width: '58.33%' }, inv.cell, inv.center]}>Amount</Text></View>
+                  </View>
+                  <Text style={[{ width: W[6] }, inv.cell, inv.center]}>Total Tax Amount</Text>
+                </View>
+                <SRow cells={[INVOICE_HSN_SAC, formatINR(calculations.grandTotal), `${GST_RATE}%`, g, `${GST_RATE}%`, g, formatINR(calculations.totalTax)]} />
+                <SRow top bold cells={['Total', formatINR(calculations.grandTotal), '', g, '', g, formatINR(calculations.totalTax)]} />
+              </View>
+            );
+          })()}
+
+          <View style={[inv.bt, { padding: 4 }]}>
+            <Text>Tax Amount (in words) : <Text style={inv.b}>{amountInWords(calculations.totalTax)}</Text></Text>
           </View>
-          <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000', padding: 4 }}>
-             <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>Discount</Text>
-             <Text style={{ width: 80, textAlign: 'right' }}>{formatCurrency(discount)}</Text>
-          </View>
-          <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000', backgroundColor: '#E5E7EB', fontWeight: 'bold', padding: 4 }}>
-            <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>Grand Total</Text>
-            <Text style={{ width: 80, textAlign: 'right' }}>{formatCurrency(calculations.grandTotal)}</Text>
-          </View>
-          <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000', padding: 4 }}>
-            <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>CGST (9%)</Text>
-            <Text style={{ width: 80, textAlign: 'right' }}>{formatCurrency(calculations.gst)}</Text>
-          </View>
-          <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000', padding: 4 }}>
-            <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>SGST (9%)</Text>
-            <Text style={{ width: 80, textAlign: 'right' }}>{formatCurrency(calculations.gst)}</Text>
-          </View>
-          <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: '#000', padding: 4 }}>
-            <Text style={{ flex: 1, borderRightWidth: 1, borderColor: '#000' }}>Round off</Text>
-            <Text style={{ width: 80, textAlign: 'right' }}>{formatCurrency(roundOff)}</Text>
-          </View>
-          <View style={{ flexDirection: 'row', padding: 8, backgroundColor: '#1F2937', color: '#FFF', fontWeight: 'bold', fontSize: 14 }}>
-            <Text style={{ flex: 1 }}>Payable for Services rendered</Text>
-            <Text style={{ width: 120, textAlign: 'right' }}>₹{formatCurrency(calculations.finalTotal)}</Text>
+
+          {/* Declaration + signatory */}
+          <View style={[inv.row, inv.bt]} wrap={false}>
+            <View style={[{ width: '50%', padding: 4 }, inv.br]}>
+              <Text>Company's PAN : <Text style={inv.b}>{seller.pan}</Text></Text>
+              <Text style={{ marginTop: 6, textDecoration: 'underline' }}>Declaration</Text>
+              <Text style={{ fontSize: 7 }}>We declare that this invoice shows the actual price of the services described and that all particulars are true and correct.</Text>
+            </View>
+            <View style={{ width: '50%', padding: 4, minHeight: 60, justifyContent: 'space-between', alignItems: 'flex-end' }}>
+              <Text style={inv.b}>for {seller.name}</Text>
+              <Text>Authorised Signatory</Text>
+            </View>
           </View>
         </View>
+        <Text style={{ textAlign: 'center', fontSize: 7, marginTop: 4 }}>This is a Computer Generated Invoice</Text>
       </Page>
     </Document>
   );

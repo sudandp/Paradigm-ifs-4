@@ -418,6 +418,15 @@ export interface InvoiceData {
   invoiceDate: string;
   statementMonth: string;
   lineItems: InvoiceLineItem[];
+  /** Billed management (admin) fee from the Monthly Invoice Tracker, when available */
+  managementFee?: number;
+  /** Billing company from the tracker record (e.g. PIFS, SWLLP) */
+  companyName?: string;
+  remarks?: string;
+  /** 'billed' = this month's tracker entry, 'contract' = carried forward contract values, 'none' = no data */
+  amountSource?: 'billed' | 'contract' | 'none';
+  /** Where contract values came from, e.g. "July 2026" */
+  amountSourceMonth?: string;
 }
 
 export interface BillingRates {

@@ -41,6 +41,7 @@ export interface SiteTrend {
 export interface DashboardData {
     isLoading: boolean;
     siteUsers: any[];
+    inactive90dUsers: any[];
     attendanceEvents: any[];
     leaveRequests: any[];
     approvedLeavesCount: number;
@@ -73,6 +74,20 @@ const isOfficeRole = (roleName?: string) => {
     return cat === 'office';
 };
 
+const isInactiveUser = (u: any): boolean => {
+    if (u.isActive === false || u.is_active === false) return true;
+    if (u.isBlocked === true || u.is_blocked === true) return true;
+    if (u.leftDate || u.left_date) return true;
+    const status = (u.status || '').toLowerCase().trim();
+    if (['inactive', 'left', 'terminated', 'resigned', 'relieved', 'exited', 'blocked'].includes(status)) return true;
+    if (/\.left\./i.test(u.email || '')) return true;
+    return false;
+};
+
+const isDirectorRole = (roleName?: string): boolean => {
+    return (roleName || '').toLowerCase().includes('director');
+};
+
 // ── Hook ────────────────────────────────────────────────────────────────────
 
 /**
@@ -90,6 +105,7 @@ export function useDashboardData(
 
     const [isLoading, setIsLoading] = useState(true);
     const [siteUsers, setSiteUsers] = useState<any[]>([]);
+    const [inactive90dUsers, setInactive90dUsers] = useState<any[]>([]);
     const [attendanceEvents, setAttendanceEvents] = useState<any[]>([]);
     const [leaveRequests, setLeaveRequests] = useState<any[]>([]);
     const [approvedLeavesCount, setApprovedLeavesCount] = useState<number>(0);
@@ -127,7 +143,8 @@ export function useDashboardData(
                 leavesList,
                 billingConfigs,
                 holidaysList,
-                orgStructure
+                orgStructure,
+                lastPunch90dMap
             ] = await Promise.all([
                 api.getUsers({ fetchAll: true }),
                 api.getAllAttendanceEvents(startStr, endStr),
@@ -136,8 +153,12 @@ export function useDashboardData(
                 api.getSiteSpecificHolidays && selectedSiteId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(selectedSiteId)
                     ? api.getSiteSpecificHolidays(selectedSiteId)
                     : Promise.resolve([]),
-                api.getOrganizationStructure()
+                api.getOrganizationStructure(),
+                api.getUsersLastPunchMap(90)
             ]);
+
+            // Trigger 30-day inactivity reminder check in background (throttled to 24h)
+            api.checkAndNotifyInactiveEmployees30d().catch(() => {});
 
             // Build the set of allowed site IDs
             const allowedSiteIds = new Set(allowedSites.map(s => s.id));
@@ -160,9 +181,12 @@ export function useDashboardData(
             const selectedSiteIds = selectedSiteId === 'all'
                 ? [] : (selectedSiteId || '').split(',').map(s => s.trim());
             const filteredSiteUsers = (usersList || []).filter((u: any) => {
+                if (isInactiveUser(u)) return false;
+
                 const isOffice = isOfficeRole(u.role);
                 if (options?.isOfficeOnly) {
                     if (!isOffice) return false;
+                    if (isDirectorRole(u.role)) return false;
                     
                     // Filter by officeLocation
                     if (options.officeLocation && options.officeLocation !== 'all') {
@@ -191,13 +215,32 @@ export function useDashboardData(
                 return selectedSiteIds.some(id => userSiteIds.includes(id));
             });
 
-            const mappedSiteUsers = filteredSiteUsers.map((u: any) => ({
-                ...u,
-                baseLocation: resolveUserLoc(u) || 'N/A'
-            }));
-            setSiteUsers(mappedSiteUsers);
+            const cutoff90dMs = Date.now() - 90 * 24 * 60 * 60 * 1000;
+            const autoLeft90d: any[] = [];
+            const activeMappedSiteUsers: any[] = [];
 
-            const siteUserIds = new Set(mappedSiteUsers.map((u: any) => u.id));
+            filteredSiteUsers.forEach((u: any) => {
+                const mapped = {
+                    ...u,
+                    baseLocation: resolveUserLoc(u) || 'N/A',
+                    lastPunch90d: lastPunch90dMap[u.id] || null
+                };
+                const hasPunchIn90d = Boolean(lastPunch90dMap[u.id]);
+                const refDateStr = u.joiningDate || u.joining_date || u.createdAt || u.created_at;
+                const refMs = refDateStr ? new Date(refDateStr).getTime() : 0;
+                const isOlderThan90d = !refDateStr || (!isNaN(refMs) && refMs < cutoff90dMs);
+
+                if (!hasPunchIn90d && isOlderThan90d) {
+                    autoLeft90d.push(mapped);
+                } else {
+                    activeMappedSiteUsers.push(mapped);
+                }
+            });
+
+            setInactive90dUsers(autoLeft90d);
+            setSiteUsers(activeMappedSiteUsers);
+
+            const siteUserIds = new Set(activeMappedSiteUsers.map((u: any) => u.id));
 
             const filteredEvents = (eventsList || []).filter((e: any) => siteUserIds.has(e.userId));
             setAttendanceEvents(filteredEvents);
@@ -408,6 +451,7 @@ export function useDashboardData(
     return {
         isLoading,
         siteUsers,
+        inactive90dUsers,
         attendanceEvents,
         leaveRequests,
         approvedLeavesCount,
