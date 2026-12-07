@@ -3,10 +3,11 @@ import { getFullName, getFirstLastName } from '../../utils/personName';
 // Fix: Use inline type import for SubmitHandler
 import { useForm, Controller, type SubmitHandler, type Resolver } from 'react-hook-form';
 // The named import from react-router-dom is correct. No changes were needed.
-import { useOutletContext } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStepHost, useIsCandidateMode } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import type { BankDetails, UploadedFile } from '../../types';
 import FormHeader from '../../components/onboarding/FormHeader';
 import UploadDocument from '../../components/UploadDocument';
@@ -42,10 +43,6 @@ export const bankDetailsSchema = yup.object({
     verifiedStatus: yup.object().optional(),
 }).defined();
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
 
 type PennyDropState = 'idle' | 'loading' | 'matched' | 'mismatch' | 'error';
 
@@ -58,7 +55,8 @@ const MISMATCH_REASONS = [
 ];
 
 const BankDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
+    const { onValidated, setToast } = useOnboardingStepHost();
+    const isCandidate = useIsCandidateMode();
     const { user } = useAuthStore();
     const { data, updateBank, setBankVerifiedStatus } = useOnboardingStore();
     const isMobile = useMediaQuery('(max-width: 767px)');
@@ -187,14 +185,17 @@ const BankDetails = () => {
             if (!reason) {
                 newErrors.reason = 'Please provide a valid reason explaining why the bank account name differs from the employee profile name.';
             }
-            if (!acknowledged) {
+            // Field Officer acknowledgement is an HR-side verification — not asked of the candidate.
+            if (!acknowledged && !isCandidate) {
                 newErrors.ack = 'Field Officer acknowledgement is mandatory before proceeding to the next stage.';
             }
 
             if (newErrors.reason || newErrors.ack) {
                 setMismatchErrors(newErrors);
                 setToast({
-                    message: 'Name mismatch detected: Please provide a reason and confirm Field Officer acknowledgement before proceeding.',
+                    message: isCandidate
+                        ? 'Name mismatch detected: Please explain why the account holder name differs from your name.'
+                        : 'Name mismatch detected: Please provide a reason and confirm Field Officer acknowledgement before proceeding.',
                     type: 'error'
                 });
                 const section = document.getElementById('name-mismatch-section');
@@ -209,9 +210,10 @@ const BankDetails = () => {
         const updatedPayload: BankDetails = {
             ...formData,
             nameMismatchReason: isNameMismatch ? (formData.nameMismatchReason || watch('nameMismatchReason') || '').trim() : undefined,
-            nameMismatchAcknowledged: isNameMismatch ? true : false,
-            nameMismatchAcknowledgedBy: isNameMismatch ? officerName : undefined,
-            nameMismatchAcknowledgedAt: isNameMismatch ? (data.bank.nameMismatchAcknowledgedAt || new Date().toISOString()) : undefined,
+            // Candidate mode: the acknowledgement is left for HR to record during review.
+            nameMismatchAcknowledged: isNameMismatch && !isCandidate ? true : false,
+            nameMismatchAcknowledgedBy: isNameMismatch && !isCandidate ? officerName : undefined,
+            nameMismatchAcknowledgedAt: isNameMismatch && !isCandidate ? (data.bank.nameMismatchAcknowledgedAt || new Date().toISOString()) : undefined,
         };
 
         updateBank(updatedPayload);
@@ -347,7 +349,9 @@ const BankDetails = () => {
                             </span>
                         </div>
                         <p className="text-xs text-amber-800 dark:text-amber-300 mt-1">
-                            The bank account holder name differs from the candidate's profile name. Under company policy, crediting salary to a family member's or third-party account requires an authorized reason and Field Officer acknowledgement before proceeding.
+                            {isCandidate
+                                ? "The bank account holder name differs from your name. Please tell us why — HR will verify this during review."
+                                : "The bank account holder name differs from the candidate's profile name. Under company policy, crediting salary to a family member's or third-party account requires an authorized reason and Field Officer acknowledgement before proceeding."}
                         </p>
 
                         {/* Name Comparison Pill Box */}
@@ -425,8 +429,8 @@ const BankDetails = () => {
                             )}
                         </div>
 
-                        {/* Field Officer Acknowledgement Checkbox */}
-                        <div className={`mt-3.5 p-3 rounded-lg border transition-all ${
+                        {/* Field Officer Acknowledgement Checkbox (HR / field staff only) */}
+                        {!isCandidate && <div className={`mt-3.5 p-3 rounded-lg border transition-all ${
                             currentAck 
                                 ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700' 
                                 : mismatchErrors.ack 
@@ -461,7 +465,7 @@ const BankDetails = () => {
                                     {mismatchErrors.ack}
                                 </p>
                             )}
-                        </div>
+                        </div>}
                     </div>
                 </div>
             </div>
@@ -471,6 +475,7 @@ const BankDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit)} id="bank-form">
+                <CorrectionsBanner step="bank" />
                 <p className="text-sm text-gray-400 mb-6">Your salary will be credited to this account.</p>
                 <div className="space-y-4">
                     <div>
@@ -500,6 +505,7 @@ const BankDetails = () => {
     return (
         <form onSubmit={handleSubmit(onSubmit)} id="bank-form">
             <FormHeader title="Bank Details" subtitle="Your salary will be credited to this account." />
+            <CorrectionsBanner step="bank" />
             
             <div className="space-y-6">
                 <Controller name="bankProof" control={control} render={({ field }) => (
@@ -542,8 +548,8 @@ const BankDetails = () => {
                 {/* ── Account Name Mismatch Resolution Section ── */}
                 {renderNameMismatchSection()}
 
-                {/* ── Penny Drop Verification Button ── */}
-                <div className="pt-4 border-t flex flex-col gap-3">
+                {/* ── Penny Drop Verification Button (paid — HR runs it during review, not the candidate) ── */}
+                {!isCandidate && <div className="pt-4 border-t flex flex-col gap-3">
                     <button
                         id="penny-drop-verify-btn"
                         type="button"
@@ -576,7 +582,7 @@ const BankDetails = () => {
                             <XCircle className="h-4 w-4" /> Verification failed — check account details and retry.
                         </div>
                     )}
-                </div>
+                </div>}
             </div>
         </form>
     );

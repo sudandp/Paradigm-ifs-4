@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 // Fix: Use inline type import for SubmitHandler
 import { useForm, Controller, type SubmitHandler, type Resolver } from 'react-hook-form';
-import { useOutletContext } from 'react-router-dom';
+import { useOnboardingStepHost, useIsCandidateMode } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useOnboardingStore } from '../../store/onboardingStore';
@@ -11,7 +12,6 @@ import Select from '../../components/ui/Select';
 import FormHeader from '../../components/onboarding/FormHeader';
 import DatePicker from '../../components/ui/DatePicker';
 import { api } from '../../services/api';
-import { useAuthStore } from '../../store/authStore';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import Checkbox from '../../components/ui/Checkbox';
 import { Building, CheckCircle2 } from 'lucide-react';
@@ -31,21 +31,25 @@ export const organizationDetailsSchema = yup.object({
     compensationPackage: yup.mixed().nullable().optional(),
 }).defined();
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast?: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
+// Candidate self-onboarding: client/site, designation, department, work type and compensation are
+// assigned by HR (CONTRACT §5) — the candidate only confirms the joining date.
+const candidateOrganizationSchema = organizationDetailsSchema.shape({
+    designation: yup.string().nullable().optional(),
+    department: yup.string().nullable().optional(),
+    organizationId: yup.string().nullable().optional(),
+    workType: yup.string().nullable().optional(),
+});
 
 const OrganizationDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
-    const { user } = useAuthStore();
+    const { onValidated, setToast } = useOnboardingStepHost();
+    const isCandidate = useIsCandidateMode();
     const { data, updateOrganization } = useOnboardingStore();
     const [organizations, setOrganizations] = useState<Organization[]>([]);
     const [structure, setStructure] = useState<OrganizationGroup[]>([]);
     const isMobile = useMediaQuery('(max-width: 767px)');
     
     const { register, handleSubmit, formState: { errors }, control, watch, setValue, reset } = useForm<OrganizationDetails>({
-        resolver: yupResolver(organizationDetailsSchema) as unknown as Resolver<OrganizationDetails>,
+        resolver: yupResolver(isCandidate ? candidateOrganizationSchema : organizationDetailsSchema) as unknown as Resolver<OrganizationDetails>,
         defaultValues: data.organization,
     });
     
@@ -92,9 +96,11 @@ const OrganizationDetails = () => {
     }, [isBangalore, filteredEntities, organizations, data.organization]);
 
     useEffect(() => {
+        // Org master data needs an ERP session — the candidate never picks the client/site.
+        if (isCandidate) return;
         api.getOrganizations().then(setOrganizations);
         api.getOrganizationStructure().then(setStructure);
-    }, []);
+    }, [isCandidate]);
 
     const loadedRecordIdRef = useRef<string | null>(null);
 
@@ -170,6 +176,7 @@ const OrganizationDetails = () => {
 
 
     useEffect(() => {
+        if (isCandidate) return; // compensation lookup is HR-only
         const selectedOrg = dropdownOptions.find(o => o.id === selectedOrgId);
         if (selectedOrg) {
             setValue('organizationName', selectedOrg.name);
@@ -187,20 +194,26 @@ const OrganizationDetails = () => {
                 setValue('compensationPackage', null);
             });
         }
-    }, [selectedOrgId, dropdownOptions, setValue]);
+    }, [selectedOrgId, dropdownOptions, setValue, isCandidate]);
     
     useEffect(() => {
-        if (designation) {
+        if (designation && !isCandidate) {
             api.suggestDepartmentForDesignation(designation).then(suggestedDept => {
                 if (suggestedDept) {
                     setValue('department', suggestedDept, { shouldValidate: true });
                 }
             });
         }
-    }, [designation, setValue]);
+    }, [designation, setValue, isCandidate]);
 
 
     const onSubmit: SubmitHandler<OrganizationDetails> = async (formData) => {
+        if (isCandidate) {
+            // Only the joining date is candidate-editable; everything else stays as HR set it.
+            updateOrganization({ joiningDate: formData.joiningDate });
+            await onValidated();
+            return;
+        }
         const selectedOrg = dropdownOptions.find(o => o.id === formData.organizationId);
         const finalData = {
             ...formData,
@@ -220,9 +233,55 @@ const OrganizationDetails = () => {
 
     const isPreSelected = !!(data.organization?.organizationId || data.organization?.organizationName || data.organization?.site) && !!data.organization?.designation;
 
+    if (isCandidate) {
+        const summary: { label: string; value?: string | null }[] = [
+            { label: 'Company / Client', value: data.organization?.organizationName || data.organizationName },
+            { label: 'Designation', value: data.organization?.designation },
+            { label: 'Department', value: data.organization?.department },
+            { label: 'Work Type', value: data.organization?.workType },
+        ];
+        return (
+            <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="organization-form">
+                {!isMobile && <FormHeader title="Organization Details" subtitle="Your role as offered by HR. Please confirm your joining date." />}
+                {isMobile && <p className="text-sm text-muted mb-4">Your role as offered by HR. Please confirm your joining date.</p>}
+                <CorrectionsBanner step="organization" />
+
+                {/* Keep HR-assigned values registered (read-only) so the form validates unchanged. */}
+                <input type="hidden" {...register('organizationId')} />
+                <input type="hidden" {...register('organizationName')} />
+                <input type="hidden" {...register('designation')} />
+                <input type="hidden" {...register('department')} />
+                <input type="hidden" {...register('workType')} />
+
+                <div className="rounded-xl border border-border bg-page p-4 mb-6">
+                    <div className="flex items-center gap-2 mb-3">
+                        <Building className="h-4 w-4 text-accent" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted">Offered Role</span>
+                    </div>
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {summary.map(item => (
+                            <div key={item.label}>
+                                <dt className="text-xs font-medium text-muted">{item.label}</dt>
+                                <dd className="mt-0.5 text-sm font-semibold text-primary-text">{item.value || '-'}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <p className="mt-3 text-xs text-muted">If any of these details look wrong, please contact HR.</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <Controller name="joiningDate" control={control} render={({ field }) => (
+                        <DatePicker label="Joining Date" requiredIndicator={true} id="joiningDate" error={errors.joiningDate?.message} value={field.value} onChange={field.onChange} />
+                    )} />
+                </div>
+            </form>
+        );
+    }
+
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="organization-form">
+                 <CorrectionsBanner step="organization" />
                  <div className="space-y-4">
                     <p className="text-sm text-gray-400">Employment details for the new employee within the organization.</p>
                     
@@ -319,6 +378,7 @@ const OrganizationDetails = () => {
     return (
         <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="organization-form">
             <FormHeader title="Organization Details" subtitle="Your employment details within the organization." />
+            <CorrectionsBanner step="organization" />
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <Select label="Organization / Client" requiredIndicator={true} id="organizationId" error={errors.organizationId?.message} registration={register('organizationId')}>

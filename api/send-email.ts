@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import * as nodemailer from 'nodemailer';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { format, startOfDay } from 'date-fns';
+import { getSmtpForReportType, incrementSmtpCounter, resetStaleSmtpCounters } from './_lib/smtpPool.js';
 
 const IST_OFFSET = 5.5 * 60 * 60 * 1000;
 
@@ -1082,11 +1083,18 @@ const reportGenerators = {
 
     const userIds = [...new Set(pendingLeaves.map((l: any) => l.user_id).filter(Boolean))];
     const { data: employees } = userIds.length
-      ? await supabase.from('users').select('id, name, email, reporting_manager_id, is_blocked, status').in('id', userIds)
+      ? await supabase.from('users').select('id, name, email, reporting_manager_id, organization_id, organization_name, is_blocked, status').in('id', userIds)
       : { data: [] };
 
     const empMap: Record<string, any> = {};
     (employees || []).forEach((u: any) => { empMap[u.id] = u; });
+
+    const orgIds = [...new Set((employees || []).map((u: any) => u.organization_id).filter(Boolean))];
+    const { data: orgs } = orgIds.length
+      ? await supabase.from('organizations').select('id, short_name, full_name').in('id', orgIds)
+      : { data: [] };
+    const orgMap: Record<string, string> = {};
+    (orgs || []).forEach((o: any) => { orgMap[o.id] = o.short_name || o.full_name || ''; });
 
     const managerIdsSet = new Set<string>();
     pendingLeaves.forEach((l: any) => {
@@ -1124,7 +1132,10 @@ const reportGenerators = {
     return Object.entries(groupedByManager).map(([mgrId, items]) => {
       const mgr = mgrMap[mgrId];
       const rows = items.map((l: any, idx: number) => {
-        const empName = empMap[l.user_id]?.name || 'Employee';
+        const emp = empMap[l.user_id];
+        const empName = (emp?.name || 'Employee').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const empOrgRaw = emp?.organization_name || (emp?.organization_id ? orgMap[emp.organization_id] : '') || '—';
+        const empOrg = String(empOrgRaw).replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const dayOpt = l.day_option ? ` (${l.day_option})` : '';
         const datesText = l.start_date === l.end_date ? l.start_date : `${l.start_date} to ${l.end_date}`;
         const raisedOn = l.created_at
@@ -1133,6 +1144,7 @@ const reportGenerators = {
         const reasonText = (l.reason || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         return `<tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${empName}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${empOrg}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${l.leave_type || 'Leave'}${dayOpt}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap;">${datesText}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;white-space:nowrap;">${raisedOn}</td>
@@ -1199,6 +1211,21 @@ async function getSmtpConfig(supabase: SupabaseClient) {
   };
 }
 
+/** Maps an smtp_accounts row to the config shape used by sendEmailLogic (mirrors process-email-schedules). */
+function smtpConfigFromPoolAccount(acct: any) {
+  const email = (acct.email || '').trim();
+  return {
+    host: acct.host || 'smtp.gmail.com',
+    port: acct.port || 465,
+    secure: acct.secure !== false,
+    user: email,
+    pass: (acct.app_password || '').replace(/\s+/g, ''),
+    fromEmail: email,
+    fromName: acct.from_name || acct.name || 'Paradigm FMS',
+    replyTo: email,
+  };
+}
+
 export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseServiceKey?: string) {
   const { url, serviceKey } = getSupabaseConfig(supabaseUrl, supabaseServiceKey);
   const supabase = createClient(url, serviceKey);
@@ -1209,8 +1236,21 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
   // Fallback for body vs html naming mismatch
   if (!html && body.body) html = body.body;
   
-  // Use provided SMTP config (from UI) or fallback to DB
-  const config = smtpConfig || await getSmtpConfig(supabase);
+  // Use provided SMTP config (from UI); else route by reportType through the SMTP pool; else fallback to DB
+  let poolAccount: any = null;
+  if (!smtpConfig && reportType) {
+    try {
+      await resetStaleSmtpCounters(supabase);
+      poolAccount = await getSmtpForReportType(supabase, String(reportType));
+    } catch (poolErr) {
+      console.error('[send-email] SMTP pool lookup failed, using default config:', poolErr);
+      poolAccount = null;
+    }
+  }
+  const config = smtpConfig || (poolAccount ? smtpConfigFromPoolAccount(poolAccount) : await getSmtpConfig(supabase));
+  if (poolAccount) {
+    console.log(`[send-email] Using pool account "${poolAccount.name}" (${poolAccount.email}) for report "${reportType}"`);
+  }
   
   if (!config.user || !config.pass) throw new Error('SMTP credentials not found.');
 
@@ -1385,7 +1425,7 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
       let itemHtml = template?.body_template;
       if (!itemHtml) {
         const getMonthlyReportPremiumTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>Monthly Attendance</h2><p>{greetingMessage}</p>{table}</body></html>`;
-        const getManagerReminderTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;background:#f8fafc;"><div style="max-width:720px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;"><div style="background:#047857;padding:18px 24px;color:#fff;"><h2 style="margin:0;font-size:18px;">Pending Leave Approvals Reminder</h2></div><div style="padding:24px;"><p style="font-size:14px;line-height:1.6;">{greetingMessage}</p><table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;"><thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:10px 12px;">Employee</th><th style="padding:10px 12px;">Type</th><th style="padding:10px 12px;">Dates</th><th style="padding:10px 12px;">Raised On</th><th style="padding:10px 12px;">Reason</th></tr></thead><tbody>{table}</tbody></table><div style="margin-top:20px;text-align:center;"><a href="https://app.paradigmfms.com/#/hr/leave-management" style="display:inline-block;background:#047857;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;">Approve / Reject on Paradigm IFS</a></div></div></div></body></html>`;
+        const getManagerReminderTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;background:#f8fafc;"><div style="max-width:760px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;"><div style="background:#047857;padding:18px 24px;color:#fff;"><div style="background:#fff;padding:8px 12px;border-radius:10px;display:inline-block;margin-bottom:10px;"><img src="https://app.paradigmfms.com/paradigm-logo.png" alt="Paradigm Services" style="height:32px;display:block;"></div><h2 style="margin:0;font-size:18px;">Pending Leave Approvals Reminder</h2></div><div style="padding:24px;"><p style="font-size:14px;line-height:1.6;">{greetingMessage}</p><table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;"><thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:10px 12px;">Employee</th><th style="padding:10px 12px;">Organisation</th><th style="padding:10px 12px;">Type</th><th style="padding:10px 12px;">Dates</th><th style="padding:10px 12px;">Raised On</th><th style="padding:10px 12px;">Reason</th></tr></thead><tbody>{table}</tbody></table><div style="margin-top:20px;text-align:center;"><a href="https://app.paradigmfms.com/#/hr/leave-management" style="display:inline-block;background:#047857;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;">Approve / Reject on Paradigm IFS</a></div></div></div></body></html>`;
         const getDefaultPremiumTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>Attendance Summary</h2><p>{greetingMessage}</p>{table}</body></html>`;
         itemHtml = (rule.report_type === 'attendance_monthly')
           ? getMonthlyReportPremiumTemplate()
@@ -1500,6 +1540,9 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
 
     if (rule.id && !test && triggerType !== 'manual') {
       await supabase.from('email_schedule_rules').update({ last_sent_at: new Date().toISOString() }).eq('id', rule.id);
+    }
+    if (poolAccount && results.length > 0) {
+      await incrementSmtpCounter(supabase, poolAccount.id, results.length);
     }
     return {
       sentCount: results.length,
@@ -1649,6 +1692,10 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
     } catch (logLog) {
       console.error(`[send-email] Logging failed for ${recipient} but email was likely sent:`, logLog);
     }
+  }
+
+  if (poolAccount && results.length > 0) {
+    await incrementSmtpCounter(supabase, poolAccount.id, results.length);
   }
 
   return results[0]; // Return first info for backwards compatibility

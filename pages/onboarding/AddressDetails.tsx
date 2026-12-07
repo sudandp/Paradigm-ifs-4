@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useForm, useWatch, type SubmitHandler, type Resolver } from 'react-hook-form';
-// The named import from react-router-dom is correct. No changes needed.
-import { useOutletContext } from 'react-router-dom';
+import { useOnboardingStepHost, useOnboardingDataSource } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useOnboardingStore } from '../../store/onboardingStore';
@@ -9,7 +9,6 @@ import { useSettingsStore } from '../../store/settingsStore';
 import type { AddressDetails, Address, ExtractedAddress } from '../../types';
 import Input from '../../components/ui/Input';
 import FormHeader from '../../components/onboarding/FormHeader';
-import { api } from '../../services/api';
 import { Loader2, AlertTriangle, MapPin, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import VerifiedInput from '../../components/ui/VerifiedInput';
 import { detectMigrantStatus, type ISMWFlags } from '../../services/ismwEngine';
@@ -33,13 +32,10 @@ export const addressDetailsSchema = yup.object({
     sameAsPresent: yup.boolean().required(),
 }).defined();
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast?: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
-
 const AddressDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
+    const { onValidated, setToast } = useOnboardingStepHost();
+    const dataSource = useOnboardingDataSource();
+    const isCandidate = dataSource.mode === 'candidate';
     const { data, updateAddress, setAddressVerifiedStatus } = useOnboardingStore();
     const { address: addressSettings } = useSettingsStore();
     const [isPincodeLoading, setIsPincodeLoading] = useState(false);
@@ -180,7 +176,7 @@ const AddressDetails = () => {
             setIsPincodeLoading(true);
             setPincodeError('');
             try {
-                const details = await api.getPincodeDetails(pincode);
+                const details = await dataSource.getPincodeDetails(pincode);
                 setValue('present.city', details.city, { shouldValidate: true });
                 setValue('present.state', details.state, { shouldValidate: true });
                 setAddressVerifiedStatus('present', { city: true, state: true, pincode: true });
@@ -199,12 +195,15 @@ const AddressDetails = () => {
             setIsPincodeLoading(true);
             setPincodeError('');
             try {
-                const details = await api.getPincodeDetails(pincode);
+                const details = await dataSource.getPincodeDetails(pincode);
                 setValue('permanent.city', details.city, { shouldValidate: true });
                 setValue('permanent.state', details.state, { shouldValidate: true });
                 setAddressVerifiedStatus('permanent', { city: true, state: true, pincode: true });
 
                 // ── ISMW: compare permanent state (already resolved) vs current GPS state ──
+                // Skipped for candidate self-onboarding: the candidate's device location is not the
+                // worksite, so migrant detection is done by HR during review instead.
+                if (isCandidate) return;
                 setIsmwLoading(true);
                 try {
                     // Pass state from India Post response as override to avoid double-calling the API
@@ -242,6 +241,7 @@ const AddressDetails = () => {
     return (
         <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="address-form">
             <FormHeader title="Address Details" subtitle="Your communication and permanent address." />
+            <CorrectionsBanner step="address" />
             
             <div className="space-y-8">
                 <div>

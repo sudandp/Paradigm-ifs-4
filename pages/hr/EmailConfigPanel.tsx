@@ -2936,6 +2936,9 @@ const EmailConfigPanel: React.FC = () => {
                     { value: 'overtime_report', label: 'Overtime Report' },
                     { value: 'compliance_report', label: 'Compliance Report' },
                     { value: 'custom_report', label: 'Custom Report' },
+                    { value: 'hrm_onboarding', label: 'HRM Onboarding Invites' },
+                    { value: 'hrm_offer', label: 'HRM Offer Links' },
+                    { value: 'hrm_letters', label: 'HRM Letters' },
                 ];
 
                 const openAddForm = () => {

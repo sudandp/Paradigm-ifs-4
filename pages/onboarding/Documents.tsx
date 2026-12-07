@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { cleanNameTokens } from '../../utils/personName';
-import { useOutletContext, useNavigate } from 'react-router-dom';
 import { useForm, Controller, useFormContext } from 'react-hook-form';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStepHost } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import FormHeader from '../../components/onboarding/FormHeader';
 import UploadDocument from '../../components/UploadDocument';
 import type { OnboardingData } from '../../types';
 import { Type } from "@google/genai";
 import { format } from 'date-fns';
-import { useAuthStore } from '../../store/authStore';
 import { Plus } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -24,15 +24,9 @@ export const performOCR = async (file: File) => {
     return recognizeWithOfflineWorker(file);
 };
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
 
 const Documents = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
-    const { user } = useAuthStore();
-    const navigate = useNavigate();
+    const { onValidated, setToast, goToStep } = useOnboardingStepHost();
     const { data, updatePersonal, updateBank, addEducationRecord, updateFamilyMember, updateEducationRecord, updateUan, updateEsi, updateGmc } = useOnboardingStore();
     const isMobile = useMediaQuery('(max-width: 767px)');
     
@@ -167,6 +161,7 @@ const Documents = () => {
     if (isMobile) {
         return (
             <form onSubmit={async (e) => { e.preventDefault(); await onValidated(); }} id="documents-form">
+                <CorrectionsBanner step="documents" />
                 <p className="text-sm text-gray-400 mb-6">Upload supporting documents. You can also do this within each relevant section.</p>
                 <div className="space-y-4">
                     <UploadDocument label="ID Proof (Front Side)" file={data.personal.idProofFront} onFileChange={(file) => updatePersonal({ idProofFront: file })} onOcrComplete={handlePersonalIdOcr} ocrSchema={idProofSchema} setToast={setToast} allowCapture docType={data.personal.idProofType || 'Aadhaar'} />
@@ -184,7 +179,7 @@ const Documents = () => {
                              {data.education.map(record => (
                                  <UploadDocument key={record.id} label={`Certificate for ${record.degree || 'Qualification'}`} file={record.document} onFileChange={(file) => updateEducationRecord(record.id, { document: file })} onOcrComplete={handleEducationOcr(record.id)} ocrSchema={educationSchema} setToast={setToast} allowCapture />
                             ))}
-                            <Button type="button" onClick={() => navigate('/onboarding/add/education')} variant="secondary" className="w-full flex items-center justify-center">
+                            <Button type="button" onClick={() => goToStep('education')} variant="secondary" className="w-full flex items-center justify-center">
                                 <Plus className="mr-2 h-4 w-4" />
                                 <span>Add / Edit Qualifications</span>
                             </Button>
@@ -198,7 +193,7 @@ const Documents = () => {
                                 <UploadDocument key={member.id ? `${member.id}_${idx}` : `fam_${idx}`} label={`ID Proof for ${member.name || 'Family Member'}`} file={member.idProof} onFileChange={(file) => updateFamilyMember(member.id, { idProof: file })} onOcrComplete={handleFamilyOcr(member.id)} ocrSchema={idProofSchema} setToast={setToast} allowCapture docType="Aadhaar" />
                             ))}
                             {data.family.length === 0 && <p className="text-sm text-gray-400">No family members added.</p>}
-                            <Button type="button" onClick={() => navigate('/onboarding/add/family')} variant="secondary" className="w-full flex items-center justify-center">
+                            <Button type="button" onClick={() => goToStep('family')} variant="secondary" className="w-full flex items-center justify-center">
                                 <Plus className="mr-2 h-4 w-4" />
                                 <span>Add/Edit on Family Page</span>
                             </Button>
@@ -239,6 +234,7 @@ const Documents = () => {
     return (
         <form onSubmit={async (e) => { e.preventDefault(); await onValidated(); }} id="documents-form">
             <FormHeader title="Document Collection" subtitle="Upload supporting documents. You can also do this within each relevant section." />
+            <CorrectionsBanner step="documents" />
 
             <div className="space-y-6">
                 <section>
@@ -318,7 +314,7 @@ const Documents = () => {
                             />
                         ))}
                         {data.family.length === 0 && <p className="text-sm text-muted">No family members added yet.</p>}
-                        <Button type="button" variant="outline" onClick={() => navigate('/onboarding/add/family')}>
+                        <Button type="button" variant="outline" onClick={() => goToStep('family')}>
                             <Plus className="mr-2 h-4 w-4" /> Go to Family Page to Add/Edit
                         </Button>
                     </div>

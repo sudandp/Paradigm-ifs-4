@@ -1,16 +1,16 @@
 import React, { useMemo, useEffect, useState } from 'react';
 // Fix: Use inline type import for SubmitHandler
 import { useForm, type SubmitHandler, Controller, type Resolver } from 'react-hook-form';
-import { useOutletContext } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStepHost } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import type { GmcDetails, UploadedFile, FamilyMember } from '../../types';
 import FormHeader from '../../components/onboarding/FormHeader';
 import Select from '../../components/ui/Select';
 import UploadDocument from '../../components/UploadDocument';
 import Checkbox from '../../components/ui/Checkbox';
-import { useAuthStore } from '../../store/authStore';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { ShieldCheck, Info } from 'lucide-react';
 
@@ -46,8 +46,7 @@ const gmcDetailsSchema = yup.object({
 
 
 const GmcDetails = () => {
-    const { onValidated } = useOutletContext<{ onValidated: () => Promise<void> }>();
-    const { user } = useAuthStore();
+    const { onValidated } = useOnboardingStepHost();
     const { data: onboardingData, updateGmc } = useOnboardingStore();
     const isMobile = useMediaQuery('(max-width: 767px)');
 
@@ -147,6 +146,7 @@ const GmcDetails = () => {
     if (isMobile) {
         return (
              <form onSubmit={handleSubmit(onSubmit)} id="gmc-form">
+                 <CorrectionsBanner step="gmc" />
                 <p className="text-sm text-gray-400 mb-6">Please choose whether to enroll in the company's insurance plan.</p>
                 <div className="space-y-4">
                     {isSalaryAboveThreshold && (
@@ -225,6 +225,7 @@ const GmcDetails = () => {
     return (
         <form onSubmit={handleSubmit(onSubmit)} id="gmc-form">
             <FormHeader title="Group Medical Cover (GMC)" subtitle="Please choose whether to enroll in the company's insurance plan." />
+            <CorrectionsBanner step="gmc" />
 
             <div className="space-y-6">
                 {isSalaryAboveThreshold && (

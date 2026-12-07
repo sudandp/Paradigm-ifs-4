@@ -1,7 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
 // The named import from react-router-dom is correct. No changes were needed.
-import { useOutletContext, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStepHost } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 // Fix: Use inline type import for SubmitHandler
 import { useForm, useFieldArray, Controller, type SubmitHandler, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -14,17 +16,11 @@ import { Plus, Trash2 } from 'lucide-react';
 import FormHeader from '../../components/onboarding/FormHeader';
 import UploadDocument from '../../components/UploadDocument';
 import { Type } from '@google/genai';
-import { useAuthStore } from '../../store/authStore';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
 
 const EducationDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
-    const { user } = useAuthStore();
+    const { onValidated, setToast } = useOnboardingStepHost();
     const { data: onboardingData, updateEducation, updateEducationRecord } = useOnboardingStore();
     const isMobile = useMediaQuery('(max-width: 767px)');
 
@@ -161,6 +157,7 @@ const EducationDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="education-form">
+                <CorrectionsBanner step="education" />
                 <p className="text-sm text-gray-400 mb-6">List educational qualifications, starting with the most recent.</p>
                 <div className="space-y-4">
                     {fields.map((field, index) => (
@@ -197,6 +194,7 @@ const EducationDetails = () => {
             </Modal>
             
             <FormHeader title="Education Details" subtitle="List your educational qualifications, starting with the most recent." />
+            <CorrectionsBanner step="education" />
             
             <div className="space-y-6">
                 {fields.map((field, index) => (

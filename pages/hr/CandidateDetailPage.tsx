@@ -19,6 +19,7 @@ import toast from 'react-hot-toast';
 import { CandidateStage } from '../../types';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
+import CandidateOnboardingCard from '../../components/hr/onboarding/CandidateOnboardingCard';
 
 // Legal transition states mapping
 const LEGAL_TRANSITIONS: Record<CandidateStage, CandidateStage[]> = {
@@ -67,8 +68,8 @@ const CandidateDetailPage: React.FC = () => {
     }
   };
 
-  const fetchCandidate = async () => {
-    setLoading(true);
+  const fetchCandidate = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const { data, error } = await supabase
         .from('candidate_referrals')
@@ -81,10 +82,18 @@ const CandidateDetailPage: React.FC = () => {
     } catch (err: any) {
       console.error(err);
       toast.error('Failed to load candidate details');
-      navigate('/hrm/calls/queue');
+      if (!silent) navigate('/hrm/calls/queue');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
+  };
+
+  // Onboarding actions can change stage / joining date; refresh silently so the
+  // onboarding card (which holds the last generated link in state) stays mounted.
+  const [onboardingFeedKey, setOnboardingFeedKey] = useState<number>(0);
+  const handleOnboardingChanged = () => {
+    fetchCandidate(true);
+    setOnboardingFeedKey(prev => prev + 1);
   };
 
   useEffect(() => {
@@ -318,7 +327,16 @@ const CandidateDetailPage: React.FC = () => {
       </div>
 
       {/* Stage Pipeline Timeline */}
-      <StageTimeline candidateId={id!} createdAt={candidate.created_at} currentStage={currentStage} isMobile={isMobile} refreshTrigger={refreshKey} />
+      <StageTimeline candidateId={id!} createdAt={candidate.created_at} currentStage={currentStage} isMobile={isMobile} refreshTrigger={refreshKey + onboardingFeedKey} />
+
+      {/* Offer acceptance & candidate self-onboarding */}
+      <CandidateOnboardingCard
+        candidateId={id!}
+        candidateName={candidate.candidate_name}
+        candidateEmail={candidate.candidate_email}
+        isMobile={isMobile}
+        onChanged={handleOnboardingChanged}
+      />
 
       {/* Tabs */}
       <div className={`p-2 rounded-3xl border ${isMobile ? 'bg-[#182a20] border-[#2a4536]' : 'bg-white border-border shadow-sm'}`}>
@@ -495,7 +513,7 @@ const CandidateDetailPage: React.FC = () => {
               </div>
               <h3 className={`text-sm font-black uppercase tracking-wider ${isMobile ? 'text-white' : 'text-primary-text'}`}>Activity Logs</h3>
             </div>
-            <ActivityFeed candidateId={id!} refreshTrigger={refreshKey} />
+            <ActivityFeed candidateId={id!} refreshTrigger={refreshKey + onboardingFeedKey} />
           </div>
         )}
       </div>

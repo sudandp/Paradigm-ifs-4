@@ -19,6 +19,7 @@ import { compressImageFile, CLIENT_COMPRESSION_PRESETS } from '../utils/imageCom
 import { autoRotateDocumentIfSideways, rotateImage } from '../utils/imageRotation';
 import { formatDobToDDMMYYYY } from '../utils/aadhaarUtils';
 import DigitalIdCardPreview from './onboarding/DigitalIdCardPreview';
+import { useOnboardingDataSource } from '../contexts/OnboardingDataSourceContext';
 
 export const calculateAge = (dobStr?: string | null): number | null => {
     if (!dobStr) return null;
@@ -98,6 +99,10 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
     isFamilyDoc: isFamilyDocProp,
 }) => {
     const navigate = useNavigate();
+    // Candidate self-onboarding (public, no ERP session) routes storage through the token-gated API.
+    // Outside an OnboardingDataSourceProvider this is the internal source and behaviour is unchanged.
+    const onboardingDataSource = useOnboardingDataSource();
+    const isCandidateUpload = onboardingDataSource.mode === 'candidate';
     const [isLoading, setIsLoading] = useState(false);
     const [uploadError, setUploadError] = useState('');
     const [isCameraOpen, setIsCameraOpen] = useState(false);
@@ -241,6 +246,11 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                 url: proxyUrl,
                 title: cleanName
             });
+            if (isCandidateUpload) {
+                // The document viewer is an ERP route; candidates view the file in a new tab instead.
+                window.open(proxyUrl, '_blank', 'noopener,noreferrer');
+                return;
+            }
             navigate(`/document-viewer?${params.toString()}`);
         }
     };
@@ -555,7 +565,9 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
             // Upload to Supabase storage after OCR. Replace the local blob with the server URL
             // so the file is persisted on the server and not kept in browser memory.
             try {
-                const { url, path } = await api.uploadDocument(selectedFile, 'onboarding-documents');
+                const { url, path } = isCandidateUpload
+                    ? await onboardingDataSource.uploadFile(selectedFile, docType || 'document').then(r => ({ path: r.path, url: r.url || '' }))
+                    : await api.uploadDocument(selectedFile, 'onboarding-documents');
                 // Revoke the old blob URL to free memory (safe even if already revoked)
                 if (currentPreview.startsWith('blob:')) { try { URL.revokeObjectURL(currentPreview); } catch {} }
                 const storedFileData: UploadedFile = {
@@ -587,7 +599,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
             setIsLoading(false);
         }
 
-    }, [allowedTypes, onFileChange, costingItemName, logVerificationUsage, onOcrComplete, ocrSchema, setToast, docType, onVerification]);
+    }, [allowedTypes, onFileChange, costingItemName, logVerificationUsage, onOcrComplete, ocrSchema, setToast, docType, onVerification, isCandidateUpload, onboardingDataSource]);
 
     const handleCapture = useCallback(async (base64Image: string, mimeType: string) => {
         try {
@@ -781,7 +793,9 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
         if (!file) return;
 
         // If it's an existing file on the server (has no .file property or has a URL/preview starting with http or /api/view-file)
-        const isExistingFile = !(file as any).file && (file.preview?.startsWith('http') || file.preview?.includes('/api/view-file/'));
+        // Candidates cannot delete stored objects (no storage permissions); the replaced file is simply
+        // dropped from the draft and cleaned up server-side by the retention job.
+        const isExistingFile = !isCandidateUpload && !(file as any).file && (file.preview?.startsWith('http') || file.preview?.includes('/api/view-file/'));
 
         if (isExistingFile) {
             const confirmed = window.confirm("Are you sure you want to delete this file permanently from the server?");

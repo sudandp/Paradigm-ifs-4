@@ -246,6 +246,8 @@ const PCCDashboard = lazyWithRetry(() => import('./pages/onboarding/PCCDashboard
 const FormsSelection = lazyWithRetry(() => import('./pages/public/FormsSelection'));
 const GMCForm = lazyWithRetry(() => import('./pages/public/GMCForm'));
 const HTAssetPublicPassport = lazyWithRetry(() => import('./pages/public/HTAssetPublicPassport'));
+const CandidateOffer = lazyWithRetry(() => import('./pages/public/CandidateOffer'));
+const CandidateOnboarding = lazyWithRetry(() => import('./pages/public/CandidateOnboarding'));
 
 // Image Viewer
 const DocumentViewerPage = lazyWithRetry(() => import('./pages/DocumentViewerPage'));
@@ -2278,6 +2280,9 @@ const App: React.FC = () => {
         <Route path="/public/forms" element={<FormsSelection />} />
         <Route path="/public/forms/gmc" element={<GMCForm />} />
         <Route path="/public/asset-passport/:assetId" element={<HTAssetPublicPassport />} />
+        {/* Candidate self-service (token + OTP gated, no ERP login) */}
+        <Route path="/public/offer/:token" element={<CandidateOffer />} />
+        <Route path="/public/onboarding/:token" element={<CandidateOnboarding />} />
 
         {/* Standalone Referral Portal (Clean layout, zero ERP nav/header clutter for direct link access) */}
         <Route path="/referral/employee" element={<EmployeeReferralForm />} />

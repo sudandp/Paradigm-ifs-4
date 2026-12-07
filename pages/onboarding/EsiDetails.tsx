@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { getFullName } from '../../utils/personName';
 // Fix: Use inline type import for SubmitHandler
 import { useForm, Controller, type SubmitHandler, type Resolver } from 'react-hook-form';
-import { useOutletContext } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStepHost, useIsCandidateMode } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import { useEnrollmentRulesStore } from '../../store/enrollmentRulesStore';
 import type { EsiDetails, UploadedFile } from '../../types';
 import Input from '../../components/ui/Input';
@@ -15,7 +16,6 @@ import { Info, Loader2, CheckCircle2, XCircle, ShieldCheck, AlertTriangle } from
 import UploadDocument from '../../components/UploadDocument';
 import VerifiedInput from '../../components/ui/VerifiedInput';
 import { Type } from '@google/genai';
-import { useAuthStore } from '../../store/authStore';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { kycGateway } from '../../services/kyc/kycGateway';
 
@@ -37,10 +37,6 @@ export const esiDetailsSchema = yup.object({
     verifiedStatus: yup.object().optional(),
 });
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
 
 type ESICVerifyState = 'idle' | 'loading' | 'active' | 'inactive' | 'error' | 'mismatch';
 
@@ -56,8 +52,8 @@ const checkNameMatch = (name1?: string | null, name2?: string | null): boolean =
 };
 
 const EsiDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
-    const { user } = useAuthStore();
+    const { onValidated, setToast } = useOnboardingStepHost();
+    const isCandidate = useIsCandidateMode();
     const { data, updateEsi, setEsiVerifiedStatus } = useOnboardingStore();
     const { esiCtcThreshold } = useEnrollmentRulesStore();
     const isMobile = useMediaQuery('(max-width: 767px)');
@@ -347,6 +343,7 @@ const EsiDetails = () => {
         return (
             <form onSubmit={async (e) => { e.preventDefault(); await onValidated(); }} id="esi-form">
                 <FormHeader title="ESI Details" subtitle="Employee's State Insurance eligibility." />
+                <CorrectionsBanner step="esi" />
                 <div className="mt-4 flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 p-4 rounded-xl text-amber-700 dark:text-amber-400">
                     <Info className="h-5 w-5 flex-shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                     <div>
@@ -361,6 +358,7 @@ const EsiDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit)} id="esi-form">
+                <CorrectionsBanner step="esi" />
                 <p className="text-sm text-gray-400 mb-6">Provide your Employee's State Insurance number if applicable.</p>
                 <div className="space-y-4">
                      <div className="grid grid-cols-2 gap-3">
@@ -423,6 +421,7 @@ const EsiDetails = () => {
     return (
         <form onSubmit={handleSubmit(onSubmit)} id="esi-form">
              <FormHeader title="ESI Details" subtitle="Employee's State Insurance (Statutory Coverage)." />
+             <CorrectionsBanner step="esi" />
 
             <div className="space-y-6">
                 <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-800 dark:text-emerald-300 flex items-start gap-3">
@@ -487,9 +486,9 @@ const EsiDetails = () => {
                             )} />
                             <Input label="ESIC Branch / Dispensary (Optional)" id="esicBranch" registration={register('esicBranch')} error={errors.esicBranch?.message}/>
 
-                            {/* ── ESIC Registry Verify Button ── */}
+                            {/* ── ESIC Registry Verify Button (paid lookup — hidden for candidates; HR verifies on review) ── */}
                             <div className="flex flex-col gap-2 pt-2 border-t">
-                                <button
+                                {!isCandidate && <button
                                     id="esic-verify-btn"
                                     type="button"
                                     onClick={handleVerifyESIC}
@@ -501,7 +500,7 @@ const EsiDetails = () => {
                                     ) : (
                                         <><ShieldCheck className="h-4 w-4" /> Verify ESI Number</>
                                     )}
-                                </button>
+                                </button>}
                                 {esicVerifyState === 'active' && esicMemberInfo && (
                                     <div className="flex flex-col gap-1 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 animate-fade-in-down">
                                         <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-300 font-semibold">

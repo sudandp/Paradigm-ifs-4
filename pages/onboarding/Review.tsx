@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { getFullName } from '../../utils/personName';
-import { useOutletContext, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStepHost, useOnboardingDataSource } from '../../contexts/OnboardingDataSourceContext';
+import { saveAllSteps, humanizeMissingField } from '../../services/onboardingDataSource';
+import CorrectionsBanner from './CorrectionsBanner';
 import { useSettingsStore } from '../../store/settingsStore';
 import Button from '../../components/ui/Button';
 import FormHeader from '../../components/onboarding/FormHeader';
@@ -47,7 +50,12 @@ const MobileDetailItem: React.FC<{ label: string; value?: string | number | null
 
 
 const Review = () => {
-    const { onSubmit, isSubmitting } = useOutletContext<{ onSubmit: () => Promise<void>; isSubmitting: boolean }>();
+    const { onSubmit, isSubmitting: hostIsSubmitting, setToast, goToStep, onSubmitted } = useOnboardingStepHost();
+    const dataSource = useOnboardingDataSource();
+    const isCandidate = dataSource.mode === 'candidate';
+    const [isCandidateSubmitting, setIsCandidateSubmitting] = useState(false);
+    const [candidateSubmitError, setCandidateSubmitError] = useState<{ message: string; missing: string[] } | null>(null);
+    const isSubmitting = hostIsSubmitting || isCandidateSubmitting;
     const { user } = useAuthStore();
     const { data, logVerificationUsage, setPersonalVerifiedStatus, setBankVerifiedStatus, setUanVerifiedStatus, setFormsGenerated } = useOnboardingStore();
     const { perfiosApi } = useSettingsStore();
@@ -66,7 +74,8 @@ const Review = () => {
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);
-    const isMobileView = user?.role === 'field_staff' && isMobile;
+    // Candidate self-onboarding always uses the standard (light) layout — no ERP role logic.
+    const isMobileView = !isCandidate && user?.role === 'field_staff' && isMobile;
 
     const [verificationState, setVerificationState] = useState<'idle' | 'verifying' | 'success' | 'failed'>('idle');
     const [verificationMessage, setVerificationMessage] = useState('');
@@ -74,7 +83,7 @@ const Review = () => {
     // HR Approval modal state for Review page
     const [isApproveModalOpen, setIsApproveModalOpen] = useState(false);
     const [isApproving, setIsApproving] = useState(false);
-    const isHRUser = user?.role === 'admin' || user?.role === 'hr' || user?.role === 'general_manager' || user?.role === 'operations_manager';
+    const isHRUser = !isCandidate && (user?.role === 'admin' || user?.role === 'hr' || user?.role === 'general_manager' || user?.role === 'operations_manager');
     const isPendingApproval = data.status === 'pending';
 
     const handleConfirmApproveFromReview = async (id: string, esignUrl?: string) => {
@@ -102,6 +111,12 @@ const Review = () => {
     const handleSaveAsDraft = useCallback(async () => {
         setDraftSaveStatus('saving');
         try {
+            if (isCandidate) {
+                await saveAllSteps(dataSource, useOnboardingStore.getState().data);
+                setDraftSaveStatus('saved');
+                setLastSavedAt(new Date());
+                return;
+            }
             const { draftId } = await api.saveDraft(data);
             if (draftId && draftId !== data.id) {
                 useOnboardingStore.getState().setData({ ...data, id: draftId });
@@ -111,7 +126,7 @@ const Review = () => {
         } catch {
             setDraftSaveStatus('dirty');
         }
-    }, [data]);
+    }, [data, isCandidate, dataSource]);
 
     const uploadedFingerprints = useMemo(() => {
         return Object.entries(data.biometrics?.fingerprints || {})
@@ -233,8 +248,10 @@ const Review = () => {
 
     const { rulesByDesignation, fetchRules } = useEnrollmentRulesStore();
     useEffect(() => {
+        // Enrollment rules need an ERP session; candidates get the defaults (the server re-validates on submit).
+        if (isCandidate) return;
         fetchRules().catch(() => {});
-    }, [fetchRules]);
+    }, [fetchRules, isCandidate]);
 
     const designation = data.organization.designation;
     const currentRules = useMemo(() => getRulesForDesignation(rulesByDesignation, designation), [rulesByDesignation, designation]);
@@ -303,7 +320,33 @@ const Review = () => {
         return missing;
     }, [currentRules.documents, data.personal.photo, data.personal.idProofFront, data.personal.idProofBack, data.bank.bankProof, data.personal.panCard, data.uan.hasPreviousPf, data.uan.document, data.uan.salarySlip, data.education, data.family]);
 
-    const canSubmit = (verificationState === 'success' || !perfiosApi.enabled) && missingMandatoryDocs.length === 0 && !signatureBlocking;
+    // Paid third-party verification (Perfios / Aadhaar / UAN) is never run by the candidate — HR runs it on review.
+    const verificationSatisfied = isCandidate || verificationState === 'success' || !perfiosApi.enabled;
+    const canSubmit = verificationSatisfied && missingMandatoryDocs.length === 0 && !signatureBlocking;
+
+    /** Candidate self-onboarding submit: flush every step to the server, then POST submit. */
+    const handleCandidateSubmit = async () => {
+        setIsCandidateSubmitting(true);
+        setCandidateSubmitError(null);
+        try {
+            await saveAllSteps(dataSource, useOnboardingStore.getState().data);
+            await dataSource.submit();
+            setToast({ message: 'Your details have been submitted to HR.', type: 'success' });
+            onSubmitted?.();
+        } catch (error: any) {
+            const missing: string[] = Array.isArray(error?.details?.missing) ? error.details.missing : [];
+            const message = error?.message || 'Could not submit your details. Please try again.';
+            setCandidateSubmitError({ message, missing });
+            setToast({ message, type: 'error' });
+        } finally {
+            setIsCandidateSubmitting(false);
+        }
+    };
+
+    const goToMissingDocuments = () => {
+        if (isCandidate) goToStep('documents');
+        else navigate('/onboarding/pre-upload');
+    };
     
     const resolvedAadhaar = data.personal.aadhaarNumber || (/^\d{12}$/.test(data.personal.idProofNumber || '') ? data.personal.idProofNumber : '');
     const resolvedPan = data.personal.panNumber || (/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/i.test(data.personal.idProofNumber || '') ? data.personal.idProofNumber : '');
@@ -351,7 +394,7 @@ const Review = () => {
                         </ul>
                         <button
                             type="button"
-                            onClick={() => navigate('/onboarding/pre-upload')}
+                            onClick={goToMissingDocuments}
                             className="mt-2 w-full py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-colors"
                         >
                             Upload Missing Documents
@@ -522,6 +565,10 @@ const Review = () => {
                 }
                 return;
             }
+            if (isCandidate) {
+                await handleCandidateSubmit();
+                return;
+            }
             if (!data.formsGenerated) {
                 setFormsGenerated(true);
                 useOnboardingStore.getState().setFormsGenerated(true);
@@ -533,6 +580,22 @@ const Review = () => {
             await onSubmit(); 
         }} id="review-form">
             <FormHeader title="Review & Submit" subtitle="Please review all your details carefully before submitting." />
+            <CorrectionsBanner step="review" />
+            {isCandidate && candidateSubmitError && (
+                <div role="alert" className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 dark:bg-rose-950/20 dark:border-rose-900/40 dark:text-rose-200">
+                    <div className="flex items-start gap-2">
+                        <XCircle className="h-5 w-5 shrink-0 mt-0.5 text-rose-600" />
+                        <div>
+                            <p className="text-sm font-semibold">{candidateSubmitError.message}</p>
+                            {candidateSubmitError.missing.length > 0 && (
+                                <ul className="mt-1 text-xs list-disc list-inside space-y-0.5">
+                                    {candidateSubmitError.missing.map(m => <li key={m}>{humanizeMissingField(m)}</li>)}
+                                </ul>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
             
             <div className="space-y-8">
                 {/* Mandatory Documents Status Section */}
@@ -572,7 +635,7 @@ const Review = () => {
                                 <Button 
                                     type="button" 
                                     variant="secondary"
-                                    onClick={() => navigate('/onboarding/pre-upload')}
+                                    onClick={goToMissingDocuments}
                                     className="!border-rose-300 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40"
                                 >
                                     Upload Missing Documents Now
@@ -604,7 +667,7 @@ const Review = () => {
                 <section>
                     <h4 className="text-md font-semibold text-primary-text mb-4 border-b pb-2">Personal Details</h4>
                     <dl className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-6">
-                        <DetailItem label="Employee ID" value={data.personal.employeeId} />
+                        {!isCandidate && <DetailItem label="Employee ID" value={data.personal.employeeId} />}
                         <DetailItemWithStatus label="Full Name" value={`${getFullName(data.personal)}`} status={data.personal.verifiedStatus?.name} isVerifying={false} />
                         <DetailItem label="Email" value={data.personal.email} />
                         <DetailItem label="Mobile" value={data.personal.mobile} />
@@ -710,7 +773,7 @@ const Review = () => {
                 )}
             </div>
             
-            {perfiosApi.enabled && (
+            {perfiosApi.enabled && !isCandidate && (
                 <div className="mt-8 pt-6 border-t">
                     <h3 className="text-lg font-semibold text-primary-text mb-4">Third-Party Verification</h3>
                     <div className="p-4 bg-page rounded-lg flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -739,7 +802,8 @@ const Review = () => {
                 />
             </div>
 
-            <div className="mt-8 pt-6 border-t">
+            {/* Official forms / e-sign are generated by HR at verification — not in candidate self-onboarding. */}
+            {!isCandidate && <div className="mt-8 pt-6 border-t">
                 <h3 className="text-lg font-semibold text-primary-text mb-4">Generate Official Forms</h3>
                  <div className="p-4 bg-page rounded-lg flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex-1">
@@ -760,10 +824,10 @@ const Review = () => {
                         </div>
                     )}
                 </div>
-            </div>
+            </div>}
 
             {/* ── e-Sign: Digital Employment Agreement Notice ── */}
-            {data.formsGenerated && (
+            {data.formsGenerated && !isCandidate && (
                 <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800">
                     <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
                         <div className="flex items-start gap-3.5">
@@ -810,7 +874,7 @@ const Review = () => {
                         <span>
                             To submit application: 
                             {missingMandatoryDocs.length > 0 && ` Upload missing mandatory document(s) (${missingMandatoryDocs.map(d => d.label).join(', ')}).`}
-                            {perfiosApi.enabled && verificationState !== 'success' && ` Complete Third-Party Verification.`}
+                            {!verificationSatisfied && ` Complete Third-Party Verification.`}
                         </span>
                     </div>
                 )}
@@ -821,7 +885,7 @@ const Review = () => {
                             lastSavedAt={lastSavedAt}
                             onManualSave={handleSaveAsDraft}
                         />
-                        <p className="text-xs text-muted">All data is auto-saved as you fill each step.</p>
+                        <p className="text-xs text-muted">{isCandidate ? 'Your progress is saved as you move between steps.' : 'All data is auto-saved as you fill each step.'}</p>
                     </div>
                     <div className="flex items-center gap-3">
                         <Button
@@ -847,7 +911,7 @@ const Review = () => {
                                 isLoading={isSubmitting}
                                 disabled={!canSubmit || isSubmitting}
                             >
-                                Submit Application
+                                {isCandidate ? 'Submit to HR' : 'Submit Application'}
                             </Button>
                         )}
                     </div>

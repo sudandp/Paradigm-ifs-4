@@ -2,6 +2,8 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import * as nodemailer from 'nodemailer';
 import { format, startOfDay, isSameDay } from 'date-fns';
+import { getSmtpForReportType, incrementSmtpCounter, resetStaleSmtpCounters } from './_lib/smtpPool.js';
+import { runHrmOnboardingAutomation } from '../src/api/lib/hrmOnboardingAutomation.js';
 
 const IST_OFFSET = 5.5 * 60 * 60 * 1000;
 
@@ -1272,11 +1274,18 @@ const reportGenerators = {
 
     const userIds = [...new Set(pendingLeaves.map((l: any) => l.user_id).filter(Boolean))];
     const { data: employees } = userIds.length
-      ? await supabase.from('users').select('id, name, email, reporting_manager_id, is_blocked, status').in('id', userIds)
+      ? await supabase.from('users').select('id, name, email, reporting_manager_id, organization_id, organization_name, is_blocked, status').in('id', userIds)
       : { data: [] };
 
     const empMap: Record<string, any> = {};
     (employees || []).forEach((u: any) => { empMap[u.id] = u; });
+
+    const orgIds = [...new Set((employees || []).map((u: any) => u.organization_id).filter(Boolean))];
+    const { data: orgs } = orgIds.length
+      ? await supabase.from('organizations').select('id, short_name, full_name').in('id', orgIds)
+      : { data: [] };
+    const orgMap: Record<string, string> = {};
+    (orgs || []).forEach((o: any) => { orgMap[o.id] = o.short_name || o.full_name || ''; });
 
     const managerIdsSet = new Set<string>();
     pendingLeaves.forEach((l: any) => {
@@ -1314,7 +1323,10 @@ const reportGenerators = {
     return Object.entries(groupedByManager).map(([mgrId, items]) => {
       const mgr = mgrMap[mgrId];
       const rows = items.map((l: any, idx: number) => {
-        const empName = empMap[l.user_id]?.name || 'Employee';
+        const emp = empMap[l.user_id];
+        const empName = (emp?.name || 'Employee').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const empOrgRaw = emp?.organization_name || (emp?.organization_id ? orgMap[emp.organization_id] : '') || '—';
+        const empOrg = String(empOrgRaw).replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const dayOpt = l.day_option ? ` (${l.day_option})` : '';
         const datesText = l.start_date === l.end_date ? l.start_date : `${l.start_date} to ${l.end_date}`;
         const raisedOn = l.created_at
@@ -1323,6 +1335,7 @@ const reportGenerators = {
         const reasonText = (l.reason || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         return `<tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${empName}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${empOrg}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${l.leave_type || 'Leave'}${dayOpt}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap;">${datesText}</td>
           <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;white-space:nowrap;">${raisedOn}</td>
@@ -1368,52 +1381,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 }
 
-// ─── SMTP Pool Helpers ───────────────────────────────────────────────────────
-
-/** Resets sent_today counters for accounts whose last_reset_at is before today (IST). */
-async function resetStaleSmtpCounters(supabase: SupabaseClient) {
-  const todayIST = getISTDateString(new Date());
-  await supabase
-    .from('smtp_accounts')
-    .update({ sent_today: 0, last_reset_at: todayIST })
-    .lt('last_reset_at', todayIST);
-}
-
-/** Returns the best smtp_account for a given report type, or null if none available. */
-async function getSmtpForReportType(supabase: SupabaseClient, reportType: string): Promise<any | null> {
-  const { data } = await supabase
-    .from('smtp_accounts')
-    .select('*')
-    .eq('is_active', true)
-    .contains('report_types', [reportType])
-    .order('sent_today', { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  if (!data) return null;
-  // Check if daily limit not exhausted
-  if (data.sent_today >= data.daily_limit) return null;
-  return data;
-}
-
-/** Increments sent_today counter for an smtp_account. */
-async function incrementSmtpCounter(supabase: SupabaseClient, accountId: string, count: number) {
-  try {
-    const { data: current } = await supabase
-      .from('smtp_accounts')
-      .select('sent_today')
-      .eq('id', accountId)
-      .single();
-    if (current) {
-      await supabase
-        .from('smtp_accounts')
-        .update({ sent_today: (current.sent_today || 0) + count })
-        .eq('id', accountId);
-    }
-  } catch (err) {
-    console.error('[SMTP Pool] Failed to increment sent_today:', err);
-  }
-}
+// ─── SMTP Pool Helpers: see api/_lib/smtpPool.ts ─────────────────────────────
 
 // ─── Main Schedule Processor ─────────────────────────────────────────────────
 
@@ -1422,6 +1390,17 @@ export async function processSchedules(req: any) {
 
   // Reset stale daily counters before processing
   await resetStaleSmtpCounters(supabase);
+
+  // HRM candidate onboarding housekeeping (expiry, reminders, DPDP purge).
+  // Isolated so a failure here can never block the email schedules below.
+  try {
+    const hrmResult = await runHrmOnboardingAutomation(supabase);
+    if (hrmResult.expired || hrmResult.remindersSent || hrmResult.purged || hrmResult.errors.length) {
+      console.log('[Schedule] HRM onboarding automation:', JSON.stringify(hrmResult));
+    }
+  } catch (hrmErr: any) {
+    console.error('[Schedule] HRM onboarding automation failed:', hrmErr?.message || hrmErr);
+  }
 
   // Fallback: global email config (used when no pool account matches)
   const { data: settings } = await supabase.from('settings').select('email_config').eq('id', 'singleton').single();
@@ -1632,7 +1611,7 @@ export async function processSchedules(req: any) {
       let html = template?.body_template || '';
       if (!html) {
         const getMonthlyReportPremiumTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>Monthly Attendance</h2><p>{greetingMessage}</p>{table}</body></html>`;
-        const getManagerReminderTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;background:#f8fafc;"><div style="max-width:720px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;"><div style="background:#047857;padding:18px 24px;color:#fff;"><h2 style="margin:0;font-size:18px;">Pending Leave Approvals Reminder</h2></div><div style="padding:24px;"><p style="font-size:14px;line-height:1.6;">{greetingMessage}</p><table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;"><thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:10px 12px;">Employee</th><th style="padding:10px 12px;">Type</th><th style="padding:10px 12px;">Dates</th><th style="padding:10px 12px;">Raised On</th><th style="padding:10px 12px;">Reason</th></tr></thead><tbody>{table}</tbody></table><div style="margin-top:20px;text-align:center;"><a href="https://app.paradigmfms.com/#/hr/leave-management" style="display:inline-block;background:#047857;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;">Approve / Reject on Paradigm IFS</a></div></div></div></body></html>`;
+        const getManagerReminderTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;background:#f8fafc;"><div style="max-width:760px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;"><div style="background:#047857;padding:18px 24px;color:#fff;"><div style="background:#fff;padding:8px 12px;border-radius:10px;display:inline-block;margin-bottom:10px;"><img src="https://app.paradigmfms.com/paradigm-logo.png" alt="Paradigm Services" style="height:32px;display:block;"></div><h2 style="margin:0;font-size:18px;">Pending Leave Approvals Reminder</h2></div><div style="padding:24px;"><p style="font-size:14px;line-height:1.6;">{greetingMessage}</p><table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;"><thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:10px 12px;">Employee</th><th style="padding:10px 12px;">Organisation</th><th style="padding:10px 12px;">Type</th><th style="padding:10px 12px;">Dates</th><th style="padding:10px 12px;">Raised On</th><th style="padding:10px 12px;">Reason</th></tr></thead><tbody>{table}</tbody></table><div style="margin-top:20px;text-align:center;"><a href="https://app.paradigmfms.com/#/hr/leave-management" style="display:inline-block;background:#047857;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;">Approve / Reject on Paradigm IFS</a></div></div></div></body></html>`;
         const getDefaultPremiumTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>Attendance Summary</h2><p>{greetingMessage}</p>{table}</body></html>`;
         html = (reportType === 'attendance_monthly')
           ? getMonthlyReportPremiumTemplate()

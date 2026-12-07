@@ -60,6 +60,53 @@ const shouldBypassApi = () => {
   return Capacitor.isNativePlatform();
 };
 
+/**
+ * Candidate self-onboarding actions (tokens, OTP, email) can only run on the
+ * server, so they never fall back to direct Supabase. On native shells
+ * apiFetch() already resolves the absolute backend URL (VITE_API_URL or prod),
+ * so the same HTTP call works everywhere.
+ */
+export class HrmApiError extends Error {
+  status: number;
+  code?: string;
+  data?: any;
+  constructor(message: string, status: number, code?: string, data?: any) {
+    super(message);
+    this.name = 'HrmApiError';
+    this.status = status;
+    this.code = code;
+    this.data = data;
+  }
+}
+
+const onboardingRequest = async <T = any>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: any): Promise<T> => {
+  const headers = await getAuthHeaders();
+  let res: Response;
+  try {
+    res = await apiFetch(`/api/hrm${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (err: any) {
+    throw new HrmApiError(
+      `Unable to reach the HR server${err?.message ? `: ${err.message}` : ''}. Candidate onboarding actions require a network connection to the API.`,
+      0,
+      'network_error'
+    );
+  }
+  const contentType = res.headers.get('content-type') || '';
+  const payload = contentType.includes('application/json') ? await res.json().catch(() => null) : null;
+  if (!res.ok) {
+    const message = payload?.error || payload?.message || `Request failed (${res.status})`;
+    throw new HrmApiError(message, res.status, payload?.code, payload);
+  }
+  if (payload === null) {
+    throw new HrmApiError('Unexpected response from the HR server (not JSON). Is the API deployed?', res.status, 'invalid_response');
+  }
+  return payload as T;
+};
+
 export const hrmApi = {
   logCall: async (d: any) => {
     if (!shouldBypassApi()) {
@@ -398,7 +445,7 @@ export const hrmApi = {
     }
 
     // Direct Supabase Queue logic
-    const { assignedTo, status = 'all', page = 1 } = p || {};
+    const { assignedTo, status = 'all', page = 1, includeOnboarding } = p || {};
     const limit = 20;
     const fromIndex = (Number(page) - 1) * limit;
     const toIndex = fromIndex + limit - 1;
@@ -406,10 +453,14 @@ export const hrmApi = {
     const { data: { session } } = await supabase.auth.getSession();
     const currentUserId = session?.user?.id;
 
+    // Same stage rule as the server getQueue (includeOnboarding=1 adds later pipeline stages).
+    const queueStages = String(includeOnboarding || '') === '1'
+      ? ['new', 'contacted', 'shortlisted', 'interview', 'offer']
+      : ['new', 'contacted'];
     let query = supabase
       .from('candidate_referrals')
       .select('*, assigned_hr:users!candidate_referrals_assigned_hr_id_fkey(id, name, role_id, reporting_manager_id)')
-      .in('current_stage', ['new', 'contacted']);
+      .in('current_stage', queueStages);
 
     if (status === 'mine' && currentUserId) {
       query = query.eq('assigned_hr_id', currentUserId);
@@ -1564,4 +1615,37 @@ export const hrmApi = {
       callSlaPct
     };
   },
+  // ── Candidate self-onboarding (server-only; see docs/candidate-onboarding/CONTRACT.md §4) ──
+
+  getCandidateOnboarding: async (candidateId: string) =>
+    onboardingRequest('GET', `/candidates/${encodeURIComponent(candidateId)}/onboarding`),
+
+  sendOffer: async (candidateId: string, body: { letterId?: string; email?: string; ttlDays?: number } = {}) =>
+    onboardingRequest<{ invite: any; link: string; emailSent?: boolean }>('POST', `/candidates/${encodeURIComponent(candidateId)}/send-offer`, body),
+
+  sendOnboardingLink: async (candidateId: string, body: { email?: string; ttlDays?: number; overrideReason?: string } = {}) =>
+    onboardingRequest<{ invite: any; link: string; submissionId: string; emailSent?: boolean }>('POST', `/candidates/${encodeURIComponent(candidateId)}/send-onboarding-link`, body),
+
+  resendOnboardingLink: async (candidateId: string, body: { ttlDays?: number } = {}) =>
+    onboardingRequest<{ invite: any; link: string; emailSent?: boolean }>('POST', `/candidates/${encodeURIComponent(candidateId)}/resend-onboarding-link`, body),
+
+  revokeOnboardingLink: async (candidateId: string) =>
+    onboardingRequest<{ ok: boolean }>('DELETE', `/candidates/${encodeURIComponent(candidateId)}/onboarding-link`),
+
+  requestOnboardingChanges: async (submissionId: string, comments: { stepKey: string; fieldKey?: string; comment: string }[]) =>
+    onboardingRequest<{ ok: boolean; reviewRound: number }>('POST', `/onboarding/${encodeURIComponent(submissionId)}/request-changes`, { comments }),
+
+  /** Basic employee roles HR may assign on verify (least privilege), plus a suggestion from the designation. */
+  getAssignableOnboardingRoles: async (candidateId?: string) =>
+    onboardingRequest<{ roles: { id: string; displayName: string }[]; suggestedRoleId: string | null }>(
+      'GET', `/onboarding/assignable-roles${candidateId ? `?candidateId=${encodeURIComponent(candidateId)}` : ''}`),
+
+  verifyOnboarding: async (submissionId: string, roleId?: string) =>
+    onboardingRequest<{ ok: boolean; employeeUserId: string; employeeId: string }>('POST', `/onboarding/${encodeURIComponent(submissionId)}/verify`, roleId ? { roleId } : {}),
+
+  markCandidateJoined: async (candidateId: string) =>
+    onboardingRequest<{ ok: boolean }>('POST', `/candidates/${encodeURIComponent(candidateId)}/mark-joined`, {}),
+
+  bulkSendOnboardingLinks: async (candidateIds: string[]) =>
+    onboardingRequest<{ sent: string[]; skipped: { id: string; reason: string }[] }>('POST', `/candidates/bulk-send-onboarding-links`, { candidateIds }),
 };
