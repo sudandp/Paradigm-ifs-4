@@ -11,6 +11,7 @@ import cors from 'cors';
 import bodyParser from 'body-parser';
 import { errorMiddleware } from './api/middleware/error.middleware.js';
 import { sendEmailLogic } from '../api/send-email.js';
+import { authenticateViewFileRequest, isPublicViewBucket, isSafeStoragePath, viewFileCacheControl } from '../api/_lib/viewFileAuth.js';
 import { PARADIGM_MC_OUTREACH_TEMPLATE } from '../data/marketingTemplate.js';
 import hrmRouter from './api/routes/hrm.routes.js';
 import publicOnboardingRouter from './api/routes/publicOnboarding.routes.js';
@@ -170,6 +171,17 @@ app.use('/api/view-file', async (req: Request, res: Response) => {
             return res.status(400).json({ error: 'Invalid file path format' });
         }
 
+        // [SECURITY] Same rules as the Vercel function: restricted buckets need a valid session.
+        if (!isSafeStoragePath(decodeURIComponent(fullPath))) {
+            return res.status(400).json({ error: 'Invalid file path' });
+        }
+        if (!isPublicViewBucket(bucket)) {
+            const viewer = await authenticateViewFileRequest(supabase, req.headers as any);
+            if (!viewer) {
+                return res.status(401).json({ error: 'Authentication required to access restricted files' });
+            }
+        }
+
         console.log(`[Server] Proxying storage request: ${bucket}/${storagePath}`);
 
         // Set a timeout for the download
@@ -228,7 +240,8 @@ app.use('/api/view-file', async (req: Request, res: Response) => {
 
         res.setHeader('Content-Type', contentType);
         res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
-        res.setHeader('Cache-Control', 'public, max-age=3600');
+        res.setHeader('Cache-Control', viewFileCacheControl(bucket));
+        if (!isPublicViewBucket(bucket)) res.setHeader('Vary', 'Cookie, Authorization');
         // [SECURITY FIX C4] Removed Access-Control-Allow-Origin: * — handled by CORS middleware above
 
         return res.send(Buffer.from(buffer));
