@@ -1,42 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import { createClient } from '@supabase/supabase-js';
+import { authenticateViewFileRequest, isPublicViewBucket, isSafeStoragePath, viewFileCacheControl } from './_lib/viewFileAuth.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || '';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
-
-/**
- * [SECURITY FIX C3] Validate the caller's JWT before serving any file.
- * Returns the authenticated user or null.
- */
-async function authenticateRequest(req: VercelRequest): Promise<{ id: string } | null> {
-  // 1. Try Authorization: Bearer <token>
-  const authHeader = req.headers['authorization'];
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.replace('Bearer ', '');
-    try {
-      const { data, error } = await supabase.auth.getUser(token);
-      if (!error && data?.user) return { id: data.user.id };
-    } catch { /* fall through */ }
-  }
-
-  // 2. Try sb-access-token cookie (Supabase session)
-  const cookies = req.headers.cookie || '';
-  const tokenMatch = cookies.match(/sb-[^=]+-auth-token=([^;]+)/);
-  if (tokenMatch) {
-    try {
-      const decoded = JSON.parse(decodeURIComponent(tokenMatch[1]));
-      const accessToken = Array.isArray(decoded) ? decoded[0] : decoded?.access_token;
-      if (accessToken) {
-        const { data, error } = await supabase.auth.getUser(accessToken);
-        if (!error && data?.user) return { id: data.user.id };
-      }
-    } catch { /* fall through */ }
-  }
-
-  return null;
-}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
@@ -56,18 +25,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const parts = decodedFullPath.split('/');
     const bucket = parts[0];
 
-    const publicBuckets = ['avatars', 'logo', 'background', 'public'];
-    const isPublicBucket = publicBuckets.includes(bucket);
-
-    if (!isPublicBucket) {
-      const user = await authenticateRequest(req);
+    if (!isPublicViewBucket(bucket)) {
+      const user = await authenticateViewFileRequest(supabase, req.headers as any);
       if (!user) {
         return res.status(401).json({ error: 'Authentication required to access restricted files' });
       }
     }
 
     // [SECURITY FIX C3] Path traversal protection
-    if (decodedFullPath.includes('..') || decodedFullPath.includes('\\')) {
+    if (!isSafeStoragePath(decodedFullPath)) {
       return res.status(400).json({ error: 'Invalid file path' });
     }
 
@@ -108,7 +74,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Set headers for inline viewing (not forced download)
     res.setHeader('Content-Type', contentType);
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
-    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+    // Restricted files must never be stored by the CDN / shared caches (was public s-maxage=86400).
+    res.setHeader('Cache-Control', viewFileCacheControl(bucket));
+    if (!isPublicViewBucket(bucket)) res.setHeader('Vary', 'Cookie, Authorization');
     res.setHeader('Access-Control-Allow-Origin', 'https://app.paradigmfms.com');
 
     return res.send(Buffer.from(buffer));
