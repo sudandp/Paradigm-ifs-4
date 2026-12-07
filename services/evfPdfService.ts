@@ -6,6 +6,7 @@ import { getFullName } from '../utils/personName';
 import { formatDisplayDate } from '../utils/date';
 import { isSouthWallEmployee } from './companyScope';
 import { saveAsHybrid } from '../utils/fileDownloader';
+import { fetchStorageFile } from '../utils/fileUrl';
 
 /**
  * Employment Verification Form (Paradigm template ops/evf.v.04).
@@ -134,14 +135,18 @@ export const evfDocuments = (d: OnboardingData): EvfDocument[] => {
   return list.filter(x => x.file && (x.file.path || x.file.url || x.file.preview));
 };
 
-const fileUrl = async (f: any): Promise<string | null> => {
-  if (f?.path) {
-    const bucket = String(f.path).startsWith('avatars/') ? 'avatars' : 'onboarding-documents';
-    const { data } = await supabase.storage.from(bucket).createSignedUrl(f.path, 600);
-    if (data?.signedUrl) return data.signedUrl;
+/**
+ * Fetch an EVF annexure file. onboarding-documents is private, so stored files are read through
+ * the authorized storage proxy (path preferred, then url/preview); local blob:/data: previews are
+ * fetched directly.
+ */
+const fileBlob = async (f: any): Promise<Blob | null> => {
+  if (!f) return null;
+  if (typeof f.path === 'string' && f.path) {
+    try { return await fetchStorageFile({ path: f.path }); } catch { /* fall back to url/preview */ }
   }
-  const u = f?.url || f?.preview || null;
-  return u && !String(u).startsWith('blob:') ? u : u;
+  if (!f.url && !f.preview) return null;
+  return fetchStorageFile({ url: f.url, preview: f.preview });
 };
 
 /** Any image type -> PNG bytes via canvas (pdf-lib only embeds JPG/PNG). */
@@ -359,9 +364,8 @@ export const buildEvfPackage = async (
   for (const item of docs) {
     onProgress?.(`Adding ${item.label}…`);
     try {
-      const url = await fileUrl(item.file);
-      if (!url) throw new Error('no file');
-      const blob = await (await fetch(url)).blob();
+      const blob = await fileBlob(item.file);
+      if (!blob) throw new Error('no file');
       const type = blob.type || item.file?.type || '';
       if (type.includes('pdf')) {
         const src = await PDFDocument.load(await blob.arrayBuffer(), { ignoreEncryption: true });

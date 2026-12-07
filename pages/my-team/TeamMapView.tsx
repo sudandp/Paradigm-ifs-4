@@ -20,10 +20,10 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { formatDistanceToNow, isToday } from 'date-fns';
-import { supabase } from '../../services/supabase';
 import { User } from '../../types';
 import { detectDeviceConnectionStatus } from '../../utils/deviceConnection';
-import { getProxyUrl } from '../../utils/fileUrl';
+import { useFileAccessTokenVersion } from '../../utils/fileUrl';
+import { resolveProfilePhotoUrl } from '../../components/ui/ProfilePlaceholder';
 
 // Module-level avatar preload cache so map pins never flicker white or re-request 404 URLs
 const avatarLoadCache = new Map<string, 'loading' | 'loaded' | 'error'>();
@@ -670,6 +670,8 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
   onClearFocusedMember,
 }) => {
   const [mapStyle, setMapStyle]             = useState<MapStyleKey>('streets');
+  // Re-render photo markers when the file-access token rotates
+  const fileTokenVersion = useFileAccessTokenVersion();
   const [showLayersPanel, setShowLayersPanel] = useState(false);
   const [showLabels, setShowLabels]         = useState(true);
   const [onlyActiveToday, setOnlyActiveToday] = useState(false);
@@ -1067,18 +1069,8 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
       const active = isToday(new Date(loc.timestamp));
       const ringColor = active ? '#10b981' : '#ef4444';
 
-      // Resolve photo URL (same logic as ProfilePlaceholder)
-      let photo = member.photoUrl;
-      if (photo && !photo.startsWith('http') && !photo.startsWith('data:') && !photo.startsWith('/')) {
-        const isAvatar = photo.startsWith('avatars/');
-        const bucket = isAvatar ? 'avatars' : 'onboarding-documents';
-        const path   = isAvatar ? photo.replace('avatars/', '') : photo;
-        try { photo = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl; }
-        catch { /* ignore */ }
-      }
-      if (photo) {
-        photo = getProxyUrl(photo);
-      }
+      // Resolve photo URL (same logic as ProfilePlaceholder) — authorized proxy URL (with file-access token) for private-bucket photos
+      const photo = resolveProfilePhotoUrl(member.photoUrl);
 
       // Initials fallback colors — cycle through a set of vivid palette colors
       const initialsColors = ['#6366f1','#f59e0b','#3b82f6','#ec4899','#14b8a6','#f97316','#8b5cf6','#06b6d4'];
@@ -1264,7 +1256,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
         setTimeout(() => mapRef.current?.invalidateSize({ animate: false }), 200);
       }
     }
-  }, [membersToPlot, latestLocations, selectedLocation, isMobile, handleSelectMember]);
+  }, [membersToPlot, latestLocations, selectedLocation, isMobile, handleSelectMember, fileTokenVersion]);
 
   // ── Smoothly pan/zoom to a focused member when tapped from list ──────────
   useEffect(() => {
@@ -1676,17 +1668,8 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
               const assignedFacility = selectedMember.societyName || selectedMember.organizationName || '';
               const gmapsUrl = loc ? `https://www.google.com/maps/search/?api=1&query=${loc.latitude},${loc.longitude}` : '';
 
-              let photo = selectedMember.photoUrl;
-              if (photo && !photo.startsWith('http') && !photo.startsWith('data:') && !photo.startsWith('/')) {
-                const isAvatar = photo.startsWith('avatars/');
-                const bucket = isAvatar ? 'avatars' : 'onboarding-documents';
-                const path = isAvatar ? photo.replace('avatars/', '') : photo;
-                try {
-                  photo = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-                } catch {
-                  /* fallback gracefully */
-                }
-              }
+              // Authorized proxy URL (with file-access token) for private-bucket photos
+              const photo = resolveProfilePhotoUrl(selectedMember.photoUrl);
 
               const rawName = (selectedMember.name || '').trim();
               const displayName = rawName || (selectedMember.email ? selectedMember.email.split('@')[0] : 'Team Member');
@@ -1870,17 +1853,8 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                     const formattedRole = (member.role || 'Staff').replace(/_/g, ' ');
                     const initials = (rawName || displayName).split(' ').map((w: string) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'TM';
 
-                    let photo = member.photoUrl;
-                    if (photo && !photo.startsWith('http') && !photo.startsWith('data:') && !photo.startsWith('/')) {
-                      const isAvatar = photo.startsWith('avatars/');
-                      const bucket = isAvatar ? 'avatars' : 'onboarding-documents';
-                      const path = isAvatar ? photo.replace('avatars/', '') : photo;
-                      try {
-                        photo = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-                      } catch {
-                        /* fallback gracefully */
-                      }
-                    }
+                    // Authorized proxy URL (with file-access token) for private-bucket photos
+                    const photo = resolveProfilePhotoUrl(member.photoUrl);
 
                     return (
                       <button

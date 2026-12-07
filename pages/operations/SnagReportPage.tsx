@@ -38,6 +38,7 @@ import Select from '../../components/ui/Select';
 import { opsApi } from '../../services/opsApi';
 import { htYardExporter } from '../../services/htYardExporter';
 import { api } from '../../services/api';
+import { getProxyUrl } from '../../utils/fileUrl';
 import { triggerPrint } from '../../utils/printHelper';
 import { downloadFile } from '../../utils/fileDownloader';
 import type { SnagEntry, Criticality, Department } from '../../types';
@@ -1619,7 +1620,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                 <div className="space-y-1">
                   <span className="text-xs font-bold text-muted uppercase block">Attached Photo Evidence</span>
                   <img
-                    src={viewingSnagEntry.snagPictureUrl}
+                    src={getProxyUrl(viewingSnagEntry.snagPictureUrl)}
                     alt="Snag Evidence"
                     className="max-h-60 rounded-xl border border-border object-cover shadow-sm"
                   />

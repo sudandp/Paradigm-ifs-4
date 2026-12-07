@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { api } from '../../services/api';
+import { getProxyUrl, getProxyUrlForPath, isPrivateStorageReference, useFileAccessTokenVersion } from '../../utils/fileUrl';
+import { resolveProfilePhotoUrl } from '../../components/ui/ProfilePlaceholder';
 import {
     Car, Search, Edit, Trash2, Camera, RotateCw, Eye, Download, BarChart2,
     Users, Bike, TrendingUp, FileText, ChevronDown, X, Fuel, MapPin,
@@ -90,10 +92,12 @@ const TODAY_PETROL = FUEL_PRICE_TREND[FUEL_PRICE_TREND.length - 1].petrol;
 const TODAY_DIESEL = FUEL_PRICE_TREND[FUEL_PRICE_TREND.length - 1].diesel;
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
+/** Odometer pictures live in the private onboarding-documents bucket → authorized proxy URL (never persist it). */
 const getImageUrl = (path: string) => {
     if (!path) return '';
-    if (path.startsWith('http')) return path;
-    return `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/onboarding-documents/${path}`;
+    if (/^(https?:|data:|blob:|\/)/.test(path) || isPrivateStorageReference(path)) return getProxyUrl(path);
+    // Bare bucket-relative path in onboarding-documents
+    return getProxyUrlForPath(path, 'onboarding-documents');
 };
 
 /** Total KM traveled (= odometer reading as entered by user) */
@@ -225,6 +229,8 @@ function CustomTooltip({ active, payload, label }: any) {
 
 // ── Main Component ───────────────────────────────────────────────────────────
 export default function UserVehiclesManagement() {
+    // Re-render odometer thumbnails when the file-access token rotates
+    useFileAccessTokenVersion();
     const [vehicles, setVehicles] = useState<any[]>([]);
     const [travelLogs, setTravelLogs] = useState<any[]>([]);
     const [toast, setToast] = useState<ToastState>(null);
@@ -725,7 +731,7 @@ export default function UserVehiclesManagement() {
                                                 <td className="p-4">
                                                     <div className="flex items-center gap-2">
                                                         {v.users?.photo_url
-                                                            ? <img src={v.users.photo_url} className="w-7 h-7 rounded-full object-cover border border-slate-200" alt="u" />
+                                                            ? <img src={resolveProfilePhotoUrl(v.users.photo_url) || undefined} className="w-7 h-7 rounded-full object-cover border border-slate-200" alt="u" />
                                                             : <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-xs font-bold">{v.users?.name?.[0]}</div>}
                                                         <span className="font-semibold text-slate-800">{v.users?.name}</span>
                                                     </div>
@@ -820,7 +826,7 @@ export default function UserVehiclesManagement() {
                                         <td className="p-4">
                                             <div className="flex items-center gap-3">
                                                 {vehicle.users?.photo_url
-                                                    ? <img src={vehicle.users.photo_url} alt="u" className="w-8 h-8 rounded-full border border-slate-200 object-cover" />
+                                                    ? <img src={resolveProfilePhotoUrl(vehicle.users.photo_url) || undefined} alt="u" className="w-8 h-8 rounded-full border border-slate-200 object-cover" />
                                                     : <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-xs">{vehicle.users?.name?.[0]}</div>}
                                                 <div>
                                                     <div className="font-semibold text-slate-800">{vehicle.users?.name}</div>
@@ -913,7 +919,7 @@ export default function UserVehiclesManagement() {
                                                 <td className="p-4">
                                                     <div className="flex items-center gap-3">
                                                         {data.userPhoto
-                                                            ? <img src={data.userPhoto} alt="u" className="w-9 h-9 rounded-full border border-slate-200 object-cover" />
+                                                            ? <img src={resolveProfilePhotoUrl(data.userPhoto) || undefined} alt="u" className="w-9 h-9 rounded-full border border-slate-200 object-cover" />
                                                             : <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-sm">{data.userName[0]}</div>}
                                                         <div>
                                                             <div className="font-semibold text-slate-800">{data.userName}</div>

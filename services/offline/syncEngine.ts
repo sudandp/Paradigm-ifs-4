@@ -45,6 +45,7 @@ import {
 } from './cache';
 import { api } from '../api';
 import { recordSyncTelemetry } from './telemetry';
+import { isPrivateStorageReference, toCanonicalStorageUrl } from '../../utils/fileUrl';
 
 // Lightweight sync user resolution (avoids heavy store import during startup/tests)
 export function getCurrentUserId(): string | undefined {
@@ -579,6 +580,24 @@ export const TABLE_COLUMN_ALLOWLIST: Record<string, readonly string[]> = {
   ],
 };
 
+/**
+ * Private-bucket display URLs carry a short-lived file access token (`/api/view-file/…?ft=…`).
+ * They must never be written to the DB: rewrite every such string to its canonical,
+ * token-free Supabase public-format URL (deep; other values untouched).
+ */
+export function canonicalizeStorageUrls<T>(value: T): T {
+  if (typeof value === 'string') {
+    return (isPrivateStorageReference(value) ? toCanonicalStorageUrl(value) : value) as unknown as T;
+  }
+  if (value === null || value === undefined || typeof value !== 'object') return value;
+  if (value instanceof Date) return value;
+  if (typeof Blob !== 'undefined' && value instanceof Blob) return value;
+  if (Array.isArray(value)) return value.map(canonicalizeStorageUrls) as unknown as T;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = canonicalizeStorageUrls(v);
+  return out as T;
+}
+
 export function stripLocalFields(tableName: string, payload: Record<string, unknown>): Record<string, unknown> {
   const allowlist = TABLE_COLUMN_ALLOWLIST[tableName];
   if (allowlist) {
@@ -839,7 +858,7 @@ async function syncItem(item: OutboxItem): Promise<'synced' | 'failed'> {
     }
 
     // ── Step 2: Strip local-only fields before sending to Supabase ────────────
-    const cleanPayload = stripLocalFields(item.tableName, payload);
+    const cleanPayload = canonicalizeStorageUrls(stripLocalFields(item.tableName, payload));
 
     // For onboarding_submissions, ensure valid UUID id, user_id, and created_user_id to satisfy Supabase Postgres schema & foreign keys
     const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

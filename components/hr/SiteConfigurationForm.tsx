@@ -272,8 +272,8 @@ export const SiteConfigurationForm: React.FC<SiteConfigurationFormProps> = ({ is
                                             <Input label="Renewal Interval (Days)" id={`agr-renewal-${index}`} type="number" registration={register(`agreements.${index}.renewalIntervalDays` as const)} error={errors.agreements?.[index]?.renewalIntervalDays?.message} />
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-border">
-                                            <Controller name={`agreements.${index}.softCopy`} control={control} render={({ field: f }) => (<UploadDocument label="Soft Copy" file={f.value} onFileChange={f.onChange} />)} />
-                                            <Controller name={`agreements.${index}.scannedCopy`} control={control} render={({ field: f }) => (<UploadDocument label="Scanned Copy" file={f.value} onFileChange={f.onChange} />)} />
+                                            <Controller name={`agreements.${index}.softCopy`} control={control} render={({ field: f }) => (<UploadDocument purpose="ops" label="Soft Copy" file={f.value} onFileChange={f.onChange} />)} />
+                                            <Controller name={`agreements.${index}.scannedCopy`} control={control} render={({ field: f }) => (<UploadDocument purpose="ops" label="Scanned Copy" file={f.value} onFileChange={f.onChange} />)} />
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4 border-t border-border">
                                             <Controller name={`agreements.${index}.agreementDate`} control={control} render={({ field: f }) => (<Input type="date" label="Agreement Dated" id={`agr-date-${index}`} value={f.value} onChange={f.onChange} error={errors.agreements?.[index]?.agreementDate?.message} />)} />
@@ -301,7 +301,7 @@ export const SiteConfigurationForm: React.FC<SiteConfigurationFormProps> = ({ is
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 pl-6">
                                                     <Controller name="siteOperations.form6ValidityFrom" control={control} render={({ field }) => <Input type="date" label="Valid From" id="form6from" value={field.value} onChange={field.onChange} error={errors.siteOperations?.form6ValidityFrom?.message} />} />
                                                     <Controller name="siteOperations.form6ValidityTo" control={control} render={({ field }) => <Input type="date" label="Valid To" id="form6to" value={field.value} onChange={field.onChange} error={errors.siteOperations?.form6ValidityTo?.message} />} />
-                                                    <div className="md:col-span-2"><Controller name="siteOperations.form6Document" control={control} render={({ field }) => <UploadDocument label="Form 6 Document" file={field.value} onFileChange={field.onChange} error={errors.siteOperations?.form6Document?.message as string} />} /></div>
+                                                    <div className="md:col-span-2"><Controller name="siteOperations.form6Document" control={control} render={({ field }) => <UploadDocument purpose="ops" label="Form 6 Document" file={field.value} onFileChange={field.onChange} error={errors.siteOperations?.form6Document?.message as string} />} /></div>
                                                 </div>
                                             )}
                                         </div>
@@ -311,7 +311,7 @@ export const SiteConfigurationForm: React.FC<SiteConfigurationFormProps> = ({ is
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2 pl-6">
                                                      <Controller name="siteOperations.minWageRevisionValidityFrom" control={control} render={({ field }) => <Input type="date" label="Valid From" id="minwagefrom" value={field.value} onChange={field.onChange} error={errors.siteOperations?.minWageRevisionValidityFrom?.message} />} />
                                                      <Controller name="siteOperations.minWageRevisionValidityTo" control={control} render={({ field }) => <Input type="date" label="Valid To" id="minwageto" value={field.value} onChange={field.onChange} error={errors.siteOperations?.minWageRevisionValidityTo?.message} />} />
-                                                     <div className="md:col-span-2"><Controller name="siteOperations.minWageRevisionDocument" control={control} render={({ field }) => <UploadDocument label="Min. Wage Document" file={field.value} onFileChange={field.onChange} error={errors.siteOperations?.minWageRevisionDocument?.message as string} />} /></div>
+                                                     <div className="md:col-span-2"><Controller name="siteOperations.minWageRevisionDocument" control={control} render={({ field }) => <UploadDocument purpose="ops" label="Min. Wage Document" file={field.value} onFileChange={field.onChange} error={errors.siteOperations?.minWageRevisionDocument?.message as string} />} /></div>
                                                 </div>
                                             )}
                                         </div>

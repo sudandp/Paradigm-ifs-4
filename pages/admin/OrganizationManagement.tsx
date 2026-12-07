@@ -461,7 +461,7 @@ export const SiteManagement: React.FC = () => {
 
                     for (const uploadedFile of filesArray) {
                         if (uploadedFile.file) {
-                            const uploadResult = await api.uploadDocument(uploadedFile.file, 'onboarding-documents', undefined, path);
+                            const uploadResult = await api.uploadDocument(uploadedFile.file, 'onboarding-documents', undefined, path, 'ops');
                             uploadedUrls.push(uploadResult.url);
                         }
                     }

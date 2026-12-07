@@ -16,7 +16,7 @@ import { Loader2, Plus, Trash2, Calendar, FileText, Shield, Info, Clock, Wrench,
 import Toast from '../ui/Toast';
 import { useSettingsStore } from '../../store/settingsStore';
 import { FIXED_HOLIDAYS, HOLIDAY_SELECTION_POOL } from '../../utils/constants';
-import { getProxyUrl, getUploadedFileFromUrl } from '../../utils/fileUrl';
+import { getProxyUrl, getUploadedFileFromUrl, toCanonicalStorageUrl } from '../../utils/fileUrl';
 import EntityProfilePreview from './EntityProfilePreview';
 
 interface EntityFormProps {
@@ -946,7 +946,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                         )}
                                     />
                                     <Controller name="cinDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="CIN Document" 
                                             file={(pendingFiles['cinDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                             onFileChange={(f) => { handleFileUpload('cinDoc', f); if (!f) field.onChange(''); }}
@@ -969,7 +969,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                         )}
                                     />
                                     <Controller name="dinDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="DIN Document" 
                                             file={(pendingFiles['dinDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                             onFileChange={(f) => { handleFileUpload('dinDoc', f); if (!f) field.onChange(''); }}
@@ -993,7 +993,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                         )}
                                     />
                                     <Controller name="tanDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="TAN Document" 
                                             file={(pendingFiles['tanDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                             onFileChange={(f) => { handleFileUpload('tanDoc', f); if (!f) field.onChange(''); }}
@@ -1016,7 +1016,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                          )}
                                      />
                                      <Controller name="udyogDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="Udyog Document" 
                                              file={(pendingFiles['udyogDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('udyogDoc', f); if (!f) field.onChange(''); }}
@@ -1025,7 +1025,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="gstDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="GST Certificate" 
                                              file={(pendingFiles['gstDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('gstDoc', f); if (!f) field.onChange(''); }}
@@ -1034,7 +1034,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="panDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="PAN Card / Certificate" 
                                              file={(pendingFiles['panDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('panDoc', f); if (!f) field.onChange(''); }}
@@ -1043,7 +1043,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="msmeDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="MSME Certificate" 
                                              file={(pendingFiles['msmeDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('msmeDoc', f); if (!f) field.onChange(''); }}
@@ -1069,7 +1069,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                 <div className="space-y-4">
                                     <Input label="EPFO Code" id="epfo" registration={register('epfoCode')} error={errors.epfoCode?.message} />
                                     <Controller name={"epfoDocUrl" as any} control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="EPFO Document" 
                                             file={(pendingFiles['epfoDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                             onFileChange={(f) => { handleFileUpload('epfoDoc', f); if (!f) field.onChange(''); }}
@@ -1079,7 +1079,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                 <div className="space-y-4">
                                     <Input label="ESIC Code" id="esic" registration={register('esicCode')} error={errors.esicCode?.message} />
                                     <Controller name={"esicDocUrl" as any} control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="ESIC Document" 
                                             file={(pendingFiles['esicDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                             onFileChange={(f) => { handleFileUpload('esicDoc', f); if (!f) field.onChange(''); }}
@@ -1089,7 +1089,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                 <div className="space-y-4">
                                      <Input label="E-Shram Number" id="shram" registration={register('eShramNumber')} error={errors.eShramNumber?.message} />
                                      <Controller name={"eShramDocUrl" as any} control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="E-Shram Document" 
                                              file={(pendingFiles['shramDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('shramDoc', f); if (!f) field.onChange(''); }}
@@ -1098,7 +1098,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="labourRegistrationDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="Labour Registration Certificate" 
                                              file={(pendingFiles['labourDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('labourDoc', f); if (!f) field.onChange(''); }}
@@ -1107,7 +1107,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="shopEstablishmentDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="Shop & Establishment Document" 
                                              file={(pendingFiles['shopDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('shopDoc', f); if (!f) field.onChange(''); }}
@@ -1116,7 +1116,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="rtecDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="RTEC Certificate" 
                                              file={(pendingFiles['rtecDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('rtecDoc', f); if (!f) field.onChange(''); }}
@@ -1125,7 +1125,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="ptecDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="PTEC Certificate" 
                                              file={(pendingFiles['ptecDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('ptecDoc', f); if (!f) field.onChange(''); }}
@@ -1134,7 +1134,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="ptpEnrolmentDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="Profession Tax Payer Enrolment Certificate" 
                                              file={(pendingFiles['ptpEnrolmentDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('ptpEnrolmentDoc', f); if (!f) field.onChange(''); }}
@@ -1143,7 +1143,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                  </div>
                                  <div className="space-y-4">
                                      <Controller name="ptpRegistrationDocUrl" control={control} render={({ field }) => (
-                                         <UploadDocument 
+                                         <UploadDocument purpose="ops" 
                                              label="Profession Tax Payer Registration Certificate" 
                                              file={(pendingFiles['ptpRegDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                              onFileChange={(f) => { handleFileUpload('ptpRegDoc', f); if (!f) field.onChange(''); }}
@@ -1156,7 +1156,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
 
                     <div className="md:col-span-1 mt-4 p-4 border border-border/50 rounded-2xl bg-page/40 shadow-sm max-w-sm">
                         <Controller name={"logoUrl" as any} control={control} render={({ field }) => (
-                        <UploadDocument 
+                        <UploadDocument purpose="ops" 
                             label="Society Logo" 
                             variant="compact"
                             file={(pendingFiles['logo'] as UploadedFile) || getUploadedFileFromUrl(field.value)}
@@ -1306,7 +1306,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                             files={Array.isArray(pending) ? pending : existing}
                                             onFilesChange={(files) => {
                                                 handleFileUpload(`agreements.${index}.wordCopy`, files);
-                                                f.onChange(files.map(file => file.url).filter(Boolean));
+                                                f.onChange(files.map(file => file.url && toCanonicalStorageUrl(file.url)).filter(Boolean));
                                             }}
                                         />
                                     );
@@ -1320,7 +1320,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                             files={Array.isArray(pending) ? pending : existing}
                                             onFilesChange={(files) => {
                                                 handleFileUpload(`agreements.${index}.signedCopy`, files);
-                                                f.onChange(files.map(file => file.url).filter(Boolean));
+                                                f.onChange(files.map(file => file.url && toCanonicalStorageUrl(file.url)).filter(Boolean));
                                             }}
                                         />
                                     );
@@ -1386,7 +1386,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                                         files={Array.isArray(pending) ? pending : existing}
                                                         onFilesChange={(files) => {
                                                             handleFileUpload(`agreements.${index}.securityDepositDoc`, files);
-                                                            f.onChange(files.map(file => file.url).filter(Boolean));
+                                                            f.onChange(files.map(file => file.url && toCanonicalStorageUrl(file.url)).filter(Boolean));
                                                         }}
                                                     />
                                                 );
@@ -1432,7 +1432,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                     <Input label="Renewal Interval (Days)" id="form6Renewal" type="number" registration={register('complianceDetails.form6RenewalInterval')} />
                                 </div>
                                 <div className="max-w-md">
-                                    <UploadDocument 
+                                    <UploadDocument purpose="ops" 
                                         label="Form 6 Document" 
                                         file={(pendingFiles['complianceDetails.form6Document'] as UploadedFile) || getUploadedFileFromUrl(watch('complianceDetails.form6DocumentUrl'))} 
                                         onFileChange={(file) => {
@@ -1467,7 +1467,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                     )} />
                                 </div>
                                 <div className="max-w-md">
-                                    <UploadDocument 
+                                    <UploadDocument purpose="ops" 
                                         label="Min Wage Revision Document" 
                                         file={(pendingFiles['complianceDetails.minWageRevisionDocument'] as UploadedFile) || getUploadedFileFromUrl(watch('complianceDetails.minWageRevisionDocumentUrl'))} 
                                         onFileChange={(file) => {
@@ -1688,7 +1688,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                         files={Array.isArray(pending) ? pending : existing}
                                         onFilesChange={(files) => {
                                             handleFileUpload('assetTracking.dcCopy1', files);
-                                            f.onChange(files.map(file => file.url).filter(Boolean));
+                                            f.onChange(files.map(file => file.url && toCanonicalStorageUrl(file.url)).filter(Boolean));
                                         }}
                                     />
                                 );
@@ -1702,7 +1702,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                         files={Array.isArray(pending) ? pending : existing}
                                         onFilesChange={(files) => {
                                             handleFileUpload('assetTracking.dcCopy2', files);
-                                            f.onChange(files.map(file => file.url).filter(Boolean));
+                                            f.onChange(files.map(file => file.url && toCanonicalStorageUrl(file.url)).filter(Boolean));
                                         }}
                                     />
                                 );

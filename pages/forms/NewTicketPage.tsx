@@ -149,7 +149,7 @@ const NewTicketPage: React.FC = () => {
                                     control={control}
                                     render={({ field, fieldState }) => (
                                         <div className="bg-[#041b0f] border border-dashed border-[#1d422f] rounded-xl p-4">
-                                            <UploadDocument
+                                            <UploadDocument purpose="ops"
                                                 label=""
                                                 file={field.value}
                                                 onFileChange={field.onChange}
@@ -292,7 +292,7 @@ const NewTicketPage: React.FC = () => {
                                     name="attachment"
                                     control={control}
                                     render={({ field, fieldState }) => (
-                                        <UploadDocument
+                                        <UploadDocument purpose="ops"
                                             label=""
                                             file={field.value}
                                             onFileChange={field.onChange}

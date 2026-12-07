@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { api, offlineDb } from './api';
+import { toCanonicalStorageUrl } from '../utils/fileUrl';
 import { useAuthStore } from '../store/authStore';
 import type { 
   OpsTicket, 
@@ -1111,8 +1112,9 @@ export const opsApi = {
         let pictureName = cleanRecord.snagPictureName;
 
         if (fileToUpload) {
-          const uploadResult = await api.uploadDocument(fileToUpload, 'onboarding-documents');
-          pictureUrl = uploadResult.url;
+          const uploadResult = await api.uploadDocument(fileToUpload, 'onboarding-documents', undefined, undefined, 'ops');
+          // Persist only the canonical (token-free) storage URL
+          pictureUrl = toCanonicalStorageUrl(uploadResult.url);
           pictureName = fileToUpload.name;
         }
 

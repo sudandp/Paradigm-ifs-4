@@ -3,6 +3,7 @@ import type { OnboardingData } from '../types';
 import { supabase } from './supabase';
 import templatePdfUrl from '../public/templates/PIFS_Compliance_Data_Sheet.pdf?url';
 import { SOUTHWALL_LOGO_BASE64 } from '../utils/reportLogos';
+import { fetchStorageFile, toCanonicalStorageUrl } from '../utils/fileUrl';
 
 import { isSouthWallEmployee, getCompanyScope } from './companyScope';
 export { isSouthWallEmployee, getCompanyScope };
@@ -60,6 +61,27 @@ async function fetchAsArrayBuffer(urlOrPath: string): Promise<ArrayBuffer | null
   }
 }
 
+
+/**
+ * Fetch a stored onboarding file (bucket-relative path or storage/proxy URL) as ArrayBuffer.
+ * onboarding-documents is private, so stored files always go through the authorized proxy
+ * (fetchStorageFile). Local blob: previews and app-relative assets are fetched directly.
+ */
+async function fetchStoredFileAsArrayBuffer(ref: string): Promise<ArrayBuffer | null> {
+  if (!ref) return null;
+  const isLocalAsset = ref.startsWith('blob:') || ref.startsWith('./') || (ref.startsWith('/') && !ref.startsWith('/api/view-file/'));
+  if (isLocalAsset) {
+    return fetchAsArrayBuffer(ref);
+  }
+  try {
+    const blob = await fetchStorageFile(ref);
+    const buffer = await blob.arrayBuffer();
+    return buffer.byteLength > 0 ? buffer : null;
+  } catch (error) {
+    console.warn(`Failed to fetch stored file ${ref}:`, error);
+    return null;
+  }
+}
 
 /**
  * Formats full address into a clean single or multi-line string
@@ -134,14 +156,25 @@ async function tryEmbedImage(doc: PDFDocument, imageSource?: any): Promise<PDFIm
         }
         buffer = bytes.buffer;
       } else {
-        buffer = await fetchAsArrayBuffer(imageSource);
+        buffer = await fetchStoredFileAsArrayBuffer(imageSource);
       }
-    } else if (imageSource.preview && typeof imageSource.preview === 'string') {
-      return await tryEmbedImage(doc, imageSource.preview);
-    } else if (imageSource.url && typeof imageSource.url === 'string') {
-      return await tryEmbedImage(doc, imageSource.url);
-    } else if (imageSource.file instanceof Blob) {
-      buffer = await imageSource.file.arrayBuffer();
+    } else {
+      // Prefer the local file, then the stored bucket path, then preview / url.
+      if (imageSource.file instanceof Blob) {
+        buffer = await imageSource.file.arrayBuffer();
+      }
+      if ((!buffer || buffer.byteLength === 0) && typeof imageSource.path === 'string' && imageSource.path) {
+        buffer = await fetchStoredFileAsArrayBuffer(toCanonicalStorageUrl({ path: imageSource.path }) || '');
+      }
+      if (!buffer || buffer.byteLength === 0) {
+        for (const candidate of [imageSource.preview, imageSource.url]) {
+          if (typeof candidate === 'string' && candidate) {
+            const embedded = await tryEmbedImage(doc, candidate);
+            if (embedded) return embedded;
+          }
+        }
+        return null;
+      }
     }
 
     if (!buffer || buffer.byteLength === 0) return null;

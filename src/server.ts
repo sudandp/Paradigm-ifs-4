@@ -11,7 +11,8 @@ import cors from 'cors';
 import bodyParser from 'body-parser';
 import { errorMiddleware } from './api/middleware/error.middleware.js';
 import { sendEmailLogic } from '../api/send-email.js';
-import { authenticateViewFileRequest, isPublicViewBucket, isSafeStoragePath, viewFileCacheControl } from '../api/_lib/viewFileAuth.js';
+import { decodeStoragePathOnce, getFileAccessTokenParam, isPublicViewBucket, isSafeStoragePath, resolveViewer, viewFileCacheControl } from '../api/_lib/viewFileAuth.js';
+import { authorizeViewFileAccess, issueUserFileAccessToken } from '../api/_lib/onboardingDocumentAccess.js';
 import { PARADIGM_MC_OUTREACH_TEMPLATE } from '../data/marketingTemplate.js';
 import hrmRouter from './api/routes/hrm.routes.js';
 import publicOnboardingRouter from './api/routes/publicOnboarding.routes.js';
@@ -151,48 +152,64 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
  * and allowing local dev to display files.
  */
 app.use('/api/view-file', async (req: Request, res: Response) => {
-    if (req.method !== 'GET') return res.status(405).send('Method Not Allowed');
+    // OPTIONS preflight is answered by the global cors middleware.
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.setHeader('Allow', 'GET, HEAD, OPTIONS');
+        return res.status(405).send('Method Not Allowed');
+    }
     
     try {
         // Extract bucket and path from URL
-        // Format: /api/view-file/bucket-name/path/to/file.ext
-        const fullPath = req.path.replace(/^\//, '');
-        if (!fullPath) {
+        // Format: /api/view-file/bucket-name/path/to/file.ext (req.path is still percent-encoded)
+        const rawPath = req.path.replace(/^\//, '');
+        if (!rawPath) {
             console.warn('[Server] view-file: No file path provided');
             return res.status(400).json({ error: 'No file path provided' });
         }
 
+        // Decode once; the same string is validated, authorized and downloaded.
+        const fullPath = decodeStoragePathOnce(rawPath);
+        if (fullPath === null || !isSafeStoragePath(fullPath)) {
+            return res.status(400).json({ error: 'Invalid file path' });
+        }
+
         const parts = fullPath.split('/');
         const bucket = parts[0];
-        const storagePath = parts.slice(1).join('/');
+        const decodedPath = parts.slice(1).join('/');
 
-        if (!bucket || !storagePath) {
-            console.warn(`[Server] view-file: Invalid path format: ${fullPath}`);
+        if (!bucket || !decodedPath) {
+            console.warn(`[Server] view-file: Invalid path format: ${rawPath}`);
             return res.status(400).json({ error: 'Invalid file path format' });
         }
 
-        // [SECURITY] Same rules as the Vercel function: restricted buckets need a valid session.
-        if (!isSafeStoragePath(decodeURIComponent(fullPath))) {
-            return res.status(400).json({ error: 'Invalid file path' });
-        }
-        if (!isPublicViewBucket(bucket)) {
-            const viewer = await authenticateViewFileRequest(supabase, req.headers as any);
+        // [SECURITY] Same rules as the Vercel function: ft token → Bearer → cookie, then per-file authorization.
+        const restricted = !isPublicViewBucket(bucket);
+        let viewer: Awaited<ReturnType<typeof resolveViewer>> = null;
+        if (restricted) {
+            viewer = await resolveViewer(supabase, { headers: req.headers as any, query: req.query as any });
             if (!viewer) {
-                return res.status(401).json({ error: 'Authentication required to access restricted files' });
+                res.setHeader('Cache-Control', 'no-store');
+                if (getFileAccessTokenParam(req.query as any)) {
+                    return res.status(401).json({ error: 'File access token is invalid or expired', code: 'token_expired' });
+                }
+                return res.status(401).json({ error: 'Authentication required to access restricted files', code: 'auth_required' });
+            }
+            const access = await authorizeViewFileAccess(supabase, viewer, bucket, decodedPath);
+            if (!access.allowed) {
+                res.setHeader('Cache-Control', 'no-store');
+                return res.status(access.status).json({ error: 'You do not have access to this file', code: access.reason });
             }
         }
 
-        console.log(`[Server] Proxying storage request: ${bucket}/${storagePath}`);
+        console.log(`[Server] Proxying storage request: ${bucket}/${decodedPath}`);
 
         // Set a timeout for the download
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
 
-        // Ensure we have the raw decoded path from the request
-        const decodedPath = decodeURIComponent(storagePath);
-
         // Step 1: Try direct match with the original path
         let { data, error } = await supabase.storage.from(bucket).download(decodedPath);
+        let servedPath = decodedPath;
 
         // Step 2: Smart Fallback - If not found, try case-insensitive match for the filename
         // This handles cases where database references might have different casing than storage
@@ -210,10 +227,17 @@ app.use('/api/view-file', async (req: Request, res: Response) => {
                     const caseInsensitiveMatch = files.find(f => f.name.toLowerCase() === filename.toLowerCase());
                     if (caseInsensitiveMatch) {
                         const fallbackPath = parentFolder ? `${parentFolder}/${caseInsensitiveMatch.name}` : caseInsensitiveMatch.name;
-                        console.log(`[Server] Smart Fallback: Found case-insensitive match -> ${fallbackPath}`);
-                        const fallbackResult = await supabase.storage.from(bucket).download(fallbackPath);
-                        data = fallbackResult.data;
-                        error = fallbackResult.error;
+                        // The fallback is a different object key: authorize it too.
+                        const fallbackAccess = restricted && viewer && fallbackPath !== decodedPath
+                            ? await authorizeViewFileAccess(supabase, viewer, bucket, fallbackPath)
+                            : { allowed: true };
+                        if (fallbackAccess.allowed) {
+                            console.log(`[Server] Smart Fallback: Found case-insensitive match -> ${fallbackPath}`);
+                            const fallbackResult = await supabase.storage.from(bucket).download(fallbackPath);
+                            data = fallbackResult.data;
+                            error = fallbackResult.error;
+                            servedPath = fallbackPath;
+                        }
                     }
                 }
             }
@@ -222,26 +246,28 @@ app.use('/api/view-file', async (req: Request, res: Response) => {
         clearTimeout(timeoutId);
 
         if (error) {
-            console.error(`[Server] Supabase proxy COMPLETELY failed: ${error.message} for [${bucket}] ${storagePath}`);
-            return res.status(404).json({ error: `File not found in storage: ${storagePath}` });
+            console.error(`[Server] Supabase proxy COMPLETELY failed: ${error.message} for [${bucket}] ${decodedPath}`);
+            res.setHeader('Cache-Control', 'no-store');
+            return res.status(404).json({ error: `File not found in storage: ${decodedPath}` });
         }
 
         if (!data) {
-            console.error(`[Server] Supabase proxy returned empty data for [${bucket}] ${storagePath}`);
+            console.error(`[Server] Supabase proxy returned empty data for [${bucket}] ${decodedPath}`);
+            res.setHeader('Cache-Control', 'no-store');
             return res.status(404).json({ error: 'File data is empty' });
         }
 
 
         const buffer = await data.arrayBuffer();
-        const filename = storagePath.split('/').pop() || 'file';
+        const filename = (servedPath.split('/').pop() || 'file').replace(/["\r\n]/g, '_');
         const contentType = data.type || getMimeType(filename);
 
-        console.log(`[Server] Proxy SUCCESS: [${bucket}] ${storagePath} (${buffer.byteLength} bytes, ${contentType})`);
+        console.log(`[Server] Proxy SUCCESS: [${bucket}] ${servedPath} (${buffer.byteLength} bytes, ${contentType})`);
 
         res.setHeader('Content-Type', contentType);
         res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
         res.setHeader('Cache-Control', viewFileCacheControl(bucket));
-        if (!isPublicViewBucket(bucket)) res.setHeader('Vary', 'Cookie, Authorization');
+        if (restricted) res.setHeader('Vary', 'Origin, Cookie, Authorization');
         // [SECURITY FIX C4] Removed Access-Control-Allow-Origin: * — handled by CORS middleware above
 
         return res.send(Buffer.from(buffer));
@@ -252,6 +278,21 @@ app.use('/api/view-file', async (req: Request, res: Response) => {
         }
         console.error('[Server] view-file proxy error:', error);
         return res.status(500).json({ error: 'Failed to fetch file' });
+    }
+});
+
+/**
+ * GET /api/file-token — short-lived file access token for `/api/view-file/...?ft=` (DESIGN §3).
+ * Bearer auth required; same logic as the Vercel function's ?action=token.
+ */
+app.get('/api/file-token', async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+        const result = await issueUserFileAccessToken(supabase, req.headers as any);
+        return res.status(result.status).json(result.body);
+    } catch (error: any) {
+        console.error('[Server] file-token error:', error);
+        return res.status(500).json({ error: 'Failed to issue file token' });
     }
 });
 

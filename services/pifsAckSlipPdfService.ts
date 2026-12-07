@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, PDFPage, PDFFont } from 'pdf-lib';
 import type { OnboardingData } from '../types';
-import { getProxyUrl } from '../utils/fileUrl';
+import { fetchStorageFile, toCanonicalStorageUrl } from '../utils/fileUrl';
 import { formatDisplayDate } from '../utils/date';
 
 // Color Palette
@@ -32,14 +32,32 @@ function cleanText(str: string | undefined | null): string {
     .trim();
 }
 
+/**
+ * Prefer the stored bucket path of an uploaded file, then its preview / url.
+ * onboarding-documents is private, so the path is resolved through the authorized proxy.
+ */
+function storedFileRef(f: any): string {
+  if (!f) return '';
+  if (typeof f === 'string') return f;
+  if (typeof f.path === 'string' && f.path) return toCanonicalStorageUrl({ path: f.path }) || '';
+  return f.preview || f.url || '';
+}
+
+/** PNG signature check (the stored path / URL extension is not a reliable format hint). */
+function isPngBytes(bytes: Uint8Array): boolean {
+  return bytes.length > 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+}
+
 async function fetchImageBytes(url: string): Promise<Uint8Array | null> {
   if (!url) return null;
   try {
-    const fetchUrl = url.startsWith('data:') ? url : getProxyUrl(url);
-    const res = await fetch(fetchUrl);
-    if (!res.ok) return null;
-    const arrayBuf = await res.arrayBuffer();
-    return new Uint8Array(arrayBuf);
+    if (url.startsWith('data:') || url.startsWith('blob:')) {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return new Uint8Array(await res.arrayBuffer());
+    }
+    const blob = await fetchStorageFile(url);
+    return new Uint8Array(await blob.arrayBuffer());
   } catch (e) {
     console.warn('Could not fetch image for Ack Slip PDF:', url, e);
     return null;
@@ -255,14 +273,14 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
   });
 
   // Candidate Photo (if available)
-  const photoUrl = d.personal?.photo?.preview || (d.personal?.photo as any)?.url || '';
+  const photoUrl = storedFileRef(d.personal?.photo);
   let photoDrawn = false;
   if (photoUrl) {
     const photoBytes = await fetchImageBytes(photoUrl);
     if (photoBytes) {
       try {
-        const img = photoUrl.toLowerCase().includes('.png') 
-          ? await pdfDoc.embedPng(photoBytes) 
+        const img = isPngBytes(photoBytes)
+          ? await pdfDoc.embedPng(photoBytes)
           : await pdfDoc.embedJpg(photoBytes);
         page.drawImage(img, {
           x: 45,
@@ -554,13 +572,13 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
   });
 
   // Candidate Signature Image (if present)
-  const sigUrl = d.biometrics?.signatureImage?.preview || (d.biometrics?.signatureImage as any)?.url || '';
+  const sigUrl = storedFileRef(d.biometrics?.signatureImage);
   let sigDrawn = false;
   if (sigUrl) {
     const sigBytes = await fetchImageBytes(sigUrl);
     if (sigBytes) {
       try {
-        const sigImg = sigUrl.toLowerCase().includes('.png')
+        const sigImg = isPngBytes(sigBytes)
           ? await pdfDoc.embedPng(sigBytes)
           : await pdfDoc.embedJpg(sigBytes);
         page.drawImage(sigImg, {
@@ -799,7 +817,7 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
     {
       title: '1. AADHAAR CARD (FRONT SIDE)',
       subtitle: 'Primary Photo & Identity Proof',
-      url: d.personal?.idProofFront?.preview || (d.personal?.idProofFront as any)?.url || '',
+      url: storedFileRef(d.personal?.idProofFront),
       boxX: 35,
       boxY: 420,
       detailsType: 'grid4' as const,
@@ -815,7 +833,7 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
     {
       title: '2. AADHAAR CARD (BACK SIDE)',
       subtitle: 'Permanent / Communication Address Proof',
-      url: d.personal?.idProofBack?.preview || (d.personal?.idProofBack as any)?.url || '',
+      url: storedFileRef(d.personal?.idProofBack),
       boxX: 305,
       boxY: 420,
       detailsType: 'address' as const,
@@ -826,7 +844,7 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
     {
       title: '3. PAN CARD',
       subtitle: 'Income Tax Identification',
-      url: d.personal?.panCard?.preview || (d.personal?.panCard as any)?.url || '',
+      url: storedFileRef(d.personal?.panCard),
       boxX: 35,
       boxY: 75,
       detailsType: 'grid4' as const,
@@ -842,7 +860,7 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
     {
       title: '4. BANK MANDATE PROOF',
       subtitle: 'Salary Disbursal & Bank Mandate',
-      url: d.bank?.bankProof?.preview || (d.bank?.bankProof as any)?.url || '',
+      url: storedFileRef(d.bank?.bankProof),
       boxX: 305,
       boxY: 75,
       detailsType: 'grid4' as const,

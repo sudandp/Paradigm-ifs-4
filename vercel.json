@@ -19,6 +19,7 @@
     { "source": "/api/mssql-update-employee", "destination": "/api/mssql?action=update-employee" },
     { "source": "/api/groq-summarise", "destination": "/api/groq?action=summarise" },
     { "source": "/api/groq-transcribe", "destination": "/api/groq?action=transcribe" },
+    { "source": "/api/file-token", "destination": "/api/view-file?action=token" },
     { "source": "/api/view-file/(.*)", "destination": "/api/view-file?path=$1" },
     { "source": "/api/exotel-dial", "destination": "/api/exotel?action=dial" },
     { "source": "/api/exotel-callback", "destination": "/api/exotel?action=callback" },

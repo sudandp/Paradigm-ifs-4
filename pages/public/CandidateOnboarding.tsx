@@ -62,6 +62,7 @@ import {
     type LinkErrorCode,
 } from './candidate/candidateApi';
 import { CANDIDATE_POLICIES } from './candidatePolicies';
+import { setCandidateFileAccessToken, clearCandidateFileAccessToken } from '../../utils/fileAccessToken';
 
 // ─── Wizard step model ───────────────────────────────────────────────────────
 
@@ -562,6 +563,71 @@ const CandidateWizard: React.FC<WizardProps> = ({
     );
 };
 
+// ─── Candidate file access token ─────────────────────────────────────────────
+
+/** Retry delay after a failed file-token request. */
+const FILE_TOKEN_RETRY_MS = 60 * 1000;
+
+/**
+ * The onboarding-documents bucket is private: the candidate views their own uploads through
+ * `/api/view-file/…?ft=<token>`. After OTP verification, fetch a candidate file token
+ * (k:'c', sub = submissionId), refresh it at half-life, and clear it when leaving.
+ * Returns true once the first attempt has finished (success or failure) for this session,
+ * so the draft is hydrated with tokenized preview URLs where possible.
+ */
+function useCandidateFileToken(
+    token: string,
+    session: string | null,
+    enabled: boolean,
+    onSessionError: () => void
+): boolean {
+    const [readyFor, setReadyFor] = useState<string | null>(null);
+    const onSessionErrorRef = useRef(onSessionError);
+    onSessionErrorRef.current = onSessionError;
+
+    useEffect(() => {
+        if (!enabled || !session) return;
+        let cancelled = false;
+        let timer: ReturnType<typeof setTimeout> | null = null;
+
+        const load = async () => {
+            try {
+                const res = await candidateApi.getFileToken(token, session);
+                if (cancelled) return;
+                setCandidateFileAccessToken(res.token, res.expiresAt);
+                const ttl = Date.parse(res.expiresAt) - Date.now();
+                const delay = Number.isFinite(ttl) ? ttl / 2 : FILE_TOKEN_RETRY_MS;
+                timer = setTimeout(load, Math.max(FILE_TOKEN_RETRY_MS, delay));
+            } catch (err) {
+                if (cancelled) return;
+                if (isSessionError(err)) {
+                    clearCandidateFileAccessToken();
+                    onSessionErrorRef.current();
+                    return;
+                }
+                if (isLinkError(err)) {
+                    // The draft request surfaces link errors to the user.
+                    clearCandidateFileAccessToken();
+                    return;
+                }
+                console.warn('[CandidateOnboarding] file token request failed:', (err as any)?.message || err);
+                timer = setTimeout(load, FILE_TOKEN_RETRY_MS);
+            } finally {
+                if (!cancelled) setReadyFor(session);
+            }
+        };
+        void load();
+
+        return () => {
+            cancelled = true;
+            if (timer) clearTimeout(timer);
+            clearCandidateFileAccessToken();
+        };
+    }, [token, session, enabled]);
+
+    return !!session && readyFor === session;
+}
+
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 type DraftPhase = 'idle' | 'loading' | 'loaded' | 'error';
@@ -598,6 +664,7 @@ const CandidateOnboarding: React.FC = () => {
         const wipe = () => {
             setOnboardingBrowserPersistence(false);
             useOnboardingStore.getState().reset();
+            clearCandidateFileAccessToken();
         };
         window.addEventListener('pagehide', wipe);
         return () => {
@@ -628,9 +695,17 @@ const CandidateOnboarding: React.FC = () => {
         [failLink]
     );
 
-    // Load + hydrate the draft once verified and consented.
+    const fileTokenReady = useCandidateFileToken(
+        token,
+        session,
+        phase === 'ready' && !!session && !submitted,
+        handleSessionExpired
+    );
+
+    // Load + hydrate the draft once verified and consented (after the file token attempt, so
+    // document previews are built with it).
     useEffect(() => {
-        if (phase !== 'ready' || !session || !consented || submitted || draftPhase !== 'idle') return;
+        if (phase !== 'ready' || !session || !consented || submitted || draftPhase !== 'idle' || !fileTokenReady) return;
         let cancelled = false;
         setDraftPhase('loading');
         setDraftError(null);
@@ -671,7 +746,7 @@ const CandidateOnboarding: React.FC = () => {
             cancelled = true;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [phase, session, consented, submitted, token, draftAttempt]);
+    }, [phase, session, consented, submitted, token, draftAttempt, fileTokenReady]);
 
     const handleSubmitted = useCallback(() => {
         useOnboardingStore.getState().reset();

@@ -78,13 +78,13 @@ const ToolAccordionItem: React.FC<{
                         <Controller name={`tools.${index}.quantity`} control={control} render={({ field }) => <Input label="Quantity" type="number" {...field} />} />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                        <Controller name={`tools.${index}.picture`} control={control} render={({ field }) => <UploadDocument label="Picture of Tool" file={field.value} onFileChange={field.onChange} />} />
-                        <Controller name={`tools.${index}.inwardDcCopy`} control={control} render={({ field }) => <UploadDocument label="Inward DC Copy" file={field.value} onFileChange={field.onChange} />} />
-                        <Controller name={`tools.${index}.deliveryCopy`} control={control} render={({ field }) => <UploadDocument label="Delivery Copy" file={field.value} onFileChange={field.onChange} />} />
+                        <Controller name={`tools.${index}.picture`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Picture of Tool" file={field.value} onFileChange={field.onChange} />} />
+                        <Controller name={`tools.${index}.inwardDcCopy`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Inward DC Copy" file={field.value} onFileChange={field.onChange} />} />
+                        <Controller name={`tools.${index}.deliveryCopy`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Delivery Copy" file={field.value} onFileChange={field.onChange} />} />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
-                        <Controller name={`tools.${index}.invoiceCopy`} control={control} render={({ field }) => <UploadDocument label="Invoice" file={field.value} onFileChange={field.onChange} />} />
-                        <Controller name={`tools.${index}.signedReceipt`} control={control} render={({ field }) => <UploadDocument label="Signed Receipt" file={field.value} onFileChange={field.onChange} />} />
+                        <Controller name={`tools.${index}.invoiceCopy`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Invoice" file={field.value} onFileChange={field.onChange} />} />
+                        <Controller name={`tools.${index}.signedReceipt`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Signed Receipt" file={field.value} onFileChange={field.onChange} />} />
                         <Controller name={`tools.${index}.receiverName`} control={control} render={({ field }) => <Input label="Receiver's Name" {...field} />} />
                     </div>
                 </div>

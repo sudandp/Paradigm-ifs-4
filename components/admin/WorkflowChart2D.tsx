@@ -29,8 +29,7 @@ import {
     Trash2,
     MapPin
 } from 'lucide-react';
-import { getProxyUrl } from '../../utils/fileUrl';
-import { supabase } from '../../services/supabase';
+import { resolveProfilePhotoUrl } from '../ui/ProfilePlaceholder';
 import { api } from '../../services/api';
 
 export interface WorkflowNode extends User {
@@ -231,21 +230,8 @@ export const getUserPhotoUrl = (user?: Partial<User> | null): string | null => {
     if (!user) return null;
     const rawPhoto = user.photoUrl || (user as any).photo_url || (user as any).avatar_url;
     if (!rawPhoto || typeof rawPhoto !== 'string') return null;
-    if (
-        rawPhoto.startsWith('http') || 
-        rawPhoto.startsWith('https') || 
-        rawPhoto.startsWith('data:') || 
-        rawPhoto.startsWith('/api/') || 
-        rawPhoto.startsWith('blob:')
-    ) {
-        return getProxyUrl(rawPhoto);
-    }
-    if (rawPhoto.startsWith('avatars/')) {
-        const path = rawPhoto.replace('avatars/', '');
-        const { data } = supabase.storage.from('avatars').getPublicUrl(path);
-        return data?.publicUrl ? getProxyUrl(data.publicUrl) : null;
-    }
-    return getProxyUrl(rawPhoto);
+    // URLs → proxy; bare paths → avatars/ or private onboarding-documents (authorized proxy URL)
+    return resolveProfilePhotoUrl(rawPhoto);
 };
 
 /**

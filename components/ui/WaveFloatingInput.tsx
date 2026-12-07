@@ -1,4 +1,4 @@
-import React, { useState, useId, useRef } from 'react';
+import React, { useState, useId, useRef, useEffect } from 'react';
 import { type UseFormRegisterReturn } from 'react-hook-form';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -27,12 +27,14 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
     onChange,
     onFocus,
     onBlur,
+    onAnimationStart,
     disabled,
     ...rest
 }) => {
     const generatedId = useId();
     const inputId = id || generatedId;
     const [isFocused, setIsFocused] = useState(false);
+    const [isAutofilled, setIsAutofilled] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [internalValue, setInternalValue] = useState<string>(
         (value as string) ?? (defaultValue as string) ?? ''
@@ -42,12 +44,33 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
     const isPassword = type === 'password';
     const computedType = isPassword ? (showPassword ? 'text' : 'password') : type;
 
-    // The label floats if the field is focused OR has a non-empty value
+    useEffect(() => {
+        const checkInputState = () => {
+            const el = inputRef.current;
+            if (!el) return;
+            if (el.value) {
+                setInternalValue(el.value);
+            }
+            try {
+                if (el.matches(':-webkit-autofill') || el.matches(':autofill')) {
+                    setIsAutofilled(true);
+                }
+            } catch {
+                // Ignore unsupported pseudo-class errors
+            }
+        };
+
+        checkInputState();
+        const timer = window.setTimeout(checkInputState, 150);
+        return () => window.clearTimeout(timer);
+    }, []);
+
+    // The label floats if the field is focused, has a non-empty value, or is browser-autofilled
     const hasContent = Boolean(
         (value !== undefined && value !== null && String(value).length > 0) ||
         internalValue.length > 0
     );
-    const isFloating = isFocused || hasContent;
+    const isFloating = isFocused || hasContent || isAutofilled;
 
     const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
         setIsFocused(true);
@@ -63,8 +86,20 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setInternalValue(e.target.value);
+        if (e.target.value.length === 0) {
+            setIsAutofilled(false);
+        }
         registration?.onChange(e);
         onChange?.(e);
+    };
+
+    const handleAnimationStart = (e: React.AnimationEvent<HTMLInputElement>) => {
+        if (e.animationName === 'waveAutoFillStart') {
+            setIsAutofilled(true);
+        } else if (e.animationName === 'waveAutoFillCancel') {
+            setIsAutofilled(false);
+        }
+        onAnimationStart?.(e);
     };
 
     const isDark = variant === 'dark';
@@ -75,7 +110,7 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                 {/* Optional Left Icon */}
                 {icon && (
                     <div
-                        className={`absolute left-0 top-1/2 -translate-y-1/2 transition-colors duration-200 pointer-events-none ${
+                        className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 transition-colors duration-200 pointer-events-none ${
                             isFloating
                                 ? isDark
                                     ? 'text-[#3eff99]'
@@ -92,7 +127,7 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                 {/* Staggered Wave Floating Label */}
                 <label
                     htmlFor={inputId}
-                    className={`absolute pointer-events-none select-none transition-all duration-300 flex items-center ${
+                    className={`absolute z-10 pointer-events-none select-none transition-all duration-300 flex items-center ${
                         icon ? 'left-7' : 'left-0'
                     } ${
                         isFloating
@@ -138,7 +173,10 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                     onFocus={handleFocus}
                     onBlur={handleBlur}
                     onChange={handleChange}
-                    className={`w-full bg-transparent border-0 border-b-2 py-1.5 font-medium text-[13px] sm:text-[14px] transition-all outline-none ${
+                    onAnimationStart={handleAnimationStart}
+                    className={`wave-floating-input ${
+                        isDark ? 'wave-floating-input-dark' : 'wave-floating-input-light'
+                    } w-full bg-transparent border-0 border-b-2 py-1.5 font-medium text-[13px] sm:text-[14px] transition-all outline-none ${
                         icon ? 'pl-7' : 'pl-0'
                     } ${isPassword ? 'pr-12' : 'pr-8'} ${
                         isDark

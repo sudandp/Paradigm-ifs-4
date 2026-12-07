@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Calendar, Clock, User, HeartPulse, Plane, CalendarClock, Briefcase, Download, Baby, Heart, Activity, Check, FileText, ExternalLink, MessageSquare, ShieldAlert, TrendingUp } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
-import { getProxyUrl, getCleanFilename } from '../../utils/fileUrl';
+import { getProxyUrl, getCleanFilename, toCanonicalStorageUrl } from '../../utils/fileUrl';
 import type { LeaveRequest, LeaveRequestStatus, AttendanceEvent } from '../../types';
 import { format, startOfMonth, endOfMonth, differenceInMinutes, isSameDay } from 'date-fns';
 import { api } from '../../services/api';
@@ -241,13 +241,17 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
         return text;
     };
 
+    // Stored certificate reference (preview / url / bucket path) — leave certificates live in the
+    // private onboarding-documents bucket and are always displayed through the authorized proxy.
+    const certificateRef: string = toCanonicalStorageUrl(request.doctorCertificate as any) || '';
+
     const handleViewDocument = () => {
-        if (request.doctorCertificate?.preview || request.doctorCertificate?.url) {
-            const rawUrl = request.doctorCertificate.preview || request.doctorCertificate.url;
-            const proxyUrl = getProxyUrl(rawUrl);
+        const rawUrl = certificateRef;
+        if (rawUrl && request.doctorCertificate) {
+            // Pass the token-free canonical URL: the viewer authorizes it with a fresh file-access token.
             const cleanName = getCleanFilename(request.doctorCertificate.name || rawUrl);
             const params = new URLSearchParams({
-                url: proxyUrl,
+                url: rawUrl,
                 title: cleanName
             });
             onClose();
@@ -258,7 +262,7 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
     const typeStyles = getLeaveTypeStyles(request.leaveType);
     const TypeIcon = typeStyles.icon;
     const isImageCert = request.doctorCertificate?.type?.startsWith('image/') || 
-                       ['.jpg', '.jpeg', '.png', '.webp'].some(ext => request.doctorCertificate?.preview?.toLowerCase().endsWith(ext) || request.doctorCertificate?.url?.toLowerCase().endsWith(ext));
+                       ['.jpg', '.jpeg', '.png', '.webp'].some(ext => certificateRef.toLowerCase().split('?')[0].endsWith(ext));
 
     return (
         <Modal
@@ -502,10 +506,10 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                         </div>
 
                         {/* Image Preview Thumbnail */}
-                        {isImageCert && (request.doctorCertificate.preview || request.doctorCertificate.url) && (
+                        {isImageCert && certificateRef && (
                             <div className="mt-2 flex justify-center border border-white/10 dark:border-border/50 rounded-2xl overflow-hidden bg-black/10 max-h-[220px]">
                                 <img
-                                    src={getProxyUrl(request.doctorCertificate.preview || request.doctorCertificate.url)}
+                                    src={getProxyUrl(certificateRef)}
                                     alt="Doctor Certificate Preview"
                                     className="max-w-full max-h-[220px] object-contain"
                                     onClick={handleViewDocument}

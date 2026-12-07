@@ -260,7 +260,7 @@ import { buildAttendanceDayKeyByEventId } from '../utils/attendanceDayGrouping';
 import { FIXED_HOLIDAYS } from '../utils/constants';
 import { GoogleGenAI, Type, Modality } from '@google/genai';
 import { withTimeout } from '../utils/async';
-import { getProxyUrl } from '../utils/fileUrl';
+import { getProxyUrl, toCanonicalStorageUrl, isPrivateStorageReference, type UploadPurpose } from '../utils/fileUrl';
 import { DEFAULT_MASTER_GENTS_UNIFORMS, DEFAULT_MASTER_LADIES_UNIFORMS } from './uniformDefaults';
 import { hrmApi } from './hrm.api';
 import {
@@ -509,7 +509,9 @@ const processUrlsForDisplay = (obj: any): any => {
 
   const newObj = { ...obj };
   // Check if the object looks like our UploadedFile structure with a path
-  if (typeof newObj.name === 'string' && typeof newObj.path === 'string') {
+  // (display URLs for private buckets carry the current file access token — see utils/fileUrl.ts;
+  // toSnakeCase strips them back to canonical form before anything is written to the DB)
+  if (typeof newObj.name === 'string' && typeof newObj.path === 'string' && newObj.path) {
     if (newObj.path.startsWith('http://') || newObj.path.startsWith('https://')) {
       const maskedUrl = getProxyUrl(newObj.path);
       newObj.preview = maskedUrl;
@@ -550,11 +552,16 @@ const processUrlsForDisplay = (obj: any): any => {
  * @param submissionId The onboarding submission ID; helps group files by
  *                   submission when provided.  May be an empty string.
  */
-const processFilesForUpload = async (obj: any, userId: string, submissionId: string): Promise<any> => {
+const processFilesForUpload = async (
+  obj: any,
+  userId: string,
+  submissionId: string,
+  purpose: UploadPurpose = 'identity'
+): Promise<any> => {
   if (obj === null || typeof obj !== 'object') return obj;
   // Handle arrays by processing each element
   if (Array.isArray(obj)) {
-    return Promise.all(obj.map(item => processFilesForUpload(item, userId, submissionId)));
+    return Promise.all(obj.map(item => processFilesForUpload(item, userId, submissionId, purpose)));
   }
 
   const newObj: any = { ...obj };
@@ -579,8 +586,9 @@ const processFilesForUpload = async (obj: any, userId: string, submissionId: str
         console.warn('Document pre-compression fallback:', e);
       }
     }
-    // Construct a unique storage path using the userId and submissionId
-    const filePath = `${userId}/documents/${Date.now()}_${file.name}`;
+    // Construct a unique storage path classified by purpose (DESIGN §5):
+    // `${uid}/identity/…` for onboarding documents, `${uid}/leave/…` for leave certificates.
+    const filePath = `${userId}/${purpose}/${Date.now()}_${file.name}`;
     // Upload the file to the onboarding documents bucket
     const { error: uploadError } = await supabase.storage.from(ONBOARDING_DOCS_BUCKET).upload(filePath, file);
     if (uploadError) throw uploadError;
@@ -622,7 +630,7 @@ const processFilesForUpload = async (obj: any, userId: string, submissionId: str
   const keys = Object.keys(newObj);
   await Promise.all(
     keys.map(async (key) => {
-      newObj[key] = await processFilesForUpload(newObj[key], userId, submissionId);
+      newObj[key] = await processFilesForUpload(newObj[key], userId, submissionId, purpose);
     })
   );
   return newObj;
@@ -736,6 +744,10 @@ const toSnakeCase = (data: any): any => {
       }
     }
     return snaked;
+  }
+  // Never persist a tokenized display URL (…/api/view-file/…?ft=…) for a private bucket.
+  if (typeof data === 'string' && isPrivateStorageReference(data)) {
+    return toCanonicalStorageUrl(data);
   }
   return data;
 };
@@ -2487,7 +2499,7 @@ export const api = {
       attachments,
       baseUpdatedAt: data.updatedAt || (data as any).updated_at,
       onlineSave: async () => {
-        const dataWithPaths = await processFilesForUpload(data, uploadUserId, submissionId);
+        const dataWithPaths = await processFilesForUpload(data, uploadUserId, submissionId, 'identity');
         const onlineDbData = buildCleanDbData(dataWithPaths);
         const { data: savedData, error } = await supabase
           .from('onboarding_submissions')
@@ -3270,7 +3282,8 @@ export const api = {
       'application/xml', 'text/xml'
     ];
     const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
-    const PUBLIC_BUCKETS = [LOGO_BUCKET, BACKGROUND_BUCKET, AVATAR_BUCKET, ONBOARDING_DOCS_BUCKET];
+    // onboarding-documents is PRIVATE (docs/private-documents/DESIGN.md) — never (re)publicize it here.
+    const PUBLIC_BUCKETS = [LOGO_BUCKET, BACKGROUND_BUCKET, AVATAR_BUCKET];
     const isPublicBucket = PUBLIC_BUCKETS.includes(bucket);
 
     try {
@@ -3307,7 +3320,8 @@ export const api = {
     rawFile: File,
     bucket: string = ONBOARDING_DOCS_BUCKET,
     submissionId?: string,
-    docName?: string
+    docName?: string,
+    purpose?: UploadPurpose
   ): Promise<{ url: string; path: string; }> => {
     let file = rawFile;
     if (file.type.startsWith('image/')) {
@@ -3322,7 +3336,9 @@ export const api = {
     const userId = session?.user?.id || 'anonymous_user';
     const timestamp = Date.now();
     const sanitizedFileName = file.name.replace(/\s+/g, '_').toLowerCase();
-    const filePath = `${userId}/documents/${timestamp}/${sanitizedFileName}`;
+    // With a purpose the path is classified for authorization (DESIGN §5); legacy
+    // callers keep `${uid}/documents/…` (unclassified → operational unless indexed).
+    const filePath = `${userId}/${purpose || 'documents'}/${timestamp}/${sanitizedFileName}`;
     
     // Ensure the destination bucket exists
     await api.ensureBucket(bucket);
@@ -3346,7 +3362,8 @@ export const api = {
     } catch (e) {
       console.error('Failed to insert user_documents record:', e);
     }
-    return { url: data.publicUrl, path: filePath };
+    // Canonical (token-free) URL — safe to persist; display code calls getProxyUrl().
+    return { url: toCanonicalStorageUrl(data.publicUrl), path: filePath };
   },
 
   deleteFileFromStorage: async (url: string): Promise<void> => {
@@ -3355,14 +3372,16 @@ export const api = {
         let bucket = '';
         let path = '';
 
-        if (url.includes('/storage/v1/object/public/')) {
-            const afterPublic = url.split('/public/')[1];
-            const parts = afterPublic.split('/');
+        // Strip query/fragment first (proxied URLs carry `?ft=<token>`, signed URLs `?token=`)
+        const cleanUrl = url.split('#')[0].split('?')[0];
+        const storageMatch = cleanUrl.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/(.+)$/);
+        if (storageMatch) {
+            const parts = storageMatch[1].split('/');
             bucket = parts[0];
             path = parts.slice(1).join('/');
-        } else if (url.includes('/api/view-file/')) {
+        } else if (cleanUrl.includes('/api/view-file/')) {
             // Handle proxied URLs
-            const afterProxy = url.split('/api/view-file/')[1];
+            const afterProxy = cleanUrl.split('/api/view-file/')[1];
             const parts = afterProxy.split('/');
             bucket = parts[0];
             path = parts.slice(1).join('/');
@@ -9056,7 +9075,7 @@ export const api = {
       }
     }
 
-    const dataWithPaths = await processFilesForUpload(data, data.userId, '');
+    const dataWithPaths = await processFilesForUpload(data, data.userId, '', 'leave');
     const dbData = toSnakeCase(dataWithPaths);
     
     delete dbData.user_name;

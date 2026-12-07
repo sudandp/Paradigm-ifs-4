@@ -1,7 +1,9 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { X, ZoomIn, ZoomOut, RotateCw, ArrowLeft, FileText, ShieldAlert } from 'lucide-react';
 import Button from '../components/ui/Button';
+import { getProxyUrl, isPrivateStorageReference, useFileAccessTokenVersion } from '../utils/fileUrl';
+import { ensureFileAccessToken, getFileAccessToken } from '../utils/fileAccessToken';
 
 const DocumentViewerPage: React.FC = () => {
     const navigate = useNavigate();
@@ -13,10 +15,55 @@ const DocumentViewerPage: React.FC = () => {
     const [rotation, setRotation] = useState(0);
     const [isObscured, setIsObscured] = useState(false);
 
+    // The ?url= param may hold a canonical storage URL or an old proxy URL with an expired token:
+    // always re-authorize it with the current file-access token (private buckets only).
+    useFileAccessTokenVersion();
+    const isPrivateFile = useMemo(() => isPrivateStorageReference(url), [url]);
+    const [tokenReady, setTokenReady] = useState(() => !isPrivateFile || !!getFileAccessToken());
+    const displayUrl = url ? (getProxyUrl(url) || url) : '';
+    const authRetriedRef = useRef(false);
+
+    useEffect(() => {
+        authRetriedRef.current = false;
+        if (!isPrivateFile || getFileAccessToken()) {
+            setTokenReady(true);
+            return;
+        }
+        let cancelled = false;
+        setTokenReady(false);
+        ensureFileAccessToken().finally(() => { if (!cancelled) setTokenReady(true); });
+        return () => { cancelled = true; };
+    }, [url, isPrivateFile]);
+
+    /**
+     * On a load failure of a private file, check whether the proxy rejected the token
+     * (401 token_expired) and, if so, refresh it once — the version bump re-renders with a new URL.
+     */
+    const recoverFromAuthError = useCallback(async () => {
+        if (!isPrivateFile || authRetriedRef.current) return;
+        authRetriedRef.current = true;
+        try {
+            const res = await fetch(getProxyUrl(url), { credentials: 'include' });
+            if (res.status === 401) {
+                const body = await res.json().catch(() => null);
+                if (!body?.code || body.code === 'token_expired') {
+                    await ensureFileAccessToken({ force: true });
+                }
+            }
+        } catch {
+            /* network error: nothing to recover */
+        }
+    }, [isPrivateFile, url]);
+
     const isPdf = useMemo(() => {
         const lowerUrl = url.toLowerCase();
         return lowerUrl.includes('.pdf') || lowerUrl.includes('application/pdf');
     }, [url]);
+
+    // iframes do not report HTTP errors: probe a private PDF once so an expired token is refreshed.
+    useEffect(() => {
+        if (isPdf && isPrivateFile && tokenReady) void recoverFromAuthError();
+    }, [isPdf, isPrivateFile, tokenReady, recoverFromAuthError]);
 
     // Security and keyboard event listeners
     useEffect(() => {
@@ -133,12 +180,12 @@ const DocumentViewerPage: React.FC = () => {
             <div className="flex-1 overflow-hidden relative bg-[#1a1a1a]">
                 {isPdf ? (
                     <div className="w-full h-full flex flex-col">
-                        <iframe
-                            src={`${url}#toolbar=0`}
+                        {tokenReady && <iframe
+                            src={`${displayUrl}#toolbar=0`}
                             title={title}
                             className="w-full h-full border-none"
                             loading="lazy"
-                        />
+                        />}
                     </div>
                 ) : (
                     <div className="w-full h-full flex items-center justify-center overflow-auto p-4 md:p-10 scrollbar-hide">
@@ -149,12 +196,13 @@ const DocumentViewerPage: React.FC = () => {
                                 transformOrigin: 'center center'
                             }}
                         >
-                            <img
-                                src={url}
+                            {tokenReady && <img
+                                src={displayUrl}
                                 alt={decodeURIComponent(title)}
                                 className="max-w-full max-h-[85vh] object-contain rounded-sm"
                                 draggable={false}
-                            />
+                                onError={() => { void recoverFromAuthError(); }}
+                            />}
                         </div>
                     </div>
                 )}

@@ -11,8 +11,9 @@
  * See docs/candidate-onboarding/STEP_COMPONENTS_API.md for the full integration guide.
  */
 import React, { createContext, useContext, useMemo } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import type { OnboardingStep } from '../types';
+import type { UploadPurpose } from '../utils/fileUrl';
 import {
     internalDataSource,
     ROUTE_STEP_COMMENT_KEYS,
@@ -49,16 +50,44 @@ export interface ResolvedOnboardingStepHost {
 
 const OnboardingDataSourceCtx = createContext<OnboardingDataSource>(internalDataSource);
 const OnboardingStepHostCtx = createContext<OnboardingStepHost | null>(null);
+/** Explicit upload purpose for everything below a provider (null = not provided). */
+const UploadPurposeCtx = createContext<UploadPurpose | null>(null);
 
 export const OnboardingDataSourceProvider: React.FC<{
     value: OnboardingDataSource;
     host?: OnboardingStepHost;
+    /** Storage classification for uploads below this provider (DESIGN §5). Defaults to 'identity'. */
+    uploadPurpose?: UploadPurpose;
     children?: React.ReactNode;
-}> = ({ value, host, children }) => (
+}> = ({ value, host, uploadPurpose = 'identity', children }) => (
     <OnboardingDataSourceCtx.Provider value={value}>
-        <OnboardingStepHostCtx.Provider value={host ?? null}>{children}</OnboardingStepHostCtx.Provider>
+        <OnboardingStepHostCtx.Provider value={host ?? null}>
+            <UploadPurposeCtx.Provider value={uploadPurpose}>{children}</UploadPurposeCtx.Provider>
+        </OnboardingStepHostCtx.Provider>
     </OnboardingDataSourceCtx.Provider>
 );
+
+/** Overrides the default upload purpose for a subtree (e.g. leave screens → 'leave'). */
+export const UploadPurposeProvider: React.FC<{ value: UploadPurpose; children?: React.ReactNode }> = ({ value, children }) => (
+    <UploadPurposeCtx.Provider value={value}>{children}</UploadPurposeCtx.Provider>
+);
+
+/** Internal ERP onboarding wizard routes (`/onboarding/add/*`, `/onboarding/...`). */
+const isOnboardingRoute = (pathname: string): boolean => /^\/onboarding(\/|$)/.test(pathname || '');
+
+/**
+ * Default storage classification for uploads (DESIGN §5): an explicit provider value wins;
+ * onboarding steps (candidate mode or the internal `/onboarding/*` wizard) → 'identity';
+ * everything else → 'ops'.
+ */
+export const useDefaultUploadPurpose = (): UploadPurpose => {
+    const explicit = useContext(UploadPurposeCtx);
+    const { mode } = useContext(OnboardingDataSourceCtx);
+    const { pathname } = useLocation();
+    if (explicit) return explicit;
+    if (mode === 'candidate') return 'identity';
+    return isOnboardingRoute(pathname) ? 'identity' : 'ops';
+};
 
 export const useOnboardingDataSource = (): OnboardingDataSource => useContext(OnboardingDataSourceCtx);
 

@@ -14,6 +14,14 @@
 import { api } from './api';
 import { supabase } from './supabase';
 import { apiFetch } from '../utils/apiClient';
+import {
+    buildCanonicalStorageUrl,
+    getProxyUrl,
+    getProxyUrlForPath,
+    isPrivateStorageReference,
+    toCanonicalStorageUrl,
+} from '../utils/fileUrl';
+import { ensureFileAccessToken, getFileAccessToken } from '../utils/fileAccessToken';
 import { compressImageFile, CLIENT_COMPRESSION_PRESETS } from '../utils/imageCompression';
 import { useOnboardingStore } from '../store/onboardingStore';
 import { DEFAULT_MASTER_GENTS_UNIFORMS, DEFAULT_MASTER_LADIES_UNIFORMS } from './uniformDefaults';
@@ -177,6 +185,8 @@ export const sanitizeStepData = (value: any): any => {
     if (typeof File !== 'undefined' && value instanceof File) return undefined;
     if (typeof Blob !== 'undefined' && value instanceof Blob) return undefined;
     if (Array.isArray(value)) return value.map(sanitizeStepData);
+    // Never send a tokenized display URL (…/api/view-file/…?ft=…) to the server.
+    if (typeof value === 'string' && isPrivateStorageReference(value)) return toCanonicalStorageUrl(value);
     if (typeof value !== 'object') return value;
 
     if (isUploadedFileLike(value)) {
@@ -189,6 +199,9 @@ export const sanitizeStepData = (value: any): any => {
             // A blob URL is meaningless outside this tab.
             rest.preview = '';
         }
+        // Persist only canonical (token-free) storage URLs.
+        if (typeof rest.url === 'string' && isPrivateStorageReference(rest.url)) rest.url = toCanonicalStorageUrl(rest.url);
+        if (typeof rest.preview === 'string' && isPrivateStorageReference(rest.preview)) rest.preview = toCanonicalStorageUrl(rest.preview);
         return rest;
     }
 
@@ -213,9 +226,13 @@ const dataUrlToFile = (dataUrl: string, name?: string, type?: string): File | nu
     }
 };
 
+/**
+ * Canonical (token-free, Supabase public-format) URL for a stored path — what gets persisted.
+ * The bucket is private: display code must pass it through `getProxyUrl()`.
+ */
 const publicUrlFor = (path: string): string => {
-    const { data } = supabase.storage.from(ONBOARDING_DOCUMENTS_BUCKET).getPublicUrl(path);
-    return data?.publicUrl || '';
+    if (!path) return '';
+    return buildCanonicalStorageUrl(ONBOARDING_DOCUMENTS_BUCKET, path);
 };
 
 const readJson = async (res: Response): Promise<any> => {
@@ -285,12 +302,15 @@ export const internalDataSource: OnboardingDataSource = {
     },
 
     async uploadFile(file, _docType) {
-        const { url, path } = await api.uploadDocument(file, ONBOARDING_DOCUMENTS_BUCKET);
+        // Onboarding uploads are identity documents (DESIGN §5) → `${uid}/identity/…`.
+        const { url, path } = await api.uploadDocument(file, ONBOARDING_DOCUMENTS_BUCKET, undefined, undefined, 'identity');
         return { url, path };
     },
 
+    /** Display URL (authenticated proxy + file access token) for a stored path. */
     async getFileUrl(path) {
-        return publicUrlFor(path);
+        if (!getFileAccessToken()) await ensureFileAccessToken();
+        return getProxyUrlForPath(path, ONBOARDING_DOCUMENTS_BUCKET);
     },
 
     async getPincodeDetails(pincode) {
@@ -497,15 +517,21 @@ export async function saveAllSteps(
  */
 /**
  * The public draft endpoint returns stored files as `{name, type, size, path}` only. Give them the
- * `preview`/`url` the step components render (same public-URL convention the internal flow uses),
- * so previews survive a reload and `isUploadedFileLike` recognises them on the next save.
+ * `preview`/`url` the step components render, so previews survive a reload and
+ * `isUploadedFileLike` recognises them on the next save. `url` is the canonical (token-free) URL;
+ * `preview` is the display URL through the authenticated proxy (carries the candidate's file token
+ * — set via setCandidateFileAccessToken before hydrating). sanitizeStepData strips the token again
+ * before anything is sent back to the server.
  */
 const withFilePreviews = (value: any): any => {
     if (value === null || value === undefined || typeof value !== 'object') return value;
     if (Array.isArray(value)) return value.map(withFilePreviews);
     if (typeof value.name === 'string' && typeof value.path === 'string' && value.path) {
-        const url = value.url || publicUrlFor(value.path);
-        return { ...value, url, preview: value.preview || url };
+        const url = value.url ? toCanonicalStorageUrl(value.url) : publicUrlFor(value.path);
+        const localPreview = typeof value.preview === 'string' && (value.preview.startsWith('data:') || value.preview.startsWith('blob:'))
+            ? value.preview
+            : '';
+        return { ...value, url, preview: localPreview || getProxyUrl(url) };
     }
     const out: Record<string, any> = {};
     for (const [k, v] of Object.entries(value)) out[k] = withFilePreviews(v);

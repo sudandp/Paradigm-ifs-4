@@ -2693,3 +2693,44 @@ input::-ms-clear {
 .animate-bot-ping-dot {
     animation: bot-ping-dot 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
+
+/* ─── WaveFloatingInput Browser Autofill Handling ─── */
+@keyframes waveAutoFillStart {
+    from {}
+    to {}
+}
+@keyframes waveAutoFillCancel {
+    from {}
+    to {}
+}
+
+.wave-floating-input:-webkit-autofill {
+    animation-name: waveAutoFillStart;
+    animation-duration: 0.001s;
+}
+.wave-floating-input:not(:-webkit-autofill) {
+    animation-name: waveAutoFillCancel;
+    animation-duration: 0.001s;
+}
+
+.wave-floating-input-light:-webkit-autofill,
+.wave-floating-input-light:-webkit-autofill:hover,
+.wave-floating-input-light:-webkit-autofill:focus,
+.wave-floating-input-light:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    box-shadow: 0 0 0 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #111827 !important;
+    caret-color: #111827 !important;
+    transition: background-color 5000s ease-in-out 0s !important;
+}
+
+.wave-floating-input-dark:-webkit-autofill,
+.wave-floating-input-dark:-webkit-autofill:hover,
+.wave-floating-input-dark:-webkit-autofill:focus,
+.wave-floating-input-dark:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #111a16 inset !important;
+    box-shadow: 0 0 0 1000px #111a16 inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff !important;
+    transition: background-color 5000s ease-in-out 0s !important;
+}

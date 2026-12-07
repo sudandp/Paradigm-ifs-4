@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { Avatars } from './Avatars';
 import { supabase } from '../../services/supabase';
-import { getProxyUrl } from '../../utils/fileUrl';
+import { getProxyUrl, getProxyUrlForPath, isPrivateStorageReference, useFileAccessTokenVersion } from '../../utils/fileUrl';
 import { BlurhashImage } from './BlurhashImage';
 
 interface ProfilePlaceholderProps {
@@ -13,25 +13,45 @@ interface ProfilePlaceholderProps {
     blurhash?: string | null;
 }
 
+const isDirectPhotoUrl = (value: string): boolean =>
+    value.startsWith('http') ||
+    value.startsWith('data:') ||
+    value.startsWith('/') ||
+    value.startsWith('./') ||
+    value.startsWith('blob:');
+
+/**
+ * Resolve a stored profile photo value (full URL, proxy URL or bare storage path) to a
+ * displayable URL. Synchronous so it can be used inside HTML strings (e.g. Leaflet markers).
+ *
+ * Bare paths default to the private `onboarding-documents` bucket (or `avatars/` when prefixed).
+ * Private-bucket objects always resolve to the authorized `/api/view-file` proxy URL with a
+ * file-access token, so the result must never be persisted.
+ */
+export const resolveProfilePhotoUrl = (photoUrl?: string | null): string | null => {
+    if (!photoUrl || typeof photoUrl !== 'string') return null;
+    // Full URLs, proxy URLs and "<private bucket>/<path>" references
+    if (isDirectPhotoUrl(photoUrl) || isPrivateStorageReference(photoUrl)) return getProxyUrl(photoUrl) || null;
+    if (photoUrl.startsWith('avatars/')) {
+        return getProxyUrlForPath(photoUrl.replace('avatars/', ''), 'avatars') || null;
+    }
+    // Bare bucket-relative path → onboarding-documents (authorized proxy URL)
+    return getProxyUrlForPath(photoUrl) || null;
+};
+
 export const ProfilePlaceholder: React.FC<ProfilePlaceholderProps> = ({ className, photoUrl, seed, blurhash }) => {
     const { user } = useAuthStore();
     const [imgError, setImgError] = useState(false);
 
-    // Synchronously resolve external URLs if possible to prevent loading flicker
-    const initialResolvedPhoto = useMemo(() => {
-        if (!photoUrl) return null;
-        if (
-            photoUrl.startsWith('http') || 
-            photoUrl.startsWith('https') || 
-            photoUrl.startsWith('data:') ||
-            photoUrl.startsWith('/api/') ||
-            photoUrl.startsWith('./') ||
-            photoUrl.startsWith('blob:')
-        ) {
-            return getProxyUrl(photoUrl);
-        }
-        return null;
-    }, [photoUrl]);
+    // Re-resolve when the file-access token rotates so proxied URLs stay authorized
+    const fileTokenVersion = useFileAccessTokenVersion();
+
+    // Synchronously resolve the photo (URLs and storage paths) to prevent loading flicker
+    const initialResolvedPhoto = useMemo(
+        () => resolveProfilePhotoUrl(photoUrl),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [photoUrl, fileTokenVersion]
+    );
 
     const [resolvedPhoto, setResolvedPhoto] = useState<string | null>(initialResolvedPhoto);
     const [isLoading, setIsLoading] = useState(!initialResolvedPhoto);
@@ -52,25 +72,12 @@ export const ProfilePlaceholder: React.FC<ProfilePlaceholderProps> = ({ classNam
 
         const resolve = async () => {
             if (photoUrl) {
-                // Handle storage paths (e.g., 'avatars/xyz.jpg')
-                try {
-                    const isAvatar = photoUrl.startsWith('avatars/');
-                    const bucket = isAvatar ? 'avatars' : 'onboarding-documents';
-                    const path = isAvatar ? photoUrl.replace('avatars/', '') : photoUrl;
-                    
-                    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-                    const finalUrl = getProxyUrl(data.publicUrl);
-                    if (active) {
-                        setResolvedPhoto(finalUrl);
-                    }
-                } catch (err) {
-                    console.warn('Failed to resolve photo URL path:', photoUrl, err);
-                    if (active) {
-                        setResolvedPhoto(null);
-                        setIsLoading(false);
-                    }
-                    return;
+                // Synchronous resolution failed (invalid path)
+                if (active) {
+                    setResolvedPhoto(null);
+                    setIsLoading(false);
                 }
+                return;
             } else if (seed && seed.length === 36) { // standard UUID check
                 // Try fetching user photo_url from Supabase database
                 try {
@@ -81,25 +88,7 @@ export const ProfilePlaceholder: React.FC<ProfilePlaceholderProps> = ({ classNam
                         .maybeSingle();
 
                     if (!error && dbUser?.photo_url) {
-                        const dbPhotoUrl = dbUser.photo_url;
-                        let finalUrl = dbPhotoUrl;
-                        if (
-                            dbPhotoUrl.startsWith('http') || 
-                            dbPhotoUrl.startsWith('https') || 
-                            dbPhotoUrl.startsWith('data:') ||
-                            dbPhotoUrl.startsWith('/api/') ||
-                            dbPhotoUrl.startsWith('./') ||
-                            dbPhotoUrl.startsWith('blob:')
-                        ) {
-                            finalUrl = getProxyUrl(dbPhotoUrl);
-                        } else {
-                            const isAvatar = dbPhotoUrl.startsWith('avatars/');
-                            const bucket = isAvatar ? 'avatars' : 'onboarding-documents';
-                            const path = isAvatar ? dbPhotoUrl.replace('avatars/', '') : dbPhotoUrl;
-                            
-                            const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-                            finalUrl = getProxyUrl(data.publicUrl);
-                        }
+                        const finalUrl = resolveProfilePhotoUrl(dbUser.photo_url);
                         if (active) {
                             setResolvedPhoto(finalUrl);
                             return;
@@ -139,7 +128,8 @@ export const ProfilePlaceholder: React.FC<ProfilePlaceholderProps> = ({ classNam
 
         resolve();
         return () => { active = false; };
-    }, [photoUrl, seed, initialResolvedPhoto]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [photoUrl, seed, initialResolvedPhoto, fileTokenVersion]);
 
     // Pre-load image to handle errors and loading state
     React.useEffect(() => {

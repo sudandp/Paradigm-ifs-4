@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { formatDobToDDMMYYYY } from '../../utils/aadhaarUtils';
 import { calculateAge } from '../UploadDocument';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { getProxyUrl } from '../../utils/fileUrl';
 
 export interface DigitalIdCardPreviewProps {
   docType?: string;
@@ -869,7 +870,7 @@ export const DigitalIdCardPreview: React.FC<DigitalIdCardPreviewProps> = ({
                   style={{ backgroundColor: '#f1f5f9', borderColor: '#cbd5e1' }}
                 >
                   {userProfilePhoto && !relation ? (
-                    <img src={userProfilePhoto} alt="Candidate" className="w-full h-full object-cover rounded" />
+                    <img src={getProxyUrl(userProfilePhoto)} alt="Candidate" className="w-full h-full object-cover rounded" />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-slate-100 to-slate-200">
                       <svg className="w-12 h-14 text-slate-400" viewBox="0 0 24 24" fill="currentColor">

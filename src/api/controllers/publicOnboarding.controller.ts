@@ -23,6 +23,7 @@ import {
   type InviteStatus,
 } from '../lib/candidateToken.js';
 import { sendHrmOnboardingEmail } from '../lib/hrmOnboardingEmails.js';
+import { CANDIDATE_FILE_TOKEN_TTL_SECONDS, signFileAccessToken } from '../../../api/_lib/fileAccessToken.js';
 import {
   createDraftAndSendOnboardingInvite,
   logHrmActivity,
@@ -850,6 +851,24 @@ export const createDownloadUrl = async (req: Request, res: Response) => {
     res.status(200).json({ url: data.signedUrl });
   } catch (err) {
     return serverError(res, 'createDownloadUrl', err);
+  }
+};
+
+// POST /onboarding/:token/file-token
+// Short-lived (2h) file access token so the candidate's own uploads can be shown via
+// /api/view-file/onboarding-documents/<submissionId>/...?ft= (DESIGN §3). Scoped to the submission.
+export const createFileAccessToken = async (req: Request, res: Response) => {
+  try {
+    const invite = inviteOf(req);
+    if (!invite.submission_id) return fail(res, 409, 'no_submission', 'Your onboarding form is not ready yet.');
+    const allowed = await rateLimit(supabase, `pub:filetoken:${invite.id}`, 60, 600);
+    if (!allowed) return fail(res, 429, 'rate_limited', 'Too many requests. Please wait a few minutes.');
+    const { token, expiresAt } = signFileAccessToken('c', String(invite.submission_id), {
+      ttlSeconds: CANDIDATE_FILE_TOKEN_TTL_SECONDS,
+    });
+    res.status(200).json({ token, expiresAt });
+  } catch (err) {
+    return serverError(res, 'createFileAccessToken', err);
   }
 };
 

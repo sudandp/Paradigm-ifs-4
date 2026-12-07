@@ -10,7 +10,7 @@ import type { OnboardingData } from '@/types';
 export const getDocValue = (val: any): string => {
     if (!val) return '';
     if (typeof val === 'string') return val.trim();
-    if (typeof val === 'object') return (val.url || val.preview || val.name || '').trim();
+    if (typeof val === 'object') return (val.url || val.preview || val.path || val.name || '').trim();
     return String(val).trim();
 };
 

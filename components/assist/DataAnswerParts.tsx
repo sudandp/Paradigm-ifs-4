@@ -213,8 +213,8 @@ export const ClarificationChips: React.FC<{
 /**
  * File picker + camera for the Sick Leave medical certificate. Mirrors the Apply Leave form:
  * images are compressed with the same DOCUMENT preset, the size limit is checked after compression, and the file is uploaded
- * with the user's OWN Supabase session through api.uploadDocument(file, 'onboarding-documents')
- * → `${userId}/documents/${timestamp}/${name}`. The server re-verifies the path/object before using it.
+ * with the user's OWN Supabase session through api.uploadDocument(file, 'onboarding-documents', …, 'leave')
+ * → `${userId}/leave/${timestamp}/${name}`. The server re-verifies the path/object before using it.
  */
 const SAFE_NAME = (name: string) => {
   const dot = name.lastIndexOf('.');
@@ -265,7 +265,8 @@ export const UploadCertificate: React.FC<{
       if (!session?.user?.id) { setPhase('idle'); setError('Your session has expired. Please sign in again.'); return; }
       setPhase('uploading');
       const safe = new File([file], SAFE_NAME(file.name), { type: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg') });
-      const { path } = await api.uploadDocument(safe, 'onboarding-documents');
+      // purpose 'leave' → `${userId}/leave/${timestamp}/${name}`: classified as a leave certificate by the file proxy.
+      const { path } = await api.uploadDocument(safe, 'onboarding-documents', undefined, undefined, 'leave');
       if (!path || !path.startsWith(`${session.user.id}/`)) throw new Error('Upload did not return a valid file path.');
       setPhase('done');
       onUploaded?.(path, safe.name);

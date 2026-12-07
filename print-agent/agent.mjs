@@ -58,6 +58,7 @@ const rpc = async (cfg, fn, body) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000),
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`${fn} HTTP ${res.status}: ${text.slice(0, 300)}`);
@@ -104,12 +105,23 @@ const printerInfo = (cfg) =>
     const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
       '-File', STATUS_SCRIPT, '-PrinterName', cfg.printerName], { windowsHide: true });
     let out = '';
+    let settled = false;
+    const done = (res) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(res);
+    };
+    const timer = setTimeout(() => {
+      try { ps.kill(); } catch {}
+      done({ ok: false, code: 'unknown', message: 'Printer status check timed out', raw: {} });
+    }, 20_000);
     ps.stdout.on('data', d => { out += d; });
-    ps.on('error', () => resolve({ ok: false, code: 'unknown', message: 'Could not read printer status', raw: {} }));
+    ps.on('error', () => done({ ok: false, code: 'unknown', message: 'Could not read printer status', raw: {} }));
     ps.on('close', () => {
       let raw = {};
       try { raw = JSON.parse(out.trim().split(/\r?\n/).pop() || '{}'); } catch { /* keep {} */ }
-      resolve(mapPrinterState(raw));
+      done(mapPrinterState(raw));
     });
   });
 

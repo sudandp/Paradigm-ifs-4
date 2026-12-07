@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { PenLine, Type as TypeIcon, Eraser, Check, RotateCcw, Upload, Camera, ImageIcon } from 'lucide-react';
 import type { UploadedFile } from '@/types';
+import { getProxyUrl } from '@/utils/fileUrl';
 
 type Mode = 'draw' | 'type' | 'upload';
 
@@ -81,7 +82,7 @@ const renderUploadedImage = (canvas: HTMLCanvasElement, img: HTMLImageElement) =
  * which the booklet and compliance PDFs already render.
  */
 const SignatureCapture: React.FC<Props> = ({ value, candidateName, onSave, onClear, dark }) => {
-    const existing = value?.preview || (value as any)?.url || '';
+    const existing = getProxyUrl(value as any) || '';
     const [editing, setEditing] = useState(!existing);
     const [mode, setMode] = useState<Mode>('draw');
     const [typedName, setTypedName] = useState(candidateName);

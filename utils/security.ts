@@ -394,6 +394,10 @@ export function validateFileForUpload(file: File): FileValidationResult {
  * Get a signed (temporary) URL for private bucket files.
  * Expires after the specified duration (default: 1 hour).
  * Use this instead of getPublicUrl for sensitive documents.
+ *
+ * NOTE: not for `onboarding-documents` — that bucket is private and must be read through the
+ * authorized `/api/view-file` proxy (`getProxyUrl` / `fetchStorageFile` in utils/fileUrl), which
+ * enforces per-file access policy. A signed URL would bypass that authorization.
  */
 export async function getSignedUrl(
   bucket: string,

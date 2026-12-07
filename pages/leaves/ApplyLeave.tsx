@@ -2961,6 +2961,7 @@ const ApplyLeave: React.FC = () => {
                                                 onFileChange={field.onChange} 
                                                 error={fieldState.error?.message} 
                                                 allowCapture 
+                                                purpose="leave"
                                             />
                                         )} 
                                     />

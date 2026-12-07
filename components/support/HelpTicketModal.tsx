@@ -249,7 +249,7 @@ const HelpTicketModal: React.FC<HelpTicketModalProps> = ({ isOpen, onClose }) =>
                                 control={control}
                                 render={({ field, fieldState }) => (
                                     <div className={isMobile ? 'border border-dashed border-[#1d422f] rounded-xl p-3 bg-[#041b0f] [&_label]:text-emerald-500/60 [&_label]:font-bold [&_label]:text-[10px] [&_label]:uppercase [&_label]:tracking-widest' : ''}>
-                                        <UploadDocument
+                                        <UploadDocument purpose="ops"
                                             label=""
                                             file={field.value}
                                             onFileChange={field.onChange}
