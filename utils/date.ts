@@ -411,3 +411,43 @@ export function formatDisplayDate(dateStr?: string | Date | number | null): stri
 
   return String(dateStr);
 }
+
+/**
+ * Returns the current date in IST (Asia/Kolkata) as YYYY-MM-DD.
+ */
+export function getISTDateString(now: Date = new Date()): string {
+  const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
+  return ist.toISOString().slice(0, 10);
+}
+
+/**
+ * Checks whether approving a leave request is locked because the month-end
+ * cutoff (30th of the request's month, or last day of Feb) has passed in IST.
+ */
+export function isLeaveApprovalLocked(
+  startDate?: string | null,
+  now: Date = new Date()
+): { locked: boolean; cutoffDate: string | null; reason?: string } {
+  if (!startDate) return { locked: false, cutoffDate: null };
+  const match = String(startDate).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!match) return { locked: false, cutoffDate: null };
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (!year || month < 1 || month > 12) return { locked: false, cutoffDate: null };
+
+  const lastDayOfMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cutoffDay = Math.min(30, lastDayOfMonth);
+  const cutoffDate = `${year}-${String(month).padStart(2, '0')}-${String(cutoffDay).padStart(2, '0')}`;
+  const todayIST = getISTDateString(now);
+
+  if (todayIST > cutoffDate) {
+    return {
+      locked: true,
+      cutoffDate,
+      reason: `Approval locked: requests for this month must be approved on or before ${formatDisplayDate(cutoffDate)}.`,
+    };
+  }
+
+  return { locked: false, cutoffDate };
+}

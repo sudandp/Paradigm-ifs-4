@@ -32,6 +32,7 @@ import {
 import { getObjectDiff } from '../utils/diff';
 import { buildTrackerOrgMatcher, normName, TRACKER_ONLY_PREFIX } from './invoiceTrackerMatch';
 import { getBillingMonthKey, getBillingMonthKeyFromRow, getCurrentBillingPeriod } from '../utils/billingPeriod';
+import { isLeaveApprovalLocked } from '../utils/date';
 
 /**
  * Alerts HR Recruitment about a candidate referral: every active hr_recruitment user
@@ -7217,6 +7218,36 @@ export const api = {
     }
   },
 
+  triggerPendingLeaveReminders: async (ccEmail = 'sudhan@paradigmfms.com'): Promise<{ sentCount: number; managersCount: number; message?: string }> => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const response = await fetch(getApiUrl('/api/send-email'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session?.access_token || ''}`,
+      },
+      body: JSON.stringify({
+        reportType: 'manager_pending_leave_reminder',
+        triggerType: 'manual',
+        cc: ccEmail ? [ccEmail] : [],
+      }),
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      let errorMessage = 'Failed to send pending leave reminders';
+      try {
+        const err = JSON.parse(text);
+        errorMessage = err.error || errorMessage;
+      } catch {
+        // ignore parse error
+      }
+      throw new Error(errorMessage);
+    }
+
+    return await response.json();
+  },
+
   // ═══ Unified Job Runner APIs ═══════════════════════════════════════════════
   runJobNow: async (jobType: 'broadcast' | 'automated' | 'email', jobId: string | number): Promise<any> => {
     const res = await fetch(getApiUrl('/api/jobs/run-now'), {
@@ -10193,6 +10224,11 @@ export const api = {
     // Fetch request data including user_id, leave_type, dates and correction_details
     const { data: request, error: fetchError } = await supabase.from('leave_requests').select('approval_history, user_id, leave_type, start_date, end_date, day_option, correction_details').eq('id', id).single();
     if (fetchError) throw fetchError;
+
+    const lockStatus = isLeaveApprovalLocked(request.start_date);
+    if (lockStatus.locked) {
+      throw new Error(lockStatus.reason || 'Leave approval is locked after the 30th of the month.');
+    }
     
     // Check balance - skip for 'Loss of Pay', 'WFH', 'Holiday Work', 'Correction', 'Permission', and 'Blue Leave Work'
     if (!['Loss of Pay', 'WFH', 'Holiday Work', 'Correction', 'Permission', 'Blue Leave Work'].includes(request.leave_type as any)) {
@@ -10840,8 +10876,12 @@ export const api = {
     if (error) throw error;
   },
   confirmLeaveByHR: async (id: string, hrId: string): Promise<void> => {
-    const { data: request, error: fetchError } = await supabase.from('leave_requests').select('leave_type, user_id, approval_history').eq('id', id).single();
+    const { data: request, error: fetchError } = await supabase.from('leave_requests').select('leave_type, user_id, start_date, approval_history').eq('id', id).single();
     if (fetchError) throw fetchError;
+    const lockStatus = isLeaveApprovalLocked(request.start_date);
+    if (lockStatus.locked) {
+      throw new Error(lockStatus.reason || 'Leave approval is locked after the 30th of the month.');
+    }
     const { data: approverData, error: nameError } = await supabase.from('users').select('name').eq('id', hrId).single();
     if (nameError) throw nameError;
     const newHistoryRecord = { approver_id: hrId, approver_name: approverData.name, status: 'approved', timestamp: new Date().toISOString(), comments: 'Final approval.' };

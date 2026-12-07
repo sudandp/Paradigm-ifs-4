@@ -1260,6 +1260,88 @@ const reportGenerators = {
   },
   bd_daily: async (supabase: SupabaseClient, nowIST: Date, filters?: any) => {
     return (reportGenerators as any).crm_bd_daily(supabase, nowIST, filters);
+  },
+  manager_pending_leave_reminder: async (supabase: SupabaseClient, nowIST: Date) => {
+    const { data: pendingLeaves, error } = await supabase
+      .from('leave_requests')
+      .select('id, user_id, leave_type, start_date, end_date, day_option, reason, status, current_approver_id, created_at')
+      .eq('status', 'pending_manager_approval')
+      .order('start_date', { ascending: true });
+
+    if (error || !pendingLeaves || pendingLeaves.length === 0) return [];
+
+    const userIds = [...new Set(pendingLeaves.map((l: any) => l.user_id).filter(Boolean))];
+    const { data: employees } = userIds.length
+      ? await supabase.from('users').select('id, name, email, reporting_manager_id, is_blocked, status').in('id', userIds)
+      : { data: [] };
+
+    const empMap: Record<string, any> = {};
+    (employees || []).forEach((u: any) => { empMap[u.id] = u; });
+
+    const managerIdsSet = new Set<string>();
+    pendingLeaves.forEach((l: any) => {
+      const emp = empMap[l.user_id];
+      const mgrId = l.current_approver_id || emp?.reporting_manager_id;
+      if (mgrId) managerIdsSet.add(mgrId);
+    });
+
+    const managerIds = [...managerIdsSet];
+    if (managerIds.length === 0) return [];
+
+    const { data: managers } = await supabase
+      .from('users')
+      .select('id, name, email, is_blocked, status')
+      .in('id', managerIds);
+
+    const mgrMap: Record<string, any> = {};
+    (managers || []).forEach((m: any) => { mgrMap[m.id] = m; });
+
+    const groupedByManager: Record<string, any[]> = {};
+    for (const l of pendingLeaves) {
+      const emp = empMap[l.user_id];
+      const mgrId = l.current_approver_id || emp?.reporting_manager_id;
+      if (!mgrId) continue;
+      const mgr = mgrMap[mgrId];
+      if (!mgr || mgr.is_blocked || mgr.status === 'left' || !mgr.email || !String(mgr.email).includes('@')) continue;
+      if (!groupedByManager[mgrId]) groupedByManager[mgrId] = [];
+      groupedByManager[mgrId].push(l);
+    }
+
+    const dateStr = format(nowIST, 'EEEE, MMMM do, yyyy');
+    const generatedTime = format(nowIST, 'hh:mm a');
+    const year = format(nowIST, 'yyyy');
+
+    return Object.entries(groupedByManager).map(([mgrId, items]) => {
+      const mgr = mgrMap[mgrId];
+      const rows = items.map((l: any, idx: number) => {
+        const empName = empMap[l.user_id]?.name || 'Employee';
+        const dayOpt = l.day_option ? ` (${l.day_option})` : '';
+        const datesText = l.start_date === l.end_date ? l.start_date : `${l.start_date} to ${l.end_date}`;
+        const raisedOn = l.created_at
+          ? format(new Date(new Date(l.created_at).getTime() + 5.5 * 3600 * 1000), 'dd MMM, hh:mm a')
+          : '—';
+        const reasonText = (l.reason || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${empName}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${l.leave_type || 'Leave'}${dayOpt}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap;">${datesText}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;white-space:nowrap;">${raisedOn}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#475569;">${reasonText}</td>
+        </tr>`;
+      }).join('');
+
+      return {
+        managerName: mgr.name || 'Manager',
+        managerEmail: mgr.email,
+        pendingCount: String(items.length),
+        date: dateStr,
+        generatedTime,
+        year,
+        table: rows,
+        _targetEmails: [mgr.email],
+        _subject: `Action Required: ${items.length} Pending Leave Request${items.length > 1 ? 's' : ''} — Approve or Reject Before 30th`,
+      };
+    });
   }
 };
 
@@ -1426,7 +1508,7 @@ export async function processSchedules(req: any) {
     if (emails.length === 0 && Array.isArray(rule.recipient_emails)) emails = rule.recipient_emails;
 
 
-    if (emails.length === 0) {
+    if (emails.length === 0 && reportType !== 'manager_pending_leave_reminder') {
       console.log(`[Schedule] Skipping "${rule.name}" - No recipients resolved.`);
       continue;
     }
@@ -1516,6 +1598,8 @@ export async function processSchedules(req: any) {
       } else if (reportType === 'attendance_daily') {
         const periodText = dateRangeMode === 'yesterday' ? "Yesterday's" : "Today's";
         greetingMessage = `Dear Team,<br/><br/>${periodText} attendance for <strong>{date}</strong> stands at <strong>{attendancePercentage}%</strong>. A total of <strong>{totalAbsent}</strong> employees were absent, and <strong>{lateCount}</strong> reported late.<br/><br/>Attendance summary:`;
+      } else if (reportType === 'manager_pending_leave_reminder') {
+        greetingMessage = `Dear <strong>{managerName}</strong>,<br/><br/>You have <strong>{pendingCount}</strong> pending leave/attendance request(s) awaiting your approval or rejection.<br/><br/>Please complete this activity on the <strong>Paradigm IFS</strong> app on or before the <strong>30th</strong> of the month. <strong style="color:#b91c1c;">After the 30th, approvals will be locked and the system will not allow you to approve them.</strong>`;
       }
 
       if (template?.variables) {
@@ -1544,12 +1628,17 @@ export async function processSchedules(req: any) {
       dataItem.custom_greeting = greetingMessage;
       dataItem.summary = greetingMessage;
 
-      let subject = template?.subject_template || rule.name;
+      let subject = template?.subject_template || dataItem._subject || rule.name;
       let html = template?.body_template || '';
       if (!html) {
         const getMonthlyReportPremiumTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>Monthly Attendance</h2><p>{greetingMessage}</p>{table}</body></html>`;
+        const getManagerReminderTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;background:#f8fafc;"><div style="max-width:720px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;"><div style="background:#047857;padding:18px 24px;color:#fff;"><h2 style="margin:0;font-size:18px;">Pending Leave Approvals Reminder</h2></div><div style="padding:24px;"><p style="font-size:14px;line-height:1.6;">{greetingMessage}</p><table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;"><thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:10px 12px;">Employee</th><th style="padding:10px 12px;">Type</th><th style="padding:10px 12px;">Dates</th><th style="padding:10px 12px;">Raised On</th><th style="padding:10px 12px;">Reason</th></tr></thead><tbody>{table}</tbody></table><div style="margin-top:20px;text-align:center;"><a href="https://app.paradigmfms.com/#/hr/leave-management" style="display:inline-block;background:#047857;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:700;">Approve / Reject on Paradigm IFS</a></div></div></div></body></html>`;
         const getDefaultPremiumTemplate = () => `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:20px;"><h2>Attendance Summary</h2><p>{greetingMessage}</p>{table}</body></html>`;
-        html = (reportType === 'attendance_monthly') ? getMonthlyReportPremiumTemplate() : getDefaultPremiumTemplate();
+        html = (reportType === 'attendance_monthly')
+          ? getMonthlyReportPremiumTemplate()
+          : (reportType === 'manager_pending_leave_reminder')
+            ? getManagerReminderTemplate()
+            : getDefaultPremiumTemplate();
       }
       if (template?.body_template) {
         let greetingContent = `<p style="margin:0 0 10px 0;color:#333;line-height:1.6;">${greetingMessage}</p>`;
@@ -1598,12 +1687,19 @@ export async function processSchedules(req: any) {
         : (fallbackConfig?.from_name || 'Paradigm FMS');
 
       // ── Send individually (privacy) ───────────────────────────────────
+      const targetEmails: string[] = Array.isArray(dataItem._targetEmails) && dataItem._targetEmails.length > 0
+        ? dataItem._targetEmails
+        : emails;
       let sentCount = 0;
-      for (const recipientEmail of emails) {
+      for (const recipientEmail of targetEmails) {
         try {
+          const ccEmail = reportType === 'manager_pending_leave_reminder' && recipientEmail.toLowerCase() !== 'sudhan@paradigmfms.com'
+            ? 'sudhan@paradigmfms.com'
+            : undefined;
           await transporter.sendMail({
             from: `"${fromName}" <${fromEmail}>`,
             to: recipientEmail,
+            ...(ccEmail ? { cc: ccEmail } : {}),
             replyTo: smtpAccount ? fromEmail : (fallbackConfig?.reply_to || fromEmail),
             subject, html,
             headers: {
@@ -1616,8 +1712,10 @@ export async function processSchedules(req: any) {
             recipient_email: recipientEmail,
             subject,
             status: 'sent',
+            trigger_type: 'automatic',
             metadata: {
               trigger_type: 'automatic',
+              cc: ccEmail ? [ccEmail] : undefined,
               smtp_account_id: smtpAccount?.id || null,
               smtp_account_name: smtpAccount?.name || 'fallback',
             }
