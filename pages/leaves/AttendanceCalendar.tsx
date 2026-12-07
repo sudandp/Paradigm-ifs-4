@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo } from 'react';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, getDay, isAfter, isBefore, startOfDay, endOfDay, startOfWeek, subDays } from 'date-fns';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
@@ -583,7 +583,9 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
         return { monthlyPaydaysCount: count, monthlySiteOtCount: otCount };
     }, [daysInMonth, dayStatusMap, events, settings, user, leaveRequests, employmentStartDate, isEventsRelevant]);
 
-    useEffect(() => {
+    // Layout effect: report pay days before paint, so the dashboard's pay-days card
+    // switches in the same frame as the calendar (no one-frame stale value).
+    useLayoutEffect(() => {
         if (!isEventsRelevant) return;
         if (onMonthPaydaysChange) {
             const cappedPay = Math.min(daysInMonth.length, monthlyPaydaysCount);

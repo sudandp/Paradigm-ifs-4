@@ -145,7 +145,86 @@ const getInitialCachedBundle = (userId?: string, year?: number) => {
     return null;
 };
 
-const LeaveBalanceCard: React.FC<{ 
+// ── Animated card values ────────────────────────────────────────────────────
+// Tweens every number inside a value string ("2.3 / 16.3", "154.96 KM",
+// "1,543 steps", "0h 00m / 3h") from the previous value to the new one,
+// keeping decimals, thousands separators and zero-padding. Skips animation when
+// the text structure changes or the user prefers reduced motion.
+const NUMBER_TOKEN = /\d[\d,]*(?:\.\d+)?/g;
+
+const splitValue = (s: string) => ({
+    numbers: (s.match(NUMBER_TOKEN) || []),
+    skeleton: s.replace(NUMBER_TOKEN, '#'),
+});
+
+const formatLike = (n: number, template: string) => {
+    const decimals = template.includes('.') ? template.split('.')[1].length : 0;
+    const grouped = template.includes(',');
+    let out = grouped
+        ? n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+        : n.toFixed(decimals);
+    const intPart = template.split('.')[0];
+    if (!grouped && /^0\d/.test(intPart)) {
+        const [i, f] = out.split('.');
+        out = i.padStart(intPart.length, '0') + (f !== undefined ? `.${f}` : '');
+    }
+    return out;
+};
+
+const prefersReducedMotion = () =>
+    typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const AnimatedValue: React.FC<{ value: string }> = ({ value }) => {
+    const [display, setDisplayState] = useState(value);
+    // What is on screen right now (also mid-animation), so an interrupted tween
+    // continues smoothly from the visible number.
+    const shownRef = useRef(value);
+    const setDisplay = (s: string) => {
+        shownRef.current = s;
+        setDisplayState(s);
+    };
+
+    useEffect(() => {
+        const from = shownRef.current;
+        if (from === value) return;
+
+        const a = splitValue(from);
+        const b = splitValue(value);
+        if (a.skeleton !== b.skeleton || a.numbers.length !== b.numbers.length || prefersReducedMotion()) {
+            setDisplay(value);
+            return;
+        }
+        const starts = a.numbers.map(t => Number(t.replace(/,/g, '')));
+        const ends = b.numbers.map(t => Number(t.replace(/,/g, '')));
+        if (starts.some(isNaN) || ends.some(isNaN)) {
+            setDisplay(value);
+            return;
+        }
+
+        const duration = 450;
+        const t0 = performance.now();
+        let raf = 0;
+        const tick = (now: number) => {
+            const p = Math.min(1, (now - t0) / duration);
+            const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+            let i = 0;
+            const text = b.skeleton.replace(/#/g, () => {
+                const n = starts[i] + (ends[i] - starts[i]) * eased;
+                const s = formatLike(p === 1 ? ends[i] : n, b.numbers[i]);
+                i++;
+                return s;
+            });
+            setDisplay(p === 1 ? value : text);
+            if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, [value]);
+
+    return <span className="tabular-nums">{display}</span>;
+};
+
+const LeaveBalanceCard: React.FC<{
     title: string; 
     value: string; 
     icon: React.ElementType; 
@@ -232,7 +311,7 @@ const LeaveBalanceCard: React.FC<{
                         <div className="h-7 md:h-8 w-16 bg-slate-100 dark:bg-slate-800 animate-pulse rounded" />
                     ) : (
                         <div className={`text-2xl md:text-3xl font-black ${isExpired ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
-                            {value}
+                            <AnimatedValue value={value} />
                         </div>
                     )}
                 </div>
@@ -260,7 +339,7 @@ const LeaveBalanceCard: React.FC<{
                         <div className="h-6 md:h-7 w-20 bg-slate-100 dark:bg-slate-800 animate-pulse rounded mt-1" />
                     ) : (
                         <div className={`text-xl md:text-2xl font-black mt-0.5 ${isExpired ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
-                            {value}
+                            <AnimatedValue value={value} />
                         </div>
                     )}
                     <div className="min-h-[28px] md:min-h-[32px] mt-1 flex items-start">
@@ -554,7 +633,47 @@ const LeaveDashboard: React.FC = () => {
         }
     }, [user]);
 
+    // ── Month navigation: requested vs. committed ──────────────────────────────
+    // `requestedDate` = month the user navigated to (label & arrows update instantly).
+    // `viewingDate`   = month currently ON SCREEN. fetchData loads `requestedDate`
+    // and commits it to `viewingDate` in the same render as all of its data, so the
+    // previous month stays visible (faded) until the new one is complete.
+    const [requestedDate, setRequestedDate] = useState(new Date());
     const [viewingDate, setViewingDate] = useState(new Date());
+    // False until the first month has fully loaded (shape-matched shimmer on first load only)
+    const [hasCommittedMonth, setHasCommittedMonth] = useState(false);
+    const viewingDateRef = useRef(viewingDate);
+    viewingDateRef.current = viewingDate;
+    const isMonthPending = format(requestedDate, 'yyyy-MM') !== format(viewingDate, 'yyyy-MM');
+
+    // Navigation from any calendar's ‹ › arrows. Calendars compute "± 1 month" from
+    // the on-screen month, so apply that delta to the REQUESTED month instead:
+    // rapid clicks then accumulate (Dec → Nov → Oct) even while a month is loading.
+    const navigateToMonth = useCallback((target: Date) => {
+        const shown = viewingDateRef.current;
+        const delta = (target.getFullYear() - shown.getFullYear()) * 12 + (target.getMonth() - shown.getMonth());
+        if (Math.abs(delta) === 1) {
+            setRequestedDate(prev => addMonths(prev, delta));
+        } else {
+            setRequestedDate(target);
+        }
+    }, []);
+    const stepMonth = useCallback((delta: number) => {
+        setRequestedDate(prev => addMonths(prev, delta));
+    }, []);
+
+    // Show "updating" UI (fade + progress bar) only if loading takes > 250 ms,
+    // so fast/cached switches never flicker.
+    const [showPendingUi, setShowPendingUi] = useState(false);
+    useEffect(() => {
+        if (!isMonthPending) {
+            setShowPendingUi(false);
+            return;
+        }
+        const timer = setTimeout(() => setShowPendingUi(true), 250);
+        return () => clearTimeout(timer);
+    }, [isMonthPending, requestedDate]);
+
     const [threshold, setThreshold] = useState(8);
     const [monthlyPaydays, setMonthlyPaydays] = useState<number | null>(null);
     const [monthlyPaydaysMap, setMonthlyPaydaysMap] = useState<Record<string, number>>({});
@@ -564,7 +683,17 @@ const LeaveDashboard: React.FC = () => {
     const [monthlySteps, setMonthlySteps] = useState<number>(0);
     const [dailyActivityRecords, setDailyActivityRecords] = useState<{dateStr: string, travelKm: number, travelDuration: number, steps: number, startTime: string | null, endTime: string | null, startLocation: string | null, endLocation: string | null}[]>([]);
     const [snapshotData, setSnapshotData] = useState<any | null>(null);
-    const [isMonthStatsLoading, setIsMonthStatsLoading] = useState<boolean>(false);
+    // Safety guard: if a month load hangs (slow/offline network), switch to it after
+    // 10s anyway so the screen never stays on the old month indefinitely.
+    useEffect(() => {
+        if (!isMonthPending) return;
+        const target = requestedDate;
+        const timer = setTimeout(() => {
+            setViewingDate(target);
+            setHasCommittedMonth(true);
+        }, 10000);
+        return () => clearTimeout(timer);
+    }, [isMonthPending, requestedDate]);
     const [isCalendarLoading, setIsCalendarLoading] = useState(false);
     const fetchSeqRef = useRef(0);
     const currentYear = viewingDate.getFullYear();
@@ -1608,9 +1737,17 @@ const LeaveDashboard: React.FC = () => {
     }, [user, viewingDate, compOffEarnedBreakup, yearlyData?.leaves, requests, getLeaveApprovalInfo]);
 
     const fetchData = useCallback(async (isSilent = false, forceRefresh = false) => {
+        // Load the REQUESTED month. Inside this function `viewingDate` means the month
+        // being loaded; it is committed to the on-screen `viewingDate` state together
+        // with all of its data (see commitMonth).
+        const viewingDate = requestedDate;
         if (!user) return;
         const seq = ++fetchSeqRef.current;
-        
+        const commitMonth = () => {
+            setViewingDate(prev => (format(prev, 'yyyy-MM') === format(viewingDate, 'yyyy-MM') ? prev : viewingDate));
+            setHasCommittedMonth(true);
+        };
+
         const targetYear = viewingDate.getFullYear();
         const memKey = `${user.id}_${targetYear}`;
         let cachedBundle = (!forceRefresh) ? yearBundleCacheRef.current.get(`${user?.id}_${targetYear}`) : null;
@@ -1636,20 +1773,30 @@ const LeaveDashboard: React.FC = () => {
                 .single()
         ).catch(() => ({ data: null } as any));
 
-        // Show a loading state on KM / footsteps until this month's stats exist,
-        // instead of the previous month's numbers.
+        // Is EVERYTHING for this month cached (year bundle + balance + KM/steps)?
+        // Yes → switch to it instantly, then refresh silently in the background.
+        // No  → keep the previous month on screen and switch once all data is in,
+        //       so calendars, balances, pay days and KM/steps change together.
+        let isFullyCached = false;
         {
             const mk = format(viewingDate, 'yyyy-MM');
-            let hasMonthStats = monthStatsCacheRef.current.has(mk);
-            if (!hasMonthStats) {
+            const balKey = `${user.id}_${mk}`;
+            const hasInStorage = (key: string) => {
                 try {
-                    hasMonthStats = !!(sessionStorage.getItem(`paradigm_month_stats_${user.id}_${mk}`) || localStorage.getItem(`paradigm_month_stats_${user.id}_${mk}`));
-                } catch { /* storage unavailable */ }
-            }
-            setIsMonthStatsLoading(!hasMonthStats);
+                    return !!(sessionStorage.getItem(key) || localStorage.getItem(key));
+                } catch { return false; }
+            };
+            const hasMonthStats = monthStatsCacheRef.current.has(mk) || hasInStorage(`paradigm_month_stats_${user.id}_${mk}`);
+            const hasBalance = globalLeaveBalanceCache.has(balKey) || hasInStorage(`paradigm_balance_${balKey}`);
+            isFullyCached = !!cachedBundle && hasMonthStats && hasBalance;
         }
 
-        if (cachedBundle) {
+        if (cachedBundle && !isFullyCached) {
+            // Year is cached but this month isn't complete: don't touch on-screen state
+            // yet (the previous month stays visible until commitMonth()).
+            setIsCalendarLoading(false);
+            setIsLoading(false);
+        } else if (cachedBundle) {
             // ── Cache HIT: Immediately populate all calendars from cache (0ms latency, zero spinners!) ──
             const dateStartMs = new Date(startOfWeek(subDays(startOfMonthDate, 15), { weekStartsOn: 1 }).getTime() - 12 * 60 * 60 * 1000).getTime();
             const dateEndMs = new Date(endOfMonth(viewingDate).getTime() + 36 * 60 * 60 * 1000).getTime();
@@ -1678,7 +1825,9 @@ const LeaveDashboard: React.FC = () => {
             // ── BUG FIX: Restore leave balance from session/memory cache on cache-hit path ──
             // Without this, balanceDataState stays null until async network fetch completes,
             // causing all leave cards (Earned Leave, Comp Off, etc.) to show 0 or empty on mobile.
-            if (!balanceDataState && user?.id) {
+            // Restore THIS month's cached balance even when another month's balance is
+            // on screen, so the whole month view switches together.
+            if (user?.id) {
                 const balCacheKey = `${user.id}_${format(viewingDate, 'yyyy-MM')}`;
                 const memBal = globalLeaveBalanceCache.get(balCacheKey);
                 if (memBal) {
@@ -1712,12 +1861,14 @@ const LeaveDashboard: React.FC = () => {
                 setMonthlyTravelKm(cachedMonthStats.monthlyTravelKm);
                 setMonthlyTravelDuration(cachedMonthStats.monthlyTravelDuration);
                 setMonthlySteps(cachedMonthStats.monthlySteps);
-                setIsMonthStatsLoading(false);
                 setDailyActivityRecords(cachedMonthStats.dailyRecords);
             }
+            // Everything for this month was restored in this same batch → switch now.
+            commitMonth();
         } else {
-            // ── Cache MISS: Show loading spinner only when we don't have this year cached yet ──
-            setIsCalendarLoading(true);
+            // ── Cache MISS: calendar spinners only on the very first load; when switching
+            // months the previous month stays visible (faded) instead ──
+            if (!balanceDataState) setIsCalendarLoading(true);
             if (!isSilent && !balanceDataState) {
                 setIsLoading(true);
             }
@@ -1754,6 +1905,42 @@ const LeaveDashboard: React.FC = () => {
             let routePointsFetched = false;
             const monthReads = loadMonthReads(user.id, viewingDate, forceRefresh);
             const fetchRoutesUpfront = dailyActivityRpcUnavailable;
+            let freshUserRes: any = { data: null };
+
+            // ── Network phase ──
+            // Everything that waits on the network finishes HERE, before any on-screen
+            // state changes, so the requested month commits in one single render.
+            // Returns true if a newer month request has superseded this one.
+            const finishNetworkPhase = async (): Promise<boolean> => {
+                freshUserRes = await freshUserPromise;
+                if (!routePointsFetched) {
+                    if (activityRows === null && typeof navigator !== 'undefined' && navigator.onLine) {
+                        dailyActivityRpcUnavailable = true; // next loads fetch routes up front
+                    }
+                    // Route points only for days the daily summary doesn't cover (normally today)
+                    const todayKey = format(new Date(), 'yyyy-MM-dd');
+                    const monthStart = startOfMonth(viewingDate);
+                    const monthEnd = endOfMonth(viewingDate);
+                    const covered = new Set((activityRows || []).map(r => r.activityDate));
+                    const keyMap = buildAttendanceDayKeyByEventId(eventsData || []);
+                    const liveKeys = Array.from(new Set(Object.values(keyMap) as string[]))
+                        .filter(k => {
+                            const d = new Date(k);
+                            return d >= monthStart && d <= monthEnd;
+                        })
+                        .filter(k => k === todayKey || !covered.has(k))
+                        .sort();
+                    if (liveKeys.length > 0) {
+                        const rangeFrom = new Date(`${liveKeys[0]}T00:00:00`);
+                        const rangeTo = new Date(`${liveKeys[liveKeys.length - 1]}T00:00:00`);
+                        rangeTo.setDate(rangeTo.getDate() + 1);
+                        routePointsData = await api.getRoutePoints(user.id, rangeFrom.toISOString(), rangeTo.toISOString())
+                            .catch(() => [] as RoutePoint[]);
+                    }
+                    routePointsFetched = true;
+                }
+                return seq !== fetchSeqRef.current;
+            };
 
             if (cachedBundle) {
                 // Background delta fetch: ONE parallel batch (was 4 sequential waves).
@@ -1791,6 +1978,7 @@ const LeaveDashboard: React.FC = () => {
                 routePointsFetched = fetchRoutesUpfront;
                 snapshotDataRes = snapRes;
                 activityRows = actRes;
+                if (await finishNetworkPhase()) return; // superseded by a newer month request
                 if (freshSelections) cachedBundle.selections = freshSelections;
                 if (freshCompOffs) cachedBundle.compOffData = freshCompOffs;
 
@@ -1895,6 +2083,7 @@ const LeaveDashboard: React.FC = () => {
                 routePointsFetched = fetchRoutesUpfront;
                 snapshotDataRes = snapRes;
                 activityRows = actRes;
+                if (await finishNetworkPhase()) return; // superseded by a newer month request
 
                 // Store into cache (strip yearlyEvents to minimal scalar fields so payload is small and fits safely in storage)
                 const newBundle = {
@@ -2075,8 +2264,8 @@ const LeaveDashboard: React.FC = () => {
             
             // Refetch current user profile to get latest persistent OT fields (bank, monthly)
             // This ensures we have the most up-to-date role and balance information
-            // (query started at the top of fetchData, in parallel with the month reads)
-            const freshUser = await freshUserPromise;
+            // (query started at the top of fetchData and awaited in finishNetworkPhase)
+            const freshUser = freshUserRes;
 
             let currentUserData = user;
             if (freshUser.data) {
@@ -2135,27 +2324,15 @@ const LeaveDashboard: React.FC = () => {
 
             // ── Pre-computed daily activity (daily_activity_summary) ──
             // Past days come from the server table (~31 rows). Only today and days the
-            // table doesn't have yet are calculated live, so route points are fetched
-            // just for those days instead of the whole month.
+            // table doesn't have yet are calculated live; their route points were
+            // already fetched in finishNetworkPhase (no awaits from here on).
             const todayKey = format(new Date(), 'yyyy-MM-dd');
-            if (activityRows === null && !routePointsFetched && typeof navigator !== 'undefined' && navigator.onLine) {
-                dailyActivityRpcUnavailable = true;
-            }
             const activityByDay = new Map((activityRows || []).map(r => [r.activityDate, r]));
             const inMonthDayKeys = Object.keys(dayLogs).filter(k => {
                 const d = new Date(k);
                 return d >= viewMonthStart && d <= viewMonthEnd;
             });
             const liveDayKeys = inMonthDayKeys.filter(k => k === todayKey || !activityByDay.has(k)).sort();
-
-            if (!routePointsFetched && liveDayKeys.length > 0) {
-                const rangeFrom = new Date(`${liveDayKeys[0]}T00:00:00`);
-                const rangeTo = new Date(`${liveDayKeys[liveDayKeys.length - 1]}T00:00:00`);
-                rangeTo.setDate(rangeTo.getDate() + 1);
-                routePointsData = await api.getRoutePoints(user.id, rangeFrom.toISOString(), rangeTo.toISOString())
-                    .catch(() => [] as RoutePoint[]);
-                if (seq !== fetchSeqRef.current) return;
-            }
 
             // Self-heal: ask the server to store past days we had to compute live,
             // so the next visit reads them from the table.
@@ -2286,7 +2463,6 @@ const LeaveDashboard: React.FC = () => {
             setMonthlyTravelKm(Number(totalTravelKm.toFixed(2)));
             setMonthlyTravelDuration(totalTravelDurationMins);
             setMonthlySteps(totalMonthlySteps);
-            setIsMonthStatsLoading(false);
             // If snapshotData contains dailyData, synchronize dailyActivityRecords with snapshot values
             if (snapshotDataRes?.dailyData && Array.isArray(snapshotDataRes.dailyData) && snapshotDataRes.dailyData.length > 0) {
                 const yearMonthPrefix = format(viewingDate, 'yyyy-MM');
@@ -2332,8 +2508,10 @@ const LeaveDashboard: React.FC = () => {
             setIsShortfallEnabled(userRules?.enableShortfall || false);
             setIsHolidaySelectionEnabled(userRules?.enableCustomHolidays || false);
 
-            // ── ALL state is now set ── unlock the dashboard in the same React batch
+            // ── ALL state is now set ── unlock the dashboard and switch the on-screen
+            // month in the same React batch, so everything changes together
             setIsLoading(false);
+            commitMonth();
 
         } catch (err: any) {
             console.error('Error fetching dashboard data:', err);
@@ -2349,6 +2527,15 @@ const LeaveDashboard: React.FC = () => {
             setToast({ message, type: 'error' });
             // Also unlock on error so the page doesn’t stay stuck on loader
             setIsLoading(false);
+            if (seq === fetchSeqRef.current) {
+                const shown = viewingDateRef.current;
+                if (format(shown, 'yyyy-MM') !== format(viewingDate, 'yyyy-MM')) {
+                    // Month switch failed: go back to the month that is on screen
+                    setRequestedDate(shown);
+                } else {
+                    commitMonth();
+                }
+            }
         } finally {
             // Performance log only — no state changes here
             const tTotal = performance.now() - t0;
@@ -2368,10 +2555,9 @@ const LeaveDashboard: React.FC = () => {
             setIsLoading(false);
             if (seq === fetchSeqRef.current) {
                 setIsCalendarLoading(false);
-                setIsMonthStatsLoading(false);
             }
         }
-    }, [user?.id, user?.role, filter, viewingDate, isCheckedIn, dailyPunchCount]);
+    }, [user?.id, user?.role, filter, requestedDate, isCheckedIn, dailyPunchCount]);
 
     useEffect(() => {
         fetchData();
@@ -2379,18 +2565,20 @@ const LeaveDashboard: React.FC = () => {
 
     // Prefetch adjacent PAST months in the background so the ‹ / › arrows are
     // instant. Delayed so it never competes with the current month's requests.
+    const prefetchMonth = useCallback((m: Date) => {
+        if (!user?.id || !isPastMonth(m)) return;
+        Object.values(loadMonthReads(user.id, m)).forEach(p => p.catch(() => {}));
+    }, [user?.id]);
+
     useEffect(() => {
         if (!user?.id) return;
-        const userId = user.id;
+        // Users mostly browse backwards: warm the previous two months and the next one.
         const timer = setTimeout(() => {
-            [subMonths(viewingDate, 1), addMonths(viewingDate, 1)]
-                .filter(isPastMonth)
-                .forEach(m => {
-                    Object.values(loadMonthReads(userId, m)).forEach(p => p.catch(() => {}));
-                });
+            [subMonths(requestedDate, 1), addMonths(requestedDate, 1), subMonths(requestedDate, 2)]
+                .forEach(prefetchMonth);
         }, 1200);
         return () => clearTimeout(timer);
-    }, [user?.id, viewingDate]);
+    }, [user?.id, requestedDate, prefetchMonth]);
 
     // Refresh when app resumes from background on native Android/iOS
     useEffect(() => {
@@ -2915,11 +3103,10 @@ const LeaveDashboard: React.FC = () => {
             // Live calculation wins when it has data: locked snapshots can hold 0
             // travel/steps (route points were missing at lock time) while the raw
             // events/route history for the month are still available.
-            value: isMonthStatsLoading ? '…' : `${Number(monthlyTravelKm > 0
+            value: `${Number(monthlyTravelKm > 0
                 ? monthlyTravelKm
                 : (snapshotData?.summary?.totalTravelDistance ?? 0)).toFixed(2)} KM`,
             description: (() => {
-                if (isMonthStatsLoading) return `Loading travel for ${format(viewingDate, 'MMMM yyyy')}…`;
                 const dur = monthlyTravelDuration > 0
                     ? monthlyTravelDuration
                     : (snapshotData?.summary?.totalTravelDuration ?? 0);
@@ -2931,12 +3118,10 @@ const LeaveDashboard: React.FC = () => {
         },
         {
             title: 'Monthly Footsteps',
-            value: isMonthStatsLoading ? '…' : `${Number(monthlySteps > 0
+            value: `${Number(monthlySteps > 0
                 ? monthlySteps
                 : (snapshotData?.summary?.totalSteps ?? 0)).toLocaleString()} steps`,
-            description: isMonthStatsLoading
-                ? `Loading footsteps for ${format(viewingDate, 'MMMM yyyy')}…`
-                : `Total footsteps tracked for ${format(viewingDate, 'MMMM yyyy')}.`,
+            description: `Total footsteps tracked for ${format(viewingDate, 'MMMM yyyy')}.`,
             icon: Footprints,
             isExpired: false,
             onViewDetails: () => navigate('/leaves/activity-timeline', { state: { records: dailyActivityRecords, type: 'steps', userId: user?.id } })
@@ -3068,10 +3253,46 @@ const LeaveDashboard: React.FC = () => {
                 </div>
             )}
 
-            <div className="flex justify-between items-center">
-                <h2 className="text-xl md:text-2xl font-bold text-primary-text leading-none">
-                    My Leave Requests
-                </h2>
+            <div className="flex flex-wrap justify-between items-center gap-2">
+                <div className="flex items-center gap-2 md:gap-3 min-w-0">
+                    <h2 className="text-xl md:text-2xl font-bold text-primary-text leading-none">
+                        My Leave Requests
+                    </h2>
+                    {/* Month switcher: always interactive, label updates instantly; spinner only if loading > 250 ms */}
+                    <div className="flex items-center h-8 px-1 rounded-full border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#092c19] shadow-xs select-none">
+                        <button
+                            type="button"
+                            onClick={() => stepMonth(-1)}
+                            onMouseEnter={() => prefetchMonth(subMonths(requestedDate, 1))}
+                            onFocus={() => prefetchMonth(subMonths(requestedDate, 1))}
+                            onTouchStart={() => prefetchMonth(subMonths(requestedDate, 1))}
+                            className="p-1 rounded-full text-slate-500 hover:text-primary-text hover:bg-slate-100 dark:hover:bg-white/10 active:scale-90 transition"
+                            aria-label="Previous month"
+                        >
+                            <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <span
+                            className="min-w-[78px] md:min-w-[118px] text-center text-xs md:text-sm font-semibold text-primary-text tabular-nums"
+                            aria-live="polite"
+                        >
+                            {format(requestedDate, isMobile ? 'MMM yyyy' : 'MMMM yyyy')}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => stepMonth(1)}
+                            onMouseEnter={() => prefetchMonth(addMonths(requestedDate, 1))}
+                            onFocus={() => prefetchMonth(addMonths(requestedDate, 1))}
+                            onTouchStart={() => prefetchMonth(addMonths(requestedDate, 1))}
+                            className="p-1 rounded-full text-slate-500 hover:text-primary-text hover:bg-slate-100 dark:hover:bg-white/10 active:scale-90 transition"
+                            aria-label="Next month"
+                        >
+                            <ChevronRight className="w-4 h-4" />
+                        </button>
+                        <span className="w-4 flex justify-center" aria-hidden="true">
+                            {showPendingUi && <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600 dark:text-[#44D62C]" />}
+                        </span>
+                    </div>
+                </div>
                 <div className="flex items-center gap-3">
                     {isHolidaySelectionEnabled && (
                         isMobile ? (
@@ -3104,6 +3325,18 @@ const LeaveDashboard: React.FC = () => {
                 </div>
             </div>
 
+            {/* Month view: cards + calendars always show ONE month together. While the
+                next month loads, the current one stays visible (slightly faded, thin
+                progress bar — only if loading takes > 250 ms), then everything switches
+                in a single render. Controls stay clickable throughout. */}
+            <div className="relative" aria-busy={isMonthPending}>
+            <div
+                className={`absolute -top-3 left-0 right-0 h-0.5 rounded-full overflow-hidden bg-emerald-500/10 transition-opacity duration-200 ${showPendingUi ? 'opacity-100' : 'opacity-0'}`}
+                aria-hidden="true"
+            >
+                <div className="h-full w-1/3 rounded-full bg-emerald-500 dark:bg-[#44D62C] animate-[month-progress_1.1s_ease-in-out_infinite]" />
+            </div>
+            <div className={`space-y-5 transition-opacity duration-200 ${showPendingUi ? 'opacity-60' : 'opacity-100'}`}>
             {(() => {
                 const totalCardsCount = balanceCards.length + (isOtConversionEnabled ? 1 : 0);
                 const isOdd = totalCardsCount % 2 !== 0;
@@ -3132,7 +3365,7 @@ const LeaveDashboard: React.FC = () => {
                                     key={b.title} 
                                     className={`w-full h-full flex ${isFeaturedMobile ? 'col-span-2' : 'col-span-1'} ${getDesktopColSpan(idx)}`}
                                 >
-                                    <LeaveBalanceCard {...b} isFeatured={isFeaturedMobile} />
+                                    <LeaveBalanceCard {...b} isLoading={(b as any).isLoading || !hasCommittedMonth} isFeatured={isFeaturedMobile} />
                                 </div>
                             );
                         })}
@@ -3144,7 +3377,7 @@ const LeaveDashboard: React.FC = () => {
                                     value={formatPreciseHours(calculatedOTHours || user?.monthlyOtHours || 0)} 
                                     description={`Calculated from hours exceeding ${threshold}h daily.`}
                                     icon={Clock} 
-                                    isLoading={isLoading}
+                                    isLoading={isLoading || !hasCommittedMonth}
                                 />
                                 {/* Position tooltip below or above so it doesn't overlap text, and use solid bg-card */}
                                 <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity z-50 pointer-events-none">
@@ -3184,11 +3417,11 @@ const LeaveDashboard: React.FC = () => {
                     leaveRequests={[...activeRequests, ...autoEarlyDepartureRequests]} 
                     userHolidays={activeUserHolidays} 
                     currentDate={viewingDate}
-                    setCurrentDate={setViewingDate}
+                    setCurrentDate={navigateToMonth}
                     events={activeMonthEvents}
                     settings={attendanceSettings || useSettingsStore.getState().attendance}
                     recurringHolidays={recurringHolidays}
-                    isLoading={isLoading || isCalendarLoading}
+                    isLoading={isLoading || isCalendarLoading || !hasCommittedMonth}
                     earliestAttendanceDate={earliestRecordDate}
                     onMonthPaydaysChange={handleMonthPaydaysChange}
                     onSiteOtDaysChange={setSiteOtDays}
@@ -3199,9 +3432,9 @@ const LeaveDashboard: React.FC = () => {
                         logs={activeCompOffLogs} 
                         leaveRequests={[...activeRequests, ...autoEarlyDepartureRequests]} 
                         userHolidays={activeUserHolidays} 
-                        isLoading={isLoading || isCalendarLoading} 
+                        isLoading={isLoading || isCalendarLoading || !hasCommittedMonth} 
                         viewingDate={viewingDate}
-                        onDateChange={setViewingDate}
+                        onDateChange={navigateToMonth}
                         events={activeMonthEvents}
                         isMobile={isMobile}
                     />
@@ -3209,42 +3442,42 @@ const LeaveDashboard: React.FC = () => {
                 <HolidayCalendar 
                     adminHolidays={adminHolidays} 
                     userSelectedHolidays={activeUserHolidays} 
-                    isLoading={isLoading || isCalendarLoading} 
+                    isLoading={isLoading || isCalendarLoading || !hasCommittedMonth} 
                     viewingDate={viewingDate}
-                    onDateChange={setViewingDate}
+                    onDateChange={navigateToMonth}
                     isMobile={isMobile}
                 />
                 <YearlyAttendanceChart 
                     data={yearlyData}
-                    isLoading={isLoading}
+                    isLoading={isLoading || !hasCommittedMonth}
                     isMobile={isMobile}
                     selectedMonth={viewingDate.getMonth()}
                     viewingYear={viewingDate.getFullYear()}
                     onMonthSelect={(monthIdx) => {
-                        setViewingDate(new Date(viewingDate.getFullYear(), monthIdx, 1));
+                        setRequestedDate(new Date(viewingDate.getFullYear(), monthIdx, 1));
                     }}
                 />
                 {(isOtConversionEnabled || isTechnicalRole(user?.role)) && (
                     <OTCalendar 
                         viewingDate={viewingDate}
-                        onDateChange={setViewingDate}
+                        onDateChange={navigateToMonth}
                         events={events}
                         settings={attendanceSettings || useSettingsStore.getState().attendance}
-                        isLoading={isLoading}
+                        isLoading={isLoading || !hasCommittedMonth}
                     />
                 )}
                 {isShortfallEnabled && (
                     <ShortfallCalendar 
                         viewingDate={viewingDate}
-                        onDateChange={setViewingDate}
+                        onDateChange={navigateToMonth}
                         events={events}
                         settings={attendanceSettings || useSettingsStore.getState().attendance}
-                        isLoading={isLoading}
+                        isLoading={isLoading || !hasCommittedMonth}
                     />
                 )}
             </div>
-
-
+            </div>{/* /month view content */}
+            </div>{/* /month view */}
 
             <div className="border-0 shadow-none md:bg-card md:p-6 md:rounded-xl md:shadow-card w-full md:w-full">
                 {/* Table Header & Month Scope Filter */}
@@ -3263,7 +3496,10 @@ const LeaveDashboard: React.FC = () => {
                             <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5 border border-border/50">
                                 <button
                                     type="button"
-                                    onClick={() => setViewingDate(subMonths(viewingDate, 1))}
+                                    onClick={() => stepMonth(-1)}
+                                    onMouseEnter={() => prefetchMonth(subMonths(requestedDate, 1))}
+                                    onFocus={() => prefetchMonth(subMonths(requestedDate, 1))}
+                                    onTouchStart={() => prefetchMonth(subMonths(requestedDate, 1))}
                                     className="p-1 hover:bg-white dark:hover:bg-gray-700 rounded text-muted-foreground hover:text-primary-text transition-colors"
                                     title="Previous Month"
                                 >
@@ -3274,7 +3510,10 @@ const LeaveDashboard: React.FC = () => {
                                 </span>
                                 <button
                                     type="button"
-                                    onClick={() => setViewingDate(addMonths(viewingDate, 1))}
+                                    onClick={() => stepMonth(1)}
+                                    onMouseEnter={() => prefetchMonth(addMonths(requestedDate, 1))}
+                                    onFocus={() => prefetchMonth(addMonths(requestedDate, 1))}
+                                    onTouchStart={() => prefetchMonth(addMonths(requestedDate, 1))}
                                     className="p-1 hover:bg-white dark:hover:bg-gray-700 rounded text-muted-foreground hover:text-primary-text transition-colors"
                                     title="Next Month"
                                 >
@@ -5694,7 +5933,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => {
-                                                                            setViewingDate(m.monthDate);
+                                                                            setRequestedDate(m.monthDate);
                                                                             setBlueLeaveModalTab('month');
                                                                         }}
                                                                         className="px-2 py-1 rounded-md text-[11px] font-bold text-emerald-700 dark:text-[#44D62C] hover:bg-emerald-50 dark:hover:bg-[#134426] transition-colors border border-emerald-300/60 dark:border-[#134426]"
@@ -5791,7 +6030,7 @@ const LeaveDashboard: React.FC = () => {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => {
-                                                                    setViewingDate(m.monthDate);
+                                                                    setRequestedDate(m.monthDate);
                                                                     setBlueLeaveModalTab('month');
                                                                 }}
                                                                 className="px-2.5 py-1 rounded-md text-[11px] font-bold text-emerald-700 dark:text-[#44D62C] hover:bg-emerald-50 dark:hover:bg-[#134426] transition-colors border border-emerald-300/60 dark:border-[#134426]"
@@ -5840,7 +6079,7 @@ const LeaveDashboard: React.FC = () => {
                                                 value={format(viewingDate, 'yyyy-MM')}
                                                 onChange={(e) => {
                                                     const [y, m] = e.target.value.split('-').map(Number);
-                                                    setViewingDate(new Date(y, m - 1, 1));
+                                                    setRequestedDate(new Date(y, m - 1, 1));
                                                 }}
                                                 className="text-xs font-bold py-1 px-2.5 rounded-lg bg-white dark:bg-[#062615] border border-slate-300 dark:border-[#134426] text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                                             >
