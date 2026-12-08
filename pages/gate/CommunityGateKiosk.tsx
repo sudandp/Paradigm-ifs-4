@@ -379,7 +379,7 @@ export const CommunityGateKiosk: React.FC = () => {
                       <div>
                         <div className="flex items-center space-x-2">
                           <span className="text-base font-bold text-slate-900">{activePendingEntry.visitor_name}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold uppercase">
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold uppercase">
                             {activePendingEntry.visitor_type}
                           </span>
                         </div>
@@ -469,7 +469,7 @@ export const CommunityGateKiosk: React.FC = () => {
                         }`}
                       >
                         <div className="font-bold text-xs text-slate-900">{u.unit_number}</div>
-                        <div className="text-[10px] text-slate-500">{u.block_tower}</div>
+                        <div className="text-[11px] text-slate-500">{u.block_tower}</div>
                       </button>
                     ))}
                   </div>
@@ -629,7 +629,7 @@ export const CommunityGateKiosk: React.FC = () => {
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                           }`}
                         >
-                          <div className="text-[10px] text-slate-500 font-mono">#{cp.sequence_order} • {cp.checkpoint_code}</div>
+                          <div className="text-[11px] text-slate-500 font-mono">#{cp.sequence_order} • {cp.checkpoint_code}</div>
                           <div className="font-bold text-xs text-slate-900 truncate mt-0.5">{cp.checkpoint_name}</div>
                         </button>
                       ))
@@ -688,7 +688,7 @@ export const CommunityGateKiosk: React.FC = () => {
                             {scan.remarks ? ` • Note: ${scan.remarks}` : ''}
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F0FDF4] text-[#006B3F] border border-emerald-200">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#F0FDF4] text-[#006B3F] border border-emerald-200">
                           {isOnline ? 'Synced' : 'Queued'}
                         </span>
                       </div>

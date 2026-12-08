@@ -190,9 +190,9 @@ export const RejectReasonModal: React.FC<RejectReasonModalProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-bold leading-tight flex items-center justify-between">
                         <span>{preset.label}</span>
-                        {isSelected && <span className="text-[10px] font-black bg-rose-600 text-white px-1.5 py-0.2 rounded-full">Selected</span>}
+                        {isSelected && <span className="text-[11px] font-black bg-rose-600 text-white px-1.5 py-0.2 rounded-full">Selected</span>}
                       </div>
-                      <p className="text-[10.5px] opacity-80 mt-1 leading-snug line-clamp-2">
+                      <p className="text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">
                         {preset.description}
                       </p>
                     </div>

@@ -245,7 +245,7 @@ const KioskManagement: React.FC = () => {
                         <MapPin className="h-3 w-3" /> {k.locationName}
                       </p>
                       {k.userEmail && (
-                        <p className="text-[10px] text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-full mt-1.5 w-fit flex items-center gap-1">
+                        <p className="text-[11px] text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-full mt-1.5 w-fit flex items-center gap-1">
                           <UserCheck className="h-3 w-3" /> {k.userEmail}
                         </p>
                       )}

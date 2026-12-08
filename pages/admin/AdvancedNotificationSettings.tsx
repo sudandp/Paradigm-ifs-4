@@ -298,7 +298,7 @@ const AdvancedNotificationSettings: React.FC<AdvancedNotificationSettingsProps> 
                                         <option key={r.id} value={r.id}>{r.name}</option>
                                     ))}
                                 </Select>
-                                <p className="text-[10px] text-muted">Select a rule to execute AFTER this one</p>
+                                <p className="text-[11px] text-muted">Select a rule to execute AFTER this one</p>
                             </div>
 
                             <div className="pt-2">
@@ -349,7 +349,7 @@ const AdvancedNotificationSettings: React.FC<AdvancedNotificationSettingsProps> 
                                 {formData.enableSms && (
                                     <div className="p-3 bg-amber-50 rounded-lg border border-amber-100 flex items-start gap-2">
                                         <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
-                                        <p className="text-[10px] text-amber-700 leading-tight">
+                                        <p className="text-[11px] text-amber-700 leading-tight">
                                            SMS delivery requires OneSignal credits and a configured provider.
                                         </p>
                                     </div>
@@ -392,7 +392,7 @@ const AdvancedNotificationSettings: React.FC<AdvancedNotificationSettingsProps> 
                             <div className="flex items-center gap-3">
                                 <div className="flex items-center gap-2 px-3 py-1.5 bg-accent/5 rounded-lg border border-accent/10">
                                     <Smartphone className="h-4 w-4 text-accent" />
-                                    <span className="text-[10px] font-bold uppercase tracking-wider">Push</span>
+                                    <span className="text-[11px] font-bold uppercase tracking-wider">Push</span>
                                     <Checkbox 
                                         id="tm-push" 
                                         label=""
@@ -456,10 +456,10 @@ const AdvancedNotificationSettings: React.FC<AdvancedNotificationSettingsProps> 
                                                     <span className="flex items-center text-xs text-muted">
                                                         <Clock className="h-3 w-3 mr-1" /> {rule.config?.time}
                                                     </span>
-                                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/10 font-bold text-accent uppercase tracking-wider">
+                                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-accent/10 font-bold text-accent uppercase tracking-wider">
                                                         Target: {rule.targetCategory || 'all'}
                                                     </span>
-                                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-page font-bold text-muted uppercase tracking-wider">
+                                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-page font-bold text-muted uppercase tracking-wider">
                                                         {rule.triggerType.replace('_', ' ')}
                                                     </span>
                                                 </div>
@@ -469,7 +469,7 @@ const AdvancedNotificationSettings: React.FC<AdvancedNotificationSettingsProps> 
                                         <div className="flex items-center gap-6">
                                             <div className="flex items-center gap-4 border-r border-border pr-6">
                                                 <div className="flex flex-col items-center gap-1">
-                                                    <span className="text-[9px] font-bold text-muted uppercase">Push</span>
+                                                    <span className="text-[11px] font-bold text-muted uppercase">Push</span>
                                                     <Checkbox 
                                                         id={`qpush-${rule.id}`} 
                                                         label=""
@@ -485,7 +485,7 @@ const AdvancedNotificationSettings: React.FC<AdvancedNotificationSettingsProps> 
                                                     />
                                                 </div>
                                                 <div className="flex flex-col items-center gap-1">
-                                                    <span className="text-[9px] font-bold text-muted uppercase">SMS</span>
+                                                    <span className="text-[11px] font-bold text-muted uppercase">SMS</span>
                                                     <Checkbox 
                                                         id={`qsms-${rule.id}`} 
                                                         label=""
@@ -501,7 +501,7 @@ const AdvancedNotificationSettings: React.FC<AdvancedNotificationSettingsProps> 
                                                     />
                                                 </div>
                                                 <div className="flex flex-col items-center gap-1">
-                                                    <span className="text-[9px] font-bold text-muted uppercase">Active</span>
+                                                    <span className="text-[11px] font-bold text-muted uppercase">Active</span>
                                                     <Checkbox 
                                                         id={`qactive-${rule.id}`} 
                                                         label=""

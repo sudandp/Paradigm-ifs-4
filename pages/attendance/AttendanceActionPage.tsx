@@ -129,7 +129,7 @@ const AlarmDial: React.FC<{
                         {PRESETS[selectedIndex].desc}
                     </span>
                 </motion.div>
-                <p className={`text-[9px] font-semibold uppercase tracking-widest mt-1 ${isLightMode ? 'text-gray-400' : 'text-slate-500'}`}>
+                <p className={`text-[11px] font-semibold uppercase tracking-widest mt-1 ${isLightMode ? 'text-gray-400' : 'text-slate-500'}`}>
                     Reminder interval
                 </p>
             </div>
@@ -500,7 +500,7 @@ const AttendanceActionPage: React.FC = () => {
                         </h4>
                     </div>
                     {isCheckingOtStatus && (
-                        <span className="text-[10px] text-slate-400 animate-pulse">Checking status...</span>
+                        <span className="text-[11px] text-slate-400 animate-pulse">Checking status...</span>
                     )}
                 </div>
 
@@ -518,7 +518,7 @@ const AttendanceActionPage: React.FC = () => {
                         className={`w-full text-xs rounded-xl px-3 py-2.5 outline-none transition-all resize-none border ${inputBg}`}
                     />
                     {!siteOtReason.trim() && (
-                        <p className="text-[10px] text-rose-500 font-medium">
+                        <p className="text-[11px] text-rose-500 font-medium">
                             * Please enter the reason why you are performing Site OT.
                         </p>
                     )}
@@ -675,14 +675,14 @@ const AttendanceActionPage: React.FC = () => {
                                         <div className="rounded-2xl p-4 bg-gray-50 border border-gray-100 flex flex-col justify-between text-center">
                                             <div className="flex items-center justify-center gap-1.5 mb-1.5">
                                                 <Bell className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                                                <span className="text-[9px] font-black text-emerald-600/80 uppercase tracking-widest whitespace-nowrap">Alarm At</span>
+                                                <span className="text-[11px] font-black text-emerald-600/80 uppercase tracking-widest whitespace-nowrap">Alarm At</span>
                                             </div>
                                             <p className="text-base font-black text-gray-900 tabular-nums whitespace-nowrap">{alarmTime}</p>
                                         </div>
                                         <div className="rounded-2xl p-4 bg-gray-50 border border-gray-100 flex flex-col justify-between text-center">
                                             <div className="flex items-center justify-center gap-1.5 mb-1.5">
                                                 <Clock className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                                                <span className="text-[9px] font-black text-gray-400/80 uppercase tracking-widest whitespace-nowrap">Repeat</span>
+                                                <span className="text-[11px] font-black text-gray-400/80 uppercase tracking-widest whitespace-nowrap">Repeat</span>
                                             </div>
                                             <p className="text-base font-black text-gray-900 whitespace-nowrap">
                                                 Every <span className="text-emerald-600 font-black">{PRESETS[selectedIdx].label}m</span>
@@ -693,7 +693,7 @@ const AttendanceActionPage: React.FC = () => {
                                     {/* Alarm Settings Controls */}
                                     <div className="space-y-4">
                                         <div className="flex items-center gap-3 px-1">
-                                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Alarm Controls</span>
+                                            <span className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">Alarm Controls</span>
                                             <div className="flex-1 h-[1px] bg-gray-100" />
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -740,11 +740,11 @@ const AttendanceActionPage: React.FC = () => {
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
                                                     <Volume2 className={`w-3.5 h-3.5 transition-colors ${isAlarmEnabled ? 'text-emerald-600' : 'text-gray-400'}`} />
-                                                    <span className={`text-[10px] font-black uppercase tracking-widest transition-colors ${isAlarmEnabled ? 'text-emerald-600/80' : 'text-gray-400'}`}>Alarm sound volume</span>
+                                                    <span className={`text-[11px] font-black uppercase tracking-widest transition-colors ${isAlarmEnabled ? 'text-emerald-600/80' : 'text-gray-400'}`}>Alarm sound volume</span>
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[10px] font-bold text-gray-400 italic">Default Tone</span>
-                                                    <span className={`text-[10px] font-bold tabular-nums transition-colors ${isAlarmEnabled ? 'text-emerald-600' : 'text-gray-400'}`}>{alarmVolume}%</span>
+                                                    <span className="text-[11px] font-bold text-gray-400 italic">Default Tone</span>
+                                                    <span className={`text-[11px] font-bold tabular-nums transition-colors ${isAlarmEnabled ? 'text-emerald-600' : 'text-gray-400'}`}>{alarmVolume}%</span>
                                                 </div>
                                             </div>
                                             <div className="relative h-8 flex items-center group">
@@ -951,7 +951,7 @@ const AttendanceActionPage: React.FC = () => {
                     className="sticky top-0 z-30 backdrop-blur-xl bg-[#041b0f]/80 border-b border-white/5"
                 >
                     <div className="flex items-center justify-end px-4 py-3 max-w-lg mx-auto">
-                        <span className="bg-orange-500/20 border border-orange-500/30 text-orange-400 px-3 py-1 rounded-full text-[9px] font-black flex items-center gap-1.5">
+                        <span className="bg-orange-500/20 border border-orange-500/30 text-orange-400 px-3 py-1 rounded-full text-[11px] font-black flex items-center gap-1.5">
                             <CloudOff className="w-3 h-3" /> OFFLINE
                         </span>
                     </div>
@@ -1026,7 +1026,7 @@ const AttendanceActionPage: React.FC = () => {
                                 <div className="rounded-2xl p-4 bg-[#092c19] border border-[#134426] backdrop-blur-sm">
                                     <div className="flex items-center gap-1.5 mb-2.5">
                                         <Bell className="w-3.5 h-3.5 text-[#44D62C]" />
-                                        <span className="text-[8px] font-black text-[#44D62C] uppercase tracking-widest">Alarm</span>
+                                        <span className="text-[11px] font-black text-[#44D62C] uppercase tracking-widest">Alarm</span>
                                     </div>
                                     <p className="text-xl font-black text-white tabular-nums tracking-tight">{alarmTime}</p>
                                 </div>
@@ -1034,7 +1034,7 @@ const AttendanceActionPage: React.FC = () => {
                                 <div className="rounded-2xl p-4 bg-[#092c19] border border-[#134426] backdrop-blur-sm">
                                     <div className="flex items-center gap-1.5 mb-2.5">
                                         <Clock className="w-3.5 h-3.5 text-slate-400" />
-                                        <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Repeat</span>
+                                        <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Repeat</span>
                                     </div>
                                     <p className="text-xl font-black text-white tracking-tight">
                                         Every <span className="text-[#44D62C]">{PRESETS[selectedIdx].label}m</span>
@@ -1075,11 +1075,11 @@ const AttendanceActionPage: React.FC = () => {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                         <Volume2 className={`w-3.5 h-3.5 transition-colors ${isAlarmEnabled ? 'text-[#44D62C]' : 'text-slate-600'}`} />
-                                        <span className={`text-[10px] font-black uppercase tracking-widest transition-colors ${isAlarmEnabled ? 'text-[#44D62C]' : 'text-slate-600'}`}>Alarm sound</span>
+                                        <span className={`text-[11px] font-black uppercase tracking-widest transition-colors ${isAlarmEnabled ? 'text-[#44D62C]' : 'text-slate-600'}`}>Alarm sound</span>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-[10px] font-bold text-slate-400 italic">Default Tone</span>
-                                        <span className={`text-[10px] font-bold tabular-nums transition-colors ${isAlarmEnabled ? 'text-[#44D62C]' : 'text-slate-600'}`}>{alarmVolume}%</span>
+                                        <span className="text-[11px] font-bold text-slate-400 italic">Default Tone</span>
+                                        <span className={`text-[11px] font-bold tabular-nums transition-colors ${isAlarmEnabled ? 'text-[#44D62C]' : 'text-slate-600'}`}>{alarmVolume}%</span>
                                     </div>
                                 </div>
                                 <div className="relative h-8 flex items-center group">
@@ -1130,7 +1130,7 @@ const AttendanceActionPage: React.FC = () => {
                                 </button>
                             </div>
 
-                            <p className="text-[9px] text-slate-500 text-center font-medium italic px-4">
+                            <p className="text-[11px] text-slate-500 text-center font-medium italic px-4">
                                 {isAlarmEnabled 
                                     ? "Rings until acknowledged · Works in background" 
                                     : "Reminders are disabled for this session"}
@@ -1169,7 +1169,7 @@ const AttendanceActionPage: React.FC = () => {
                             : `Confirm ${action}`}
                     </Button>
                     <button onClick={() => navigate(-1)} disabled={isSubmitting}
-                        className="w-full py-3 text-[10px] font-black text-red-500 hover:text-red-400 uppercase tracking-widest transition-colors cursor-pointer">
+                        className="w-full py-3 text-[11px] font-black text-red-500 hover:text-red-400 uppercase tracking-widest transition-colors cursor-pointer">
                         Cancel Action
                     </button>
                 </motion.div>

@@ -189,7 +189,7 @@ const ESignFlow: React.FC<ESignFlowProps> = ({
           <FileSignature className="h-5 w-5 text-accent" />
           <span className="font-semibold text-primary-text">Digital Employment Agreement</span>
         </div>
-        <span className="text-[10px] text-muted uppercase tracking-widest border border-border rounded px-2 py-0.5">
+        <span className="text-[11px] text-muted uppercase tracking-widest border border-border rounded px-2 py-0.5">
           via {vendor}
         </span>
       </div>
@@ -338,7 +338,7 @@ const ESignFlow: React.FC<ESignFlowProps> = ({
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white leading-tight">Digio Aadhaar e-Sign</h3>
-                  <p className="text-[10px] text-emerald-400 font-semibold tracking-wider uppercase">Direct Verification Mode</p>
+                  <p className="text-[11px] text-emerald-400 font-semibold tracking-wider uppercase">Direct Verification Mode</p>
                 </div>
               </div>
               <button

@@ -51,7 +51,7 @@ const KpiCardItem: React.FC<KpiCardItemProps> = ({
     >
       <div className="flex items-start justify-between gap-2 sm:gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-emerald-300/80 uppercase tracking-wider mb-1 truncate">
+          <p className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-emerald-300/80 uppercase tracking-wider mb-1 truncate">
             {label}
           </p>
           {loading ? (
@@ -62,7 +62,7 @@ const KpiCardItem: React.FC<KpiCardItemProps> = ({
             </p>
           )}
           {subLabel && (
-            <p className="text-[10px] sm:text-[11px] text-slate-400 dark:text-emerald-300/60 font-medium mt-1 truncate">
+            <p className="text-[11px] sm:text-[11px] text-slate-400 dark:text-emerald-300/60 font-medium mt-1 truncate">
               {subLabel}
             </p>
           )}
@@ -216,7 +216,7 @@ export const AttendanceKPICards: React.FC<AttendanceKPICardsProps> = React.memo(
       >
         <div className="flex items-start justify-between gap-2 sm:gap-3">
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-emerald-300/80 uppercase tracking-wider mb-1 truncate">
+            <p className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-emerald-300/80 uppercase tracking-wider mb-1 truncate">
               Devices Online
             </p>
             <p className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-[#44D62C] leading-none truncate">
@@ -228,17 +228,17 @@ export const AttendanceKPICards: React.FC<AttendanceKPICardsProps> = React.memo(
               )}
             </p>
             {ds && ds.offline > 0 && (
-              <p className="text-[10px] sm:text-[11px] text-red-500 dark:text-red-400 font-semibold mt-1">
+              <p className="text-[11px] sm:text-[11px] text-red-500 dark:text-red-400 font-semibold mt-1">
                 ⚠ {ds.offline} offline
               </p>
             )}
             {ds && ds.offline === 0 && ds.total > 0 && (
-              <p className="text-[10px] sm:text-[11px] text-emerald-500 dark:text-[#44D62C] font-semibold mt-1">
+              <p className="text-[11px] sm:text-[11px] text-emerald-500 dark:text-[#44D62C] font-semibold mt-1">
                 ✓ All online
               </p>
             )}
             {(!ds || ds.total === 0) && (
-              <p className="text-[10px] sm:text-[11px] text-slate-400 dark:text-emerald-400/60 font-medium mt-1">
+              <p className="text-[11px] sm:text-[11px] text-slate-400 dark:text-emerald-400/60 font-medium mt-1">
                 Click to view
               </p>
             )}

@@ -373,7 +373,7 @@ const StaffConfigEditor: React.FC<StaffConfigEditorProps> = ({
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-[10px] text-emerald-500 mt-1.5">
+                  <p className="text-[11px] text-emerald-500 mt-1.5">
                     {form.nhBillingConfig === 'NA' ? '⚠ NA: Holidays not deducted from billable duties. Pay only for duties performed.' : `✓ ${form.nfhPerAnnum} holidays deducted from billable duties (${ratePreview.billableDutiesInYear.toFixed(0)} days/year).`}
                   </p>
                 </div>

@@ -162,7 +162,7 @@ const SubmitSiteChangeRequestModal: React.FC<SubmitSiteChangeRequestModalProps> 
           </div>
           <div className="flex justify-between items-center py-0.5">
             <span className="text-emerald-400/60 md:text-gray-500">Requested Action:</span>
-            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+            <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
               requestType === 'DELETE' 
                 ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' 
                 : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'

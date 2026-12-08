@@ -172,14 +172,14 @@ export const RosterModal: React.FC<RosterModalProps> = ({
                       <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {s.full_name}
                       </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-500/30">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-500/30">
                         {s.shift_type || 'GS'}
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">
                       {s.designation} • <span className="text-slate-500 dark:text-slate-400">{s.department}</span>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-1">
+                    <div className="text-[11px] text-slate-400 mt-1">
                       Reports to: {s.reporting_manager_name || 'Site Manager'}
                     </div>
                   </div>

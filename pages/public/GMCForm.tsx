@@ -397,7 +397,7 @@ const GMCForm: React.FC = () => {
                                          ))}
                                      </Select>
                                     <div className="space-y-2">
-                                        <label className={`text-sm font-semibold block mb-2 ${isMobile ? 'text-white/60 text-[10px] uppercase tracking-widest' : 'text-primary-text'}`}>Gender</label>
+                                        <label className={`text-sm font-semibold block mb-2 ${isMobile ? 'text-white/60 text-[11px] uppercase tracking-widest' : 'text-primary-text'}`}>Gender</label>
                                         <Controller
                                             name="gender"
                                             control={control}
@@ -552,7 +552,7 @@ const GMCForm: React.FC = () => {
                                                     labelClassName={isMobile ? 'public-form-label' : ''}
                                                 />
                                                 <div className="space-y-2">
-                                                    <label className={`text-sm font-semibold block mb-2 ${isMobile ? 'text-white/60 text-[10px] uppercase tracking-widest' : 'text-primary-text'}`}>Spouse Gender</label>
+                                                    <label className={`text-sm font-semibold block mb-2 ${isMobile ? 'text-white/60 text-[11px] uppercase tracking-widest' : 'text-primary-text'}`}>Spouse Gender</label>
                                                     <Controller
                                                         name="spouseGender"
                                                         control={control}
@@ -610,7 +610,7 @@ const GMCForm: React.FC = () => {
                                                     labelClassName={isMobile ? 'public-form-label' : ''}
                                                 />
                                                 <div className="space-y-2">
-                                                    <label className={`text-sm font-semibold block mb-2 ${isMobile ? 'text-white/60 text-[10px] uppercase tracking-widest' : 'text-primary-text'}`}>Gender</label>
+                                                    <label className={`text-sm font-semibold block mb-2 ${isMobile ? 'text-white/60 text-[11px] uppercase tracking-widest' : 'text-primary-text'}`}>Gender</label>
                                                     <Controller
                                                         name={`children.${index}.gender` as const}
                                                         control={control}
@@ -663,7 +663,7 @@ const GMCForm: React.FC = () => {
                                                         <p className="text-3xl font-black">₹{premiumBreakdown.total}</p>
                                                     </div>
                                                     <div className="text-right hidden md:block">
-                                                        <p className="text-[10px] font-bold uppercase tracking-widest opacity-50 mb-1">Rate Card</p>
+                                                        <p className="text-[11px] font-bold uppercase tracking-widest opacity-50 mb-1">Rate Card</p>
                                                         <div className="flex gap-3 text-xs font-medium bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
                                                             <span>Emp: ₹200</span>
                                                             <span className="w-px h-3 bg-white/20"></span>
@@ -752,7 +752,7 @@ const GMCForm: React.FC = () => {
                     </form>
                 </div>
 
-                <footer className={`border-t flex flex-col md:flex-row items-center justify-between text-[10px] md:text-xs font-bold uppercase tracking-widest ${
+                <footer className={`border-t flex flex-col md:flex-row items-center justify-between text-[11px] md:text-xs font-bold uppercase tracking-widest ${
                     isMobile 
                         ? 'bg-black/20 border-white/10 text-gray-500' 
                         : 'bg-gray-50/50 border-border text-muted'

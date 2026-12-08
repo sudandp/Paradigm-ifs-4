@@ -201,16 +201,16 @@ export const TranscriptViewer: React.FC<TranscriptViewerProps> = ({ candidateId 
                 <div className="h-8 w-px bg-slate-200"></div>
                 
                 <div className="flex flex-col items-start gap-1">
-                  <span className="inline-flex px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-wide">
+                  <span className="inline-flex px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px] font-bold uppercase tracking-wide">
                     {mins}:{secs.toString().padStart(2, '0')} mins
                   </span>
                   {transcript && (
                     <>
-                      <span className="inline-flex px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-[10px] font-bold uppercase tracking-wide">
+                      <span className="inline-flex px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-[11px] font-bold uppercase tracking-wide">
                         {transcript.call_outcome?.replace('_', ' ')}
                       </span>
                       {transcript.candidate_interest && (
-                        <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${
+                        <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${
                           String(transcript.candidate_interest).toLowerCase() === 'high' ? 'bg-emerald-50 text-emerald-600' :
                           String(transcript.candidate_interest).toLowerCase() === 'low' ? 'bg-red-50 text-red-600' :
                           'bg-amber-50 text-amber-600'

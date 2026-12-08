@@ -183,7 +183,7 @@ const ManagementDashboard: React.FC = () => {
                 >
                     <LayoutDashboard className="w-4 h-4" />
                     <span>Enterprise FMS Command Center</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
+                    <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-extrabold ${
                         masterView === 'productivity' ? 'bg-emerald-800 text-emerald-100' : 'bg-emerald-100 text-emerald-800'
                     }`}>
                         50-Point Standard
@@ -282,7 +282,7 @@ const ManagementDashboard: React.FC = () => {
                                         <p className="text-[11px] text-slate-500 truncate">{formatRoleName(u.role)}</p>
                                     </div>
                                 </div>
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap shrink-0">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap shrink-0">
                                     Left / Inactive
                                 </span>
                             </div>
@@ -355,7 +355,7 @@ const ManagementDashboard: React.FC = () => {
                                         : 'text-slate-500 hover:text-slate-800'
                                 }`}
                             >
-                                All <span className="text-[10px] text-slate-400 ml-0.5 tabular-nums">({staffWithLocations.length})</span>
+                                All <span className="text-[11px] text-slate-400 ml-0.5 tabular-nums">({staffWithLocations.length})</span>
                             </button>
                             <button
                                 onClick={() => setStatusFilter('present')}
@@ -365,7 +365,7 @@ const ManagementDashboard: React.FC = () => {
                                         : 'text-slate-500 hover:text-emerald-700'
                                 }`}
                             >
-                                Present <span className="text-[10px] text-emerald-600/70 ml-0.5 tabular-nums">({presentStaffCount})</span>
+                                Present <span className="text-[11px] text-emerald-600/70 ml-0.5 tabular-nums">({presentStaffCount})</span>
                             </button>
                             <button
                                 onClick={() => setStatusFilter('absent')}
@@ -375,7 +375,7 @@ const ManagementDashboard: React.FC = () => {
                                         : 'text-slate-500 hover:text-rose-700'
                                 }`}
                             >
-                                Absent <span className="text-[10px] text-rose-500/70 ml-0.5 tabular-nums">({absentStaffCount})</span>
+                                Absent <span className="text-[11px] text-rose-500/70 ml-0.5 tabular-nums">({absentStaffCount})</span>
                             </button>
                         </div>
                     </div>

@@ -61,7 +61,7 @@ const UniformSizeTable: React.FC<UniformSizeTableProps> = ({
       <MobileTopBar title="NEW UNIFORM REQUEST" parentPath="/uniforms" />
             <div className="p-4 bg-accent/5 border-b flex items-center justify-between">
                 <h4 className="font-bold text-primary-text">{title}</h4>
-                <div className="flex gap-4 text-[10px] font-bold text-muted uppercase tracking-wider">
+                <div className="flex gap-4 text-[11px] font-bold text-muted uppercase tracking-wider">
                     <span>Qty</span>
                     <span>Cost</span>
                 </div>
@@ -360,7 +360,7 @@ const NewUniformRequestPage: React.FC = () => {
                     {/* Left Pane: Site & Role Context */}
                     <div className="lg:col-span-1 space-y-6">
                         <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-5">
-                            <h3 className="text-[10px] font-bold text-muted uppercase tracking-widest border-b border-border pb-3">Request Context</h3>
+                            <h3 className="text-[11px] font-bold text-muted uppercase tracking-widest border-b border-border pb-3">Request Context</h3>
                             <div className="space-y-4">
                                 <Select label="Select Site" {...register('siteId')} required>
                                     <option value="">-- Choose Site --</option>
@@ -395,7 +395,7 @@ const NewUniformRequestPage: React.FC = () => {
                         {!selectedSiteConfig && selectedSiteId && (
                             <div className="p-4 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-xl flex gap-3">
                                 <Loader2 className="h-4 w-4 text-amber-500 animate-spin flex-shrink-0" />
-                                <p className="text-[10px] text-amber-700 dark:text-amber-400 font-medium">Uniform configuration hasn't been set for this site yet. You can manually enter details or configure it in Society Settings.</p>
+                                <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">Uniform configuration hasn't been set for this site yet. You can manually enter details or configure it in Society Settings.</p>
                             </div>
                         )}
                     </div>

@@ -74,7 +74,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
 
         <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-emerald-100 shadow-2xs">
           <div className="text-right">
-            <span className="text-[10px] text-gray-400 block font-bold uppercase">Grid Uptime</span>
+            <span className="text-[11px] text-gray-400 block font-bold uppercase">Grid Uptime</span>
             <span className="text-sm font-black text-emerald-700">99.8% Healthy</span>
           </div>
           <ShieldCheck className="w-8 h-8 text-emerald-600" />
@@ -89,7 +89,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
               <Layers className="w-5 h-5" />
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               Operational
             </span>
           </div>
@@ -110,7 +110,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             </div>
           </div>
 
-          <div className="text-[10px] text-gray-400 flex items-center gap-1">
+          <div className="text-[11px] text-gray-400 flex items-center gap-1">
             <Clock className="w-3 h-3 text-gray-400" />
             <span>OEM Inspection: Certified</span>
           </div>
@@ -122,7 +122,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <Zap className="w-5 h-5" />
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               Standby Ready
             </span>
           </div>
@@ -143,7 +143,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             </div>
           </div>
 
-          <div className="text-[10px] text-gray-400 flex items-center gap-1">
+          <div className="text-[11px] text-gray-400 flex items-center gap-1">
             <Clock className="w-3 h-3 text-gray-400" />
             <span>Next Load Run: Friday 4:30 PM</span>
           </div>
@@ -155,7 +155,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
               <Droplet className="w-5 h-5" />
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               Safe & Clean
             </span>
           </div>
@@ -176,7 +176,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             </div>
           </div>
 
-          <div className="text-[10px] text-gray-400 flex items-center gap-1">
+          <div className="text-[11px] text-gray-400 flex items-center gap-1">
             <Clock className="w-3 h-3 text-gray-400" />
             <span>Tested Today: 08:30 AM</span>
           </div>
@@ -188,7 +188,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             <div className="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
               <Activity className="w-5 h-5" />
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               Constant Pressure
             </span>
           </div>
@@ -209,7 +209,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             </div>
           </div>
 
-          <div className="text-[10px] text-gray-400 flex items-center gap-1">
+          <div className="text-[11px] text-gray-400 flex items-center gap-1">
             <Clock className="w-3 h-3 text-gray-400" />
             <span>Telemetry: Continuous</span>
           </div>
@@ -231,7 +231,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
                     {adv.category}
                   </span>
                   <span className="text-xs font-bold text-gray-900">{adv.title}</span>

@@ -71,7 +71,7 @@ export const SiteHolidayFeedingModal: React.FC<SiteHolidayFeedingModalProps> = (
             <div>
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                 Feed Site Holidays
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-bold tracking-wide">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 font-bold tracking-wide">
                   Site Level
                 </span>
               </h3>

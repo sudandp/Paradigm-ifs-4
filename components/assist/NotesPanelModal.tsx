@@ -80,7 +80,7 @@ export const NotesPanelModal: React.FC<NotesPanelModalProps> = ({ isOpen, onClos
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 On-Device Notes Hub
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                   {notes.length} Notes
                 </span>
               </h3>
@@ -190,7 +190,7 @@ export const NotesPanelModal: React.FC<NotesPanelModalProps> = ({ isOpen, onClos
                       <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                         {note.title}
                       </h4>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[11px] text-slate-400">
                         {new Date(note.createdAt).toLocaleDateString()}
                       </span>
                     </div>
@@ -202,7 +202,7 @@ export const NotesPanelModal: React.FC<NotesPanelModalProps> = ({ isOpen, onClos
                         {note.tags.map((t, i) => (
                           <span
                             key={i}
-                            className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                            className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                           >
                             #{t}
                           </span>

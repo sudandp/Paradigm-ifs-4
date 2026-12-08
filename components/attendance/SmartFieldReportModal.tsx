@@ -542,7 +542,7 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
                                                                         className="h-16 w-16 rounded-xl border-2 border-dashed border-border bg-muted/5 flex flex-col items-center justify-center text-muted hover:text-accent hover:border-accent/30 transition-all"
                                                                     >
                                                                         <Camera className="h-6 w-6 mb-1" />
-                                                                        <span className="text-[10px] font-bold uppercase">Add Photo</span>
+                                                                        <span className="text-[11px] font-bold uppercase">Add Photo</span>
                                                                     </button>
                                                                 </div>
                                                             </div>
@@ -579,7 +579,7 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
                                     <Camera className="h-8 w-8 text-accent" />
                                 </div>
                                 <span className="text-sm font-bold uppercase tracking-widest">Add Evidence Photo</span>
-                                <span className="text-[10px] text-muted mt-1 uppercase">Max 10MB per unit</span>
+                                <span className="text-[11px] text-muted mt-1 uppercase">Max 10MB per unit</span>
                             </button>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 {evidence.map((ev, idx) => (

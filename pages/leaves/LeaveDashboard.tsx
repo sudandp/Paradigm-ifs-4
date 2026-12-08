@@ -295,13 +295,13 @@ const LeaveBalanceCard: React.FC<{
                     <div className="min-w-0">
                         <div className="flex items-center gap-2">
                             <span className="text-xs md:text-sm font-bold text-slate-500 dark:text-white/70 uppercase tracking-wider">{title}</span>
-                            {isExpired && <span className="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold uppercase">Expired</span>}
+                            {isExpired && <span className="text-[11px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold uppercase">Expired</span>}
                         </div>
                         <div className="min-h-[18px] md:min-h-[20px] flex items-center">
                             {description ? (
-                                <p className="text-[10px] md:text-xs text-slate-500 dark:text-[#a3c4b1] mt-0.5 leading-snug line-clamp-1">{description}</p>
+                                <p className="text-[11px] md:text-xs text-slate-500 dark:text-[#a3c4b1] mt-0.5 leading-snug line-clamp-1">{description}</p>
                             ) : (
-                                <p className="text-[10px] md:text-xs text-transparent select-none leading-snug">&nbsp;</p>
+                                <p className="text-[11px] md:text-xs text-transparent select-none leading-snug">&nbsp;</p>
                             )}
                         </div>
                     </div>
@@ -333,7 +333,7 @@ const LeaveBalanceCard: React.FC<{
                 <div className="flex-1 w-full min-w-0">
                     <div className="flex items-center gap-1.5">
                         <span className="text-xs md:text-sm font-bold text-slate-500 dark:text-white/70 uppercase tracking-wider truncate">{title}</span>
-                        {isExpired && <span className="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold uppercase">Expired</span>}
+                        {isExpired && <span className="text-[11px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold uppercase">Expired</span>}
                     </div>
                     {isLoading ? (
                         <div className="h-6 md:h-7 w-20 bg-slate-100 dark:bg-slate-800 animate-pulse rounded mt-1" />
@@ -344,11 +344,11 @@ const LeaveBalanceCard: React.FC<{
                     )}
                     <div className="min-h-[28px] md:min-h-[32px] mt-1 flex items-start">
                         {description ? (
-                            <p className="text-[10px] md:text-xs text-slate-500 dark:text-[#a3c4b1] leading-snug line-clamp-2">
+                            <p className="text-[11px] md:text-xs text-slate-500 dark:text-[#a3c4b1] leading-snug line-clamp-2">
                                 {description}
                             </p>
                         ) : (
-                            <p className="text-[10px] md:text-xs text-transparent select-none leading-snug">&nbsp;</p>
+                            <p className="text-[11px] md:text-xs text-transparent select-none leading-snug">&nbsp;</p>
                         )}
                     </div>
                 </div>
@@ -3381,7 +3381,7 @@ const LeaveDashboard: React.FC = () => {
                                 />
                                 {/* Position tooltip below or above so it doesn't overlap text, and use solid bg-card */}
                                 <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity z-50 pointer-events-none">
-                                    <div className="bg-white dark:bg-[#092c19] text-slate-800 dark:text-white text-[10px] p-3 rounded-lg shadow-xl border border-slate-200 dark:border-[#134426] w-56 relative text-center lg:text-left">
+                                    <div className="bg-white dark:bg-[#092c19] text-slate-800 dark:text-white text-[11px] p-3 rounded-lg shadow-xl border border-slate-200 dark:border-[#134426] w-56 relative text-center lg:text-left">
                                         {/* Small triangle arrow at the top */}
                                         <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[8px] border-b-slate-200 dark:border-b-[#134426]" />
                                         <div className="absolute -top-[7px] left-1/2 -translate-x-1/2 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[8px] border-b-white dark:border-b-[#092c19]" />
@@ -3636,7 +3636,7 @@ const LeaveDashboard: React.FC = () => {
                                                              lType.includes('correction') ? 'Request for Correction (RC)' : 
                                                              req.leaveType}
                                                         </p>
-                                                        {req.dayOption === 'half' && <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold uppercase">Half Day</span>}
+                                                        {req.dayOption === 'half' && <span className="text-[11px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold uppercase">Half Day</span>}
                                                         {['correction', 'permission'].some(t => lType.includes(t)) && req.correctionDetails && (
                                                             <div className="text-[11px] text-muted-foreground mt-1 font-semibold space-y-0.5 leading-none">
                                                                 <div>Requested: <span className="text-emerald-600 font-bold">{req.correctionDetails.punchIn || '--:--'} - {req.correctionDetails.punchOut || '--:--'}</span></div>
@@ -3650,7 +3650,7 @@ const LeaveDashboard: React.FC = () => {
                                                             return (
                                                                 <div className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-md px-2 py-1 mt-1.5 inline-block shadow-2xs">
                                                                     Remaining Available this month: <strong className="font-extrabold text-emerald-800">{summary.formattedRemaining}</strong>
-                                                                    <span className="block text-[9px] text-gray-500 font-medium mt-0.5">(Used {summary.formattedUsed} / 3h 00m)</span>
+                                                                    <span className="block text-[11px] text-gray-500 font-medium mt-0.5">(Used {summary.formattedUsed} / 3h 00m)</span>
                                                                 </div>
                                                             );
                                                         })()}
@@ -3663,7 +3663,7 @@ const LeaveDashboard: React.FC = () => {
                                                         {format(new Date(req.startDate.replace(/-/g, '/')), dateScope === 'all' ? 'dd MMM yyyy' : 'dd MMM')}
                                                         {req.endDate && req.endDate !== req.startDate ? ` - ${format(new Date(req.endDate.replace(/-/g, '/')), dateScope === 'all' ? 'dd MMM yyyy' : 'dd MMM')}` : ''}
                                                     </span>
-                                                    <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
+                                                    <span className="text-[11px] text-muted-foreground uppercase font-bold tracking-tighter">
                                                         {req.dayOption === 'half' ? '0.5' : differenceInCalendarDays(new Date(req.endDate.replace(/-/g, '/')), new Date(req.startDate.replace(/-/g, '/'))) + 1} Days
                                                     </span>
                                                 </div>
@@ -3677,9 +3677,9 @@ const LeaveDashboard: React.FC = () => {
                                                 <div className="flex flex-col items-end text-right md:items-start md:text-left gap-1 max-w-[72%] md:max-w-none">
                                                     <LeaveStatusChip status={req.status} />
                                                     {lType.includes('correction') && req.status === 'correction_made' && (
-                                                        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 leading-tight text-right md:text-left">
+                                                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 leading-tight text-right md:text-left">
                                                             Auto-approved by Paradigm AI<br/>
-                                                            <span className="opacity-80 text-[9px]">
+                                                            <span className="opacity-80 text-[11px]">
                                                                 (Used {
                                                                     requests.filter(r => 
                                                                         String(r.leaveType).toLowerCase().includes('correction') &&
@@ -3694,13 +3694,13 @@ const LeaveDashboard: React.FC = () => {
                                                     {lType.includes('permission') && (() => {
                                                         const summary = getMonthlyPermissionSummary(req.startDate);
                                                         return (
-                                                            <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold leading-tight bg-emerald-50 dark:bg-[#065f46]/30 px-2 py-0.5 rounded border border-emerald-200 dark:border-[#065f46]/50 inline-block text-right md:text-left mt-0.5 shadow-2xs">
+                                                            <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold leading-tight bg-emerald-50 dark:bg-[#065f46]/30 px-2 py-0.5 rounded border border-emerald-200 dark:border-[#065f46]/50 inline-block text-right md:text-left mt-0.5 shadow-2xs">
                                                                 Available: {summary.formattedRemaining}
                                                             </div>
                                                         );
                                                     })()}
                                                     {(req as any).isAutoDeducted && (
-                                                        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium leading-tight text-right md:text-left mt-0.5">
+                                                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium leading-tight text-right md:text-left mt-0.5">
                                                             (Auto-adjusted from Early Departure)
                                                         </div>
                                                     )}
@@ -3740,7 +3740,7 @@ const LeaveDashboard: React.FC = () => {
                                                             )}
                                                         </>
                                                     ) : (
-                                                        <span className="text-[10px] text-muted italic font-medium">Finalized</span>
+                                                        <span className="text-[11px] text-muted italic font-medium">Finalized</span>
                                                     )}
                                                 </div>
                                             </td>
@@ -3832,7 +3832,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                                     Total Accrued
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${elModalTab === 'earned' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -3840,7 +3840,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-emerald-900 dark:text-emerald-100 block">
                                 {((balanceDataState?.earnedTotal || 0)).toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
                                 View Break Up
                             </span>
                         </button>
@@ -3855,7 +3855,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
                                     Total Used
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-rose-600 dark:text-rose-400 ${elModalTab === 'used' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -3863,7 +3863,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-rose-900 dark:text-rose-100 block">
                                 {((balanceDataState?.earnedUsed || 0)).toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
                                 View Leaves Taken
                             </span>
                         </button>
@@ -3878,7 +3878,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                     Available Net
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-blue-600 dark:text-blue-400 ${elModalTab === 'balance' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -3886,7 +3886,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-900 dark:text-blue-100 block">
                                 {(((balanceDataState?.earnedTotal || 0) - (balanceDataState?.earnedUsed || 0) - (balanceDataState?.earnedPending || 0))).toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
                                 View Balance Ledger
                             </span>
                         </button>
@@ -3971,7 +3971,7 @@ const LeaveDashboard: React.FC = () => {
                                                     style={{ width: `${(cycleCount / 10) * 100}%` }}
                                                 />
                                             </div>
-                                            <p className="text-[10px] text-slate-500 dark:text-white/60 italic text-right">
+                                            <p className="text-[11px] text-slate-500 dark:text-white/60 italic text-right">
                                                 {daysRemaining === 10 ? 'Milestone reached (+0.5d accrued)!' : `${daysRemaining} more qualifying days until next full 0.5d milestone`}
                                             </p>
                                         </div>
@@ -4047,7 +4047,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 {m.monthName}
                                                             </span>
                                                         </div>
-                                                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 flex-shrink-0">
+                                                        <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 flex-shrink-0">
                                                             +{m.accrued.toFixed(1)}d Earned
                                                         </span>
                                                     </div>
@@ -4059,7 +4059,7 @@ const LeaveDashboard: React.FC = () => {
                                                             Cumulative: <strong className="text-slate-800 dark:text-white font-bold">{m.cumulativeAccrued.toFixed(1)}d</strong>
                                                         </span>
                                                     </div>
-                                                    <div className="text-[10px] text-slate-500 dark:text-white/60 flex items-center justify-between gap-1 pt-1">
+                                                    <div className="text-[11px] text-slate-500 dark:text-white/60 flex items-center justify-between gap-1 pt-1">
                                                         <span>Worked: {m.workedDays}d</span>
                                                         <span>Holidays: {m.holidays}d</span>
                                                         <span>Sundays: {m.sundays}d</span>
@@ -4206,7 +4206,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             <span className="font-semibold text-slate-900 dark:text-white text-xs">
                                                                                 {approverName}
                                                                             </span>
-                                                                            <div className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-white/60">
                                                                                 <span className="text-emerald-600 dark:text-[#44D62C] font-bold">APPROVED</span>
                                                                                 {approvedDateStr && (
                                                                                     <>
@@ -4252,7 +4252,7 @@ const LeaveDashboard: React.FC = () => {
                                                                         {dateDisplay}
                                                                     </span>
                                                                 </div>
-                                                                <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 flex-shrink-0">
+                                                                <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 flex-shrink-0">
                                                                     Approved
                                                                 </span>
                                                             </div>
@@ -4284,7 +4284,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             }}
                                                                         />
                                                                     ) : null}
-                                                                    <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
+                                                                    <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
                                                                         {(approverName || 'A').charAt(0).toUpperCase()}
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0">
@@ -4292,7 +4292,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             Approved by <strong className="font-bold text-slate-900 dark:text-white">{approverName}</strong>
                                                                         </span>
                                                                         {approvedDateStr && (
-                                                                            <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                 {approvedDateStr}
                                                                             </span>
                                                                         )}
@@ -4348,11 +4348,11 @@ const LeaveDashboard: React.FC = () => {
                                                         <td className="py-2 px-3 max-w-[220px]">
                                                             <div className="font-semibold text-slate-900 dark:text-white truncate">{entry.description}</div>
                                                             {entry.details && (
-                                                                <div className="text-[10px] text-slate-500 dark:text-white/60 truncate">{entry.details}</div>
+                                                                <div className="text-[11px] text-slate-500 dark:text-white/60 truncate">{entry.details}</div>
                                                             )}
                                                         </td>
                                                         <td className="py-2 px-3 text-center whitespace-nowrap">
-                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                 entry.type === 'credit'
                                                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                     : entry.type === 'debit'
@@ -4405,7 +4405,7 @@ const LeaveDashboard: React.FC = () => {
                                                             {format(new Date(entry.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                         </span>
                                                     </div>
-                                                    <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                         entry.type === 'credit'
                                                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                             : entry.type === 'debit'
@@ -4475,7 +4475,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                                     Total Earned
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${compModalTab === 'earned' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -4483,7 +4483,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-emerald-900 dark:text-emerald-100 block">
                                 {compOffTotalEarned.toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
                                 View Credits & Grants
                             </span>
                         </button>
@@ -4498,7 +4498,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
                                     Total Used
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-rose-600 dark:text-rose-400 ${compModalTab === 'used' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -4506,7 +4506,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-rose-900 dark:text-rose-100 block">
                                 {((balanceDataState?.compOffUsed || 0)).toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
                                 View Leaves Taken
                             </span>
                         </button>
@@ -4521,7 +4521,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                     Available Net
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-blue-600 dark:text-blue-400 ${compModalTab === 'balance' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -4529,7 +4529,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-900 dark:text-blue-100 block">
                                 {compOffAvailableDays.toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
                                 View Balance Ledger
                             </span>
                         </button>
@@ -4646,7 +4646,7 @@ const LeaveDashboard: React.FC = () => {
                                                             <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
                                                             <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                                 <div>{format(new Date(item.date.replace(/-/g, '/')), 'dd MMM yyyy')}</div>
-                                                                <span className="text-[10px] text-slate-400 dark:text-white/50 font-normal">
+                                                                <span className="text-[11px] text-slate-400 dark:text-white/50 font-normal">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'EEEE')}
                                                                 </span>
                                                             </td>
@@ -4661,7 +4661,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 {item.validUntil || '-'}
                                                             </td>
                                                             <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                                                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                     item.status === 'Active'
                                                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-[#44D62C]'
                                                                         : item.status === 'Used'
@@ -4671,7 +4671,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     {item.status}
                                                                 </span>
                                                                 {item.statusReason && (
-                                                                    <div className="text-[10px] text-slate-500 dark:text-white/60 mt-0.5 max-w-[200px] mx-auto truncate" title={item.statusReason}>
+                                                                    <div className="text-[11px] text-slate-500 dark:text-white/60 mt-0.5 max-w-[200px] mx-auto truncate" title={item.statusReason}>
                                                                         {item.statusReason}
                                                                     </div>
                                                                 )}
@@ -4694,7 +4694,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 <span className="text-xs font-bold text-slate-900 dark:text-white block">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                                 </span>
-                                                                <span className="text-[10px] text-slate-400 dark:text-white/50">
+                                                                <span className="text-[11px] text-slate-400 dark:text-white/50">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'EEEE')}
                                                                 </span>
                                                             </div>
@@ -4703,7 +4703,7 @@ const LeaveDashboard: React.FC = () => {
                                                             <span className="text-xs font-bold text-emerald-600 dark:text-[#44D62C]">
                                                                 +{item.credit.toFixed(1)}d
                                                             </span>
-                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex-shrink-0 ${
+                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider flex-shrink-0 ${
                                                                 item.status === 'Active'
                                                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-[#44D62C]'
                                                                     : item.status === 'Used'
@@ -4722,13 +4722,13 @@ const LeaveDashboard: React.FC = () => {
                                                             {item.details}
                                                         </p>
                                                         {item.validUntil && (
-                                                            <div className="text-[10px] text-slate-500 dark:text-white/60 flex items-center justify-between mt-1 pt-1 border-t border-slate-100 dark:border-white/5">
+                                                            <div className="text-[11px] text-slate-500 dark:text-white/60 flex items-center justify-between mt-1 pt-1 border-t border-slate-100 dark:border-white/5">
                                                                 <span>Validity:</span>
                                                                 <strong className="text-slate-700 dark:text-white/80">{item.validUntil}</strong>
                                                             </div>
                                                         )}
                                                         {item.statusReason && (
-                                                            <p className="text-[10px] text-slate-500 dark:text-white/60 italic mt-0.5">
+                                                            <p className="text-[11px] text-slate-500 dark:text-white/60 italic mt-0.5">
                                                                 {item.statusReason}
                                                             </p>
                                                         )}
@@ -4843,7 +4843,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                 {approverName}
                                                                             </span>
                                                                             <div className="flex items-center gap-1.5 mt-0.5">
-                                                                                <span className={`inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                                                                <span className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-bold uppercase tracking-wider ${
                                                                                     l.status === 'approved' || l.status === 'correction_made'
                                                                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                                         : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -4851,7 +4851,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                     {l.status}
                                                                                 </span>
                                                                                 {approvedDateStr && (
-                                                                                    <span className="text-[10px] text-slate-500 dark:text-white/60 whitespace-nowrap">
+                                                                                    <span className="text-[11px] text-slate-500 dark:text-white/60 whitespace-nowrap">
                                                                                         • {approvedDateStr}
                                                                                     </span>
                                                                                 )}
@@ -4892,7 +4892,7 @@ const LeaveDashboard: React.FC = () => {
                                                                         {dateDisplay}
                                                                     </span>
                                                                 </div>
-                                                                <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex-shrink-0 ${
+                                                                <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider flex-shrink-0 ${
                                                                     l.status === 'approved' || l.status === 'correction_made'
                                                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                         : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -4927,7 +4927,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             }}
                                                                         />
                                                                     ) : null}
-                                                                    <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
+                                                                    <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
                                                                         {(approverName || 'A').charAt(0).toUpperCase()}
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0">
@@ -4935,7 +4935,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             Approved by <strong className="font-bold text-slate-900 dark:text-white">{approverName}</strong>
                                                                         </span>
                                                                         {approvedDateStr && (
-                                                                            <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                 {approvedDateStr}
                                                                             </span>
                                                                         )}
@@ -4990,11 +4990,11 @@ const LeaveDashboard: React.FC = () => {
                                                         <td className="py-2 px-3 max-w-[220px]">
                                                             <div className="font-semibold text-slate-900 dark:text-white truncate">{entry.description}</div>
                                                             {entry.details && (
-                                                                <div className="text-[10px] text-slate-500 dark:text-white/60 truncate">{entry.details}</div>
+                                                                <div className="text-[11px] text-slate-500 dark:text-white/60 truncate">{entry.details}</div>
                                                             )}
                                                         </td>
                                                         <td className="py-2 px-3 text-center whitespace-nowrap">
-                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                 entry.isExpiry
                                                                     ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                                                                     : entry.type === 'credit'
@@ -5018,7 +5018,7 @@ const LeaveDashboard: React.FC = () => {
                                                         <td className="py-2 px-3 text-center font-black text-slate-900 dark:text-white whitespace-nowrap">
                                                             <span>{entry.runningBalance.toFixed(1)}d</span>
                                                             {entry.isCapped && (
-                                                                <span className="ml-1 text-[9px] text-amber-500 font-bold block">(Capped 4d)</span>
+                                                                <span className="ml-1 text-[11px] text-amber-500 font-bold block">(Capped 4d)</span>
                                                             )}
                                                         </td>
                                                         <td className="py-2 px-3 whitespace-nowrap text-slate-600 dark:text-white/70">
@@ -5056,7 +5056,7 @@ const LeaveDashboard: React.FC = () => {
                                                             {format(new Date(entry.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                         </span>
                                                     </div>
-                                                    <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                         entry.isExpiry
                                                             ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                                                             : entry.type === 'credit'
@@ -5118,7 +5118,7 @@ const LeaveDashboard: React.FC = () => {
                     {/* Top KPI Cards */}
                     <div className="grid grid-cols-3 gap-2 sm:gap-3">
                         <div className="p-3 sm:p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-center">
-                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
+                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
                                 Monthly Pool
                             </span>
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-emerald-900 dark:text-emerald-100">
@@ -5126,7 +5126,7 @@ const LeaveDashboard: React.FC = () => {
                             </span>
                         </div>
                         <div className="p-3 sm:p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-center">
-                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
+                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
                                 Total Used
                             </span>
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-rose-900 dark:text-rose-100">
@@ -5134,7 +5134,7 @@ const LeaveDashboard: React.FC = () => {
                             </span>
                         </div>
                         <div className="p-3 sm:p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 text-center">
-                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
+                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
                                 Remaining
                             </span>
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-900 dark:text-blue-100">
@@ -5268,7 +5268,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             {approverName}
                                                                         </span>
                                                                         <div className="flex items-center gap-1.5 mt-0.5">
-                                                                            <span className={`inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                                                            <span className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-bold uppercase tracking-wider ${
                                                                                 r.status === 'approved' || r.status === 'correction_made'
                                                                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                                     : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -5276,7 +5276,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                 {r.status}
                                                                             </span>
                                                                             {approvedDateStr && (
-                                                                                <span className="text-[10px] text-slate-500 dark:text-white/60 whitespace-nowrap">
+                                                                                <span className="text-[11px] text-slate-500 dark:text-white/60 whitespace-nowrap">
                                                                                     • {approvedDateStr}
                                                                                 </span>
                                                                             )}
@@ -5311,7 +5311,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 {format(new Date(r.startDate.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                             </span>
                                                         </div>
-                                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex-shrink-0 ${
+                                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider flex-shrink-0 ${
                                                             r.status === 'approved' || r.status === 'correction_made'
                                                                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -5347,7 +5347,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     }}
                                                                 />
                                                             ) : null}
-                                                            <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
+                                                            <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
                                                                 {(approverName || 'A').charAt(0).toUpperCase()}
                                                             </div>
                                                             <div className="flex flex-col min-w-0">
@@ -5355,7 +5355,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     Approved by <strong className="font-bold text-slate-900 dark:text-white">{approverName}</strong>
                                                                 </span>
                                                                 {approvedDateStr && (
-                                                                    <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                    <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                         {approvedDateStr}
                                                                     </span>
                                                                 )}
@@ -5412,7 +5412,7 @@ const LeaveDashboard: React.FC = () => {
                                                         {ed.earlyMins > 0 ? (
                                                             <span className="text-amber-600 dark:text-amber-400">-{formatMinutesToHoursOrMins(ed.earlyMins)}</span>
                                                         ) : (
-                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0m (3h Limit Reached)</span>
+                                                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0m (3h Limit Reached)</span>
                                                         )}
                                                     </td>
                                                 </tr>
@@ -5434,11 +5434,11 @@ const LeaveDashboard: React.FC = () => {
                                                     </span>
                                                 </div>
                                                 {ed.earlyMins > 0 ? (
-                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 flex-shrink-0">
+                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 flex-shrink-0">
                                                         -{formatMinutesToHoursOrMins(ed.earlyMins)}
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
+                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
                                                         0m (Limit Reached)
                                                     </span>
                                                 )}
@@ -5699,7 +5699,7 @@ const LeaveDashboard: React.FC = () => {
                                     {/* Annual Summary KPI Cards */}
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
                                                 Annual Policy Allowance
                                             </span>
                                             <div className="flex items-baseline gap-1.5">
@@ -5710,13 +5710,13 @@ const LeaveDashboard: React.FC = () => {
                                                     ({totalAllocatedMonthsPassed}.0d YTD)
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block mt-1">
+                                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium block mt-1">
                                                 {totalAllocatedMonthsAllYear} of 12 months allocated
                                             </span>
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
                                                 3rd Sat Worked & Unlocked
                                             </span>
                                             <div className="flex items-baseline gap-1.5">
@@ -5727,13 +5727,13 @@ const LeaveDashboard: React.FC = () => {
                                                     ({totalWorkedMonths}.0d)
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium block mt-1">
+                                            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-medium block mt-1">
                                                 Earned & unlocked for floating use
                                             </span>
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
                                                 Consumed as 3rd Sat Holiday
                                             </span>
                                             <div className="flex items-baseline gap-1.5">
@@ -5744,13 +5744,13 @@ const LeaveDashboard: React.FC = () => {
                                                     ({totalHolidayMonths}.0d)
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium block mt-1">
+                                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-medium block mt-1">
                                                 Absent / Off on scheduled 3rd Sat
                                             </span>
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/50">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 block mb-1">
                                                 Active Available (Current)
                                             </span>
                                             <div className="flex items-baseline gap-1.5">
@@ -5761,7 +5761,7 @@ const LeaveDashboard: React.FC = () => {
                                                     ({currentMonthRecord.shortMonth})
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-sky-600 dark:text-sky-400 font-medium block mt-1">
+                                            <span className="text-[11px] text-sky-600 dark:text-sky-400 font-medium block mt-1">
                                                 {currentMonthRecord.statusLabel}
                                             </span>
                                         </div>
@@ -5818,12 +5818,12 @@ const LeaveDashboard: React.FC = () => {
                                                                     <div className="flex items-center gap-1.5">
                                                                         <span>{m.monthName}</span>
                                                                         {m.isCurrentMonth && (
-                                                                            <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 text-[9px] font-extrabold uppercase">
+                                                                            <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 text-[11px] font-extrabold uppercase">
                                                                                 Current
                                                                             </span>
                                                                         )}
                                                                         {isSelectedViewing && (
-                                                                            <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-[#44D62C] text-[9px] font-extrabold uppercase">
+                                                                            <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-[#44D62C] text-[11px] font-extrabold uppercase">
                                                                                 Selected
                                                                             </span>
                                                                         )}
@@ -5851,15 +5851,15 @@ const LeaveDashboard: React.FC = () => {
                                                                                 Normal Working Day
                                                                             </span>
                                                                             {m.workedOn3rdSat && m.punchCount > 0 ? (
-                                                                                <div className="text-[10px] text-slate-500 dark:text-white/60 font-mono">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-white/60 font-mono">
                                                                                     {m.punchCount} punches ({m.firstPunchTime} - {m.lastPunchTime})
                                                                                 </div>
                                                                             ) : m.workedOn3rdSat ? (
-                                                                                <div className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                     Regularized Attendance
                                                                                 </div>
                                                                             ) : (
-                                                                                <div className="text-[10px] text-slate-400 dark:text-slate-500">
+                                                                                <div className="text-[11px] text-slate-400 dark:text-slate-500">
                                                                                     {m.thirdSatPassed ? 'Absent / No punches' : `Scheduled on ${m.thirdSat ? format(m.thirdSat, 'dd MMM') : '-'}`}
                                                                                 </div>
                                                                             )}
@@ -5871,11 +5871,11 @@ const LeaveDashboard: React.FC = () => {
                                                                                 Worked & Unlocked
                                                                             </span>
                                                                             {m.punchCount > 0 ? (
-                                                                                <div className="text-[10px] text-slate-500 dark:text-white/60 font-mono">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-white/60 font-mono">
                                                                                     {m.punchCount} punches ({m.firstPunchTime} - {m.lastPunchTime})
                                                                                 </div>
                                                                             ) : (
-                                                                                <div className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                     Regularized Attendance
                                                                                 </div>
                                                                             )}
@@ -5886,7 +5886,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                 <XCircle className="w-3.5 h-3.5" />
                                                                                 Taken as Holiday
                                                                             </span>
-                                                                            <div className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <div className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                 Absent / No punches
                                                                             </div>
                                                                         </div>
@@ -5896,7 +5896,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                 <Clock className="w-3.5 h-3.5" />
                                                                                 Scheduled
                                                                             </span>
-                                                                            <div className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <div className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                 Upcoming on {m.thirdSat ? format(m.thirdSat, 'dd MMM') : '-'}
                                                                             </div>
                                                                         </div>
@@ -5925,7 +5925,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     )}
                                                                 </td>
                                                                 <td className="py-2.5 px-3 whitespace-nowrap">
-                                                                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${m.statusBadgeColor}`}>
+                                                                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${m.statusBadgeColor}`}>
                                                                         {m.statusLabel}
                                                                     </span>
                                                                 </td>
@@ -5970,25 +5970,25 @@ const LeaveDashboard: React.FC = () => {
                                                                     {m.monthName}
                                                                 </span>
                                                                 {m.isCurrentMonth && (
-                                                                    <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 text-[9px] font-extrabold uppercase">
+                                                                    <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 text-[11px] font-extrabold uppercase">
                                                                         Current
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${m.statusBadgeColor}`}>
+                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${m.statusBadgeColor}`}>
                                                                 {m.statusLabel}
                                                             </span>
                                                         </div>
 
                                                         <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-200/60 dark:border-white/5">
                                                             <div>
-                                                                <span className="text-slate-500 dark:text-white/60 block text-[10px]">3rd Saturday:</span>
+                                                                <span className="text-slate-500 dark:text-white/60 block text-[11px]">3rd Saturday:</span>
                                                                 <span className="font-bold text-slate-900 dark:text-white font-mono">
                                                                     {m.thirdSat ? format(m.thirdSat, 'dd MMM yyyy') : '-'}
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span className="text-slate-500 dark:text-white/60 block text-[10px]">Attendance:</span>
+                                                                <span className="text-slate-500 dark:text-white/60 block text-[11px]">Attendance:</span>
                                                                 {!m.isAllocated ? (
                                                                     <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                                                                         <Briefcase className="w-3 h-3 text-slate-400" /> Normal Working Day
@@ -6008,7 +6008,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 )}
                                                             </div>
                                                             <div>
-                                                                <span className="text-slate-500 dark:text-white/60 block text-[10px]">Allowance / Consumed:</span>
+                                                                <span className="text-slate-500 dark:text-white/60 block text-[11px]">Allowance / Consumed:</span>
                                                                 <span className="font-semibold text-slate-800 dark:text-white">
                                                                     {m.isAllocated 
                                                                         ? `+${m.companyProvided.toFixed(1)}d / -${m.consumed.toFixed(1)}d`
@@ -6016,7 +6016,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span className="text-slate-500 dark:text-white/60 block text-[10px]">Net Month Balance:</span>
+                                                                <span className="text-slate-500 dark:text-white/60 block text-[11px]">Net Month Balance:</span>
                                                                 <span className="font-black text-slate-900 dark:text-white">
                                                                     {m.isAllocated ? `${m.available.toFixed(1)}d Available` : 'Not Allocated'}
                                                                 </span>
@@ -6024,7 +6024,7 @@ const LeaveDashboard: React.FC = () => {
                                                         </div>
 
                                                         <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/5">
-                                                            <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                            <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                 {m.statusDescription}
                                                             </span>
                                                             <button
@@ -6095,25 +6095,25 @@ const LeaveDashboard: React.FC = () => {
                                     {/* Top KPI Cards for Selected Month */}
                                     <div className="grid grid-cols-3 gap-2 sm:gap-3">
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-center">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
                                                 Company Provided
                                             </span>
                                             <span className="text-lg sm:text-xl md:text-2xl font-black text-emerald-900 dark:text-emerald-100">
                                                 {viewingMonthData.companyProvided.toFixed(1)}d
                                             </span>
-                                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
+                                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
                                                 {viewingMonthData.isAllocated ? 'Monthly Policy Allowance' : 'Not Allocated in Settings'}
                                             </span>
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-center">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
                                                 Consumed / Used
                                             </span>
                                             <span className="text-lg sm:text-xl md:text-2xl font-black text-rose-900 dark:text-rose-100">
                                                 {viewingMonthData.consumed.toFixed(1)}d
                                             </span>
-                                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
+                                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
                                                 {!viewingMonthData.isAllocated
                                                     ? 'No floating leave allocated'
                                                     : viewingMonthData.workedOn3rdSat
@@ -6123,13 +6123,13 @@ const LeaveDashboard: React.FC = () => {
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 text-center">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
                                                 Available Net
                                             </span>
                                             <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-900 dark:text-blue-100">
                                                 {viewingMonthData.available.toFixed(1)}d
                                             </span>
-                                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
+                                            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
                                                 {!viewingMonthData.isAllocated
                                                     ? 'Normal working month'
                                                     : viewingMonthData.available > 0 
@@ -6373,7 +6373,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             {req.reason || '-'}
                                                                         </td>
                                                                         <td className="py-2.5 px-3 whitespace-nowrap">
-                                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                                 req.status === 'approved' || req.status === 'correction_made'
                                                                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                                     : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -6395,7 +6395,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                         }}
                                                                                     />
                                                                                 ) : null}
-                                                                                <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
+                                                                                <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
                                                                                     {(approverName || 'A').charAt(0).toUpperCase()}
                                                                                 </div>
                                                                                 <div className="flex flex-col min-w-0">
@@ -6403,7 +6403,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                         {approverName}
                                                                                     </span>
                                                                                     {approvedDateStr && (
-                                                                                        <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                                        <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                             {approvedDateStr}
                                                                                         </span>
                                                                                     )}
@@ -6438,7 +6438,7 @@ const LeaveDashboard: React.FC = () => {
                                                                         <span className="text-xs font-black text-rose-600 dark:text-rose-400">
                                                                             -{days}d
                                                                         </span>
-                                                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                             req.status === 'approved' || req.status === 'correction_made'
                                                                                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'

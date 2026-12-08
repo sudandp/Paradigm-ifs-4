@@ -680,7 +680,7 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
                   height: `${crop.height * 100}%`,
                 }}
               >
-                <div className="absolute top-0 right-0 bg-emerald-500 text-black text-[10px] font-bold px-1 rounded-bl">
+                <div className="absolute top-0 right-0 bg-emerald-500 text-black text-[11px] font-bold px-1 rounded-bl">
                   SNIP REGION
                 </div>
               </div>
@@ -712,7 +712,7 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
                   Extracted Text ({extractedText.length} chars)
                 </span>
                 {detectedLanguage && (
-                  <span className="text-[10px] font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-700/60 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-700/60 px-2 py-0.5 rounded-full">
                     🇮🇳 {detectedLanguage}
                   </span>
                 )}

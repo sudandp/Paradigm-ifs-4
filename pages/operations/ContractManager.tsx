@@ -342,10 +342,10 @@ const ContractManager: React.FC = () => {
                     {/* Top Row: Type & Status */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary uppercase tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary uppercase tracking-wider">
                           {contract.contractType}
                         </span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${pillStyle.bg} ${pillStyle.text} ${pillStyle.border}`}>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${pillStyle.bg} ${pillStyle.text} ${pillStyle.border}`}>
                           {contract.status}
                         </span>
                       </div>
@@ -384,7 +384,7 @@ const ContractManager: React.FC = () => {
                         />
                       </div>
 
-                      <div className="flex justify-between items-center text-[10px] text-gray-400">
+                      <div className="flex justify-between items-center text-[11px] text-gray-400">
                         <span>{new Date(contract.startDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                         <span>{new Date(contract.endDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                       </div>
@@ -413,7 +413,7 @@ const ContractManager: React.FC = () => {
                           <span className="text-[11px] font-semibold text-gray-600">
                             {contract.coveredAssetIds.length} Linked Assets
                           </span>
-                          <span className="text-[10px] text-gray-400">
+                          <span className="text-[11px] text-gray-400">
                             ({contract.coveredAssetIds.slice(0, 2).join(', ')}{contract.coveredAssetIds.length > 2 ? '...' : ''})
                           </span>
                         </div>

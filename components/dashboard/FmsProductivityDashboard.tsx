@@ -41,7 +41,7 @@ import Toast from '../ui/Toast';
 const SampleBadge: React.FC = () => (
   <span
     title="Placeholder data: this widget is not connected to a live source yet"
-    className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wide bg-slate-200 text-slate-600 border border-slate-300"
+    className="px-1.5 py-0.5 rounded text-[11px] font-black uppercase tracking-wide bg-slate-200 text-slate-600 border border-slate-300"
   >
     Sample
   </span>
@@ -276,11 +276,11 @@ export const FmsProductivityDashboard: React.FC = () => {
               </span>
               <span className="text-xs font-semibold text-emerald-200/80">/ 100</span>
               {score?.value != null ? (
-                <span className="ml-auto text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950 whitespace-nowrap">
+                <span className="ml-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950 whitespace-nowrap">
                   {score.value >= 85 ? 'Optimal' : score.value >= 65 ? 'Steady' : 'Needs Attention'}
                 </span>
               ) : (
-                <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-emerald-100 border border-white/15 whitespace-nowrap">
+                <span className="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-emerald-100 border border-white/15 whitespace-nowrap">
                   Awaiting Data
                 </span>
               )}
@@ -349,7 +349,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                 #7 SLA Breach Threat (&lt; 2h)
               </span>
               {topThreat ? (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white animate-pulse shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-600 text-white animate-pulse shrink-0">
                   Urgent
                 </span>
               ) : (
@@ -537,7 +537,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                       <div className="flex items-center justify-between">
                         <span className="font-extrabold text-xs truncate">{site.name}</span>
                         {isRed && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white">
+                          <span className="px-1.5 py-0.5 rounded text-[11px] font-black bg-rose-600 text-white">
                             &gt;3 Days!
                           </span>
                         )}
@@ -587,7 +587,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                       <span className="text-2xl font-black text-slate-900 leading-none mb-1">
                         {visitQuota.completed}/{visitQuota.planned}
                       </span>
-                      <span className="text-[10px] font-bold text-emerald-700">
+                      <span className="text-[11px] font-bold text-emerald-700">
                         {Math.round(((visitQuota.completed || 5) / (visitQuota.planned || 8)) * 100 * 10) / 10}% Done
                       </span>
                     </div>
@@ -596,15 +596,15 @@ export const FmsProductivityDashboard: React.FC = () => {
 
                 <div className="grid grid-cols-3 text-center pt-3 border-t border-slate-100 text-xs">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Done</span>
+                    <span className="text-slate-400 block text-[11px] uppercase font-bold">Done</span>
                     <span className="font-extrabold text-emerald-700 text-sm">{visitQuota.completed}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Active</span>
+                    <span className="text-slate-400 block text-[11px] uppercase font-bold">Active</span>
                     <span className="font-extrabold text-blue-600 text-sm">{visitQuota.inProgress}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">Remaining</span>
+                    <span className="text-slate-400 block text-[11px] uppercase font-bold">Remaining</span>
                     <span className="font-extrabold text-amber-600 text-sm">{visitQuota.pending}</span>
                   </div>
                 </div>
@@ -613,10 +613,10 @@ export const FmsProductivityDashboard: React.FC = () => {
               {/* Item #5: Geofence Dwell-Time Analytics */}
               <div className="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase block">#5 Avg Site Dwell-Time</span>
+                  <span className="text-[11px] font-bold text-slate-500 uppercase block">#5 Avg Site Dwell-Time</span>
                   <span className="font-black text-slate-800 text-sm">{avgDwellTime}</span>
                 </div>
-                <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md text-[10px] font-bold">
+                <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md text-[11px] font-bold">
                   Thorough Inspection
                 </span>
               </div>
@@ -643,7 +643,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                     <div>
                       <div className="flex items-center space-x-2">
                         <span className="font-bold text-xs text-slate-900">{officer.name}</span>
-                        <span className="text-[10px] text-slate-500">• {officer.role}</span>
+                        <span className="text-[11px] text-slate-500">• {officer.role}</span>
                       </div>
                       <div className="flex items-center space-x-2 text-[11px] text-slate-600 mt-0.5">
                         <MapPin className="w-3 h-3 text-slate-400" />
@@ -652,7 +652,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                         officer.status === 'On-Site'
                           ? 'bg-emerald-100 text-emerald-800'
                           : officer.status === 'In-Transit'
@@ -729,7 +729,7 @@ export const FmsProductivityDashboard: React.FC = () => {
             <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-bold text-slate-900">#6 High-Priority Overdue Tasks</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-200">
                   {tk?.data.overdueHighPriorityCount ?? 0} Bottlenecks
                 </span>
               </div>
@@ -744,7 +744,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                       <span className="font-bold text-xs text-slate-900">
                         <span className="text-slate-400 mr-1">{t.label}</span>{t.title}
                       </span>
-                      <span className="text-[10px] font-black text-rose-600 bg-white px-1.5 py-0.5 rounded border border-rose-200 shrink-0">
+                      <span className="text-[11px] font-black text-rose-600 bg-white px-1.5 py-0.5 rounded border border-rose-200 shrink-0">
                         {fmtDuration(now - new Date(t.dueAt).getTime())} Overdue
                       </span>
                     </div>
@@ -768,11 +768,11 @@ export const FmsProductivityDashboard: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-3 my-2 text-center">
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase block">Created Today</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase block">Created Today</span>
                     <span className="text-xl font-black text-slate-800">{tk?.live ? tk.data.createdToday : '—'}</span>
                   </div>
                   <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                    <span className="text-[10px] font-bold text-emerald-700 uppercase block">Closed Today</span>
+                    <span className="text-[11px] font-bold text-emerald-700 uppercase block">Closed Today</span>
                     <span className="text-xl font-black text-emerald-800">{tk?.live ? tk.data.closedToday : '—'}</span>
                   </div>
                 </div>
@@ -791,7 +791,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                   {tk?.data.hotspots.map((h) => (
                     <div key={`${h.site}-${h.title}`} className="p-2 rounded-lg bg-amber-50/40 border border-amber-200/80 text-[11px] flex justify-between items-center">
                       <span className="font-semibold text-slate-800 truncate mr-2">{h.title} • {h.site}</span>
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-200 text-amber-900 rounded shrink-0">
+                      <span className="text-[11px] font-bold px-1.5 py-0.5 bg-amber-200 text-amber-900 rounded shrink-0">
                         {h.count} times this week
                       </span>
                     </div>
@@ -897,9 +897,9 @@ export const FmsProductivityDashboard: React.FC = () => {
               {/* Item #13: Asset QR Tag Scan Compliance Rate */}
               <div className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-emerald-800 uppercase block">#13 Asset QR Scan Compliance</span>
+                  <span className="text-[11px] font-bold text-emerald-800 uppercase block">#13 Asset QR Scan Compliance</span>
                   <span className="text-2xl font-black text-emerald-950">{fmtPct(assets?.data.qrCompliancePct)}</span>
-                  <span className="text-[10px] text-emerald-700 block mt-0.5">
+                  <span className="text-[11px] text-emerald-700 block mt-0.5">
                     {assets?.live
                       ? `${assets.data.inspectedCount}/${assets.data.activeCount} assets inspected in 30 days`
                       : 'Asset source unavailable'}
@@ -915,10 +915,10 @@ export const FmsProductivityDashboard: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   {assets?.data.byCategory.map((m) => (
                     <div key={m.category} className="p-2 rounded-lg bg-slate-50 border border-slate-200">
-                      <span className="text-[10px] text-slate-500 truncate block">{m.category} ({m.total})</span>
+                      <span className="text-[11px] text-slate-500 truncate block">{m.category} ({m.total})</span>
                       <div className="flex justify-between items-baseline mt-1">
                         <span className="font-black text-slate-800">{m.pct}%</span>
-                        <span className={`text-[9px] font-bold ${m.worstStatus === 'Operational' ? 'text-emerald-700' : m.worstStatus === 'Critical Fault' ? 'text-rose-700' : 'text-amber-700'}`}>
+                        <span className={`text-[11px] font-bold ${m.worstStatus === 'Operational' ? 'text-emerald-700' : m.worstStatus === 'Critical Fault' ? 'text-rose-700' : 'text-amber-700'}`}>
                           {m.worstStatus === 'Operational' ? 'All OK' : m.worstStatus}
                         </span>
                       </div>
@@ -964,9 +964,9 @@ export const FmsProductivityDashboard: React.FC = () => {
               <div className="grid grid-cols-2 gap-3 text-center">
                 {/* Item #17: Night Patrol Rate */}
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase block">#17 Night Patrol QR Rate</span>
+                  <span className="text-[11px] font-bold text-slate-500 uppercase block">#17 Night Patrol QR Rate</span>
                   <span className="text-xl font-black text-slate-900">{fmtPct(patrol?.data.ratePct)}</span>
-                  <span className="text-[10px] text-emerald-700 font-bold block mt-0.5">
+                  <span className="text-[11px] text-emerald-700 font-bold block mt-0.5">
                     {patrol?.live
                       ? `${patrol.data.checkpointsHit}/${patrol.data.checkpointsTotal} checkpoints (24h)`
                       : 'Patrol source unavailable'}
@@ -974,18 +974,18 @@ export const FmsProductivityDashboard: React.FC = () => {
                 </div>
                 {/* Item #20: 60-Min Arrival Health */}
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center justify-center gap-1">#20 Morning Punctuality <SampleBadge /></span>
+                  <span className="text-[11px] font-bold text-slate-500 uppercase flex items-center justify-center gap-1">#20 Morning Punctuality <SampleBadge /></span>
                   <span className="text-xl font-black text-slate-900">{morningPunctuality}</span>
-                  <span className="text-[10px] text-emerald-700 font-bold block mt-0.5">Opening Shift A</span>
+                  <span className="text-[11px] text-emerald-700 font-bold block mt-0.5">Opening Shift A</span>
                 </div>
               </div>
 
               {/* Item #18: Shift Handover Compliance */}
               <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 text-xs flex justify-between items-center">
                 <div>
-                  <span className="text-[10px] font-bold text-emerald-800 uppercase flex items-center gap-1.5">#18 Shift Handover Register <SampleBadge /></span>
+                  <span className="text-[11px] font-bold text-emerald-800 uppercase flex items-center gap-1.5">#18 Shift Handover Register <SampleBadge /></span>
                   <span className="font-bold text-slate-800">Shift A → B Checklist Handover Signed</span>
-                  <span className="text-[10px] text-slate-500 block">Verified by {shiftHandover.signedBy} at {shiftHandover.time}</span>
+                  <span className="text-[11px] text-slate-500 block">Verified by {shiftHandover.signedBy} at {shiftHandover.time}</span>
                 </div>
                 <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
               </div>
@@ -993,9 +993,9 @@ export const FmsProductivityDashboard: React.FC = () => {
               {/* Item #19: Double Duty / Fatigue Watch */}
               <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-200 text-xs flex justify-between items-center">
                 <div>
-                  <span className="text-[10px] font-bold text-rose-800 uppercase flex items-center gap-1.5">#19 Staff Fatigue Watch (A+B Extended) <SampleBadge /></span>
+                  <span className="text-[11px] font-bold text-rose-800 uppercase flex items-center gap-1.5">#19 Staff Fatigue Watch (A+B Extended) <SampleBadge /></span>
                   <span className="font-bold text-slate-900">{fatigueAlerts[0].staff}</span>
-                  <span className="text-[10px] text-rose-700 block">Worked {fatigueAlerts[0].hoursWorked} at {fatigueAlerts[0].site}</span>
+                  <span className="text-[11px] text-rose-700 block">Worked {fatigueAlerts[0].hoursWorked} at {fatigueAlerts[0].site}</span>
                 </div>
                 <button 
                   onClick={() => setToast({ message: 'Sample data: relief dispatch is not connected yet.', type: 'info' })}
@@ -1028,15 +1028,15 @@ export const FmsProductivityDashboard: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
                   <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
-                    <span className="text-[10px] text-emerald-800 font-bold block">&lt; 3 Days</span>
+                    <span className="text-[11px] text-emerald-800 font-bold block">&lt; 3 Days</span>
                     <span className="text-base font-black text-emerald-900">{snags?.data.under3Days ?? '—'}</span>
                   </div>
                   <div className="p-2 rounded-lg bg-amber-50 border border-amber-200">
-                    <span className="text-[10px] text-amber-800 font-bold block">3-7 Days</span>
+                    <span className="text-[11px] text-amber-800 font-bold block">3-7 Days</span>
                     <span className="text-base font-black text-amber-900">{snags?.data.between3And7 ?? '—'}</span>
                   </div>
                   <div className="p-2 rounded-lg bg-rose-50 border border-rose-200">
-                    <span className="text-[10px] text-rose-800 font-bold block">&gt; 7 Days Alert</span>
+                    <span className="text-[11px] text-rose-800 font-bold block">&gt; 7 Days Alert</span>
                     <span className="text-base font-black text-rose-900">{snags?.data.over7Days ?? '—'}</span>
                   </div>
                 </div>
@@ -1052,9 +1052,9 @@ export const FmsProductivityDashboard: React.FC = () => {
                   <div key={h.id} className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs">
                     <div className="min-w-0 mr-2">
                       <span className="font-bold text-slate-900 block line-clamp-2">{h.title}</span>
-                      <span className="text-[10px] text-slate-500">{h.site}</span>
+                      <span className="text-[11px] text-slate-500">{h.site}</span>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-black bg-rose-600 text-white">
                       {h.severity}
                     </span>
                   </div>
@@ -1141,7 +1141,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                     <Activity className="w-4 h-4 text-rose-600 animate-pulse" />
                     <h3 className="text-sm font-bold text-slate-900">#27 Gate Incident & Security Stream</h3>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                     Live Telemetry
                   </span>
                 </div>
@@ -1168,7 +1168,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                           {inc.location} • {fmtTime(inc.time)}
                         </span>
                       </div>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-black shrink-0 ${
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-black shrink-0 ${
                         inc.resolved ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-600 text-white'
                       }`}>
                         {inc.resolved ? 'Resolved' : 'Active Alert'}
@@ -1199,9 +1199,9 @@ export const FmsProductivityDashboard: React.FC = () => {
               {/* Item #29: Quick Dispatch Launcher Button */}
               <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-emerald-800 uppercase block">#29 On-Ground Dispatch</span>
+                  <span className="text-[11px] font-bold text-emerald-800 uppercase block">#29 On-Ground Dispatch</span>
                   <span className="text-xs font-extrabold text-emerald-950 block">Instant Emergency Dispatch</span>
-                  <span className="text-[10px] text-emerald-700">Push work orders directly to field staff</span>
+                  <span className="text-[11px] text-emerald-700">Push work orders directly to field staff</span>
                 </div>
                 <button
                   onClick={() => setQuickActionModal('dispatch')}
@@ -1215,14 +1215,14 @@ export const FmsProductivityDashboard: React.FC = () => {
               <div className="pt-2 border-t border-slate-100">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase block">#30 Composite Index</span>
+                    <span className="text-[11px] font-bold text-slate-500 uppercase block">#30 Composite Index</span>
                     <div className="flex items-baseline space-x-1">
                       <span className="text-2xl font-black text-slate-900">{score?.value ?? '—'}</span>
                       <span className="text-xs font-bold text-slate-400">/ 100</span>
                     </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] text-slate-500 mt-2">
+                <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] text-slate-500 mt-2">
                   <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">Tasks: <strong className="text-slate-800">{fmtPct(score?.tasksPct)}</strong></div>
                   <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">PPM: <strong className="text-slate-800">{fmtPct(score?.ppmPct)}</strong></div>
                   <div className="bg-slate-50 p-1.5 rounded-lg border border-slate-100">SLA: <strong className="text-slate-800">{fmtPct(score?.slaPct)}</strong></div>
@@ -1260,7 +1260,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                 <div className="p-2 rounded-lg bg-emerald-100 text-[#006B3F]"><MapPin className="w-4 h-4" /></div>
                 <div>
                   <span className="font-bold text-xs text-slate-900 block">Check In to Site Visit</span>
-                  <span className="text-[10px] text-slate-500">Record live GPS coordinates and start inspection</span>
+                  <span className="text-[11px] text-slate-500">Record live GPS coordinates and start inspection</span>
                 </div>
               </button>
 
@@ -1271,7 +1271,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                 <div className="p-2 rounded-lg bg-blue-100 text-blue-700"><Zap className="w-4 h-4" /></div>
                 <div>
                   <span className="font-bold text-xs text-slate-900 block">Dispatch Urgent Task</span>
-                  <span className="text-[10px] text-slate-500">Assign immediate work order to available on-site technician</span>
+                  <span className="text-[11px] text-slate-500">Assign immediate work order to available on-site technician</span>
                 </div>
               </button>
 
@@ -1282,7 +1282,7 @@ export const FmsProductivityDashboard: React.FC = () => {
                 <div className="p-2 rounded-lg bg-amber-100 text-amber-700"><AlertTriangle className="w-4 h-4" /></div>
                 <div>
                   <span className="font-bold text-xs text-slate-900 block">Log Snag or Hazard</span>
-                  <span className="text-[10px] text-slate-500">Upload photo evidence & assign contractor repair</span>
+                  <span className="text-[11px] text-slate-500">Upload photo evidence & assign contractor repair</span>
                 </div>
               </button>
             </div>

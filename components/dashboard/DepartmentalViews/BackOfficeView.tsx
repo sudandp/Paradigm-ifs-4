@@ -227,7 +227,7 @@ export const BackOfficeView: React.FC<{
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-black text-slate-900 block">{spare.stock}</span>
-                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                     {spare.condition}
                   </span>
                 </div>

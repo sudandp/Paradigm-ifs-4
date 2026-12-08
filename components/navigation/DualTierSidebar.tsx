@@ -1067,7 +1067,7 @@ export const DualTierSidebar: React.FC<DualTierSidebarProps> = ({ onLinkClick, i
 
                     {/* Label: Cleanly centered, scales dynamically */}
                     <span
-                      className={`relative z-10 text-[10.5px] sm:text-[11px] tracking-tight mt-1 leading-tight text-center select-none truncate max-w-[76px] sm:max-w-[80px] transition-colors duration-150 ${
+                      className={`relative z-10 text-[11px] sm:text-[11px] tracking-tight mt-1 leading-tight text-center select-none truncate max-w-[76px] sm:max-w-[80px] transition-colors duration-150 ${
                         isActive
                           ? 'font-bold text-[#006B3F]'
                           : 'font-medium text-slate-600 group-hover:text-slate-900'
@@ -1083,7 +1083,7 @@ export const DualTierSidebar: React.FC<DualTierSidebarProps> = ({ onLinkClick, i
 
           {/* Subtle Bottom Version Indicator */}
           <div className="mt-auto shrink-0 pt-2 pb-1 flex flex-col items-center">
-            <span className="text-[9px] font-mono text-slate-400 opacity-60 uppercase tracking-tighter select-none">
+            <span className="text-[11px] font-mono text-slate-400 opacity-60 uppercase tracking-tighter select-none">
               v{APP_VERSION}
             </span>
           </div>
@@ -1174,12 +1174,12 @@ export const DualTierSidebar: React.FC<DualTierSidebarProps> = ({ onLinkClick, i
                       </div>
                       <div className="flex items-center space-x-1.5 shrink-0">
                         {isPending && (
-                          <span className="text-[9px] font-bold bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
+                          <span className="text-[11px] font-bold bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
                             Pending
                           </span>
                         )}
                         {entry.item.badge && !isPending && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">
+                          <span className="text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">
                             {entry.item.badge}
                           </span>
                         )}
@@ -1231,7 +1231,7 @@ export const DualTierSidebar: React.FC<DualTierSidebarProps> = ({ onLinkClick, i
                           {folderLocked ? (
                             <Lock className="w-3.5 h-3.5 text-slate-400" aria-label="Locked" />
                           ) : (
-                            <span className="text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-full font-mono">
+                            <span className="text-[11px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-full font-mono">
                               {entry.folder.children.length}
                             </span>
                           )}
@@ -1300,12 +1300,12 @@ export const DualTierSidebar: React.FC<DualTierSidebarProps> = ({ onLinkClick, i
                                   </div>
                                   <div className="flex items-center space-x-1 shrink-0">
                                     {childPending && (
-                                      <span className="text-[9px] font-bold bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
+                                      <span className="text-[11px] font-bold bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
                                         Pending
                                       </span>
                                     )}
                                     {child.badge && !childPending && (
-                                      <span className="text-[9px] font-bold bg-amber-100 text-amber-800 px-1 py-0.2 rounded">
+                                      <span className="text-[11px] font-bold bg-amber-100 text-amber-800 px-1 py-0.2 rounded">
                                         {child.badge}
                                       </span>
                                     )}

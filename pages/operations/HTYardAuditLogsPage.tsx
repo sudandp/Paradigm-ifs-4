@@ -299,7 +299,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
                 <div className="absolute left-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-2 space-y-1">
                   <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Select Audit Session</span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                       {allAuditSites.length} Audits Total
                     </span>
                   </div>
@@ -636,13 +636,13 @@ export const HTYardAuditLogsPage: React.FC = () => {
                     {/* Timestamp & ID */}
                     <td className="py-4 px-6 whitespace-nowrap">
                       <div className="font-mono font-bold text-slate-800 dark:text-slate-200 text-xs">{log.timestamp}</div>
-                      <div className="text-[10px] text-slate-400 font-mono mt-0.5">{log.id}</div>
+                      <div className="text-[11px] text-slate-400 font-mono mt-0.5">{log.id}</div>
                     </td>
 
                     {/* Module & Audit Site */}
                     <td className="py-4 px-6 whitespace-nowrap">
                       <div className="font-extrabold text-slate-900 dark:text-white">{log.siteName}</div>
-                      <span className={`inline-block text-[9px] font-black px-1.5 py-0.2 rounded uppercase tracking-wider mt-0.5 ${
+                      <span className={`inline-block text-[11px] font-black px-1.5 py-0.2 rounded uppercase tracking-wider mt-0.5 ${
                         log.moduleType === 'SITE_AUDIT' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
                         log.moduleType === 'PPM_AUDIT' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300' :
                         'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300'
@@ -659,7 +659,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
                         </div>
                         <div>
                           <div className="font-bold text-slate-900 dark:text-white">{log.userName}</div>
-                          <span className="inline-block text-[9px] font-black px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mt-0.5">
+                          <span className="inline-block text-[11px] font-black px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mt-0.5">
                             {log.userRole || 'Admin'}
                           </span>
                         </div>
@@ -668,7 +668,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
 
                     {/* Action Badge */}
                     <td className="py-4 px-6 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider ${
                         log.actionType === 'CREATE' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200' :
                         log.actionType === 'EDIT' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200' :
                         log.actionType === 'DELETE' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border border-rose-200' :

@@ -272,7 +272,7 @@ const CandidateDetailPage: React.FC = () => {
           ) : (
             <form onSubmit={handleStageChange} className="space-y-4">
               <div>
-                <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${isMobile ? 'text-white/40' : 'text-muted'}`}>
+                <label className={`block text-[11px] font-black uppercase tracking-widest mb-2 ${isMobile ? 'text-white/40' : 'text-muted'}`}>
                   Next Stage
                 </label>
                 <select
@@ -291,7 +291,7 @@ const CandidateDetailPage: React.FC = () => {
               </div>
 
               <div>
-                <label className={`block text-[10px] font-black uppercase tracking-widest mb-2 ${isMobile ? 'text-white/40' : 'text-muted'}`}>
+                <label className={`block text-[11px] font-black uppercase tracking-widest mb-2 ${isMobile ? 'text-white/40' : 'text-muted'}`}>
                   Reason
                 </label>
                 <textarea
@@ -329,7 +329,7 @@ const CandidateDetailPage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-1.5 whitespace-nowrap px-4 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all snap-start ${
+                className={`flex items-center gap-1.5 whitespace-nowrap px-4 py-2.5 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-all snap-start ${
                   activeTab === tab.id
                     ? (isMobile ? 'bg-[#00a859] text-white shadow-lg' : 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20')
                     : (isMobile ? 'text-white/40 hover:text-white' : 'text-muted hover:text-primary-text')
@@ -527,7 +527,7 @@ const InfoRow: React.FC<{ icon: React.ReactNode; label: string; value: string; i
       } as any)}
     </div>
     <div className="min-w-0">
-      <p className={`text-[10px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-muted'}`}>{label}</p>
+      <p className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-muted'}`}>{label}</p>
       <p className={`text-sm font-bold truncate mt-0.5 ${accent ? (isMobile ? 'text-emerald-400' : 'text-emerald-600') : (isMobile ? 'text-white' : 'text-primary-text')}`}>{value}</p>
     </div>
   </div>
@@ -536,7 +536,7 @@ const InfoRow: React.FC<{ icon: React.ReactNode; label: string; value: string; i
 // Mini Card helper
 const MiniCard: React.FC<{ label: string; value: string; isMobile?: boolean; accent?: boolean }> = ({ label, value, isMobile, accent }) => (
   <div className={`p-4 rounded-2xl border ${isMobile ? 'bg-white/[0.02] border-[#2a4536]' : 'bg-page/40 border-border/50'}`}>
-    <p className={`text-[10px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-muted'}`}>{label}</p>
+    <p className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-muted'}`}>{label}</p>
     <p className={`text-sm font-bold mt-1 ${accent ? (isMobile ? 'text-emerald-400' : 'text-emerald-600') : (isMobile ? 'text-white' : 'text-primary-text')}`}>{value}</p>
   </div>
 );
@@ -626,10 +626,10 @@ const StageTimeline: React.FC<{
         </div>
         <div>
           <h3 className={`text-sm font-black uppercase tracking-wider ${isMobile ? 'text-white' : 'text-primary-text'}`}>Pipeline Timeline</h3>
-          <p className={`text-[10px] mt-0.5 ${isMobile ? 'text-white/40' : 'text-muted'}`}>Track when each stage was reached</p>
+          <p className={`text-[11px] mt-0.5 ${isMobile ? 'text-white/40' : 'text-muted'}`}>Track when each stage was reached</p>
         </div>
         {isRejected && (
-          <span className={`ml-auto px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider ${isMobile ? 'bg-red-500/15 text-red-400 border border-red-500/20' : 'bg-red-50 text-red-600 border border-red-100'}`}>
+          <span className={`ml-auto px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider ${isMobile ? 'bg-red-500/15 text-red-400 border border-red-500/20' : 'bg-red-50 text-red-600 border border-red-100'}`}>
             Rejected
           </span>
         )}
@@ -664,7 +664,7 @@ const StageTimeline: React.FC<{
                   </div>
 
                   {/* Stage label */}
-                  <p className={`text-[9px] font-black uppercase tracking-widest mt-2 text-center leading-tight ${
+                  <p className={`text-[11px] font-black uppercase tracking-widest mt-2 text-center leading-tight ${
                     isCurrent
                       ? (isMobile ? 'text-emerald-400' : 'text-emerald-600')
                       : isCompleted
@@ -677,21 +677,21 @@ const StageTimeline: React.FC<{
                   {/* Timestamp + who */}
                   {info ? (
                     <div className="mt-1.5 text-center">
-                      <p className={`text-[10px] font-bold ${isMobile ? 'text-white/50' : 'text-muted'}`}>
+                      <p className={`text-[11px] font-bold ${isMobile ? 'text-white/50' : 'text-muted'}`}>
                         {formatDate(info.at)}
                       </p>
-                      <p className={`text-[9px] ${isMobile ? 'text-white/30' : 'text-muted/60'}`}>
+                      <p className={`text-[11px] ${isMobile ? 'text-white/30' : 'text-muted/60'}`}>
                         {formatTime(info.at)}
                       </p>
                       {info.by && (
-                        <p className={`text-[8px] font-bold mt-0.5 ${isMobile ? 'text-emerald-400/60' : 'text-emerald-600/60'}`}>
+                        <p className={`text-[11px] font-bold mt-0.5 ${isMobile ? 'text-emerald-400/60' : 'text-emerald-600/60'}`}>
                           by {info.by}
                         </p>
                       )}
                     </div>
                   ) : (
                     <div className="mt-1.5">
-                      <p className={`text-[9px] ${isMobile ? 'text-white/15' : 'text-slate-200'}`}>—</p>
+                      <p className={`text-[11px] ${isMobile ? 'text-white/15' : 'text-slate-200'}`}>—</p>
                     </div>
                   )}
                 </div>

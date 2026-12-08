@@ -158,7 +158,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                             {c.role_name} ({c.level})
                           </div>
-                          <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                          <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
                             TAT: {c.tat_minutes} mins • {c.service_type || 'All'}
                           </div>
                         </div>
@@ -189,7 +189,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
                       <div className="min-w-0 pr-2">
                         <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{c.title}</div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">{c.role}</div>
-                        <div className="text-[10px] text-cyan-600 dark:text-cyan-400 font-medium">Response: {c.tat}</div>
+                        <div className="text-[11px] text-cyan-600 dark:text-cyan-400 font-medium">Response: {c.tat}</div>
                       </div>
                       <a
                         href={`tel:${c.phone}`}

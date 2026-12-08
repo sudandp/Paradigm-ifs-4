@@ -719,31 +719,31 @@ const EmployeeLog: React.FC<EmployeeLogProps> = ({ initialEvents = [], isMobile:
 
                                                                     if (isDifferentDate || isSiteOt) {
                                                                         return (
-                                                                            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md inline-flex items-center gap-1 ${
+                                                                            <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-md inline-flex items-center gap-1 ${
                                                                                 isMobile 
                                                                                     ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40' 
                                                                                     : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
                                                                             }`}>
                                                                                 <Calendar className="h-2.5 w-2.5 flex-shrink-0" />
                                                                                 {format(new Date(event.timestamp), 'dd MMM yyyy')}
-                                                                                {isDifferentDate && <span className="text-[9px] font-semibold text-amber-600 dark:text-amber-400 ml-0.5">(Next Day)</span>}
+                                                                                {isDifferentDate && <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 ml-0.5">(Next Day)</span>}
                                                                             </span>
                                                                         );
                                                                     }
                                                                     return null;
                                                                 })()}
                                                                 {durationBadge && (
-                                                                    <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md ${durationBadge.bgClass} ${durationBadge.textClass}`}>
+                                                                    <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${durationBadge.bgClass} ${durationBadge.textClass}`}>
                                                                         ⏱ {durationBadge.text}
                                                                     </span>
                                                                 )}
                                                                 {event.source === 'cctv' && (
-                                                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800 flex items-center gap-1">
+                                                                    <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800 flex items-center gap-1">
                                                                         📹 CCTV Verified
                                                                     </span>
                                                                 )}
                                                                 {event.source === 'biometric' && (
-                                                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800 flex items-center gap-1">
+                                                                    <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-300 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800 flex items-center gap-1">
                                                                         🔐 Biometric
                                                                     </span>
                                                                 )}
@@ -787,7 +787,7 @@ const EmployeeLog: React.FC<EmployeeLogProps> = ({ initialEvents = [], isMobile:
                                                                  <span className="text-xs font-extrabold text-amber-950 dark:text-amber-200 leading-tight">
                                                                      {distInfo.distanceKm} km · ~{distInfo.durationMin} min drive
                                                                  </span>
-                                                                 <span className="text-[10px] font-bold text-amber-800 dark:text-amber-400 leading-tight">
+                                                                 <span className="text-[11px] font-bold text-amber-800 dark:text-amber-400 leading-tight">
                                                                      from {distInfo.targetSiteName || 'registered location'}
                                                                  </span>
                                                              </div>

@@ -190,7 +190,7 @@ export const ClosureOtpModal: React.FC<ClosureOtpModalProps> = ({
             <span className="font-mono font-bold text-slate-700 bg-white border border-gray-200 px-2 py-0.5 rounded text-[11px]">
               {ticket.ticketNumber || ticket.id.slice(0, 8)}
             </span>
-            <p className="text-[10px] text-gray-500 mt-0.5 max-w-[120px] truncate">{ticket.title}</p>
+            <p className="text-[11px] text-gray-500 mt-0.5 max-w-[120px] truncate">{ticket.title}</p>
           </div>
         </div>
 

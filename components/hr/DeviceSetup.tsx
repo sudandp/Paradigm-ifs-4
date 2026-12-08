@@ -165,7 +165,7 @@ export const DeviceSetup: React.FC = () => {
                   <div className={`w-3 h-3 rounded-full animate-pulse ${device.is_connected ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
                   <h4 className="font-bold text-slate-800">{device.device_name || 'Unknown Device'}</h4>
                 </div>
-                <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider ${
                   device.is_connected ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
                 }`}>
                   {device.is_connected ? 'Connected' : 'Disconnected'}

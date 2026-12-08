@@ -349,7 +349,7 @@ const SiteSurveyForm: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold ${isOnline ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+          <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold ${isOnline ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
             {isOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
             {isOnline ? 'Online' : 'Offline'}
           </div>
@@ -380,9 +380,9 @@ const SiteSurveyForm: React.FC = () => {
           />
         </div>
         <div className="flex items-center justify-between mt-2">
-          <span className="text-[10px] text-muted">{completionStats.totalFilled} of {completionStats.totalFields} fields completed</span>
+          <span className="text-[11px] text-muted">{completionStats.totalFilled} of {completionStats.totalFields} fields completed</span>
           {existingSubmission && (
-            <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-blue-50 text-blue-700 uppercase">
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 uppercase">
               {existingSubmission.status}
             </span>
           )}
@@ -415,7 +415,7 @@ const SiteSurveyForm: React.FC = () => {
                     )}
                     <div className="flex-1 min-w-0">
                       <p className={`text-xs font-semibold truncate ${isActive ? 'text-white' : ''}`}>{section.name}</p>
-                      <p className={`text-[10px] ${isActive ? 'text-white/70' : 'text-muted'}`}>
+                      <p className={`text-[11px] ${isActive ? 'text-white/70' : 'text-muted'}`}>
                         {stats?.filled || 0}/{stats?.total || 0}
                       </p>
                     </div>
@@ -437,7 +437,7 @@ const SiteSurveyForm: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-primary-text">{currentSection.name}</h2>
-                  <p className="text-[10px] text-muted">{currentSection.fields.length} items</p>
+                  <p className="text-[11px] text-muted">{currentSection.fields.length} items</p>
                 </div>
               </div>
 

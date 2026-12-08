@@ -280,7 +280,7 @@ const MyReferralsPage: React.FC = () => {
         <div className={`flex p-1 rounded-2xl border ${isMobile ? 'bg-[#0a140f] border-transparent' : 'bg-page border-border'}`}>
           <button
             onClick={() => setActiveTab('candidates')}
-            className={`px-4 py-2.5 rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-[11px] md:text-[11px] font-black uppercase tracking-widest transition-all ${
               activeTab === 'candidates'
                 ? (isMobile ? 'bg-[#00a859] text-white shadow-lg' : 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20')
                 : (isMobile ? 'text-white/40 hover:text-white' : 'text-muted hover:text-primary-text')
@@ -290,7 +290,7 @@ const MyReferralsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('business')}
-            className={`px-4 py-2.5 rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all ${
+            className={`px-4 py-2.5 rounded-xl text-[11px] md:text-[11px] font-black uppercase tracking-widest transition-all ${
               activeTab === 'business'
                 ? (isMobile ? 'bg-[#00a859] text-white shadow-lg' : 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20')
                 : (isMobile ? 'text-white/40 hover:text-white' : 'text-muted hover:text-primary-text')
@@ -327,12 +327,12 @@ const MyReferralsPage: React.FC = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className={`border-b ${isMobile ? 'bg-[#0a140f] border-[#2a4536]' : 'bg-page border-border'}`}>
-                    <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Candidate / Contact</th>
-                    <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Target Role</th>
-                    <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Stage</th>
-                    <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Submission Date</th>
-                    <th className={`text-right px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Referral Bonus</th>
-                    <th className={`text-right px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Actions</th>
+                    <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Candidate / Contact</th>
+                    <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Target Role</th>
+                    <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Stage</th>
+                    <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Submission Date</th>
+                    <th className={`text-right px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Referral Bonus</th>
+                    <th className={`text-right px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Actions</th>
                   </tr>
                 </thead>
                 <tbody className={`divide-y ${isMobile ? 'divide-[#2a4536]' : 'divide-border'}`}>
@@ -349,7 +349,7 @@ const MyReferralsPage: React.FC = () => {
                           <div className={`font-black leading-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>
                             {cand.candidateName}
                           </div>
-                          <div className={`text-[10px] font-bold mt-1.5 uppercase tracking-wider ${isMobile ? 'text-white/30' : 'text-muted'}`}>
+                          <div className={`text-[11px] font-bold mt-1.5 uppercase tracking-wider ${isMobile ? 'text-white/30' : 'text-muted'}`}>
                             {cand.candidateMobile}
                           </div>
                         </td>
@@ -370,11 +370,11 @@ const MyReferralsPage: React.FC = () => {
                         <td className="py-5 px-5 text-right">
                           {cand.currentStage === 'joined' ? (
                             cand.bonusPaidAt ? (
-                              <span className={`inline-flex items-center text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg ${isMobile ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-emerald-50 border border-emerald-100 text-emerald-600'}`}>
+                              <span className={`inline-flex items-center text-[11px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg ${isMobile ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-emerald-50 border border-emerald-100 text-emerald-600'}`}>
                                 PAID
                               </span>
                             ) : (
-                              <span className={`inline-flex items-center text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg ${isMobile ? 'bg-amber-500/10 border border-amber-500/20 text-amber-400' : 'bg-amber-50 border border-amber-100 text-amber-600'}`}>
+                              <span className={`inline-flex items-center text-[11px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg ${isMobile ? 'bg-amber-500/10 border border-amber-500/20 text-amber-400' : 'bg-amber-50 border border-amber-100 text-amber-600'}`}>
                                 PROCESSING
                               </span>
                             )
@@ -432,12 +432,12 @@ const MyReferralsPage: React.FC = () => {
             <table className="w-full text-sm">
               <thead>
                 <tr className={`border-b ${isMobile ? 'bg-[#0a140f] border-[#2a4536]' : 'bg-page border-border'}`}>
-                  <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Community Name</th>
-                  <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Contact Person</th>
-                  <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Service Interested</th>
-                  <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Submission Date</th>
-                  <th className={`text-right px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Status</th>
-                  <th className={`text-right px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Actions</th>
+                  <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Community Name</th>
+                  <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Contact Person</th>
+                  <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Service Interested</th>
+                  <th className={`text-left px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Submission Date</th>
+                  <th className={`text-right px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Status</th>
+                  <th className={`text-right px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>Actions</th>
                 </tr>
               </thead>
               <tbody className={`divide-y ${isMobile ? 'divide-[#2a4536]' : 'divide-border'}`}>
@@ -472,7 +472,7 @@ const MyReferralsPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="py-5 px-5 text-right">
-                        <span className={`inline-flex items-center text-[9px] font-black px-2.5 py-1 rounded-lg border ${
+                        <span className={`inline-flex items-center text-[11px] font-black px-2.5 py-1 rounded-lg border ${
                           bus.status === 'yes'
                             ? (isMobile ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700 border-emerald-100')
                             : (isMobile ? 'bg-slate-500/10 border-slate-500/20 text-slate-400' : 'bg-slate-100 text-slate-500 border-slate-200')
@@ -531,14 +531,14 @@ const MyReferralsPage: React.FC = () => {
                 <h4 className="text-base font-black uppercase text-emerald-600 tracking-wider">
                   {selectedCandidate.candidateName}
                 </h4>
-                <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5 tracking-widest">
+                <p className="text-[11px] font-bold text-slate-400 uppercase mt-0.5 tracking-widest">
                   Submitted {new Date(selectedCandidate.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1.5">
                 <StageBadge stage={selectedCandidate.currentStage as any} />
                 {selectedCandidate.currentStage === 'joined' && (
-                  <span className={`text-[9px] font-black tracking-widest px-2 py-0.5 rounded border uppercase ${
+                  <span className={`text-[11px] font-black tracking-widest px-2 py-0.5 rounded border uppercase ${
                     selectedCandidate.bonusPaidAt
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
                       : 'bg-amber-50 border-amber-200 text-amber-600'
@@ -551,7 +551,7 @@ const MyReferralsPage: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
-                <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5" /> Candidate Information
                 </h5>
                 <DetailRow icon={<User className="w-4 h-4" />} label="Full Name" value={selectedCandidate.candidateName} isMobile={isMobile} />
@@ -562,7 +562,7 @@ const MyReferralsPage: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5" /> Referrer Details &amp; Payment
                 </h5>
                 <DetailRow icon={<User className="w-4 h-4" />} label="Referrer Name" value={selectedCandidate.referrerName || 'N/A'} isMobile={isMobile} />
@@ -621,12 +621,12 @@ const MyReferralsPage: React.FC = () => {
                 <h4 className="text-base font-black uppercase text-emerald-600 tracking-wider">
                   {selectedBusiness.communityName}
                 </h4>
-                <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5 tracking-widest">
+                <p className="text-[11px] font-bold text-slate-400 uppercase mt-0.5 tracking-widest">
                   Submitted {new Date(selectedBusiness.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <div>
-                <span className={`inline-flex items-center text-[9px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl border ${
+                <span className={`inline-flex items-center text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl border ${
                   selectedBusiness.status === 'yes'
                     ? (isMobile ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700 border-emerald-100')
                     : (isMobile ? 'bg-slate-500/10 border-slate-500/20 text-slate-400' : 'bg-slate-100 text-slate-500 border-slate-200')
@@ -638,7 +638,7 @@ const MyReferralsPage: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
-                <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
                   <Building className="w-3.5 h-3.5" /> Lead &amp; Client Details
                 </h5>
                 <DetailRow icon={<Building className="w-4 h-4" />} label="Community Name" value={selectedBusiness.communityName} isMobile={isMobile} />
@@ -652,7 +652,7 @@ const MyReferralsPage: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                <h5 className="text-[11px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5" /> Referrer Info &amp; Notes
                 </h5>
                 <DetailRow icon={<User className="w-4 h-4" />} label="Referrer Name" value={selectedBusiness.referrerName || 'N/A'} isMobile={isMobile} />
@@ -660,7 +660,7 @@ const MyReferralsPage: React.FC = () => {
                 <DetailRow icon={<ShieldCheck className="w-4 h-4" />} label="Role / Designation" value={selectedBusiness.referrerRole || 'N/A'} isMobile={isMobile} />
                 
                 <div className={`p-4 rounded-xl border flex flex-col gap-1.5 ${isMobile ? 'bg-white/[0.03] border-white/5' : 'bg-slate-50 border-slate-100'}`}>
-                  <span className={`text-[9px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>Remarks / Notes</span>
+                  <span className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>Remarks / Notes</span>
                   <p className={`text-xs leading-relaxed font-semibold whitespace-pre-line ${isMobile ? 'text-white/80' : 'text-slate-600'}`}>
                     {selectedBusiness.remarks || 'No remarks provided.'}
                   </p>
@@ -695,7 +695,7 @@ const DetailRow: React.FC<{ icon: React.ReactNode; label: string; value: string;
       {icon}
     </div>
     <div className="min-w-0 flex-1">
-      <p className={`text-[9px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>{label}</p>
+      <p className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>{label}</p>
       <p className={`text-xs font-bold truncate mt-0.5 ${isMobile ? 'text-white' : 'text-slate-800'}`}>{value || 'N/A'}</p>
     </div>
   </div>
@@ -720,7 +720,7 @@ const StatCard: React.FC<{
         <div style={{ color }}>{icon}</div>
       </div>
       <div className="min-w-0">
-        <p className={`text-[9px] md:text-xs font-black uppercase tracking-widest truncate ${isMobile ? 'text-white/60' : 'text-muted'}`}>{label}</p>
+        <p className={`text-[11px] md:text-xs font-black uppercase tracking-widest truncate ${isMobile ? 'text-white/60' : 'text-muted'}`}>{label}</p>
         <p className={`text-lg md:text-2xl font-black mt-0.5 ${isMobile ? 'text-white' : 'text-primary-text'}`}>
           {value}{suffix}
         </p>
@@ -729,7 +729,7 @@ const StatCard: React.FC<{
     {trend && (
       <div className="flex items-center gap-1.5">
         <div className="w-1 h-1 rounded-full animate-pulse" style={{ backgroundColor: color }} />
-        <p className={`text-[8px] md:text-[10px] font-black uppercase tracking-tighter ${isMobile ? 'text-white/40' : 'text-muted'}`}>{trend}</p>
+        <p className={`text-[11px] md:text-[11px] font-black uppercase tracking-tighter ${isMobile ? 'text-white/40' : 'text-muted'}`}>{trend}</p>
       </div>
     )}
   </div>
@@ -832,13 +832,13 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
                   <h3 className="text-base font-black uppercase tracking-wider text-primary-text">
                     Recruitment Progress
                   </h3>
-                  <p className="text-[10px] text-muted mt-0.5 uppercase tracking-wide">
+                  <p className="text-[11px] text-muted mt-0.5 uppercase tracking-wide">
                     Stages timeline tracking
                   </p>
                 </div>
               </div>
               {isRejected && (
-                <span className="px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider bg-red-50 text-red-600 border border-red-100">
+                <span className="px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider bg-red-50 text-red-600 border border-red-100">
                   Rejected
                 </span>
               )}
@@ -863,7 +863,7 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
                         }`}>
                           <Award className="w-4 h-4" />
                         </div>
-                        <p className={`text-[9px] font-black uppercase tracking-widest mt-2 text-center leading-tight ${
+                        <p className={`text-[11px] font-black uppercase tracking-widest mt-2 text-center leading-tight ${
                           isCurrent
                             ? 'text-emerald-600'
                             : isCompleted
@@ -949,7 +949,7 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
                     <span className="text-xs font-black uppercase tracking-widest text-emerald-600 px-3 py-1 bg-emerald-50 rounded-lg border border-emerald-200">
                       Paid
                     </span>
-                    <p className="text-[10px] text-muted font-semibold uppercase tracking-wider mt-2">
+                    <p className="text-[11px] text-muted font-semibold uppercase tracking-wider mt-2">
                       Bonus paid on {new Date(candidate.bonusPaidAt).toLocaleDateString('en-IN')}
                     </p>
                   </>
@@ -961,7 +961,7 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
                     <span className="text-xs font-black uppercase tracking-widest text-amber-600 px-3 py-1 bg-amber-50 rounded-lg border border-amber-200">
                       Processing
                     </span>
-                    <p className="text-[10px] text-muted font-semibold uppercase tracking-wider mt-2">
+                    <p className="text-[11px] text-muted font-semibold uppercase tracking-wider mt-2">
                       Bonus payout is being verified
                     </p>
                   </>
@@ -974,7 +974,7 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
                   <span className="text-xs font-black uppercase tracking-widest text-slate-400 px-3 py-1 bg-slate-50 rounded-lg border border-slate-200">
                     Not Eligible
                   </span>
-                  <p className="text-[10px] text-muted font-semibold uppercase tracking-wider mt-2 text-center px-4">
+                  <p className="text-[11px] text-muted font-semibold uppercase tracking-wider mt-2 text-center px-4">
                     Bonus is released after candidate joins & completes onboarding
                   </p>
                 </>
@@ -1019,7 +1019,7 @@ const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business, onClo
               <h1 className="text-xl md:text-2xl font-bold text-primary-text tracking-tight uppercase">
                 {business.communityName}
               </h1>
-              <span className={`inline-flex items-center text-[9px] font-black px-2.5 py-1 rounded-lg border ${
+              <span className={`inline-flex items-center text-[11px] font-black px-2.5 py-1 rounded-lg border ${
                 business.status === 'yes'
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
                   : 'bg-slate-100 text-slate-500 border-slate-200'
@@ -1117,7 +1117,7 @@ const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business, onClo
             </div>
 
             <div className="p-4 rounded-xl border flex flex-col gap-1.5 bg-slate-50 border-slate-100">
-              <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Remarks / Notes</span>
+              <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Remarks / Notes</span>
               <p className="text-xs leading-relaxed font-semibold whitespace-pre-line text-slate-600">
                 {business.remarks || 'No remarks provided.'}
               </p>

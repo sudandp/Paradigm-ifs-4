@@ -143,7 +143,7 @@ const HelpTicketModal: React.FC<HelpTicketModalProps> = ({ isOpen, onClose }) =>
                                     <div>
                                         <div className="flex items-center gap-1.5 opacity-60 mb-0.5">
                                             <LifeBuoy className="w-3 h-3 text-amber-400" />
-                                            <span className="text-[10px] uppercase font-black tracking-[0.2em] text-white">Support Desk</span>
+                                            <span className="text-[11px] uppercase font-black tracking-[0.2em] text-white">Support Desk</span>
                                         </div>
                                         <h2 className="text-3xl font-black text-white tracking-tighter uppercase italic -mt-1">
                                             Help<span className="text-amber-400">.</span>
@@ -248,7 +248,7 @@ const HelpTicketModal: React.FC<HelpTicketModalProps> = ({ isOpen, onClose }) =>
                                 name="attachment"
                                 control={control}
                                 render={({ field, fieldState }) => (
-                                    <div className={isMobile ? 'border border-dashed border-[#1d422f] rounded-xl p-3 bg-[#041b0f] [&_label]:text-emerald-500/60 [&_label]:font-bold [&_label]:text-[10px] [&_label]:uppercase [&_label]:tracking-widest' : ''}>
+                                    <div className={isMobile ? 'border border-dashed border-[#1d422f] rounded-xl p-3 bg-[#041b0f] [&_label]:text-emerald-500/60 [&_label]:font-bold [&_label]:text-[11px] [&_label]:uppercase [&_label]:tracking-widest' : ''}>
                                         <UploadDocument
                                             label=""
                                             file={field.value}

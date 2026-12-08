@@ -25,7 +25,7 @@ const Forbidden: React.FC = () => {
                     }}>Login</Button>
                 </div>
 
-                <div className="mt-8 pt-8 border-t border-gray-100 flex flex-col items-center gap-2 opacity-30 text-[10px] font-mono">
+                <div className="mt-8 pt-8 border-t border-gray-100 flex flex-col items-center gap-2 opacity-30 text-[11px] font-mono">
                    <div>Role: {useAuthStore.getState().user?.role || 'null'}</div>
                    <div>Version: 2026.01.21.14.30</div>
                 </div>

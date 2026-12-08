@@ -65,7 +65,7 @@ const AuthLayout: React.FC = () => {
 
                 {/* Footer Links and Copyright outside the card - sitting at the absolute bottom */}
                 <div className="text-center space-y-2 mt-8 w-full relative z-20 pb-2">
-                    <p className="text-[10px] text-gray-500 uppercase tracking-[0.15em] font-bold">
+                    <p className="text-[11px] text-gray-500 uppercase tracking-[0.15em] font-bold">
                         © Paradigm FMS Services. All rights reserved.
                     </p>
                     <div className="flex justify-center gap-4 text-[11px] text-gray-600 font-extrabold">
@@ -211,15 +211,15 @@ const AuthLayout: React.FC = () => {
                 <div className="w-[200px]">
                     {(location.pathname === '/auth/login' || location.pathname === '/auth') ? (
                         <div className="flex flex-col items-start space-y-0.5 text-left">
-                            <span className="text-[10px] text-gray-400 font-semibold">Don't have an account?</span>
-                            <Link to="/auth/signup" className="text-emerald-600 hover:text-emerald-700 font-bold transition-colors hover:underline underline-offset-2 text-[10px]">
+                            <span className="text-[11px] text-gray-400 font-semibold">Don't have an account?</span>
+                            <Link to="/auth/signup" className="text-emerald-600 hover:text-emerald-700 font-bold transition-colors hover:underline underline-offset-2 text-[11px]">
                                 Create your account
                             </Link>
                         </div>
                     ) : (
                         <div className="flex flex-col items-start space-y-0.5 text-left">
-                            <span className="text-[10px] text-gray-400 font-semibold">Already have an account?</span>
-                            <Link to="/auth/login" className="text-emerald-600 hover:text-emerald-700 font-bold transition-colors hover:underline underline-offset-2 text-[10px]">
+                            <span className="text-[11px] text-gray-400 font-semibold">Already have an account?</span>
+                            <Link to="/auth/login" className="text-emerald-600 hover:text-emerald-700 font-bold transition-colors hover:underline underline-offset-2 text-[11px]">
                                 Sign in here
                             </Link>
                         </div>
@@ -228,10 +228,10 @@ const AuthLayout: React.FC = () => {
 
                 {/* Center: Copyright & Legal */}
                 <div className="flex flex-col items-center space-y-0.5 text-center">
-                    <p className="text-[10px] text-gray-400 font-semibold">
+                    <p className="text-[11px] text-gray-400 font-semibold">
                         © {new Date().getFullYear()} Paradigm FMS. All rights reserved.
                     </p>
-                    <div className="flex justify-center gap-3 text-[10px] font-bold">
+                    <div className="flex justify-center gap-3 text-[11px] font-bold">
                         <a href="https://sudhan-ops.github.io/paradigm-privacy-policy/" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700 transition-colors hover:underline">Privacy Policy</a>
                         <span className="text-gray-300">|</span>
                         <a href="https://sudhan-ops.github.io/paradigm-privacy-policy/" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700 transition-colors hover:underline">Terms of Service</a>

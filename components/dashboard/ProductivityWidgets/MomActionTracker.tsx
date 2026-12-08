@@ -286,11 +286,11 @@ export const MomActionTracker: React.FC<{
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
                 Minutes of Meeting (MOM) Action Items
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#006B3F]">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#006B3F]">
                 {filteredItems.length} Tasks
               </span>
               {stats.overdue > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 animate-pulse">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 animate-pulse">
                   {stats.overdue} Overdue
                 </span>
               )}
@@ -392,12 +392,12 @@ export const MomActionTracker: React.FC<{
                         {item.siteName}
                       </span>
                       {item.priority === 'critical' && (
-                        <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200">
+                        <span className="text-[11px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200">
                           Critical
                         </span>
                       )}
                       {item.priority === 'high' && (
-                        <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                        <span className="text-[11px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
                           High
                         </span>
                       )}
@@ -437,7 +437,7 @@ export const MomActionTracker: React.FC<{
                         {isCompleted ? 'Completed' : text}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">
+                    <span className="text-[11px] text-slate-400 block mt-0.5">
                       Due: {new Date(item.deadline).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>

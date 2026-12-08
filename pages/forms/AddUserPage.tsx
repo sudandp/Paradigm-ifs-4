@@ -884,7 +884,7 @@ const AddUserPage: React.FC = () => {
                   </div>
 
                   {isHeadOffice && (
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md uppercase tracking-wider">
                       Mandatory (HQ)
                     </span>
                   )}
@@ -972,7 +972,7 @@ const AddUserPage: React.FC = () => {
             );
           })}
         </div>
-        <p className="text-[10px] text-muted">
+        <p className="text-[11px] text-muted">
           {canEditResponsibilityAreas
             ? 'This user will see records of their own team plus all staff in the ticked departments. Nothing ticked = own team only.'
             : 'Only an admin can change department responsibility.'}
@@ -1316,7 +1316,7 @@ const AddUserPage: React.FC = () => {
                     );
                   })}
                 </div>
-                <p className="text-[10px] text-muted">Leave empty to use the company/site default weekly off.</p>
+                <p className="text-[11px] text-muted">Leave empty to use the company/site default weekly off.</p>
               </div>
 
               {!watch('organizationId') && (
@@ -1352,7 +1352,7 @@ const AddUserPage: React.FC = () => {
                       ) : (
                         <div className="space-y-2">
                           <p className="text-xs text-muted italic">No biometric devices found.</p>
-                          <p className="text-[10px] text-accent-dark bg-accent/5 p-2 rounded border border-accent/10">
+                          <p className="text-[11px] text-accent-dark bg-accent/5 p-2 rounded border border-accent/10">
                             Mobile app check-in/out will be used for this site. Biometric ID is not mandatory.
                           </p>
                         </div>
@@ -1747,7 +1747,7 @@ const AddUserPage: React.FC = () => {
                 );
               })}
             </div>
-            <p className="text-[10px] text-muted">Leave empty to use the company/site default weekly off.</p>
+            <p className="text-[11px] text-muted">Leave empty to use the company/site default weekly off.</p>
           </div>
 
           {!watch('organizationId') && (

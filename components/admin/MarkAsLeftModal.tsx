@@ -76,7 +76,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
                 <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">{user.email}</span>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
               Exit Flow
             </span>
           </div>

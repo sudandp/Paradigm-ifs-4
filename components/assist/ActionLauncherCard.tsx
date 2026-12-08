@@ -49,7 +49,7 @@ export const ActionLauncherCard: React.FC<ActionLauncherCardProps> = ({ app, par
             <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
               {app.name}
             </h4>
-            <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+            <span className="text-[11px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
               Desktop / App
             </span>
           </div>

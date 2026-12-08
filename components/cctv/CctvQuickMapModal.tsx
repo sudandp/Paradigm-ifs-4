@@ -448,7 +448,7 @@ export const CctvQuickMapModal: React.FC<CctvQuickMapModalProps> = ({
                   <Camera className="h-8 w-8 text-neutral-400" />
                 </div>
               )}
-              <span className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-bold uppercase tracking-wider">
+              <span className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wider">
                 {targetLog.direction === 'entry' ? 'IN' : 'OUT'}
               </span>
             </div>
@@ -458,7 +458,7 @@ export const CctvQuickMapModal: React.FC<CctvQuickMapModalProps> = ({
                 <span className="font-bold text-sm text-primary-text">
                   {targetLog.userName || 'Unknown Person Detected'}
                 </span>
-                <span className="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-200">
+                <span className="text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md border border-emerald-200">
                   {(targetLog.confidence * 100).toFixed(0)}% AI Match
                 </span>
               </div>
@@ -562,7 +562,7 @@ export const CctvQuickMapModal: React.FC<CctvQuickMapModalProps> = ({
                                 {u.name}
                               </span>
                               {u.role && (
-                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
+                                <span className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
                                   {u.role}
                                 </span>
                               )}
@@ -593,21 +593,21 @@ export const CctvQuickMapModal: React.FC<CctvQuickMapModalProps> = ({
                   </span>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                     <div className="bg-white dark:bg-neutral-900 p-2.5 rounded-xl border border-emerald-100 dark:border-emerald-800/40">
-                      <span className="text-muted text-[10px] block uppercase font-bold">Role</span>
+                      <span className="text-muted text-[11px] block uppercase font-bold">Role</span>
                       <span className="font-semibold text-primary-text truncate block">{selectedUserObj.role || 'Staff'}</span>
                     </div>
                     <div className="bg-white dark:bg-neutral-900 p-2.5 rounded-xl border border-emerald-100 dark:border-emerald-800/40">
-                      <span className="text-muted text-[10px] block uppercase font-bold">Company</span>
+                      <span className="text-muted text-[11px] block uppercase font-bold">Company</span>
                       <span className="font-semibold text-primary-text truncate block">{selectedUserObj.company || 'Paradigm Office'}</span>
                     </div>
                     <div className="bg-white dark:bg-neutral-900 p-2.5 rounded-xl border border-emerald-100 dark:border-emerald-800/40">
-                      <span className="text-muted text-[10px] block uppercase font-bold">Location</span>
+                      <span className="text-muted text-[11px] block uppercase font-bold">Location</span>
                       <span className="font-semibold text-primary-text truncate block">
                         {selectedLocationObj?.name || selectedUserObj.location || 'Paradigm Office'}
                       </span>
                     </div>
                     <div className="bg-white dark:bg-neutral-900 p-2.5 rounded-xl border border-emerald-100 dark:border-emerald-800/40">
-                      <span className="text-muted text-[10px] block uppercase font-bold">Biometric ID</span>
+                      <span className="text-muted text-[11px] block uppercase font-bold">Biometric ID</span>
                       <span className="font-semibold font-mono text-emerald-700 dark:text-emerald-400 truncate block">
                         {selectedUserObj.biometricId || 'N/A'}
                       </span>
@@ -726,7 +726,7 @@ export const CctvQuickMapModal: React.FC<CctvQuickMapModalProps> = ({
                 Also record verified attendance punch for today at {selectedLocationObj?.name || 'Paradigm Office'}
               </label>
             </div>
-            <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold uppercase">
+            <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-bold uppercase">
               {targetLog.direction === 'entry' ? 'Punch In' : 'Punch Out'}
             </span>
           </div>

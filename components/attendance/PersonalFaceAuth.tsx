@@ -854,7 +854,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
       mode === 'success' ? 'bg-emerald-600' : (mode === 'verify' || mode === 'register' ? 'bg-white' : 'bg-[#041b0f]')
     }`}>
       {/* DEBUG OVERLAY */}
-      <div className="absolute top-2 left-2 right-2 bg-black/80 text-green-400 p-2 text-[10px] font-mono z-[100] rounded overflow-hidden pointer-events-none" style={{ textShadow: '1px 1px 0 #000' }}>
+      <div className="absolute top-2 left-2 right-2 bg-black/80 text-green-400 p-2 text-[11px] font-mono z-[100] rounded overflow-hidden pointer-events-none" style={{ textShadow: '1px 1px 0 #000' }}>
         <div className="font-bold text-white mb-1 border-b border-gray-600 pb-1">
           DEBUG: {mode.toUpperCase()} MODE | User: {gateUser?.userName || 'Unregistered User'}
         </div>
@@ -941,7 +941,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                  <span className="w-2 h-2 bg-amber-500 rounded-full animate-ping" />
                  <p className="text-xs font-bold text-amber-600 uppercase tracking-widest">Blink to Verify • or Hold Still</p>
                </div>
-               <p className="text-[9px] text-gray-400 font-medium">Auto-verifying if face matches...</p>
+               <p className="text-[11px] text-gray-400 font-medium">Auto-verifying if face matches...</p>
              </motion.div>
           )}
 
@@ -957,7 +957,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                  <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Liveness Verified • Finalizing...</p>
                </div>
                {livenessPassedStartTimeRef.current && (Date.now() - livenessPassedStartTimeRef.current > 3000) && (
-                 <p className="text-[10px] text-emerald-500/80 font-bold uppercase tracking-tight">Matching face features...</p>
+                 <p className="text-[11px] text-emerald-500/80 font-bold uppercase tracking-tight">Matching face features...</p>
                )}
              </motion.div>
           )}
@@ -1050,7 +1050,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
               </Button>
               <button 
                 onClick={() => { setCapturedPhoto(null); setComputedDescriptor(null); }}
-                className="text-[10px] font-black text-gray-500 uppercase tracking-widest hover:text-emerald-600 transition-colors py-2"
+                className="text-[11px] font-black text-gray-500 uppercase tracking-widest hover:text-emerald-600 transition-colors py-2"
               >
                 Retake Photo
               </button>
@@ -1089,7 +1089,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                 {onFallback && (
                   <button 
                     onClick={onFallback}
-                    className="flex items-center justify-center gap-2 mx-auto text-[10px] font-black text-emerald-600 uppercase tracking-widest hover:bg-emerald-50 px-6 py-3 rounded-xl border border-emerald-100 transition-all"
+                    className="flex items-center justify-center gap-2 mx-auto text-[11px] font-black text-emerald-600 uppercase tracking-widest hover:bg-emerald-50 px-6 py-3 rounded-xl border border-emerald-100 transition-all"
                   >
                     <Hash className="w-3.5 h-3.5" />
                     Use Passcode Fallback
@@ -1119,7 +1119,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                 </div>
               </div>
               {matchConfidence && (
-                <div className="text-[10px] text-white/60 font-bold uppercase tracking-widest">
+                <div className="text-[11px] text-white/60 font-bold uppercase tracking-widest">
                   Confidence: {(matchConfidence * 100).toFixed(1)}%
                 </div>
               )}
@@ -1148,7 +1148,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                 addDebug('FLOW: User clicked Cancel/Back');
                 onCancel();
               }}
-              className={`mt-4 text-[10px] font-black uppercase tracking-widest py-2 transition-colors ${
+              className={`mt-4 text-[11px] font-black uppercase tracking-widest py-2 transition-colors ${
                 mode === 'verify' || mode === 'register' ? 'text-gray-400 hover:text-gray-600' : 'text-emerald-300/40 hover:text-emerald-100'
               }`}
             >
@@ -1165,7 +1165,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
-                  className="bg-emerald-500 text-white text-[10px] font-black px-6 py-2 rounded-2xl shadow-lg uppercase tracking-widest flex items-center gap-2"
+                  className="bg-emerald-500 text-white text-[11px] font-black px-6 py-2 rounded-2xl shadow-lg uppercase tracking-widest flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-3 h-3" />
                   Ready to Capture
@@ -1176,13 +1176,13 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
-                  className="bg-amber-500 text-white text-[10px] font-black px-6 py-2.5 rounded-2xl shadow-lg uppercase tracking-widest flex flex-col items-center gap-1"
+                  className="bg-amber-500 text-white text-[11px] font-black px-6 py-2.5 rounded-2xl shadow-lg uppercase tracking-widest flex flex-col items-center gap-1"
                 >
                   <div className="flex items-center gap-2">
                     <RefreshCw className="w-3 h-3 animate-spin" />
                     Blink to verify liveness
                   </div>
-                    <div className="text-[10px] font-bold bg-white/20 px-3 py-1 rounded-full border border-white/10 mt-1 shadow-inner">
+                    <div className="text-[11px] font-bold bg-white/20 px-3 py-1 rounded-full border border-white/10 mt-1 shadow-inner">
                       {mode === 'register' ? 'ENROLLING: ' : 'SCANNING: '}
                       {Math.max(0, 3 - scanSeconds)}S REMAINING
                     </div>
@@ -1193,7 +1193,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 10 }}
-                  className="bg-gray-800 text-white/60 text-[10px] font-black px-6 py-2 rounded-2xl shadow-lg uppercase tracking-widest"
+                  className="bg-gray-800 text-white/60 text-[11px] font-black px-6 py-2 rounded-2xl shadow-lg uppercase tracking-widest"
                 >
                   Position Face
                 </motion.div>

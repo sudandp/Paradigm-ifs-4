@@ -90,7 +90,7 @@ const StatusChip: React.FC<{ status: LeaveRequestStatus; approverName?: string |
                 activeApproverPhotoUrl ? (
                     <img src={activeApproverPhotoUrl} alt={activeApproverName} className="h-4 w-4 rounded-full object-cover shrink-0" />
                 ) : (
-                    <span className="h-4 w-4 rounded-full bg-white/50 flex items-center justify-center text-[9px] font-bold text-current shrink-0">
+                    <span className="h-4 w-4 rounded-full bg-white/50 flex items-center justify-center text-[10px] font-bold text-current shrink-0">
                         {(activeApproverName || 'A').charAt(0).toUpperCase()}
                     </span>
                 )
@@ -1387,7 +1387,7 @@ const LeaveManagement: React.FC = () => {
                                     ))}
                                 </div>
                                 <div className="px-4 py-2 border-t border-border bg-page/30">
-                                    <p className="text-[10px] text-muted">Exports all matching records, not just the current page.</p>
+                                    <p className="text-[11px] text-muted">Exports all matching records, not just the current page.</p>
                                 </div>
                             </div>
                         )}
@@ -1703,7 +1703,7 @@ const LeaveManagement: React.FC = () => {
                                                 </td>
                                                 <td data-label="Performed By" className="px-4 py-3 font-medium">
                                                     <div className="flex items-center gap-2">
-                                                        <div className="h-6 w-6 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-[10px] shrink-0 font-bold uppercase">
+                                                        <div className="h-6 w-6 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-[11px] shrink-0 font-bold uppercase">
                                                             {log.performerName?.charAt(0) || 'A'}
                                                         </div>
                                                         <span className="truncate max-w-[120px]">{log.performerName || 'Admin'}</span>
@@ -1711,7 +1711,7 @@ const LeaveManagement: React.FC = () => {
                                                 </td>
                                                 <td data-label="Target Employee" className="px-4 py-3 font-medium">
                                                     <div className="flex items-center gap-2">
-                                                        <div className="h-6 w-6 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 text-[10px] shrink-0 font-bold uppercase">
+                                                        <div className="h-6 w-6 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 text-[11px] shrink-0 font-bold uppercase">
                                                             {log.targetName?.charAt(0) || 'U'}
                                                         </div>
                                                         <span className="truncate max-w-[120px]">{log.targetName || 'User'}</span>
@@ -1726,7 +1726,7 @@ const LeaveManagement: React.FC = () => {
                                                         )}
                                                         <div className="flex flex-wrap gap-1 mt-0.5">
                                                             {log.details?.status && (
-                                                                <span className="px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-[9px] font-bold border border-gray-200 uppercase">
+                                                                <span className="px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-[11px] font-bold border border-gray-200 uppercase">
                                                                     {log.details.status}
                                                                 </span>
                                                             )}
@@ -1860,7 +1860,7 @@ const LeaveManagement: React.FC = () => {
                                                 <div className="font-medium text-primary-text text-sm">
                                                     {formatSafeDate(claim.workDate, 'dd MMM, yyyy')}
                                                 </div>
-                                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 mt-0.5">
+                                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 mt-0.5">
                                                     {claim.workType}
                                                 </span>
                                             </td>
@@ -1882,7 +1882,7 @@ const LeaveManagement: React.FC = () => {
                                                 <div className="flex flex-col gap-0.5">
                                                     <ClaimStatusChip status={claim.status} />
                                                     {claim.approverName && (
-                                                        <span className="text-[10px] text-muted">
+                                                        <span className="text-[11px] text-muted">
                                                             by {claim.approverName}
                                                         </span>
                                                     )}
@@ -2185,20 +2185,20 @@ const LeaveManagement: React.FC = () => {
                                                                 </span>
                                                             ) : null}
                                                             {(userItem.joining_date || userItem.joiningDate) ? (
-                                                                <span className="text-[10px] bg-page px-1.5 py-0.5 rounded text-muted border border-border">
+                                                                <span className="text-[11px] bg-page px-1.5 py-0.5 rounded text-muted border border-border">
                                                                     Joined: {formatSafeDate(userItem.joining_date || userItem.joiningDate, 'dd MMM yyyy')}
                                                                 </span>
                                                             ) : allotment.isExistingStaff ? (
-                                                                <span className="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-100">
+                                                                <span className="text-[11px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-100">
                                                                     Existing Staff
                                                                 </span>
                                                             ) : allotment.joiningDateStr ? (
-                                                                <span className="text-[10px] bg-page px-1.5 py-0.5 rounded text-muted border border-border">
+                                                                <span className="text-[11px] bg-page px-1.5 py-0.5 rounded text-muted border border-border">
                                                                     Enrolled: {formatSafeDate(allotment.joiningDateStr, 'dd MMM yyyy')}
                                                                 </span>
                                                             ) : null}
                                                             {allotment.leftDateStr && (
-                                                                <span className="text-[10px] bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded border border-rose-200">
+                                                                <span className="text-[11px] bg-rose-50 text-rose-700 px-1.5 py-0.5 rounded border border-rose-200">
                                                                     Exited: {formatSafeDate(allotment.leftDateStr, 'dd MMM yyyy')}
                                                                 </span>
                                                             )}
@@ -2248,23 +2248,23 @@ const LeaveManagement: React.FC = () => {
                                                     </div>
                                                     <div className="flex items-center gap-1">
                                                         {isOver ? (
-                                                            <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-full border border-rose-200 flex items-center gap-1">
+                                                            <span className="text-[11px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-full border border-rose-200 flex items-center gap-1">
                                                                 <XCircle className="h-2.5 w-2.5" /> Over by {selections.length - maxHolidays}
                                                             </span>
                                                         ) : isComplete ? (
-                                                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+                                                            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
                                                                 <Check className="h-2.5 w-2.5" /> Quota Met
                                                             </span>
                                                         ) : isPartial ? (
-                                                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-200">
+                                                            <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-200">
                                                                 {maxHolidays - selections.length} Remaining
                                                             </span>
                                                         ) : maxHolidays === 0 ? (
-                                                            <span className="text-[10px] font-medium text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded-full">
+                                                            <span className="text-[11px] font-medium text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded-full">
                                                                 Not Eligible
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[10px] font-medium text-gray-400">
+                                                            <span className="text-[11px] font-medium text-gray-400">
                                                                 Pending Selection
                                                             </span>
                                                         )}

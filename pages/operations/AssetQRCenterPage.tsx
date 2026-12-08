@@ -254,14 +254,14 @@ export const AssetQRCenterPage: React.FC = () => {
                   {/* Header */}
                   <div className="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                         {asset.category.replace('_', ' ')}
                       </span>
                       <h3 className="text-sm font-extrabold text-slate-900 dark:text-white mt-1 leading-snug">
                         {asset.equipmentName}
                       </h3>
                     </div>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
+                    <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
                       {asset.ratedVoltage}
                     </span>
                   </div>
@@ -278,19 +278,19 @@ export const AssetQRCenterPage: React.FC = () => {
 
                     <div className="flex-1 space-y-1 text-xs">
                       <div>
-                        <span className="text-[9px] uppercase font-bold text-slate-400 block leading-none">Asset Tag ID</span>
+                        <span className="text-[11px] uppercase font-bold text-slate-400 block leading-none">Asset Tag ID</span>
                         <span className="font-mono font-extrabold text-slate-900 dark:text-white">{asset.assetId}</span>
                       </div>
                       <div>
-                        <span className="text-[9px] uppercase font-bold text-slate-400 block leading-none">MFR / OEM Model</span>
+                        <span className="text-[11px] uppercase font-bold text-slate-400 block leading-none">MFR / OEM Model</span>
                         <span className="font-semibold text-slate-700 dark:text-slate-300 truncate block">{asset.manufacturer}</span>
                       </div>
                       <div>
-                        <span className="text-[9px] uppercase font-bold text-slate-400 block leading-none">Rating / Capacity</span>
+                        <span className="text-[11px] uppercase font-bold text-slate-400 block leading-none">Rating / Capacity</span>
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">{asset.ratingCapacity}</span>
                       </div>
                       <div>
-                        <span className="text-[9px] uppercase font-bold text-slate-400 block leading-none">Location</span>
+                        <span className="text-[11px] uppercase font-bold text-slate-400 block leading-none">Location</span>
                         <span className="font-medium text-slate-500 truncate block">{asset.locationName}</span>
                       </div>
                     </div>

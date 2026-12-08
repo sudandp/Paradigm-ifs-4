@@ -17,7 +17,7 @@ const fmtDateTime = (value?: string | null) => {
 
 const Avatar: React.FC<{ name?: string | null; photoUrl?: string | null; size?: 'sm' | 'md' }> = ({ name, photoUrl, size = 'md' }) => {
     const [failed, setFailed] = useState(false);
-    const dim = size === 'sm' ? 'h-7 w-7 text-[10px]' : 'h-9 w-9 text-xs';
+    const dim = size === 'sm' ? 'h-7 w-7 text-[11px]' : 'h-9 w-9 text-xs';
     if (photoUrl && !failed) {
         return <img src={photoUrl} alt={name || ''} onError={() => setFailed(true)} className={`${dim} rounded-full object-cover border border-border shrink-0`} />;
     }

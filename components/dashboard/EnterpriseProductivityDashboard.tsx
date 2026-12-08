@@ -211,7 +211,7 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
                 <span className={`text-xs font-bold leading-tight ${isActive ? 'text-[#006B3F]' : 'text-slate-800'}`}>
                   {dept.shortLabel}
                 </span>
-                <span className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
+                <span className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
                   {dept.desc}
                 </span>
               </button>
@@ -237,7 +237,7 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
               <h2 className="text-lg font-bold text-slate-900 tracking-tight">
                 Enterprise Productivity & Action Hub
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#006B3F] text-white">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#006B3F] text-white">
                 Live Engine
               </span>
             </div>

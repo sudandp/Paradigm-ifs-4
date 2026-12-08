@@ -235,7 +235,7 @@ const GmcDetails = () => {
                                 <span className="text-sm font-bold text-emerald-950 dark:text-emerald-200">
                                     Group Medical Cover (GMC) is Mandatory
                                 </span>
-                                <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white tracking-wider">
+                                <span className="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-600 text-white tracking-wider">
                                     Policy Mandatory
                                 </span>
                             </div>

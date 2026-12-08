@@ -603,7 +603,7 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                 <div className="flex items-center gap-2">
                     <h3 className="text-sm font-semibold text-primary-text">Attendance</h3>
                     {isMonthBeforeJoining && (
-                        <span className="text-[10px] font-medium text-muted bg-gray-100 dark:bg-gray-800 border border-border px-1.5 py-0.5 rounded">
+                        <span className="text-[11px] font-medium text-muted bg-gray-100 dark:bg-gray-800 border border-border px-1.5 py-0.5 rounded">
                             Pre-Joining
                         </span>
                     )}
@@ -638,7 +638,7 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             ) : (
                 <div className="grid grid-cols-7 gap-1 flex-1">
                     {weekDays.map(d => (
-                        <div key={d} className="text-center text-[10px] font-bold text-muted uppercase tracking-wider py-1">{d}</div>
+                        <div key={d} className="text-center text-[11px] font-bold text-muted uppercase tracking-wider py-1">{d}</div>
                     ))}
                     {Array.from({ length: startDay }).map((_, i) => (
                         <div key={`empty-${i}`} className="h-9" />
@@ -1027,13 +1027,13 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                                     {format(date, 'd')}
                                 </span>
                                  {overlayText && (
-                                    <span className={`font-black leading-none text-white drop-shadow-md tracking-tighter text-center whitespace-nowrap ${overlayText.length > 8 ? 'text-[6px] px-0.5' : overlayText.length > 5 ? 'text-[7px]' : 'text-[9px]'} relative z-10`}>
+                                    <span className={`font-black leading-none text-white drop-shadow-md tracking-tighter text-center whitespace-nowrap ${overlayText.length > 8 ? 'text-[11px] px-0.5' : overlayText.length > 5 ? 'text-[11px]' : 'text-[11px]'} relative z-10`}>
                                         {overlayText}
                                     </span>
                                 )}
                                 {isSiteOtPresent && (
                                     <div className="absolute top-[2px] right-[2px] w-[11px] h-[11px] bg-amber-400 rounded-full border border-white shadow-sm flex items-center justify-center overflow-hidden z-20" title="Site OT Performed">
-                                        <span className="text-[6px] text-white font-black leading-none">OT</span>
+                                        <span className="text-[11px] text-white font-black leading-none">OT</span>
                                     </div>
                                 )}
                                 {/* Pending Correction/Permission indicator — animated orange dot */}
@@ -1046,13 +1046,13 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                                 )}
                                 {/* Selected Floating breakdown popover on user tap */}
                                 {isSelected && cellTooltip && (
-                                    <div className="absolute bottom-[110%] left-1/2 -translate-x-1/2 bg-gray-950 text-white text-[9px] font-bold py-1 px-2.5 rounded shadow-xl border border-emerald-500/50 whitespace-nowrap z-50 pointer-events-none flex flex-col items-center animate-in fade-in zoom-in-95 duration-150">
+                                    <div className="absolute bottom-[110%] left-1/2 -translate-x-1/2 bg-gray-950 text-white text-[11px] font-bold py-1 px-2.5 rounded shadow-xl border border-emerald-500/50 whitespace-nowrap z-50 pointer-events-none flex flex-col items-center animate-in fade-in zoom-in-95 duration-150">
                                         <span>{cellTooltip}</span>
                                         <div className="w-1.5 h-1.5 bg-gray-950 border-r border-b border-emerald-500/50 rotate-45 -mb-1.5 mt-0.5" />
                                     </div>
                                 )}
                                 {holidayName && !isSelected && (
-                                    <div className="absolute bottom-[-35px] left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[9px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50 pointer-events-none transition-opacity shadow-lg">
+                                    <div className="absolute bottom-[-35px] left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[11px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-50 pointer-events-none transition-opacity shadow-lg">
                                         {holidayName}
                                     </div>
                                 )}
@@ -1160,19 +1160,19 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
 
                     return (
                         <>
-                            <p className="text-[8px] font-black uppercase tracking-widest text-muted-foreground/50 mb-2">Notations</p>
+                            <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground/50 mb-2">Notations</p>
                             <div className="grid grid-cols-3 gap-x-2 gap-y-1.5">
                                 {activeNotations.map(({ code, label, dot }) => (
                                     <div key={code} className="flex items-center gap-1.5">
                                         <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${dot}`} />
-                                        <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-tight leading-none">{label}</span>
+                                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-tight leading-none">{label}</span>
                                     </div>
                                 ))}
                                 {/* Pending indicator legend — shown separately */}
                                 {hasPendingThisMonth && (
                                     <div className="flex items-center gap-1.5 col-span-3">
                                         <div className="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-orange-400 animate-pulse" />
-                                        <span className="text-[9px] font-bold text-orange-500 uppercase tracking-tight leading-none">Pending Correction/Permission</span>
+                                        <span className="text-[11px] font-bold text-orange-500 uppercase tracking-tight leading-none">Pending Correction/Permission</span>
                                     </div>
                                 )}
                             </div>

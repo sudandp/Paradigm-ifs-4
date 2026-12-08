@@ -95,7 +95,7 @@ export const DeviceHealthModal: React.FC<DeviceHealthModalProps> = ({ isOpen, on
                   <h3 className="font-extrabold text-lg sm:text-xl text-white tracking-tight">
                     Device Reliability
                   </h3>
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-emerald-200 border border-white/10">
+                  <span className="text-[11px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-emerald-200 border border-white/10">
                     Live Audit
                   </span>
                 </div>
@@ -127,7 +127,7 @@ export const DeviceHealthModal: React.FC<DeviceHealthModalProps> = ({ isOpen, on
                   : 'bg-amber-500/20 text-amber-300 border-amber-500/30 shadow-sm shadow-amber-500/10'
               }`}>
                 <span className="text-base leading-none font-black">{report?.reliabilityScore ?? '--'}%</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider mt-0.5 opacity-80">Score</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider mt-0.5 opacity-80">Score</span>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -176,11 +176,11 @@ export const DeviceHealthModal: React.FC<DeviceHealthModalProps> = ({ isOpen, on
                         Background Battery Whitelist
                       </h4>
                       {report?.batteryWhitelisted ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                           <Check className="w-3 h-3" /> Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 animate-pulse">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 animate-pulse">
                           <AlertTriangle className="w-3 h-3 text-amber-400" /> Action Needed
                         </span>
                       )}
@@ -259,11 +259,11 @@ export const DeviceHealthModal: React.FC<DeviceHealthModalProps> = ({ isOpen, on
                       Push Notifications & Sound
                     </h4>
                     {report?.notificationsGranted ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                         <Check className="w-3 h-3" /> Enabled
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40">
                         <XCircle className="w-3 h-3 text-rose-400" /> Blocked
                       </span>
                     )}

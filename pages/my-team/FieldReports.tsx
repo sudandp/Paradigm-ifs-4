@@ -577,7 +577,7 @@ const FieldReports: React.FC = () => {
                                                     </p>
                                                     {report.userRemarks && (
                                                         <div className="mt-4 pt-4 border-t border-accent/10">
-                                                            <h5 className="text-[10px] font-bold text-red-500 uppercase mb-1">Staff Final Remarks</h5>
+                                                            <h5 className="text-[11px] font-bold text-red-500 uppercase mb-1">Staff Final Remarks</h5>
                                                             <p className="text-xs text-red-700 font-medium">{report.userRemarks}</p>
                                                         </div>
                                                     )}
@@ -600,13 +600,13 @@ const FieldReports: React.FC = () => {
                                                                     imgClassName="w-full h-full object-cover transition-transform group-hover:scale-110" 
                                                                 />
                                                                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                                                                    <span className="text-[8px] text-white font-medium uppercase">{ev.category} • {format(new Date(ev.timestamp), 'HH:mm')}</span>
+                                                                    <span className="text-[11px] text-white font-medium uppercase">{ev.category} • {format(new Date(ev.timestamp), 'HH:mm')}</span>
                                                                 </div>
                                                             </div>
                                                         )) : (
                                                             <div className="col-span-2 border-2 border-dashed border-border rounded-xl p-6 text-center">
                                                                 <ImageIcon className="h-6 w-6 text-muted-foreground/30 mx-auto mb-2" />
-                                                                <p className="text-[10px] text-muted">No evidence photos captured</p>
+                                                                <p className="text-[11px] text-muted">No evidence photos captured</p>
                                                             </div>
                                                         )}
                                                     </div>

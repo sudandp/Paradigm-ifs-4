@@ -142,7 +142,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
                                     {selectedOption.label}
                                 </span>
                                 {selectedOption.badge && (
-                                    <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-md bg-[#44D62C]/20 text-[#44D62C] border border-[#44D62C]/30 flex-shrink-0">
+                                    <span className="px-1.5 py-0.2 text-[11px] font-bold rounded-md bg-[#44D62C]/20 text-[#44D62C] border border-[#44D62C]/30 flex-shrink-0">
                                         {selectedOption.badge}
                                     </span>
                                 )}
@@ -272,7 +272,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
 
                                                 <div className="flex items-center gap-2 flex-shrink-0">
                                                     {option.badge && (
-                                                        <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white/10 text-slate-200 border border-white/10">
+                                                        <span className="px-2 py-0.5 text-[11px] font-bold rounded-md bg-white/10 text-slate-200 border border-white/10">
                                                             {option.badge}
                                                         </span>
                                                     )}

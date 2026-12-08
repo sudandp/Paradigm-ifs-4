@@ -2877,7 +2877,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                     <span className="truncate text-slate-900 dark:text-slate-100 font-extrabold text-xs">
                       {getCategoryFriendlyLabel(activeTab)}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 shrink-0 border border-emerald-200/60 dark:border-emerald-800/60">
+                    <span className="text-[11px] px-1.5 py-0.5 rounded-md font-mono font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 shrink-0 border border-emerald-200/60 dark:border-emerald-800/60">
                       {activeTab}
                     </span>
                   </div>
@@ -2931,12 +2931,12 @@ export const HTMasterDataAdmin: React.FC = () => {
                                 <div className="truncate font-bold flex items-center gap-1.5">
                                   {label}
                                   {isCustom && (
-                                    <span className="text-[9px] px-1 py-0.2 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 font-normal">
+                                    <span className="text-[11px] px-1 py-0.2 rounded bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 font-normal">
                                       Custom
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500 truncate">
+                                <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500 truncate">
                                   {c}
                                 </div>
                               </div>
@@ -3016,7 +3016,7 @@ export const HTMasterDataAdmin: React.FC = () => {
             }`}
           >
             All Sections
-            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${selectedSection === 'All' ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${selectedSection === 'All' ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
               {allGroupedFields.length}
             </span>
           </button>
@@ -3037,7 +3037,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                 }`}
               >
                 📑 {sec}
-                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-extrabold ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
                   {count}
                 </span>
               </button>
@@ -3222,60 +3222,60 @@ export const HTMasterDataAdmin: React.FC = () => {
                           <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
                             {group.label}
                           </h3>
-                          <code className="text-[10px] text-slate-400 dark:text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+                          <code className="text-[11px] text-slate-400 dark:text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
                             #{group.fieldKey}
                           </code>
                           {group.section && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
                               📑 {group.section}
                             </span>
                           )}
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-50 text-pink-600 dark:bg-pink-950/40 dark:text-pink-400 border border-pink-200/60 dark:border-pink-800/40">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-pink-50 text-pink-600 dark:bg-pink-950/40 dark:text-pink-400 border border-pink-200/60 dark:border-pink-800/40">
                             {group.category}
                           </span>
                           {/* Dynamic Control Type Badge */}
                           {group.fieldType === 'select' || group.fieldType === 'searchable_select' || group.fieldType === 'cascading_select' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                               📋 Dropdown ({group.items.length} choices)
                             </span>
                           ) : group.fieldType === 'gps_location' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                               📍 GPS Geo-Tagging (Auto-Fetch)
                             </span>
                           ) : group.fieldType === 'lifespan_calculator' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                               ⏳ Life Span & Health Analyzer
                             </span>
                           ) : group.fieldType === 'model_catalog_autofill' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                               🤖 Smart Catalog Auto-Fill
                             </span>
                           ) : group.fieldType === 'digital_signature' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                               ✍️ Digital Signoff
                             </span>
                           ) : group.fieldType === 'date' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                               📅 Date Picker
                             </span>
                           ) : group.fieldType === 'number' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                               🔢 Number {group.unit ? `(${group.unit})` : ''}
                             </span>
                           ) : group.fieldType === 'photo' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-100 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-cyan-100 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">
                               📷 Photo Field
                             </span>
                           ) : group.fieldType === 'textarea' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
                               📝 Multiline Remarks
                             </span>
                           ) : group.fieldType === 'boolean' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                               🔘 Toggle / Boolean
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                               🔤 Text Input
                             </span>
                           )}
@@ -3675,7 +3675,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                                     <h5 className="font-bold text-xs text-slate-900 dark:text-white">
                                       {sub.label}
                                     </h5>
-                                    <span className="text-[10px] text-slate-400">
+                                    <span className="text-[11px] text-slate-400">
                                       {sub.fieldType === 'select' || sub.fieldType === 'searchable_select' ? `Dropdown (${sub.items.length} choices)` : sub.fieldType}
                                     </span>
                                   </div>
@@ -3853,11 +3853,11 @@ export const HTMasterDataAdmin: React.FC = () => {
                               return <TblIcon className={`w-4 h-4 ${tblTheme.textColor} shrink-0`} />;
                             })()}
                             <span>{group.label}</span>
-                            <code className="text-[10px] text-slate-400 font-mono bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-700/60">
+                            <code className="text-[11px] text-slate-400 font-mono bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-700/60">
                               #{group.fieldKey}
                             </code>
                             {group.section && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/40">
                                 📑 {group.section}
                               </span>
                             )}
@@ -4329,7 +4329,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                     onChange={(e) => setNewTargetChoices(e.target.value)}
                     className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-slate-900 dark:text-white rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500/30 focus:outline-none"
                   />
-                  <p className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 italic">
+                  <p className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80 italic">
                     💡 You can also add, edit, or delete choices anytime later right on the question card.
                   </p>
                 </div>
@@ -4388,7 +4388,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                       onChange={(e) => setNewTargetKey(e.target.value)}
                       className="w-full px-3 py-1.5 border border-slate-300 dark:border-slate-700 dark:bg-slate-900 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-mono focus:outline-none"
                     />
-                    <p className="text-[10px] text-slate-400">
+                    <p className="text-[11px] text-slate-400">
                       Used internally by the database and PDF generator.
                     </p>
                   </div>
@@ -5308,7 +5308,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                             <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
                               {secName}
                             </h4>
-                            <span className="text-[10px] text-slate-500 font-medium">
+                            <span className="text-[11px] text-slate-500 font-medium">
                               {questionCount} question{questionCount !== 1 ? 's' : ''} mapped
                             </span>
                           </div>

@@ -343,9 +343,9 @@ class GlobalErrorBoundary extends React.Component<{ children: React.ReactNode },
             </p>
             
             <div className="mb-8 p-3 bg-gray-50 rounded-lg border border-gray-100 text-left">
-               <p className="text-[10px] uppercase font-bold text-gray-400 mb-1">Error Details</p>
+               <p className="text-[11px] uppercase font-bold text-gray-400 mb-1">Error Details</p>
                <p className="text-xs font-mono text-gray-600 break-words">{errorMsg}</p>
-               {isPostgrestError && <p className="text-[9px] text-emerald-600 mt-2 font-medium">Tip: Try clearing your session using the button below.</p>}
+               {isPostgrestError && <p className="text-[11px] text-emerald-600 mt-2 font-medium">Tip: Try clearing your session using the button below.</p>}
             </div>
 
             <div className="flex flex-col gap-3">

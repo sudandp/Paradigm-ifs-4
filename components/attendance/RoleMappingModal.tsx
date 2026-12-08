@@ -138,7 +138,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
                 <Plus size={14} className="text-emerald-600" />
                 <span>Create Role Assignment Rule</span>
               </span>
-              <span className="text-[10px] text-slate-400">Live Auto-Save</span>
+              <span className="text-[11px] text-slate-400">Live Auto-Save</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -213,7 +213,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
                     setDesignationInput(s.desig);
                     setTargetDept(s.dept);
                   }}
-                  className="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-emerald-100 hover:text-emerald-800 dark:bg-[#0d3820] dark:text-emerald-300 dark:hover:bg-[#1a5532] text-[10px] font-semibold transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-emerald-100 hover:text-emerald-800 dark:bg-[#0d3820] dark:text-emerald-300 dark:hover:bg-[#1a5532] text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   {s.desig} → {DEPARTMENT_METAS[s.dept].shortLabel}
                 </button>
@@ -292,12 +292,12 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
                             {m.designation}
                           </span>
                           <span className="text-slate-400">→</span>
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${meta.badgeBg} ${meta.badgeText}`}>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${meta.badgeBg} ${meta.badgeText}`}>
                             <span>{meta.icon}</span>
                             <span>{meta.shortLabel}</span>
                           </span>
                         </div>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-slate-400 mt-0.5">
                           Scope: <strong>{m.siteName}</strong>
                         </p>
                       </div>

@@ -70,7 +70,7 @@ export const TrendSection: React.FC<TrendSectionProps> = React.memo(({
               {departmentFilter !== 'all' && (
                 <button
                   onClick={() => setDepartmentFilter('all')}
-                  className="text-[10px] bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 font-bold px-2 py-0.5 rounded-full transition-colors"
+                  className="text-[11px] bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 font-bold px-2 py-0.5 rounded-full transition-colors"
                 >
                   Clear Filter
                 </button>
@@ -114,7 +114,7 @@ export const TrendSection: React.FC<TrendSectionProps> = React.memo(({
                     </span>
                     <div className="flex items-center gap-1.5">
                       {isSelected && (
-                        <span className="text-[9px] bg-emerald-600 text-white font-bold px-1.5 py-0.5 rounded-full">
+                        <span className="text-[11px] bg-emerald-600 text-white font-bold px-1.5 py-0.5 rounded-full">
                           Active
                         </span>
                       )}

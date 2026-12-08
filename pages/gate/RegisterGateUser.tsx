@@ -371,7 +371,7 @@ const RegisterGateUser: React.FC = () => {
           </button>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-black text-white md:text-slate-900 tracking-tight">Gate Registration</h1>
-            <span className="mt-1 px-3 py-1 rounded-full bg-[#10b981]/10 text-[10px] font-black text-[#10b981] border border-[#10b981]/20 md:bg-emerald-50 md:text-emerald-600 md:border-emerald-100 uppercase tracking-widest shadow-[0_0_15px_rgba(16,185,129,0.1)] md:shadow-none">
+            <span className="mt-1 px-3 py-1 rounded-full bg-[#10b981]/10 text-[11px] font-black text-[#10b981] border border-[#10b981]/20 md:bg-emerald-50 md:text-emerald-600 md:border-emerald-100 uppercase tracking-widest shadow-[0_0_15px_rgba(16,185,129,0.1)] md:shadow-none">
               {users.length} ACTIVE
             </span>
           </div>
@@ -424,16 +424,16 @@ const RegisterGateUser: React.FC = () => {
                     
                     <div className="flex flex-wrap items-center gap-2">
                       {u.userEmail?.endsWith('@paradigm.local') ? (
-                        <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-500 border border-blue-500/20 md:bg-blue-50 md:text-blue-600 md:border-blue-100 text-[10px] font-black uppercase tracking-widest">
+                        <span className="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-500 border border-blue-500/20 md:bg-blue-50 md:text-blue-600 md:border-blue-100 text-[11px] font-black uppercase tracking-widest">
                           GATE ONLY
                         </span>
                       ) : (
-                        <span className="px-2.5 py-1 rounded-lg bg-white/5 md:bg-slate-100 text-[10px] font-black text-slate-400 md:text-slate-600 uppercase tracking-widest border border-white/5 md:border-slate-200">
+                        <span className="px-2.5 py-1 rounded-lg bg-white/5 md:bg-slate-100 text-[11px] font-black text-slate-400 md:text-slate-600 uppercase tracking-widest border border-white/5 md:border-slate-200">
                           {u.department || 'EMPLOYEE'}
                         </span>
                       )}
                       
-                      <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-colors ${
+                      <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest border transition-colors ${
                         u.isActive 
                           ? 'bg-[#10b981]/10 text-[#10b981] border-[#10b981]/20 md:bg-emerald-50 md:text-emerald-600 md:border-emerald-100' 
                           : 'bg-red-500/10 text-red-500 border-red-500/20 md:bg-red-50 md:text-red-600 md:border-red-100'
@@ -442,7 +442,7 @@ const RegisterGateUser: React.FC = () => {
                       </span>
 
                       {u.passcode && (
-                        <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20 md:bg-amber-50 md:text-amber-600 md:border-amber-100 text-[10px] font-black flex items-center gap-1.5 tracking-widest">
+                        <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20 md:bg-amber-50 md:text-amber-600 md:border-amber-100 text-[11px] font-black flex items-center gap-1.5 tracking-widest">
                           <Hash className="w-3 h-3" /> {u.passcode}
                         </span>
                       )}
@@ -454,9 +454,9 @@ const RegisterGateUser: React.FC = () => {
                   <div className="flex items-center justify-between p-3 bg-white rounded-xl shadow-sm border border-slate-100">
                     <div className="flex items-center gap-2">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">REGISTERED</span>
+                      <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">REGISTERED</span>
                     </div>
-                    <span className="text-[10px] font-black text-slate-900">
+                    <span className="text-[11px] font-black text-slate-900">
                       {u.createdAt ? new Date(u.createdAt).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) : "RECENTLY"}
                     </span>
                   </div>
@@ -464,12 +464,12 @@ const RegisterGateUser: React.FC = () => {
                   {u.photoUrl ? (
                     <div className="flex items-center justify-center gap-2 py-1">
                       <User className="w-3 h-3 text-[#10b981] md:text-emerald-500" />
-                      <span className="text-[9px] font-black text-[#10b981] md:text-emerald-600 uppercase tracking-[0.2em]">Self Enrolled</span>
+                      <span className="text-[11px] font-black text-[#10b981] md:text-emerald-600 uppercase tracking-[0.2em]">Self Enrolled</span>
                     </div>
                   ) : (
                     <div className="flex items-center justify-center gap-2 py-1">
                       <Shield className="w-3 h-3 text-slate-500 md:text-slate-400" />
-                      <span className="text-[9px] font-black text-slate-500 md:text-slate-500 uppercase tracking-[0.2em]">Admin Enrolled</span>
+                      <span className="text-[11px] font-black text-slate-500 md:text-slate-500 uppercase tracking-[0.2em]">Admin Enrolled</span>
                     </div>
                   )}
                 </div>
@@ -542,7 +542,7 @@ const RegisterGateUser: React.FC = () => {
                   <div className="space-y-8">
                     <div className="space-y-4">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Full Name *</label>
+                        <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Full Name *</label>
                         <input 
                           type="text"
                           placeholder="Enter full name..."
@@ -552,7 +552,7 @@ const RegisterGateUser: React.FC = () => {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1 flex items-center gap-1.5">
+                        <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1 flex items-center gap-1.5">
                           <Phone className="w-3 h-3" /> Phone (Optional)
                         </label>
                         <input 
@@ -564,7 +564,7 @@ const RegisterGateUser: React.FC = () => {
                         />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1 flex items-center gap-1.5">
+                        <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1 flex items-center gap-1.5">
                           <Users className="w-3 h-3" /> Department
                         </label>
                         <select 
@@ -581,7 +581,7 @@ const RegisterGateUser: React.FC = () => {
                       {/* ─── Role & Org Selectors ─── */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Role</label>
+                          <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Role</label>
                           <select 
                             value={selectedRole}
                             onChange={e => setSelectedRole(e.target.value)}
@@ -594,7 +594,7 @@ const RegisterGateUser: React.FC = () => {
                         </div>
 
                         <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Region (Location)</label>
+                          <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Region (Location)</label>
                           <select 
                             value={selectedRegion}
                             onChange={e => {
@@ -612,7 +612,7 @@ const RegisterGateUser: React.FC = () => {
                         </div>
 
                         <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Company (Society)</label>
+                          <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Company (Society)</label>
                           <select 
                             value={selectedCompany}
                             onChange={e => {
@@ -630,7 +630,7 @@ const RegisterGateUser: React.FC = () => {
                         </div>
 
                         <div className="space-y-2">
-                          <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Assigned Site (Entity)</label>
+                          <label className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 md:text-slate-400 ml-1">Assigned Site (Entity)</label>
                           <select 
                             value={selectedSite}
                             onChange={e => setSelectedSite(e.target.value)}
@@ -649,11 +649,11 @@ const RegisterGateUser: React.FC = () => {
                     {/* Photo Capture Section */}
                     <div className="p-8 rounded-[40px] bg-white/5 md:bg-slate-50 border border-white/5 md:border-slate-200 space-y-5">
                        <div className="flex items-center justify-between px-2">
-                          <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 md:text-slate-400">Security Photo</h4>
+                          <h4 className="text-[11px] font-black uppercase tracking-[0.3em] text-slate-500 md:text-slate-400">Security Photo</h4>
                           {capturedPhoto && (
                             <button 
                               onClick={() => setIsCameraOpen(true)} 
-                              className="flex items-center gap-2 text-[10px] font-black text-[#10b981] uppercase tracking-widest hover:underline"
+                              className="flex items-center gap-2 text-[11px] font-black text-[#10b981] uppercase tracking-widest hover:underline"
                             >
                               Retake Photo
                             </button>
@@ -699,7 +699,7 @@ const RegisterGateUser: React.FC = () => {
                         <span className="font-black text-lg uppercase tracking-tight">{registering ? 'Processing...' : 'Issue Access QR'}</span>
                       </button>
                       {(!capturedPhoto || !newName.trim()) && (
-                        <p className="text-[10px] text-center text-slate-500 md:text-slate-400 font-black uppercase tracking-[0.3em]">
+                        <p className="text-[11px] text-center text-slate-500 md:text-slate-400 font-black uppercase tracking-[0.3em]">
                           {!newName.trim() ? 'Name and photo required' : 'Photo capture required for enrollment'}
                         </p>
                       )}
@@ -759,18 +759,18 @@ const RegisterGateUser: React.FC = () => {
                       <div className="flex-1 min-w-0">
                         <p className="font-black text-white md:text-slate-900 text-lg tracking-tight truncate">{selectedEmployee.name}</p>
                         <p className="text-xs text-slate-500 md:text-slate-500 truncate mb-2">{selectedEmployee.email}</p>
-                        <button onClick={() => { setSelectedEmployee(null); setCapturedPhoto(null); }} className="px-3 py-1.5 rounded-lg bg-white/5 md:bg-slate-100 text-[10px] font-black text-[#10b981] uppercase tracking-[0.2em] hover:bg-[#10b981]/10 md:hover:bg-emerald-50 transition-all">Change Employee</button>
+                        <button onClick={() => { setSelectedEmployee(null); setCapturedPhoto(null); }} className="px-3 py-1.5 rounded-lg bg-white/5 md:bg-slate-100 text-[11px] font-black text-[#10b981] uppercase tracking-[0.2em] hover:bg-[#10b981]/10 md:hover:bg-emerald-50 transition-all">Change Employee</button>
                       </div>
                     </div>
 
                     {/* Photo Capture Section */}
                     <div className="p-8 rounded-[40px] bg-white/5 md:bg-slate-50 border border-white/5 md:border-slate-200 space-y-5">
                        <div className="flex items-center justify-between px-2">
-                          <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 md:text-slate-400">Security Photo</h4>
+                          <h4 className="text-[11px] font-black uppercase tracking-[0.3em] text-slate-500 md:text-slate-400">Security Photo</h4>
                           {capturedPhoto && (
                             <button 
                               onClick={() => setIsCameraOpen(true)} 
-                              className="flex items-center gap-2 text-[10px] font-black text-[#10b981] uppercase tracking-widest hover:underline"
+                              className="flex items-center gap-2 text-[11px] font-black text-[#10b981] uppercase tracking-widest hover:underline"
                             >
                               Retake Photo
                             </button>
@@ -816,7 +816,7 @@ const RegisterGateUser: React.FC = () => {
                         <span className="font-black text-lg uppercase tracking-tight">{registering ? 'Processing...' : 'Issue Access QR'}</span>
                       </button>
                       {!capturedPhoto && (
-                        <p className="text-[10px] text-center text-slate-500 md:text-slate-400 font-black uppercase tracking-[0.3em]">
+                        <p className="text-[11px] text-center text-slate-500 md:text-slate-400 font-black uppercase tracking-[0.3em]">
                           Photo capture required for enrollment
                         </p>
                       )}
@@ -910,7 +910,7 @@ const RegisterGateUser: React.FC = () => {
                      <h2 className="text-2xl font-black text-[#0f172a] uppercase tracking-tight leading-tight px-4 break-words">
                        {selectedUserQr.userName}
                      </h2>
-                     <p className="text-[10px] font-black text-[#10b981] uppercase tracking-[0.4em] mt-2">
+                     <p className="text-[11px] font-black text-[#10b981] uppercase tracking-[0.4em] mt-2">
                        {selectedUserQr.department || 'Employee Identity'}
                      </p>
                    </div>
@@ -980,7 +980,7 @@ const RegisterGateUser: React.FC = () => {
                   </div>
                   <div>
                     <h2 className="text-xl font-black text-white md:text-slate-900 leading-none">Print Identity Terminal</h2>
-                    <p className="text-[10px] font-bold text-slate-400 md:text-muted uppercase tracking-[0.2em] mt-1">Personalize & Issue Credentials</p>
+                    <p className="text-[11px] font-bold text-slate-400 md:text-muted uppercase tracking-[0.2em] mt-1">Personalize & Issue Credentials</p>
                   </div>
                 </div>
                 <button 
@@ -999,11 +999,11 @@ const RegisterGateUser: React.FC = () => {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-[#10b981]" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-[#10b981]">Card Parameters</span>
+                        <span className="text-[11px] font-black uppercase tracking-widest text-[#10b981]">Card Parameters</span>
                       </div>
                       <button 
                         onClick={() => triggerPrint('gate-user-id-card', `ID_Card_${printUser.userName || 'GateUser'}`)} 
-                        className="flex items-center gap-2 px-6 py-3 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-emerald-500/20 transition-all active:scale-95"
+                        className="flex items-center gap-2 px-6 py-3 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl font-black uppercase tracking-widest text-[11px] shadow-lg shadow-emerald-500/20 transition-all active:scale-95"
                       >
                         <Printer className="w-4 h-4" /> Print ID
                       </button>
@@ -1011,7 +1011,7 @@ const RegisterGateUser: React.FC = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-2 ml-1">
+                        <label className="text-[11px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-2 ml-1">
                           <Building2 className="w-3 h-3" /> Company
                         </label>
                         <input 
@@ -1022,7 +1022,7 @@ const RegisterGateUser: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-2 ml-1">
+                        <label className="text-[11px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-2 ml-1">
                           <Droplets className="w-3 h-3" /> Blood Group
                         </label>
                         <input 
@@ -1033,7 +1033,7 @@ const RegisterGateUser: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-2 ml-1">
+                        <label className="text-[11px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-2 ml-1">
                           <MapPin className="w-3 h-3" /> Location
                         </label>
                         <input 
@@ -1044,13 +1044,13 @@ const RegisterGateUser: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-2 ml-1">
+                        <label className="text-[11px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-2 ml-1">
                           <ShieldCheck className="w-3 h-3" /> Terms
                         </label>
                         <input 
                           value={printTerms} 
                           onChange={e => setPrintTerms(e.target.value)} 
-                          className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#10b981] focus:ring-4 focus:ring-[#10b981]/5 transition-all outline-none font-medium text-slate-600 shadow-sm text-[10px]" 
+                          className="w-full h-12 px-4 rounded-xl bg-slate-50 border border-slate-200 focus:border-[#10b981] focus:ring-4 focus:ring-[#10b981]/5 transition-all outline-none font-medium text-slate-600 shadow-sm text-[11px]" 
                         />
                       </div>
                     </div>
@@ -1097,23 +1097,23 @@ const RegisterGateUser: React.FC = () => {
                                 {part}
                               </h1>
                             ))}
-                            <p className="text-[10px] font-black text-slate-400 tracking-widest uppercase pt-2">Employee</p>
+                            <p className="text-[11px] font-black text-slate-400 tracking-widest uppercase pt-2">Employee</p>
                           </div>
 
                           {/* Footer Badges */}
                           <div className="mt-auto flex flex-col items-end gap-3">
                             <div className="px-4 py-1.5 bg-white rounded-full shadow-lg border border-slate-50 flex items-center gap-2">
-                              <span className="text-[8px] font-black text-slate-300 uppercase">ID</span>
-                              <span className="text-[9px] font-black text-slate-700 tracking-wider">{printEmployeeId}</span>
+                              <span className="text-[11px] font-black text-slate-300 uppercase">ID</span>
+                              <span className="text-[11px] font-black text-slate-700 tracking-wider">{printEmployeeId}</span>
                             </div>
                             <div className="px-4 py-1.5 bg-white rounded-full shadow-lg border border-slate-50 flex items-center gap-2">
                               <div className="w-1.5 h-1.5 rounded-full bg-[#10b981]" />
-                              <span className="text-[9px] font-black text-slate-700 tracking-wider lowercase">{printUser.userEmail}</span>
+                              <span className="text-[11px] font-black text-slate-700 tracking-wider lowercase">{printUser.userEmail}</span>
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-slate-900 text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl shadow-slate-900/20">Card Front</div>
+                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-slate-900 text-white rounded-full text-[11px] font-black uppercase tracking-widest shadow-xl shadow-slate-900/20">Card Front</div>
                     </div>
                      {/* Back Perspective */}
                     <div className="group relative">
@@ -1130,9 +1130,9 @@ const RegisterGateUser: React.FC = () => {
                           {/* Terms Section */}
                           <div className="text-center space-y-4 mb-6">
                             <div className="inline-flex px-8 py-2.5 bg-white rounded-full shadow-md">
-                              <span className="text-[10px] font-black text-[#065f46] uppercase tracking-[0.2em]">Terms & Conditions</span>
+                              <span className="text-[11px] font-black text-[#065f46] uppercase tracking-[0.2em]">Terms & Conditions</span>
                             </div>
-                            <p className="text-[8px] text-slate-500 leading-tight font-medium px-4">
+                            <p className="text-[11px] text-slate-500 leading-tight font-medium px-4">
                               {printTerms}
                             </p>
                           </div>
@@ -1144,7 +1144,7 @@ const RegisterGateUser: React.FC = () => {
 
                           {/* Dark Office Bar */}
                           <div className="bg-[#0f172a] py-3 text-center mb-6 shadow-xl">
-                            <span className="text-[10px] font-black text-[#10b981] uppercase tracking-[0.4em]">{printCompanyName}</span>
+                            <span className="text-[11px] font-black text-[#10b981] uppercase tracking-[0.4em]">{printCompanyName}</span>
                           </div>
 
                           {/* Metadata Grid */}
@@ -1152,8 +1152,8 @@ const RegisterGateUser: React.FC = () => {
                             <div className="flex items-center gap-3">
                               <div className="w-2.5 h-2.5 rounded-full border-2 border-[#10b981]" />
                               <div>
-                                <span className="text-[7px] font-bold text-slate-400 uppercase block leading-none">JOINED</span>
-                                <span className="text-[9px] font-black text-slate-700">
+                                <span className="text-[11px] font-bold text-slate-400 uppercase block leading-none">JOINED</span>
+                                <span className="text-[11px] font-black text-slate-700">
                                   {printUser.createdAt ? new Date(printUser.createdAt).toLocaleDateString('en-IN') : '12/05/2026'}
                                 </span>
                               </div>
@@ -1161,21 +1161,21 @@ const RegisterGateUser: React.FC = () => {
                             <div className="flex items-center gap-3">
                               <div className="w-2.5 h-2.5 rounded-full border-2 border-[#10b981]" />
                               <div>
-                                <span className="text-[7px] font-bold text-slate-400 uppercase block leading-none">BLOOD GRP</span>
-                                <span className="text-[9px] font-black text-slate-700 uppercase">{printBloodGroup}</span>
+                                <span className="text-[11px] font-bold text-slate-400 uppercase block leading-none">BLOOD GRP</span>
+                                <span className="text-[11px] font-black text-slate-700 uppercase">{printBloodGroup}</span>
                               </div>
                             </div>
                             <div className="flex items-start gap-3">
                               <div className="w-2.5 h-2.5 rounded-full border-2 border-[#10b981] mt-1" />
                               <div className="flex-1">
-                                <span className="text-[7px] font-bold text-slate-400 uppercase block leading-none mb-1">ADDRESS</span>
-                                <span className="text-[8px] font-semibold text-slate-600 leading-tight block">{printAddress}</span>
+                                <span className="text-[11px] font-bold text-slate-400 uppercase block leading-none mb-1">ADDRESS</span>
+                                <span className="text-[11px] font-semibold text-slate-600 leading-tight block">{printAddress}</span>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[#10b981] text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl shadow-emerald-500/20">Card Back</div>
+                      <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-[#10b981] text-white rounded-full text-[11px] font-black uppercase tracking-widest shadow-xl shadow-emerald-500/20">Card Back</div>
                     </div>
                   </div>
                 </div>

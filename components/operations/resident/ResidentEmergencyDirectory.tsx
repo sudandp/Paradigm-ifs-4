@@ -90,7 +90,7 @@ export const ResidentEmergencyDirectory: React.FC<ResidentEmergencyDirectoryProp
       <div className="p-5 rounded-2xl bg-gradient-to-r from-red-500/10 via-amber-500/5 to-transparent border border-red-500/20 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white uppercase tracking-wider">
+            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-600 text-white uppercase tracking-wider">
               24/7 Hotlines
             </span>
             <span className="text-xs font-semibold text-gray-700">{entityName}</span>
@@ -115,7 +115,7 @@ export const ResidentEmergencyDirectory: React.FC<ResidentEmergencyDirectoryProp
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
                     {contact.category}
                   </span>
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center border ${contact.color}`}>

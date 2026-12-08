@@ -140,7 +140,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
             <div>
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                 Feed Weekly Offs (WO)
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold tracking-wide">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold tracking-wide">
                   Calendar Picker
                 </span>
               </h3>
@@ -174,7 +174,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
             <span className="text-xs font-bold text-amber-700 dark:text-amber-400">
               {currentMonthSelectedCount} WO Selected
             </span>
-            <div className="text-[10px] text-slate-400 dark:text-emerald-400/60">
+            <div className="text-[11px] text-slate-400 dark:text-emerald-400/60">
               for {format(currentMonth, 'MMM yyyy')}
             </div>
           </div>
@@ -210,7 +210,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
 
           {/* Quick Presets Bar */}
           <div className="flex flex-wrap items-center gap-1.5 py-1 border-y border-slate-100 dark:border-[#134426]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Quick:</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Quick:</span>
             <button
               onClick={() => markAllWeekday(0)}
               className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-950/60 dark:text-amber-300 transition-all cursor-pointer"
@@ -276,7 +276,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
                 >
                   <span className="text-[12px]">{dayNum}</span>
                   {isSelected && (
-                    <span className="text-[8px] font-mono tracking-tighter uppercase px-1 rounded bg-amber-700 text-white mt-0.5">
+                    <span className="text-[11px] font-mono tracking-tighter uppercase px-1 rounded bg-amber-700 text-white mt-0.5">
                       WO
                     </span>
                   )}

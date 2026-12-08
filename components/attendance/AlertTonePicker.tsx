@@ -158,7 +158,7 @@ const AlertTonePicker: React.FC = () => {
                 )}
             </div>
 
-            <p className="text-[10px] text-slate-600 mt-4 text-center">
+            <p className="text-[11px] text-slate-600 mt-4 text-center">
                 {Capacitor.isNativePlatform()
                     ? 'The notification channel will be updated immediately.'
                     : 'This tone plays in the browser when a break reminder fires.'}

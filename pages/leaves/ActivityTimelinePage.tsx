@@ -220,7 +220,7 @@ export const ActivityTimelinePage: React.FC = () => {
                                             <div className="flex-1 space-y-2">
                                                 <div className="flex items-start gap-2">
                                                     <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                                        <span className="text-[10px] font-bold text-blue-600">IN</span>
+                                                        <span className="text-[11px] font-bold text-blue-600">IN</span>
                                                     </div>
                                                     <div>
                                                         <p className="font-semibold text-primary-text">{record.startTime ? format(new Date(record.startTime), 'hh:mm a') : 'N/A'}</p>
@@ -234,7 +234,7 @@ export const ActivityTimelinePage: React.FC = () => {
                                             <div className="flex-1 space-y-2">
                                                 <div className="flex items-start gap-2">
                                                     <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                                        <span className="text-[10px] font-bold text-purple-600">OUT</span>
+                                                        <span className="text-[11px] font-bold text-purple-600">OUT</span>
                                                     </div>
                                                     <div>
                                                         <p className="font-semibold text-primary-text">{record.endTime ? format(new Date(record.endTime), 'hh:mm a') : 'N/A'}</p>

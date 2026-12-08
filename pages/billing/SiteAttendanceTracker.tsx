@@ -1533,7 +1533,7 @@ const SiteAttendanceTracker: React.FC = () => {
                         <p className="text-[11px] text-emerald-400/60 md:text-rose-700 mt-0.5">The following sites have reached their tentative invoice sharing date:</p>
                         <div className="flex flex-wrap gap-2 mt-3">
                             {stats.due.map(site => (
-                                <span key={site.id} className="inline-flex items-center px-3 py-1 rounded-full bg-[#041b0f] md:bg-white border border-white/10 md:border-rose-200 text-rose-400 md:text-rose-700 text-[10px] font-bold shadow-soft">
+                                <span key={site.id} className="inline-flex items-center px-3 py-1 rounded-full bg-[#041b0f] md:bg-white border border-white/10 md:border-rose-200 text-rose-400 md:text-rose-700 text-[11px] font-bold shadow-soft">
                                     {site.siteName} <span className="mx-1.5 text-white/20">•</span> Due: {site.invoiceSharingTentativeDate ? format(parseISO(site.invoiceSharingTentativeDate), 'dd MMM') : 'N/A'}
                                 </span>
                             ))}
@@ -1567,7 +1567,7 @@ const SiteAttendanceTracker: React.FC = () => {
                             >
                                 Deletion Log
                                 {deletedRecords.length > 0 && (
-                                    <span className={`ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] ${activeSubTab === 'log' ? 'bg-white text-rose-600' : 'bg-rose-500/20 text-rose-400'}`}>
+                                    <span className={`ml-1.5 px-1.5 py-0.5 rounded-full text-[11px] ${activeSubTab === 'log' ? 'bg-white text-rose-600' : 'bg-rose-500/20 text-rose-400'}`}>
                                         {deletedRecords.length}
                                     </span>
                                 )}
@@ -1685,14 +1685,14 @@ const SiteAttendanceTracker: React.FC = () => {
                                                                 <div className="font-bold text-white md:text-slate-900 text-sm leading-snug">{record.siteName}</div>
                                                                 <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                                                                     <span className="text-[11px] text-emerald-400/50 md:text-slate-500 font-bold uppercase tracking-wider">{normalizeCompanyShortName(effectiveCompany) || '—'}</span>
-                                                                    {effectiveCycle && <span className="inline-block px-1.5 py-0.2 rounded bg-emerald-500/10 md:bg-slate-100 text-[#00D27F] md:text-slate-600 text-[10px] font-bold uppercase tracking-tight border border-emerald-500/20 md:border-slate-200">{effectiveCycle}</span>}
+                                                                    {effectiveCycle && <span className="inline-block px-1.5 py-0.2 rounded bg-emerald-500/10 md:bg-slate-100 text-[#00D27F] md:text-slate-600 text-[11px] font-bold uppercase tracking-tight border border-emerald-500/20 md:border-slate-200">{effectiveCycle}</span>}
                                                                     {record.revisionCount && record.revisionCount > 0 ? (
                                                                         <button 
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 setRevisionModal({ isOpen: true, recordId: record.id, siteName: record.siteName });
                                                                             }}
-                                                                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-blue-500/10 md:bg-blue-50 text-blue-400 md:text-blue-600 border border-blue-500/20 md:border-blue-100 text-[10px] font-bold uppercase tracking-tight hover:bg-blue-500/20 md:hover:bg-blue-100 transition-colors cursor-pointer"
+                                                                            className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-blue-500/10 md:bg-blue-50 text-blue-400 md:text-blue-600 border border-blue-500/20 md:border-blue-100 text-[11px] font-bold uppercase tracking-tight hover:bg-blue-500/20 md:hover:bg-blue-100 transition-colors cursor-pointer"
                                                                         >
                                                                             <RotateCcw className="h-2.5 w-2.5" />
                                                                             Revised ({record.revisionCount})
@@ -1735,12 +1735,12 @@ const SiteAttendanceTracker: React.FC = () => {
                                                         </td>
                                                         <td className="px-3 py-3 text-center whitespace-nowrap">
                                                             {record.invoiceSentDate ? (
-                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700 md:border md:border-emerald-200/80 text-[10px] font-black uppercase tracking-tight">
+                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700 md:border md:border-emerald-200/80 text-[11px] font-black uppercase tracking-tight">
                                                                     <CheckCircle2 className="h-3 w-3" />
                                                                     Sent
                                                                 </span>
                                                             ) : (
-                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 md:bg-amber-50 text-amber-400 md:text-amber-700 md:border md:border-amber-200/80 text-[10px] font-black uppercase tracking-tight whitespace-nowrap">
+                                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 md:bg-amber-50 text-amber-400 md:text-amber-700 md:border md:border-amber-200/80 text-[11px] font-black uppercase tracking-tight whitespace-nowrap">
                                                                     <Clock className="h-3 w-3" />
                                                                     Pending
                                                                 </span>
@@ -1755,9 +1755,9 @@ const SiteAttendanceTracker: React.FC = () => {
                                                                         : '—'}
                                                             </div>
                                                             <div className="flex items-center justify-center gap-1 mt-0.5">
-                                                                <span className="text-[10px] text-emerald-400/40 md:text-slate-400">{record.createdByName || 'System'}</span>
+                                                                <span className="text-[11px] text-emerald-400/40 md:text-slate-400">{record.createdByName || 'System'}</span>
                                                                 {record.createdByRole && (
-                                                                    <span className="px-1 py-0.2 rounded bg-white/5 md:bg-slate-100 text-[9px] font-bold text-emerald-400/60 md:text-slate-500 uppercase border border-white/5 md:border-slate-200 tracking-tight">
+                                                                    <span className="px-1 py-0.2 rounded bg-white/5 md:bg-slate-100 text-[11px] font-bold text-emerald-400/60 md:text-slate-500 uppercase border border-white/5 md:border-slate-200 tracking-tight">
                                                                         {record.createdByRole.replace('_', ' ')}
                                                                     </span>
                                                                 )}
@@ -1768,7 +1768,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                                     <>
                                                         <td className="px-4 py-3.5">
                                                             <div className="text-xs font-bold text-white md:text-gray-900">{record.deletedByName || 'Unknown'}</div>
-                                                            <div className="text-[10px] text-emerald-400/40 md:text-gray-400 mt-0.5 font-mono">ID: {record.deletedBy?.slice(0, 8)}...</div>
+                                                            <div className="text-[11px] text-emerald-400/40 md:text-gray-400 mt-0.5 font-mono">ID: {record.deletedBy?.slice(0, 8)}...</div>
                                                         </td>
                                                         <td className="px-4 py-3.5">
                                                             <div className="flex items-start gap-1.5">
@@ -1778,7 +1778,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                                         </td>
                                                         <td className="px-4 py-3.5">
                                                             <div className="text-[11px] font-bold text-white md:text-gray-900">{record.deletedAt ? format(parseISO(record.deletedAt), 'dd MMM, HH:mm') : '—'}</div>
-                                                            <div className="text-[10px] text-rose-400/40 md:text-rose-400 mt-0.5 uppercase tracking-tighter font-black">Auto-purge in 7 days</div>
+                                                            <div className="text-[11px] text-rose-400/40 md:text-rose-400 mt-0.5 uppercase tracking-tighter font-black">Auto-purge in 7 days</div>
                                                         </td>
                                                     </>
                                                 )}
@@ -1913,19 +1913,19 @@ const SiteAttendanceTracker: React.FC = () => {
                                                         const effectiveOps = record.opsIncharge || meta?.opsManagerName || '';
                                                         return (
                                                             <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                                                <span className="text-[10px] text-emerald-400/40 font-bold uppercase tracking-wider">{normalizeCompanyShortName(effectiveCompany) || '—'}</span>
+                                                                <span className="text-[11px] text-emerald-400/40 font-bold uppercase tracking-wider">{normalizeCompanyShortName(effectiveCompany) || '—'}</span>
                                                                 {effectiveCycle && (
-                                                                    <span className="px-1.5 py-0.5 bg-emerald-500/10 text-[#00D27F] text-[9px] font-black rounded uppercase tracking-tighter border border-emerald-500/20">
+                                                                    <span className="px-1.5 py-0.5 bg-emerald-500/10 text-[#00D27F] text-[11px] font-black rounded uppercase tracking-tighter border border-emerald-500/20">
                                                                         {effectiveCycle}
                                                                     </span>
                                                                 )}
                                                                 {effectiveHr && (
-                                                                    <span className="text-[9px] text-emerald-400/60 font-medium">
+                                                                    <span className="text-[11px] text-emerald-400/60 font-medium">
                                                                         HR: {normalizeHrInchargeName(effectiveHr)}
                                                                     </span>
                                                                 )}
                                                                 {effectiveOps && (
-                                                                    <span className="text-[9px] text-emerald-400/60 font-medium">
+                                                                    <span className="text-[11px] text-emerald-400/60 font-medium">
                                                                         Ops: {normalizeOpsInchargeName(effectiveOps)}
                                                                     </span>
                                                                 )}
@@ -1937,12 +1937,12 @@ const SiteAttendanceTracker: React.FC = () => {
                                             {activeSubTab === 'active' && (
                                                 <div className="text-right">
                                                     {record.invoiceSentDate ? (
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-[#00D27F] text-[9px] font-black uppercase tracking-tight">
+                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-[#00D27F] text-[11px] font-black uppercase tracking-tight">
                                                             <CheckCircle2 className="h-2.5 w-2.5" />
                                                             Sent
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[9px] font-black uppercase tracking-tight whitespace-nowrap">
+                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[11px] font-black uppercase tracking-tight whitespace-nowrap">
                                                             <Clock className="h-2.5 w-2.5" />
                                                             Pending
                                                         </span>
@@ -1955,26 +1955,26 @@ const SiteAttendanceTracker: React.FC = () => {
                                             <div className="space-y-3">
                                                 <div className="grid grid-cols-3 gap-2">
                                                     <div className="text-center p-2 bg-[#041b0f] rounded-lg border border-white/5">
-                                                        <p className="text-[8px] font-bold text-emerald-400/40 uppercase tracking-widest mb-1">Mgr</p>
+                                                        <p className="text-[11px] font-bold text-emerald-400/40 uppercase tracking-widest mb-1">Mgr</p>
                                                         <p className={`text-xs font-black ${getDelayColor(mgrDelay)}`}>
                                                             {mgrDelay !== null ? `${mgrDelay}d` : '—'}
                                                         </p>
                                                     </div>
                                                     <div className="text-center p-2 bg-[#041b0f] rounded-lg border border-white/5">
-                                                        <p className="text-[8px] font-bold text-emerald-400/40 uppercase tracking-widest mb-1">HR</p>
+                                                        <p className="text-[11px] font-bold text-emerald-400/40 uppercase tracking-widest mb-1">HR</p>
                                                         <p className={`text-xs font-black ${getDelayColor(hrDelay)}`}>
                                                             {hrDelay !== null ? `${hrDelay}d` : '—'}
                                                         </p>
                                                     </div>
                                                     <div className="text-center p-2 bg-[#041b0f] rounded-lg border border-white/5">
-                                                        <p className="text-[8px] font-bold text-emerald-400/40 uppercase tracking-widest mb-1">Share</p>
+                                                        <p className="text-[11px] font-bold text-emerald-400/40 uppercase tracking-widest mb-1">Share</p>
                                                         <p className={`text-xs font-black ${getDelayColor(sharingDelay)}`}>
                                                             {sharingDelay !== null ? `${sharingDelay}d` : '—'}
                                                         </p>
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center justify-between pt-2 border-t border-dashed border-white/5">
-                                                    <div className="text-[10px] text-emerald-400/40 font-bold uppercase tracking-tight">
+                                                    <div className="text-[11px] text-emerald-400/40 font-bold uppercase tracking-tight">
                                                         {record.createdAt && format(parseISO(record.createdAt), 'dd MMM yyyy')} • <span className="text-white">{record.createdByName?.split(' ')[0] || 'System'}</span>
                                                     </div>
                                                     <div className="flex items-center gap-1">
@@ -2050,7 +2050,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                                     <span>"{record.deletedReason || 'No reason provided'}"</span>
                                                 </div>
                                                 <div className="flex items-center justify-between pt-1">
-                                                    <div className="text-[10px] text-emerald-400/40">
+                                                    <div className="text-[11px] text-emerald-400/40">
                                                         <span className="font-bold text-white uppercase tracking-tight">{record.deletedByName || '—'}</span> • {record.deletedAt && format(parseISO(record.deletedAt), 'dd MMM, HH:mm')}
                                                     </div>
                                                     {isAdmin && (
@@ -2058,7 +2058,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                                             <button 
                                                                 onClick={(e) => { e.stopPropagation(); handleRestore(record.id); }} 
                                                                 disabled={isRestoring === record.id}
-                                                                className="px-3 py-1.5 text-[10px] font-black uppercase tracking-tighter text-[#041b0f] bg-[#00D27F] rounded-lg hover:bg-[#00b86e] disabled:opacity-50 shadow-lg shadow-emerald-500/10"
+                                                                className="px-3 py-1.5 text-[11px] font-black uppercase tracking-tighter text-[#041b0f] bg-[#00D27F] rounded-lg hover:bg-[#00b86e] disabled:opacity-50 shadow-lg shadow-emerald-500/10"
                                                             >
                                                                 Restore
                                                             </button>
@@ -2083,7 +2083,7 @@ const SiteAttendanceTracker: React.FC = () => {
                             <div className="px-5 py-4 border-t border-white/5 md:border-border flex flex-col md:flex-row items-center justify-between bg-[#041b0f]/30 md:bg-card gap-4 md:gap-0">
                                 <div className="flex items-center gap-4">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-[10px] md:text-xs text-emerald-400/40 md:text-muted font-bold md:font-semibold uppercase tracking-widest md:tracking-wide">Rows:</span>
+                                        <span className="text-[11px] md:text-xs text-emerald-400/40 md:text-muted font-bold md:font-semibold uppercase tracking-widest md:tracking-wide">Rows:</span>
                                         <select
                                             value={rowsPerPage}
                                             onChange={(e) => {
@@ -2098,7 +2098,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                             <option value={100}>100</option>
                                         </select>
                                     </div>
-                                    <p className="text-[10px] md:text-xs text-emerald-400/40 md:text-muted font-bold md:font-semibold uppercase tracking-tight md:tracking-wide">
+                                    <p className="text-[11px] md:text-xs text-emerald-400/40 md:text-muted font-bold md:font-semibold uppercase tracking-tight md:tracking-wide">
                                         Showing {((currentPage - 1) * rowsPerPage) + 1}–{Math.min(currentPage * rowsPerPage, filteredRecords.length)} of {filteredRecords.length}
                                     </p>
                                 </div>
@@ -2107,7 +2107,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                         <button
                                             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                             disabled={currentPage === 1}
-                                            className="px-3 md:px-4 py-1.5 md:h-9 text-[10px] md:text-xs font-black md:font-bold uppercase tracking-tighter md:tracking-wide text-emerald-400/60 md:text-primary-text bg-white/5 md:bg-page border border-white/5 md:border-border rounded-lg hover:bg-white/10 md:hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
+                                            className="px-3 md:px-4 py-1.5 md:h-9 text-[11px] md:text-xs font-black md:font-bold uppercase tracking-tighter md:tracking-wide text-emerald-400/60 md:text-primary-text bg-white/5 md:bg-page border border-white/5 md:border-border rounded-lg hover:bg-white/10 md:hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
                                         >Prev</button>
                                         <div className="flex items-center gap-1 mx-2">
                                             {getPageNumbers(currentPage, totalPages).map((p, idx) => (
@@ -2125,7 +2125,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                         <button
                                             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                             disabled={currentPage === totalPages}
-                                            className="px-3 md:px-4 py-1.5 md:h-9 text-[10px] md:text-xs font-black md:font-bold uppercase tracking-tighter md:tracking-wide text-emerald-400/60 md:text-primary-text bg-white/5 md:bg-page border border-white/5 md:border-border rounded-lg hover:bg-white/10 md:hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
+                                            className="px-3 md:px-4 py-1.5 md:h-9 text-[11px] md:text-xs font-black md:font-bold uppercase tracking-tighter md:tracking-wide text-emerald-400/60 md:text-primary-text bg-white/5 md:bg-page border border-white/5 md:border-border rounded-lg hover:bg-white/10 md:hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
                                         >Next</button>
                                     </div>
                                 )}
@@ -2200,7 +2200,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                                 <React.Fragment key={record._rowNumber}>
                                                     <tr className={`hover:bg-white/5 transition-colors ${record._status === 'unchanged' ? 'opacity-60' : ''}`}>
                                                         <td className="px-5 py-3">
-                                                            <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                                                            <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider border ${
                                                                 record._status === 'new' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
                                                                 : record._status === 'updated' ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
                                                                 : 'bg-slate-500/20 text-slate-300 border-slate-400/30'
@@ -2210,7 +2210,7 @@ const SiteAttendanceTracker: React.FC = () => {
                                                         </td>
                                                         <td className="px-4 py-3 font-bold text-white">
                                                             {record.siteName}
-                                                            <span className="block text-[10px] font-normal text-emerald-400/30">Row {record._rowNumber}</span>
+                                                            <span className="block text-[11px] font-normal text-emerald-400/30">Row {record._rowNumber}</span>
                                                         </td>
                                                         <td className="px-4 py-3 text-xs text-emerald-400/60">{record.companyName}</td>
                                                         <td className="px-4 py-3 text-xs text-emerald-400/60">{record.billingCycle}</td>
@@ -2391,9 +2391,9 @@ const SiteAttendanceTracker: React.FC = () => {
 
                             {!isBulkDeleting && recordToDelete && (
                                 <div className="bg-[#041b0f] rounded-2xl p-4 mb-8 border border-white/5">
-                                    <p className="text-[10px] font-black text-emerald-400/20 uppercase tracking-widest mb-2">Selected Site</p>
+                                    <p className="text-[11px] font-black text-emerald-400/20 uppercase tracking-widest mb-2">Selected Site</p>
                                     <p className="text-sm font-bold text-white">{recordToDelete.siteName}</p>
-                                    <p className="text-[10px] text-emerald-400/40 mt-1 font-bold uppercase tracking-wider">{recordToDelete.companyName}</p>
+                                    <p className="text-[11px] text-emerald-400/40 mt-1 font-bold uppercase tracking-wider">{recordToDelete.companyName}</p>
                                 </div>
                             )}
 

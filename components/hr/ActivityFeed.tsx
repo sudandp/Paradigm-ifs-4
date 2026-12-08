@@ -94,10 +94,10 @@ const ActivityFeed: React.FC<ActivityFeedProps> = ({ candidateId, refreshTrigger
       {/* Visibility Filters */}
       <div className="flex items-center gap-2 pb-2 border-b border-border">
         <Filter className="w-3.5 h-3.5 text-slate-400" />
-        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">Filters:</span>
+        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">Filters:</span>
         <button
           onClick={() => setReferrerOnly(!referrerOnly)}
-          className={`px-2.5 py-1 text-[9px] font-mono font-bold uppercase tracking-tighter border transition-all rounded-[2px] ${
+          className={`px-2.5 py-1 text-[11px] font-mono font-bold uppercase tracking-tighter border transition-all rounded-[2px] ${
             referrerOnly
               ? 'bg-[#006b3f] border-[#006b3f] text-white'
               : 'bg-white border-border text-slate-600 hover:bg-slate-50'
@@ -111,7 +111,7 @@ const ActivityFeed: React.FC<ActivityFeedProps> = ({ candidateId, refreshTrigger
         <div className="text-center py-8 border border-dashed border-border rounded-[2px] bg-slate-50/50">
           <GitCommit className="w-8 h-8 mx-auto text-slate-300 mb-2" />
           <p className="text-sm font-bold text-slate-500">No activity logged</p>
-          <p className="text-[10px] text-slate-400 font-mono mt-1 uppercase">Candidate audit log is empty</p>
+          <p className="text-[11px] text-slate-400 font-mono mt-1 uppercase">Candidate audit log is empty</p>
         </div>
       ) : (
         <div className="relative border-l border-border pl-6 ml-3 py-2 space-y-6">
@@ -135,7 +135,7 @@ const ActivityFeed: React.FC<ActivityFeedProps> = ({ candidateId, refreshTrigger
                     <p className="text-sm font-bold text-primary-text leading-snug">
                       {getLabel(item)}
                     </p>
-                    <span className="text-[10px] text-slate-400 font-mono font-bold uppercase whitespace-nowrap">
+                    <span className="text-[11px] text-slate-400 font-mono font-bold uppercase whitespace-nowrap">
                       {dateStr}
                     </span>
                   </div>
@@ -153,7 +153,7 @@ const ActivityFeed: React.FC<ActivityFeedProps> = ({ candidateId, refreshTrigger
                   )}
 
                   <div className="flex items-center gap-2 mt-2">
-                    <span className={`px-2 py-0.5 rounded-[2px] text-[8px] font-mono font-bold uppercase tracking-wider ${
+                    <span className={`px-2 py-0.5 rounded-[2px] text-[11px] font-mono font-bold uppercase tracking-wider ${
                       item.visibleToReferrer
                         ? 'bg-emerald-50 text-emerald-600 border border-emerald-100'
                         : 'bg-amber-50 text-amber-600 border border-amber-100'

@@ -352,7 +352,7 @@ const MultiInchargeSelector: React.FC<{
           {label} {required && <span className="text-red-500">*</span>}
         </span>
         {currentList.length > 1 && (
-          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded-md">
+          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded-md">
             {currentList.length} Selected (Joint)
           </span>
         )}
@@ -386,7 +386,7 @@ const MultiInchargeSelector: React.FC<{
             </span>
           ))
         )}
-        <span className="ml-auto text-gray-400 text-[10px] font-semibold pl-1">
+        <span className="ml-auto text-gray-400 text-[11px] font-semibold pl-1">
           {isOpen ? '▲' : '▼'}
         </span>
       </div>
@@ -418,7 +418,7 @@ const MultiInchargeSelector: React.FC<{
           </div>
 
           {/* Header Note */}
-          <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2 py-1 flex items-center justify-between">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 px-2 py-1 flex items-center justify-between">
             <span>Select 1 or multiple leads</span>
             <span>{filteredOptions.length} available</span>
           </div>
@@ -460,13 +460,13 @@ const MultiInchargeSelector: React.FC<{
                       />
                       <span>{opt.name}</span>
                       {opt.isPrimary && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300">
+                        <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300">
                           Primary
                         </span>
                       )}
                     </div>
                     {isChecked && (
-                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">✓ Added</span>
+                      <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">✓ Added</span>
                     )}
                   </div>
                 );
@@ -1414,7 +1414,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{matrixData.length}</div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Active Sites</div>
+            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Active Sites</div>
           </div>
         </div>
 
@@ -1424,7 +1424,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{opsUserOptions.length}</div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Ops Managers</div>
+            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Ops Managers</div>
           </div>
         </div>
 
@@ -1434,7 +1434,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{siteManagerOptions.length}</div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Site Managers</div>
+            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Site Managers</div>
           </div>
         </div>
 
@@ -1444,7 +1444,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{fieldOfficerOptions.length}</div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Field Officers</div>
+            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Field Officers</div>
           </div>
         </div>
 
@@ -1454,7 +1454,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{hrUserOptions.length}</div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">HR Incharges</div>
+            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">HR Incharges</div>
           </div>
         </div>
 
@@ -1464,7 +1464,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{accountsUserOptions.length}</div>
-            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Finance Leads</div>
+            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Finance Leads</div>
           </div>
         </div>
       </div>
@@ -1515,7 +1515,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
         {/* Dropdown Filters: 8 Columns */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-3 pt-2 border-t border-gray-100 dark:border-zinc-800">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Status</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Status</label>
             <select
               value={filterStatus}
               onChange={(e) => { setFilterStatus(e.target.value as 'ACTIVE' | 'INACTIVE' | 'ALL'); setCurrentPage(1); }}
@@ -1528,7 +1528,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site / Client</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site / Client</label>
             <select
               value={filterSite}
               onChange={(e) => { setFilterSite(e.target.value); setCurrentPage(1); }}
@@ -1540,7 +1540,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Ops Lead</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Ops Lead</label>
             <select
               value={filterOps}
               onChange={(e) => { setFilterOps(e.target.value); setCurrentPage(1); }}
@@ -1552,7 +1552,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site Manager</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site Manager</label>
             <select
               value={filterSiteManager}
               onChange={(e) => { setFilterSiteManager(e.target.value); setCurrentPage(1); }}
@@ -1564,7 +1564,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Field Officer</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Field Officer</label>
             <select
               value={filterFieldOfficer}
               onChange={(e) => { setFilterFieldOfficer(e.target.value); setCurrentPage(1); }}
@@ -1576,7 +1576,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">HR Lead</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">HR Lead</label>
             <select
               value={filterHr}
               onChange={(e) => { setFilterHr(e.target.value); setCurrentPage(1); }}
@@ -1588,7 +1588,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Accounts Lead</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Accounts Lead</label>
             <select
               value={filterAccounts}
               onChange={(e) => { setFilterAccounts(e.target.value); setCurrentPage(1); }}
@@ -1600,7 +1600,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Company</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Company</label>
             <select
               value={filterCompany}
               onChange={(e) => { setFilterCompany(e.target.value); setCurrentPage(1); }}
@@ -1617,7 +1617,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Billing Cycle</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Billing Cycle</label>
             <select
               value={filterCycle}
               onChange={(e) => { setFilterCycle(e.target.value); setCurrentPage(1); }}
@@ -1725,12 +1725,12 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                           <Building className="w-4 h-4 text-emerald-600 shrink-0" />
                           <span>{row.siteName}</span>
                           {row.isActive === false && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900">
                               Inactive
                             </span>
                           )}
                           {row.unitsCount && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300">
                               {row.unitsCount} flats
                             </span>
                           )}
@@ -1856,13 +1856,13 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                           <div className="space-y-1 text-xs">
                             {row.onboardingInchargeParadigmName && (
                               <div className="text-gray-700 dark:text-gray-300">
-                                <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300">PIFS/PPFMS:</span>{' '}
+                                <span className="text-[11px] font-bold text-blue-700 dark:text-blue-300">PIFS/PPFMS:</span>{' '}
                                 <span className="font-semibold">{row.onboardingInchargeParadigmName}</span>
                               </div>
                             )}
                             {row.onboardingInchargeSouthwallName && (
                               <div className="text-gray-700 dark:text-gray-300">
-                                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">SWLLP:</span>{' '}
+                                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">SWLLP:</span>{' '}
                                 <span className="font-semibold">{row.onboardingInchargeSouthwallName}</span>
                               </div>
                             )}
@@ -1894,10 +1894,10 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                                   {norm}
                                 </span>
                               </div>
-                              <div className="text-[10px] text-gray-500 dark:text-gray-400 font-medium truncate max-w-[190px]" title={fullLegalName}>
+                              <div className="text-[11px] text-gray-500 dark:text-gray-400 font-medium truncate max-w-[190px]" title={fullLegalName}>
                                 {fullLegalName}
                               </div>
-                              <div className="text-[10px] text-gray-400">
+                              <div className="text-[11px] text-gray-400">
                                 {row.billingCycle || '3rd Billing Cycle'}
                               </div>
                             </div>
@@ -2291,7 +2291,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                     readOnly
                     className="w-full h-10 py-2 px-3 text-xs rounded-xl bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-gray-500 dark:text-gray-400 cursor-not-allowed font-medium"
                   />
-                  <p className="text-[10px] text-gray-400 mt-1">Auto-stamped (today)</p>
+                  <p className="text-[11px] text-gray-400 mt-1">Auto-stamped (today)</p>
                 </div>
 
                 {/* Effective From — user-specified */}
@@ -2307,18 +2307,18 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                   />
                   {/* Past date warning */}
                   {(editingSite.effectiveFrom || todayIST) < todayIST && (
-                    <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
+                    <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
                       <AlertTriangle className="w-3 h-3" />
                       Retroactive change — this will override access immediately for the past period.
                     </p>
                   )}
                   {(editingSite.effectiveFrom || todayIST) > todayIST && (
-                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1">
+                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">
                       ✓ Scheduled — old incharge retains access until this date.
                     </p>
                   )}
                   {(editingSite.effectiveFrom || todayIST) === todayIST && (
-                    <p className="text-[10px] text-gray-400 mt-1">Takes effect immediately (today).</p>
+                    <p className="text-[11px] text-gray-400 mt-1">Takes effect immediately (today).</p>
                   )}
                 </div>
               </div>
@@ -2326,7 +2326,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
               {/* Show existing change log count */}
               {editingSite.changeLog && editingSite.changeLog.length > 0 && (
                 <div className="flex items-center justify-between pt-1 border-t border-amber-200 dark:border-amber-800">
-                  <span className="text-[10px] text-amber-700 dark:text-amber-400 font-semibold">
+                  <span className="text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
                     {editingSite.changeLog.length} previous change{editingSite.changeLog.length > 1 ? 's' : ''} recorded
                   </span>
                   <button
@@ -2335,7 +2335,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                       const full = matrixData.find(m => m.siteName === editingSite.siteName);
                       if (full) { setHistorySite(full); setIsHistoryOpen(true); }
                     }}
-                    className="text-[10px] font-bold text-amber-700 dark:text-amber-300 underline hover:no-underline"
+                    className="text-[11px] font-bold text-amber-700 dark:text-amber-300 underline hover:no-underline"
                   >
                     View History →
                   </button>
@@ -2411,9 +2411,9 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                           <div className="flex items-center gap-2">
                             <Calendar className="w-3.5 h-3.5 text-gray-400" />
                             <span className="text-xs font-bold text-gray-700 dark:text-gray-300">Changed on {changedDate}</span>
-                            {entry.changedBy && <span className="text-[10px] text-gray-400">by {entry.changedBy}</span>}
+                            {entry.changedBy && <span className="text-[11px] text-gray-400">by {entry.changedBy}</span>}
                           </div>
-                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                          <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
                             isPast
                               ? 'bg-gray-200 dark:bg-zinc-700 text-gray-600 dark:text-gray-300'
                               : 'bg-amber-200 dark:bg-amber-900 text-amber-800 dark:text-amber-300'
@@ -2438,7 +2438,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                           ))}
                         </div>
                         {isPast && (
-                          <p className="text-[10px] text-gray-400">Effective from {effDate}</p>
+                          <p className="text-[11px] text-gray-400">Effective from {effDate}</p>
                         )}
                       </div>
                     );

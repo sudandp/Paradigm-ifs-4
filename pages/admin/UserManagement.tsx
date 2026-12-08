@@ -155,19 +155,19 @@ const UserRow = React.memo(({
                         <ActivityDot status={activityStatus} />
                         <div className="font-semibold text-primary-text text-xs sm:text-sm truncate" title={user.name}>{user.name}</div>
                         {user.status === 'left' || user.leftDate ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider whitespace-nowrap shrink-0" title={`Exit: ${user.leftDate || ''} (${user.exitReason || 'Relieved'})`}>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider whitespace-nowrap shrink-0" title={`Exit: ${user.leftDate || ''} (${user.exitReason || 'Relieved'})`}>
                                 Left {user.leftDate ? `(${user.leftDate})` : ''}
                             </span>
                         ) : user.isBlocked ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-800 uppercase tracking-wider shrink-0">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 uppercase tracking-wider shrink-0">
                                 Blocked
                             </span>
                         ) : inactivityTier === '90d' ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 3 months — treated as Left / Inactive">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 3 months — treated as Left / Inactive">
                                 Left / 90d+
                             </span>
                         ) : inactivityTier === '30d' ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 30 days">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 30 days">
                                 30d+
                             </span>
                         ) : null}
@@ -177,14 +177,14 @@ const UserRow = React.memo(({
             </td>
             <td data-label="Role" className="px-2.5 py-2.5 align-middle">
                 <div className="flex flex-wrap items-center gap-1 min-w-0">
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider truncate max-w-full ${getRoleBadgeClass(user.role)}`} title={getRoleName(user.role)}>
+                    <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider truncate max-w-full ${getRoleBadgeClass(user.role)}`} title={getRoleName(user.role)}>
                         {getRoleName(user.role)}
                     </span>
                     {user.role === 'unverified' && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 uppercase tracking-tight whitespace-nowrap">Pending</span>
+                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 uppercase tracking-tight whitespace-nowrap">Pending</span>
                     )}
                     {user.role === 'gate_only' && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 uppercase tracking-tight whitespace-nowrap">Gate</span>
+                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 uppercase tracking-tight whitespace-nowrap">Gate</span>
                     )}
                 </div>
             </td>
@@ -296,11 +296,11 @@ const UserCard = React.memo(({
                             <ActivityDot status={activityStatus} />
                             <h3 className="font-semibold text-primary-text">{user.name}</h3>
                             {user.status === 'left' || user.leftDate ? (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider">
                                     Left {user.leftDate ? `(${user.leftDate})` : ''}
                                 </span>
                             ) : user.isBlocked ? (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-800 uppercase tracking-wider">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 uppercase tracking-wider">
                                     Blocked
                                 </span>
                             ) : null}
@@ -362,7 +362,7 @@ const UserCard = React.memo(({
                 {(user.role === 'unverified' || user.role === 'gate_only') && (
                     <button 
                         onClick={() => handleApprove(user)} 
-                        className="px-4 py-2.5 rounded-xl !bg-emerald-500 text-white font-black text-[9px] uppercase tracking-widest hover:bg-emerald-600 transition-all active:scale-95 flex items-center gap-2 flex-shrink-0"
+                        className="px-4 py-2.5 rounded-xl !bg-emerald-500 text-white font-black text-[11px] uppercase tracking-widest hover:bg-emerald-600 transition-all active:scale-95 flex items-center gap-2 flex-shrink-0"
                     >
                         <UserCheck className="h-3 w-3" />
                         <span>Approve</span>
@@ -1595,7 +1595,7 @@ const UserManagement: React.FC = () => {
                         {/* Subtle loading indicator that doesn't block interactions */}
                         {isLoading && (
                             <div className="absolute top-0 right-0 p-1">
-                                <span className="animate-pulse text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">AUTO-REFRESHING...</span>
+                                <span className="animate-pulse text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">AUTO-REFRESHING...</span>
                             </div>
                         )}
                         <table className="w-full border-collapse text-sm table-fixed">
@@ -1817,7 +1817,7 @@ const UserManagement: React.FC = () => {
                     onClick={(e) => e.stopPropagation()}
                 >
                     <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                        <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
+                        <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">
                             Selection Options ({selectedUserIds.length})
                         </span>
                         <button

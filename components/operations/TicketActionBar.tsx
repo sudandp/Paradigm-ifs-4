@@ -613,7 +613,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
                           <span className="min-w-0">
                             <span className="block text-sm font-semibold text-gray-800 truncate">
                               {p.name}
-                              {p.userId === ticket.assignedTo && <span className="ml-1 text-[10px] text-gray-400">(current)</span>}
+                              {p.userId === ticket.assignedTo && <span className="ml-1 text-[11px] text-gray-400">(current)</span>}
                             </span>
                             <span className="block text-[11px] text-gray-500">
                               {[p.tier ? p.tier.charAt(0).toUpperCase() + p.tier.slice(1) : p.roleId, p.lastInAt && `on site since ${fmtTime(p.lastInAt)}`]
@@ -622,7 +622,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
                             </span>
                           </span>
                           <span
-                            className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
                               p.openTickets > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
                             }`}
                           >
@@ -652,9 +652,9 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
                         >
                           <span className="text-sm text-gray-800 truncate">
                             {u.name}
-                            {u.id === ticket.assignedTo && <span className="ml-1 text-[10px] text-gray-400">(current)</span>}
+                            {u.id === ticket.assignedTo && <span className="ml-1 text-[11px] text-gray-400">(current)</span>}
                           </span>
-                          {u.roleId && <span className="shrink-0 text-[10px] text-gray-400">{u.roleId.replace(/_/g, ' ')}</span>}
+                          {u.roleId && <span className="shrink-0 text-[11px] text-gray-400">{u.roleId.replace(/_/g, ' ')}</span>}
                         </button>
                       </li>
                     ))}

@@ -551,7 +551,7 @@ const StatusBadge: React.FC<{
 
   if (status === 'Not Joined Yet') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-slate-100 text-slate-500 border border-slate-200 dark:bg-[#072415] dark:text-emerald-300/70 dark:border-[#134426]">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-slate-100 text-slate-500 border border-slate-200 dark:bg-[#072415] dark:text-emerald-300/70 dark:border-[#134426]">
         <UserPlus size={11} className="text-slate-400 shrink-0" />
         Not Joined Yet
       </span>
@@ -560,7 +560,7 @@ const StatusBadge: React.FC<{
 
   if (status === 'Discontinued / Left' || status === 'Discontinued' || lifecycleStatus === 'Discontinued') {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-900">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-400 dark:border-rose-900">
         <UserX size={11} className="text-rose-600 shrink-0" />
         Discontinued / Left
       </span>
@@ -570,7 +570,7 @@ const StatusBadge: React.FC<{
   // ── Smart Analyser: New Enrolled Badge (No logs in previous 2 days) ──
   if (status === 'New Enrolled' || status === 'Newly Enrolled' || isNewEnrolled) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-blue-100 text-blue-900 border border-blue-300 dark:bg-blue-950/80 dark:text-blue-300 dark:border-blue-800 shadow-xs">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-blue-100 text-blue-900 border border-blue-300 dark:bg-blue-950/80 dark:text-blue-300 dark:border-blue-800 shadow-xs">
         <UserPlus size={11} className="text-blue-600 dark:text-blue-400 shrink-0" />
         New Enrolled
       </span>
@@ -580,7 +580,7 @@ const StatusBadge: React.FC<{
   // ── Smart Analyser: Explicit Missed Punch IN / OUT Badges ──
   if (status === 'Missed Punch IN' || isMissedPunchIn || (!inTime && outTime)) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800 shadow-xs">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800 shadow-xs">
         <AlertTriangle size={11} className="text-amber-600 dark:text-amber-400 shrink-0" />
         Missed Punch IN
       </span>
@@ -589,7 +589,7 @@ const StatusBadge: React.FC<{
 
   if (status === 'Missed Punch OUT' || isMissedPunchOut || (!isToday && inTime && !outTime && !shiftCompleted)) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800 shadow-xs">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800 shadow-xs">
         <AlertTriangle size={11} className="text-amber-600 dark:text-amber-400 shrink-0" />
         Missed Punch OUT
       </span>
@@ -599,14 +599,14 @@ const StatusBadge: React.FC<{
   if (status === 'Absent') {
     if (isToday) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-slate-100 text-slate-700 border border-slate-300 dark:bg-[#072415] dark:text-emerald-200 dark:border-[#134426]">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-slate-100 text-slate-700 border border-slate-300 dark:bg-[#072415] dark:text-emerald-200 dark:border-[#134426]">
           <Clock size={11} className="text-amber-500 shrink-0 animate-pulse" />
           Shift Pending
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-red-100 text-red-800 border border-red-200 dark:bg-red-950/60 dark:text-red-400 dark:border-red-900">
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-red-100 text-red-800 border border-red-200 dark:bg-red-950/60 dark:text-red-400 dark:border-red-900">
         Absent
       </span>
     );
@@ -617,7 +617,7 @@ const StatusBadge: React.FC<{
     const endStr = (outTime && outTime.includes('08:00')) ? '08:00 AM' : '07:00 AM';
     const badgeText = isMepShift ? `Prev C Shift Duty (Until ${endStr})` : `Prev Day Night Duty (Until ${endStr})`;
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-950 border border-emerald-400 dark:bg-[#072415] dark:text-[#44D62C] dark:border-[#134426] shadow-xs">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-950 border border-emerald-400 dark:bg-[#072415] dark:text-[#44D62C] dark:border-[#134426] shadow-xs">
         <Moon size={11} className="text-emerald-700 dark:text-[#44D62C] shrink-0 animate-pulse" />
         {badgeText}
       </span>
@@ -630,12 +630,12 @@ const StatusBadge: React.FC<{
     const completedText = isMepShift ? 'Prev C Shift Completed' : 'Prev Night Completed';
     return (
       <div className="flex flex-col items-center gap-0.5">
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-teal-100 text-teal-900 border border-teal-300 dark:bg-[#072415] dark:text-teal-300 dark:border-[#134426]">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-teal-100 text-teal-900 border border-teal-300 dark:bg-[#072415] dark:text-teal-300 dark:border-[#134426]">
           <Moon size={11} className="text-teal-600 dark:text-[#44D62C] shrink-0 animate-pulse" />
           {label}
         </span>
         {shiftCompleted && (
-          <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             {completedText}
           </span>
         )}
@@ -645,7 +645,7 @@ const StatusBadge: React.FC<{
 
   if (shiftType === 'triple') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-rose-600 text-white border border-rose-700 shadow-xs">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-rose-600 text-white border border-rose-700 shadow-xs">
         <AlertTriangle size={11} className="shrink-0" />
         TRIPLE DUTY (3 SHIFTS)
       </span>
@@ -654,7 +654,7 @@ const StatusBadge: React.FC<{
 
   if (shiftType === 'double') {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-400 text-amber-950 border border-amber-500 shadow-xs">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-amber-400 text-amber-950 border border-amber-500 shadow-xs">
         <AlertTriangle size={11} className="shrink-0" />
         Double Duty (2 Shifts)
       </span>
@@ -670,7 +670,7 @@ const StatusBadge: React.FC<{
   // or on today with verified completed status
   if (shiftCompleted || (isDistinct && !isToday) || (hasBoth && isDistinct && (status === 'Completed' || (status === 'Present' && !isToday)))) {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-700">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-700">
         <CheckCircle2 size={11} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
         Shift Completed
       </span>
@@ -680,7 +680,7 @@ const StatusBadge: React.FC<{
   // Active on duty (ONLY if selected date is TODAY and employee has IN punch but no distinct OUT punch, AND shift is not completed)
   if (isToday && hasIn && !hasOut && !shiftCompleted) {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
         On Duty
       </span>
@@ -690,7 +690,7 @@ const StatusBadge: React.FC<{
   // Only single punch if they truly have only IN or only OUT
   if ((hasIn && !hasOut) || (!hasIn && hasOut)) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800 shadow-xs">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-800 shadow-xs">
         <AlertTriangle size={11} className="text-amber-600 dark:text-amber-400 shrink-0" />
         Single Punch
       </span>
@@ -698,7 +698,7 @@ const StatusBadge: React.FC<{
   }
 
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-slate-100 text-slate-700 border border-slate-300 dark:bg-emerald-950/60 dark:text-emerald-300">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-slate-100 text-slate-700 border border-slate-300 dark:bg-emerald-950/60 dark:text-emerald-300">
       {status || 'Present'}
     </span>
   );
@@ -750,21 +750,21 @@ const ShiftBadge: React.FC<{ shiftName?: string; shiftTiming?: string }> = ({ sh
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center gap-1 flex-wrap">
-        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${badgeStyle} w-max`}>
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeStyle} w-max`}>
           {shiftName}
         </span>
         {isTriple ? (
-          <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-black bg-rose-600 text-white shadow-xs">
+          <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[11px] font-black bg-rose-600 text-white shadow-xs">
             3 DUTIES
           </span>
         ) : isDouble ? (
-          <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-amber-500 text-slate-950 shadow-xs">
+          <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[11px] font-extrabold bg-amber-500 text-slate-950 shadow-xs">
             2 DUTIES
           </span>
         ) : null}
       </div>
       {shiftTiming && (
-        <span className="text-[9px] text-slate-500 dark:text-emerald-400/80 font-mono font-medium">{shiftTiming}</span>
+        <span className="text-[11px] text-slate-500 dark:text-emerald-400/80 font-mono font-medium">{shiftTiming}</span>
       )}
     </div>
   );
@@ -796,7 +796,7 @@ const KpiCard: React.FC<KpiCardProps> = ({ label, value, icon, color, bgColor, s
     <div className="flex items-start justify-between gap-2 sm:gap-3">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 mb-1">
-          <p className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-emerald-300/80 uppercase tracking-wider truncate">
+          <p className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-emerald-300/80 uppercase tracking-wider truncate">
             {label}
           </p>
           {isActive && (
@@ -809,7 +809,7 @@ const KpiCard: React.FC<KpiCardProps> = ({ label, value, icon, color, bgColor, s
           <p className={`text-2xl sm:text-3xl font-black ${color} leading-none truncate`}>{value}</p>
         )}
         {subLabel && (
-          <p className="text-[10px] sm:text-[11px] text-slate-400 dark:text-emerald-400/80 mt-1 sm:mt-1.5 font-medium line-clamp-1">{subLabel}</p>
+          <p className="text-[11px] sm:text-[11px] text-slate-400 dark:text-emerald-400/80 mt-1 sm:mt-1.5 font-medium line-clamp-1">{subLabel}</p>
         )}
       </div>
       <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl ${bgColor} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform border border-transparent dark:border-[#1a5532]/50`}>
@@ -7379,7 +7379,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
     if (isMssqlActive) {
       return (
         <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold border border-amber-200 dark:border-amber-700/50 animate-pulse"
+          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold border border-amber-200 dark:border-amber-700/50 animate-pulse"
           title="Querying live MS SQL biometric database (etimetracklite1)"
         >
           <Loader2 size={spinnerSize} className="animate-spin text-amber-600 dark:text-amber-400" />
@@ -7392,7 +7392,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
     if (isSupabaseActive) {
       return (
         <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-[#44D62C] text-[10px] font-bold border border-emerald-200 dark:border-emerald-800 animate-pulse"
+          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-[#44D62C] text-[11px] font-bold border border-emerald-200 dark:border-emerald-800 animate-pulse"
           title="Querying attendance records from Supabase Database"
         >
           <Loader2 size={spinnerSize} className="animate-spin text-emerald-600 dark:text-[#44D62C]" />
@@ -7405,7 +7405,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
     if (hasMssqlRecords) {
       return (
         <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold border border-amber-200 dark:border-amber-800"
+          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold border border-amber-200 dark:border-amber-800"
           title="Authoritative biometric punch records verified from MS SQL Server (etimetracklite1)"
         >
           <Database size={iconSize} className="text-amber-600 dark:text-amber-400" />
@@ -7418,7 +7418,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
     if (hasSupabaseRecords) {
       return (
         <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-[#44D62C] text-[10px] font-bold border border-emerald-200 dark:border-emerald-800"
+          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-[#44D62C] text-[11px] font-bold border border-emerald-200 dark:border-emerald-800"
           title="Attendance events verified from Supabase Database"
         >
           <Database size={iconSize} className="text-emerald-600 dark:text-[#44D62C]" />
@@ -7430,7 +7430,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
     // Default: Database Connected
     return (
       <span
-        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-[#44D62C] text-[10px] font-bold border border-emerald-200 dark:border-emerald-800"
+        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-[#44D62C] text-[11px] font-bold border border-emerald-200 dark:border-emerald-800"
         title="Database connected and ready"
       >
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -9026,11 +9026,11 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
               <h2 className="font-extrabold text-slate-900 dark:text-white text-xs uppercase tracking-wider">
                 Department-wise Attendance Breakdown
               </h2>
-              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-[#44D62C] border border-emerald-200 dark:border-emerald-800">
+              <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-[#44D62C] border border-emerald-200 dark:border-emerald-800">
                 Present Day vs Deployment
               </span>
             </div>
-            <p className="text-[10px] text-slate-500 dark:text-emerald-300/70">
+            <p className="text-[11px] text-slate-500 dark:text-emerald-300/70">
               Present Day Count against Deployed Staff Strength. Click any department card below to filter the employee list.
             </p>
           </div>
@@ -9088,7 +9088,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
               <span>Reset ({DEPARTMENT_METAS[selectedDeptCard]?.shortLabel})</span>
             </button>
           )}
-          <span className="text-[10px] font-semibold text-slate-400 dark:text-emerald-400/60 hidden sm:inline">
+          <span className="text-[11px] font-semibold text-slate-400 dark:text-emerald-400/60 hidden sm:inline">
             6 Core Departments
           </span>
         </div>
@@ -9127,7 +9127,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     <span className="text-xs font-bold text-slate-800 dark:text-emerald-100 truncate opacity-60">{meta.shortLabel}</span>
                   </div>
                   {/* Pulsing "Processing…" pill */}
-                  <span className="inline-flex items-center gap-0.5 text-[8px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 animate-pulse shrink-0">
+                  <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 animate-pulse shrink-0">
                     <span className="w-1 h-1 rounded-full bg-amber-500 dark:bg-amber-400 inline-block animate-pulse" />
                     Processing
                   </span>
@@ -9182,7 +9182,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                       {meta.shortLabel}
                     </span>
                   </div>
-                  <span className={`text-[9px] font-extrabold px-1.5 py-0.2 rounded-md ${meta.badgeBg} ${meta.badgeText} shrink-0`}>
+                  <span className={`text-[11px] font-extrabold px-1.5 py-0.2 rounded-md ${meta.badgeBg} ${meta.badgeText} shrink-0`}>
                     {rate}%
                   </span>
                 </div>
@@ -9197,20 +9197,20 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                       / {deploymentCount}
                     </span>
                   </div>
-                  <span className="text-[8px] font-extrabold text-slate-400 dark:text-emerald-400/70 uppercase">
+                  <span className="text-[11px] font-extrabold text-slate-400 dark:text-emerald-400/70 uppercase">
                     Present / Deployed
                   </span>
                 </div>
 
                 {/* Biometric Enrolled Ratio & Percentage */}
-                <div className="mt-1 flex items-center justify-between text-[9px] font-semibold bg-blue-50/90 dark:bg-blue-950/40 px-1.5 py-0.5 rounded border border-blue-200/70 dark:border-blue-800/60">
+                <div className="mt-1 flex items-center justify-between text-[11px] font-semibold bg-blue-50/90 dark:bg-blue-950/40 px-1.5 py-0.5 rounded border border-blue-200/70 dark:border-blue-800/60">
                   <span className="flex items-center gap-0.5 text-blue-700 dark:text-blue-300 font-bold">
                     <Fingerprint size={10} className="text-blue-600 dark:text-blue-400 shrink-0" />
                     <span>Enrolled:</span>
                   </span>
                   <span className="font-mono text-blue-950 dark:text-blue-100 font-bold">
                     {enrolledCount}/{deploymentCount}
-                    <span className="ml-1 text-[8px] px-1 py-0.2 rounded bg-blue-200/80 dark:bg-blue-900 text-blue-800 dark:text-blue-200 font-extrabold">
+                    <span className="ml-1 text-[11px] px-1 py-0.2 rounded bg-blue-200/80 dark:bg-blue-900 text-blue-800 dark:text-blue-200 font-extrabold">
                       {enrollmentRate}%
                     </span>
                   </span>
@@ -9232,7 +9232,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
               </div>
 
               {/* Card Footer: Absent & Late + Plan & Users button */}
-              <div className="flex items-center justify-between text-[9px] font-semibold text-slate-500 dark:text-emerald-300/60 mt-1.5 pt-1 border-t border-slate-200/60 dark:border-[#134426]/70 gap-1">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-emerald-300/60 mt-1.5 pt-1 border-t border-slate-200/60 dark:border-[#134426]/70 gap-1">
                 <div className="flex items-center gap-1 truncate">
                   <span className="text-red-500 dark:text-red-400 font-medium">
                     {absentCount} Absent
@@ -9251,7 +9251,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     setBreakdownModalDept(k);
 
                   }}
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[8px] font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition-transform active:scale-95 cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-xs transition-transform active:scale-95 cursor-pointer shrink-0"
                   title="View Designation-wise Breakup Plan & Enrolled Users"
                 >
                   <span>Plan & Users ▾</span>
@@ -9311,7 +9311,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 Real-time site attendance overview & employee tracking
               </p>
               {selectedOpsManager !== 'all' && (
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold mt-1">
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold mt-1">
                   <ShieldCheck size={12} className="text-emerald-600 shrink-0" />
                   <span>
                     Scoped to Operations Manager: <strong>{selectedOpsManager}</strong> ({allowedSitesForOpsManager?.length || 0} mapped sites in Responsibility Matrix)
@@ -9507,7 +9507,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     >
                       <FileText size={14} className="shrink-0" />
                       {unreadLogsCount > 0 && (
-                        <span className="absolute -top-1 -right-1 px-1 py-0.2 bg-red-500 text-white text-[8px] font-extrabold rounded-full animate-pulse">
+                        <span className="absolute -top-1 -right-1 px-1 py-0.2 bg-red-500 text-white text-[11px] font-extrabold rounded-full animate-pulse">
                           {unreadLogsCount}
                         </span>
                       )}
@@ -9546,7 +9546,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 ? 'Database Disconnected'
                 : (data?.source === 'supabase_cache' ? 'Cloud Sync (Supabase)' : 'Live Connection')}
               {data?.connectionStatus === 'connected' && data?.source === 'supabase_cache' && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-300 dark:border-emerald-800 shadow-xs flex items-center gap-1">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-200 font-bold border border-emerald-300 dark:border-emerald-800 shadow-xs flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   High Availability
                 </span>
@@ -9628,13 +9628,13 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     Advanced Filters & Report Generator
                   </h2>
                 </div>
-                <span className="text-[10px] font-semibold text-slate-400">Select options and click Apply Filters</span>
+                <span className="text-[11px] font-semibold text-slate-400">Select options and click Apply Filters</span>
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2">
                 {/* Report Type */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Report Type</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Report Type</label>
                   <select
                     value={pendingReportType}
                     onChange={e => {
@@ -9666,7 +9666,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                 {/* Location */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Location</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Location</label>
                   <select
                     value={pendingLocation}
                     onChange={e => {
@@ -9683,7 +9683,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                 {/* Company */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Company</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Company</label>
                   <select
                     value={pendingCompany}
                     onChange={e => {
@@ -9704,7 +9704,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                 {/* Site */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Site</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Site</label>
                   <select
                     value={pendingSite}
                     onChange={e => {
@@ -9730,7 +9730,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                 {/* Role */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Role</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Role</label>
                   <select
                     value={pendingRole}
                     onChange={e => {
@@ -9747,7 +9747,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                 {/* Employee */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Employee</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Employee</label>
                   <select
                     value={pendingEmployee}
                     onChange={e => {
@@ -9764,7 +9764,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                 {/* Status */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Status</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Status</label>
                   <select
                     value={pendingStatus}
                     onChange={e => {
@@ -9788,7 +9788,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                 {/* Record Type */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Record Type</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Record Type</label>
                   <select
                     value={pendingRecordType}
                     onChange={e => {
@@ -9807,7 +9807,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                 {/* Show Records */}
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Show Records</label>
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-emerald-300/70 mb-0.5">Show Records</label>
                   <select
                     value={pendingPageSize}
                     onChange={e => {
@@ -10051,7 +10051,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   <p className="text-xs font-medium text-slate-500 mt-0.5">
                     Period: <strong className="text-slate-800 dark:text-emerald-100">{reportDateLabel}</strong>
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-slate-400 mt-0.5">
                     Generated: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} by {currentUserEmail}
                   </p>
                 </div>
@@ -10060,46 +10060,46 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
               {/* Summary KPI Row */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] text-center">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Total Active</p>
+                  <p className="text-[11px] font-bold text-slate-400 uppercase">Total Active</p>
                   <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">
                     {isDateRangeActive ? multiDaySummaryTotals.totalActive : (s?.activeTotal ?? filteredEmployees.length)}
                   </p>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-center">
-                  <p className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                  <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">
                     {isDateRangeActive ? 'Total Present Man-Days' : 'Present'}
                   </p>
                   <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5">
                     {isDateRangeActive ? multiDaySummaryTotals.totalPresentManDays : (s?.present ?? 0)}
                   </p>
                   {isDateRangeActive && (
-                    <p className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
+                    <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
                       Avg. {multiDaySummaryTotals.avgPresentPerDay} / day
                     </p>
                   )}
                 </div>
                 <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-center">
-                  <p className="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase">
+                  <p className="text-[11px] font-bold text-red-600 dark:text-red-400 uppercase">
                     {isDateRangeActive ? 'Total Absent Days' : 'Absent'}
                   </p>
                   <p className="text-2xl font-black text-red-700 dark:text-red-300 mt-0.5">
                     {isDateRangeActive ? multiDaySummaryTotals.totalAbsentManDays : (s?.absent ?? 0)}
                   </p>
                   {isDateRangeActive && (
-                    <p className="text-[10px] font-medium text-red-600 dark:text-red-400 mt-0.5">
+                    <p className="text-[11px] font-medium text-red-600 dark:text-red-400 mt-0.5">
                       Avg. {multiDaySummaryTotals.avgAbsentPerDay} / day
                     </p>
                   )}
                 </div>
                 <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-center">
-                  <p className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase">
+                  <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase">
                     {isDateRangeActive ? 'Total OT / Late' : 'Late'}
                   </p>
                   <p className="text-2xl font-black text-amber-700 dark:text-amber-300 mt-0.5">
                     {isDateRangeActive ? multiDaySummaryTotals.totalOtHours : (s?.late ?? 0)}
                   </p>
                   {isDateRangeActive && (
-                    <p className="text-[10px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">
+                    <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">
                       {multiDaySummaryTotals.totalLateCount} Late Occurrences
                     </p>
                   )}
@@ -10183,7 +10183,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                               variant="original" 
                               companyName={isMonthlySecurity ? 'Southwall' : 'Paradigm'}
                             />
-                            <p className={`text-[10px] font-bold uppercase tracking-widest pl-0.5 ${
+                            <p className={`text-[11px] font-bold uppercase tracking-widest pl-0.5 ${
                               isMonthlySecurity ? 'text-blue-700 dark:text-blue-400' : 'text-emerald-700 dark:text-emerald-400'
                             }`}>
                               {mBranding.companyName} &nbsp;·&nbsp; {siteLbl.toUpperCase()}
@@ -10196,7 +10196,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         <p className="text-xs text-slate-500 dark:text-emerald-300/70 font-semibold mt-0.5">
                           Billing Cycle: <span className="text-slate-800 dark:text-emerald-100 font-black">{reportDateLabel}</span>
                         </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-slate-400 mt-0.5">
                           Generated: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}<br/>
                           By: {authUser?.name || currentUserEmail}
                         </p>
@@ -10206,15 +10206,15 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     {/* KPI Summary Cards */}
                     <div className="grid grid-cols-3 divide-x divide-slate-100 dark:divide-[#134426]">
                       <div className="p-5 text-center">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Monthly Presence</p>
+                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Monthly Presence</p>
                         <p className="text-4xl font-black text-slate-900 dark:text-white">{presencePct}%</p>
                       </div>
                       <div className="p-5 text-center">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Punches</p>
+                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Punches</p>
                         <p className="text-4xl font-black text-slate-900 dark:text-white">{totalPunches}</p>
                       </div>
                       <div className="p-5 text-center">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Active Staff</p>
+                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Active Staff</p>
                         <p className="text-4xl font-black text-slate-900 dark:text-white">{totalActive}</p>
                       </div>
                     </div>
@@ -10222,11 +10222,11 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                   {/* Calendar Grid Table */}
                   <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#041b0f] shadow-sm">
-                    <table className="text-[10px] min-w-full border-collapse">
+                    <table className="text-[11px] min-w-full border-collapse">
                       <thead>
                         {/* Day numbers row */}
                         <tr className="border-b border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#072415]">
-                          <th className="sticky left-0 z-20 bg-slate-50 dark:bg-[#072415] px-3 py-2 text-left text-[10px] font-bold text-slate-600 dark:text-emerald-300 uppercase tracking-wider whitespace-nowrap min-w-[140px] border-r border-slate-200 dark:border-[#134426]">Employee</th>
+                          <th className="sticky left-0 z-20 bg-slate-50 dark:bg-[#072415] px-3 py-2 text-left text-[11px] font-bold text-slate-600 dark:text-emerald-300 uppercase tracking-wider whitespace-nowrap min-w-[140px] border-r border-slate-200 dark:border-[#134426]">Employee</th>
                           {gridDays.map(day => {
                             const isWO = day.getDay() === 0;
                             const dayN = day.getDate();
@@ -10234,7 +10234,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             return (
                               <th key={dayN} className={`px-1.5 py-1 text-center font-bold w-8 min-w-[28px] ${isWO ? 'bg-slate-200/60 dark:bg-[#1a3a24] text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-emerald-300'}`}>
                                 <div className="leading-tight">{dayN}</div>
-                                <div className={`text-[8px] font-semibold ${isWO ? 'text-red-400' : 'text-slate-400 dark:text-emerald-400/60'}`}>{dayAbbr}</div>
+                                <div className={`text-[11px] font-semibold ${isWO ? 'text-red-400' : 'text-slate-400 dark:text-emerald-400/60'}`}>{dayAbbr}</div>
                               </th>
                             );
                           })}
@@ -10277,7 +10277,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                                 <div className="flex items-center justify-between gap-1.5">
                                   <div className="min-w-0 flex-1">
                                     <p className="font-bold text-slate-900 dark:text-white leading-tight truncate max-w-[100px]">{row.empName}</p>
-                                    <p className="text-[9px] text-slate-400 dark:text-emerald-400/60 font-mono">{row.empCode} · {row.shiftCode || row.designation?.slice(0, 8) || 'GEN'}</p>
+                                    <p className="text-[11px] text-slate-400 dark:text-emerald-400/60 font-mono">{row.empCode} · {row.shiftCode || row.designation?.slice(0, 8) || 'GEN'}</p>
                                   </div>
                                   <button
                                     type="button"
@@ -10313,7 +10313,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                                 const effectiveStatus = dp?.status || '–';
                                 return (
                                   <td key={dayN} className={`px-0.5 py-1 text-center ${cellCls(effectiveStatus, isWO)}`} title={dp?.inTime && dp.inTime !== '—' ? `In: ${dp.inTime}  Out: ${dp.outTime}` : undefined}>
-                                    <span className="text-[9px] font-bold leading-none">{statusLbl}</span>
+                                    <span className="text-[11px] font-bold leading-none">{statusLbl}</span>
                                   </td>
                                 );
                               })}
@@ -10333,7 +10333,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                   {/* Notation Reference Legend */}
                   <div className="bg-slate-50 dark:bg-[#041b0f] border border-slate-200 dark:border-[#134426] rounded-xl p-4">
-                    <p className="text-[10px] font-extrabold text-slate-500 dark:text-emerald-300/70 uppercase tracking-wider mb-2">Notation Reference</p>
+                    <p className="text-[11px] font-extrabold text-slate-500 dark:text-emerald-300/70 uppercase tracking-wider mb-2">Notation Reference</p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-1">
                       {[
                         ['P', 'Present – Full day attendance'],
@@ -10349,13 +10349,13 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         ['CO', 'Comp Off – Compensatory off day'],
                         ['–', 'Pending – Future / not yet due'],
                       ].map(([code, desc]) => (
-                        <div key={code} className="flex items-start gap-1.5 text-[9px] text-slate-500 dark:text-emerald-300/60">
+                        <div key={code} className="flex items-start gap-1.5 text-[11px] text-slate-500 dark:text-emerald-300/60">
                           <span className="font-extrabold text-slate-800 dark:text-emerald-200 min-w-[16px]">{code}</span>
                           <span className="leading-tight">{desc}</span>
                         </div>
                       ))}
                     </div>
-                    <p className="text-[9px] text-slate-400 dark:text-emerald-300/40 mt-2 border-t border-slate-200 dark:border-[#134426] pt-2">
+                    <p className="text-[11px] text-slate-400 dark:text-emerald-300/40 mt-2 border-t border-slate-200 dark:border-[#134426] pt-2">
                       PARADIGM SERVICES — MONTHLY STATUS REPORT · Generated automatically from biometric attendance data & fed roster.
                     </p>
                   </div>
@@ -10387,7 +10387,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
             {reportType === 'work_hours' && (
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#072415] shadow-xs">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[10px]">
+                  <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[11px]">
                     <tr>
                       <th className="px-3.5 py-2.5">S.No</th>
                       <th className="px-3.5 py-2.5">Code</th>
@@ -10431,7 +10431,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
             {reportType === 'site_ot' && (
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#072415] shadow-xs">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[10px]">
+                  <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[11px]">
                     <tr>
                       <th className="px-3.5 py-2.5">S.No</th>
                       <th className="px-3.5 py-2.5">Code</th>
@@ -10471,7 +10471,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
             {reportType === 'log' && (
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#072415] shadow-xs">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[10px]">
+                  <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[11px]">
                     <tr>
                       <th className="px-3.5 py-2.5">S.No</th>
                       <th className="px-3.5 py-2.5">Code</th>
@@ -10496,7 +10496,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           <td className="px-3.5 py-2.5 font-mono text-emerald-600 dark:text-emerald-400 font-bold">{r.dateTime}</td>
                           <td className="px-3.5 py-2.5 font-mono text-slate-700 dark:text-emerald-200">{r.outDateTime}</td>
                           <td className="px-3.5 py-2.5">
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{r.eventType}</span>
+                            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{r.eventType}</span>
                           </td>
                           <td className="px-3.5 py-2.5 text-slate-500">{r.device}</td>
                         </tr>
@@ -10511,7 +10511,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
             {reportType === 'leave_balance' && (
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#072415] shadow-xs">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[10px]">
+                  <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[11px]">
                     <tr>
                       <th className="px-3.5 py-2.5">S.No</th>
                       <th className="px-3.5 py-2.5">Code</th>
@@ -10534,7 +10534,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{r.empCode}</td>
                           <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{r.empName}</td>
                           <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{r.department}</td>
-                          <td className="px-3.5 py-2.5 text-slate-500 text-[10px]">{r.designation}</td>
+                          <td className="px-3.5 py-2.5 text-slate-500 text-[11px]">{r.designation}</td>
                           <td className="px-3.5 py-2.5 text-center font-bold text-blue-700 dark:text-blue-300 bg-blue-50/40 dark:bg-blue-950/20">{r.earnedLeave}</td>
                           <td className="px-3.5 py-2.5 text-center font-bold text-red-700 dark:text-red-300 bg-red-50/40 dark:bg-red-950/20">{r.usedLeave}</td>
                           <td className="px-3.5 py-2.5 text-center font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30">{r.balanceLeave}</td>
@@ -10553,7 +10553,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 {isDateRangeActive ? (
                   /* ── Multi-Day Date Range Table View (Simplified to match Single-Day style) ── */
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[10px]">
+                    <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[11px]">
                       <tr>
                         <th className="px-3.5 py-2.5">S.No</th>
                         <th className="px-3.5 py-2.5">Biometric Code</th>
@@ -10582,9 +10582,9 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{emp.empCode}</td>
                             <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{emp.empName}</td>
                             <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{emp.department}</td>
-                            <td className="px-3.5 py-2.5 text-slate-500 text-[10px]">{emp.designation}</td>
+                            <td className="px-3.5 py-2.5 text-slate-500 text-[11px]">{emp.designation}</td>
                             <td className="px-3.5 py-2.5 text-slate-500 font-medium">
-                               <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                               <span className="inline-block px-1.5 py-0.5 rounded text-[11px] font-extrabold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                                  {emp.shiftCode}
                                </span>
                             </td>
@@ -10603,7 +10603,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 ) : (
                   /* ── Single-Day Table View (e.g. Today / Yesterday) ── */
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[10px]">
+                    <thead className="bg-slate-100 dark:bg-[#072415]/80 border-b border-slate-200 dark:border-[#134426] text-slate-600 dark:text-emerald-200 uppercase tracking-wider font-extrabold text-[11px]">
                       <tr>
                         <th className="px-3.5 py-2.5">S.No</th>
                         <th className="px-3.5 py-2.5">Biometric Code</th>
@@ -10632,7 +10632,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{emp.empCode}</td>
                             <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{emp.empName}</td>
                             <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{emp.department}</td>
-                            <td className="px-3.5 py-2.5 text-slate-500 text-[10px]">{emp.designation}</td>
+                            <td className="px-3.5 py-2.5 text-slate-500 text-[11px]">{emp.designation}</td>
                             <td className="px-3.5 py-2.5 text-slate-500 font-medium">{formatShiftDisplay(emp)}</td>
                             <td className="px-3.5 py-2.5 font-mono text-emerald-600 dark:text-emerald-400 font-bold">{emp.inTime || '—'}</td>
                             <td className="px-3.5 py-2.5 font-mono text-slate-700 dark:text-emerald-200 font-medium">{emp.outTime || '—'}</td>
@@ -10726,14 +10726,14 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
+                            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
                               log.status === 'unread'
                                 ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 border border-red-200'
                                 : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             }`}>
                               {log.status === 'unread' ? '🔴 Unread Notification' : '🟢 Audited by Admin'}
                             </span>
-                            <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
+                            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
                               log.captureType === 'screen_recording'
                                 ? 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300 border border-teal-200'
                                 : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200'
@@ -10915,7 +10915,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             >
                               <div className="truncate">
                                 <span className="font-semibold block truncate">{u.name}</span>
-                                <span className="text-[10px] text-slate-400 font-mono block truncate">{u.email}</span>
+                                <span className="text-[11px] text-slate-400 font-mono block truncate">{u.email}</span>
                               </div>
                               {isSelected && <CheckCircle2 size={14} className="text-blue-600 dark:text-blue-400 shrink-0 ml-2" />}
                             </button>
@@ -11000,7 +11000,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   <label className="block text-xs font-semibold text-slate-700 dark:text-emerald-200 mb-1 flex items-center justify-between">
                     <span>Valid Until Expiration Date *</span>
                     {validityTypeInput === 'permanent' && (
-                      <span className="text-[10px] text-emerald-600 font-bold">Infinite</span>
+                      <span className="text-[11px] text-emerald-600 font-bold">Infinite</span>
                     )}
                   </label>
                   <input
@@ -11072,7 +11072,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-slate-800 dark:text-emerald-100 flex items-center gap-1.5">
                     <span>Permitted Top-Right Header Icon Tabs for this User</span>
-                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 border border-red-300">
+                    <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 border border-red-300">
                       Red-Box Icon Controls ({selectedTabsInput.length}/6 allowed)
                     </span>
                   </label>
@@ -11120,7 +11120,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         )}
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-slate-900 dark:text-white">{tabItem.label}</span>
-                          <span className="text-[10px] text-slate-500 font-normal">{tabItem.desc}</span>
+                          <span className="text-[11px] text-slate-500 font-normal">{tabItem.desc}</span>
                         </div>
                       </label>
                     );
@@ -11175,7 +11175,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     <div className="flex items-start justify-between">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
+                          <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider ${
                             perm.accessType === 'all'
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                               : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
@@ -11186,11 +11186,11 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           {/* Validity Expiry Badge */}
                           {perm.validityType === 'timebound' && perm.validUntilDate && (
                             format(new Date(), 'yyyy-MM-dd') > perm.validUntilDate ? (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 border border-red-200">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 border border-red-200">
                                 ⛔ Access Expired
                               </span>
                             ) : (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200">
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200">
                                 ⏳ Valid until {perm.validUntilDate}
                               </span>
                             )
@@ -11200,7 +11200,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         <h4 className="font-bold text-slate-900 dark:text-white text-sm mt-1.5">{perm.userName || perm.userEmail}</h4>
                         <p className="text-xs text-slate-500 font-mono mt-0.5">{perm.userEmail}</p>
                         {perm.password && (
-                          <p className="text-[10px] text-slate-400 font-mono mt-0.5">Password: ••••••••</p>
+                          <p className="text-[11px] text-slate-400 font-mono mt-0.5">Password: ••••••••</p>
                         )}
                       </div>
 
@@ -11230,7 +11230,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         ) : (
                           <div className="flex flex-wrap gap-1 mt-1">
                             {perm.allowedSites.map(s => (
-                              <span key={s} className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#072415] text-slate-700 dark:text-emerald-200 text-[10px] font-semibold border border-slate-200 dark:border-[#134426]">
+                              <span key={s} className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#072415] text-slate-700 dark:text-emerald-200 text-[11px] font-semibold border border-slate-200 dark:border-[#134426]">
                                 {s}
                               </span>
                             ))}
@@ -11242,12 +11242,12 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         <p className="font-medium text-slate-500 dark:text-emerald-300/70">Permitted Header Icon Tabs:</p>
                         <div className="flex flex-wrap gap-1 mt-1">
                           {(!perm.allowedTabs || perm.allowedTabs.length === 6 || perm.accessType === 'all') ? (
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200">
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-[11px] font-bold border border-emerald-200">
                               🌐 All 6 Icons Allowed
                             </span>
                           ) : (
                             perm.allowedTabs.map(t => (
-                              <span key={t} className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#072415] text-emerald-700 dark:text-[#44D62C] text-[10px] font-bold border border-emerald-200 dark:border-[#134426]">
+                              <span key={t} className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-[#072415] text-emerald-700 dark:text-[#44D62C] text-[11px] font-bold border border-emerald-200 dark:border-[#134426]">
                                 {t === 'attendance' ? '📊 Live' : t === 'reports' ? '📄 Reports' : t === 'shiftConfig' ? '🎛️ Shift' : t === 'userAccess' ? '🔒 Access' : t === 'auditLogs' ? '📝 Audit' : '📷 Screenshot'}
                               </span>
                             ))
@@ -11451,7 +11451,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     onChange={e => setStartTimeSlotsInput(e.target.value)}
                     className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#072415] text-slate-900 dark:text-white font-mono focus:ring-2 focus:ring-emerald-500/20"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-400 mt-1">
                     If employee punches in at any of these slots (e.g. 6:30, 7:00, 7:30, 8:00), they are automatically grouped under this Shift!
                   </p>
                 </div>
@@ -11499,7 +11499,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     <option value="Administration / Management">Administration / Management</option>
                     <option value="General Site Staffs">General Site Staffs</option>
                   </select>
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-400 mt-1">
                     For which site staff role or department this shift is applicable.
                   </p>
                 </div>
@@ -11515,7 +11515,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     onChange={e => setCodePrefixInput(e.target.value)}
                     className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#072415] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-400 mt-1">
                     Auto-assigns employees whose biometric code starts with this series (e.g. 32001 or 31001).
                   </p>
                 </div>
@@ -11569,7 +11569,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 uppercase tracking-wider">
+                        <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 uppercase tracking-wider">
                           {rule.shiftCode}
                         </span>
                         <h4 className="font-bold text-slate-900 dark:text-white text-sm mt-1.5">{rule.groupName}</h4>
@@ -11750,7 +11750,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs font-bold text-slate-500 shrink-0">hours</span>
                       </div>
-                      <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">
+                      <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">
                         Standard &ge; 14.0h. Under 14h is treated as 1.0 Duty + OT.
                       </p>
                     </div>
@@ -11771,7 +11771,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs font-bold text-slate-500 shrink-0">days</span>
                       </div>
-                      <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">
+                      <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">
                         Default 2.00x (awards 2 payable duty credits).
                       </p>
                     </div>
@@ -11824,7 +11824,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         <option value="current_day">Current Day (IN date on same day)</option>
                         <option value="day_1_in_date">Day 1 (Anchored to IN date across midnight)</option>
                       </select>
-                      <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">
+                      <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">
                         For B+C and A+C, morning exit belongs to Day 1.
                       </p>
                     </div>
@@ -11908,7 +11908,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                               <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-[#0c3821] dark:text-[#44D62C] font-mono text-sm font-black border border-emerald-300 dark:border-[#1a5532]">
                                 {combo.combinationCode}
                               </span>
-                              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 text-[10px] font-extrabold border border-blue-200 dark:border-blue-800">
+                              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300 text-[11px] font-extrabold border border-blue-200 dark:border-blue-800">
                                 {combo.multiplier.toFixed(2)}x Payable
                               </span>
                             </div>
@@ -11981,14 +11981,14 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
 
                           <div className="flex items-center justify-between text-slate-600 dark:text-emerald-300/70">
                             <span className="font-medium">Applicable Role:</span>
-                            <span className="font-semibold text-[10px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 dark:bg-[#0c3821] dark:text-[#44D62C] border border-emerald-200 dark:border-[#1a5532]">
+                            <span className="font-semibold text-[11px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 dark:bg-[#0c3821] dark:text-[#44D62C] border border-emerald-200 dark:border-[#1a5532]">
                               {combo.targetRole}
                             </span>
                           </div>
 
                           <div className="flex items-center justify-between text-slate-600 dark:text-emerald-300/70">
                             <span className="font-medium">Date Anchoring:</span>
-                            <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-purple-50 text-slate-700 dark:bg-[#0c3821] dark:text-emerald-200 border border-slate-200 dark:border-[#1a5532]">
+                            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-purple-50 text-slate-700 dark:bg-[#0c3821] dark:text-emerald-200 border border-slate-200 dark:border-[#1a5532]">
                               {combo.anchorTo === 'day_1_in_date' ? 'Day 1 (IN Date)' : 'Current Day'}
                             </span>
                           </div>
@@ -12062,7 +12062,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (double pay credit for working on weekly off)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (double pay credit for working on weekly off)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12081,7 +12081,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (double pay credit for working on festival/holiday)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (double pay credit for working on festival/holiday)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12100,7 +12100,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (two full duty shifts completed in 24h)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (two full duty shifts completed in 24h)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12119,7 +12119,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 3.00 (three shifts completed in 24h)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 3.00 (three shifts completed in 24h)</p>
                       </div>
                     </div>
                   </div>
@@ -12146,7 +12146,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (full day standard attendance credit)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (full day standard attendance credit)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12165,7 +12165,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (earned paid weekly off day)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (earned paid weekly off day)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12184,7 +12184,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (gazetted / site paid holiday)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (gazetted / site paid holiday)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12203,7 +12203,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (first punch enrollment credit)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (first punch enrollment credit)</p>
                       </div>
                     </div>
                   </div>
@@ -12230,7 +12230,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.50 (half shift credit)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.50 (half shift credit)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12249,7 +12249,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.75 (6 hours of 8h duty)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.75 (6 hours of 8h duty)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12268,7 +12268,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.25 (short partial attendance)</p>
+                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.25 (short partial attendance)</p>
                       </div>
                     </div>
                   </div>
@@ -12349,7 +12349,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             />
                             <span className="text-xs text-slate-500 font-bold">duties</span>
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-1">Default 6 duties (6 days on, 1 day off)</p>
+                          <p className="text-[11px] text-slate-400 mt-1">Default 6 duties (6 days on, 1 day off)</p>
                         </div>
 
                         <div>
@@ -12367,7 +12367,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             />
                             <span className="text-xs text-slate-500 font-bold">absents</span>
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-1">Max absents in cycle before losing earned W/O (default 2)</p>
+                          <p className="text-[11px] text-slate-400 mt-1">Max absents in cycle before losing earned W/O (default 2)</p>
                         </div>
 
                         <div className="sm:col-span-2 pt-2 border-t border-slate-100 dark:border-[#134426]">
@@ -12385,7 +12385,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             />
                             <span className="text-xs text-slate-500 font-bold">W/O cap</span>
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-1">Strict company cap: maximum 1 Weekly Off per calendar week; extra unworked days are marked Absent (A).</p>
+                          <p className="text-[11px] text-slate-400 mt-1">Strict company cap: maximum 1 Weekly Off per calendar week; extra unworked days are marked Absent (A).</p>
                         </div>
                       </div>
                     </div>
@@ -12442,7 +12442,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             />
                             <span className="text-xs text-slate-500 font-bold">days</span>
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-1">Default 2 days (e.g. 2 consecutive absents preceding or following a W/O forfeits the W/O)</p>
+                          <p className="text-[11px] text-slate-400 mt-1">Default 2 days (e.g. 2 consecutive absents preceding or following a W/O forfeits the W/O)</p>
                         </div>
                       </div>
                     </div>
@@ -12502,7 +12502,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs text-slate-500 font-bold">hours</span>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-1">Default 8.0 hours per regular shift</p>
+                      <p className="text-[11px] text-slate-400 mt-1">Default 8.0 hours per regular shift</p>
                     </div>
 
                     <div className="bg-white dark:bg-[#072415] p-4 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12521,7 +12521,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs text-slate-500 font-bold">mins</span>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-1">Default 30 mins deducted from gross time</p>
+                      <p className="text-[11px] text-slate-400 mt-1">Default 30 mins deducted from gross time</p>
                     </div>
 
                     <div className="bg-white dark:bg-[#072415] p-4 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12540,7 +12540,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs text-slate-500 font-bold">hours</span>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-1">Default 12.0 gross hours qualifies as 2D</p>
+                      <p className="text-[11px] text-slate-400 mt-1">Default 12.0 gross hours qualifies as 2D</p>
                     </div>
 
                     <div className="bg-white dark:bg-[#072415] p-4 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12559,7 +12559,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs text-slate-500 font-bold">mins</span>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-1">Default 15 mins grace before penalty/OT</p>
+                      <p className="text-[11px] text-slate-400 mt-1">Default 15 mins grace before penalty/OT</p>
                     </div>
                   </div>
 
@@ -12605,7 +12605,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs text-slate-500 font-bold">days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 mt-1">
+                        <p className="text-[11px] text-slate-400 mt-1">
                           Zero prior logs across these days classifies employee as "New Enrolled" (default 2 days).
                         </p>
                       </div>
@@ -12621,7 +12621,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           onChange={e => setPolicyForm(prev => ({ ...prev, missedPunchInCutoffHour: e.target.value }))}
                           className="w-full text-xs font-bold px-3 py-2 rounded-lg border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#0d3820] text-slate-900 dark:text-white"
                         />
-                        <p className="text-[10px] text-slate-400 mt-1">
+                        <p className="text-[11px] text-slate-400 mt-1">
                           Single punches after this hour (24h e.g. 14:00 / 2:00 PM) are recognized as exit punches with morning arrival missed.
                         </p>
                       </div>
@@ -12641,7 +12641,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs text-slate-500 font-bold">mins</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 mt-1">
+                        <p className="text-[11px] text-slate-400 mt-1">
                           Rapid sensor bounces within this window are debounced (earliest IN, latest OUT).
                         </p>
                       </div>
@@ -12717,7 +12717,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         onChange={e => setPolicyForm(prev => ({ ...prev, customNoWORoles: e.target.value }))}
                         className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#0d3820] text-slate-900 dark:text-white"
                       />
-                      <p className="text-[10px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-slate-400 mt-1">
                         Employees whose designation or role matches any of these keywords will be treated as continuous roster workers with no automatic weekly offs.
                       </p>
                     </div>
@@ -12733,7 +12733,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         onChange={e => setPolicyForm(prev => ({ ...prev, disallowedDoubleDutyRoles: e.target.value }))}
                         className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#0d3820] text-slate-900 dark:text-white"
                       />
-                      <p className="text-[10px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-slate-400 mt-1">
                         Staff matching these departments or roles will strictly receive 1.0 Duty + OT hours (never 2.0x Double Duty), even if on-site for 14+ hours.
                       </p>
                     </div>
@@ -12865,7 +12865,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     .map((device, idx) => (
                       <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-[#0d3820] transition-colors">
                         <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase ${
                             device.status === 'online'
                               ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-800'
                               : 'bg-red-100 text-red-800 border border-red-200 dark:bg-red-950/80 dark:text-red-300 dark:border-red-800'
@@ -13027,12 +13027,12 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                       {editingEmp.empName} <span className="font-mono text-slate-400 dark:text-emerald-400/60">({editingEmp.empCode})</span>
                     </p>
                     {!isAdminUser && (
-                      <p className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
+                      <p className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
                         ⚠ You can only correct staff at your assigned site(s)
                       </p>
                     )}
                     {isAdminUser && (
-                      <p className="text-[10px] text-emerald-600 dark:text-[#44D62C] font-semibold mt-0.5">
+                      <p className="text-[11px] text-emerald-600 dark:text-[#44D62C] font-semibold mt-0.5">
                         🛡 Admin — full update access across all sites &amp; entities
                       </p>
                     )}
@@ -13096,7 +13096,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   ))}
                 </select>
                 {editingEmp.isSmartSite && (
-                  <p className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
                     🟠 This site was auto-inferred from biometric code. Original DB value: <strong>{editingEmp.originalDept || 'Default'}</strong>
                   </p>
                 )}
@@ -13177,7 +13177,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-emerald-300">
                     🏛️ Core Department / Category
                   </label>
-                  <span className="text-[10px] text-slate-400">Instant Category Assignment</span>
+                  <span className="text-[11px] text-slate-400">Instant Category Assignment</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {(['mep', 'housekeeping', 'garden', 'security', 'administration', 'other'] as DepartmentKey[]).map(k => {
@@ -13273,14 +13273,14 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-emerald-300/80">
                   <div className="p-2 rounded-lg bg-white/80 dark:bg-[#041b0f]/80 border border-amber-100 dark:border-amber-900/40">
-                    <span className="font-semibold text-slate-500 dark:text-emerald-400/70 block text-[10px] uppercase">Assigned Weekly Offs</span>
+                    <span className="font-semibold text-slate-500 dark:text-emerald-400/70 block text-[11px] uppercase">Assigned Weekly Offs</span>
                     <span className="font-bold text-slate-800 dark:text-white">
                       {(employeeWeeklyOffsMap[editingEmp.empCode.toLowerCase().trim()] || employeeWeeklyOffsMap[editingEmp.empCode.replace(/^0+/, '').toLowerCase().trim()] || []).length} Days in {format(new Date(selectedDate), 'MMMM yyyy')}
                     </span>
                   </div>
                   <div className="p-2 rounded-lg bg-white/80 dark:bg-[#041b0f]/80 border border-amber-100 dark:border-amber-900/40 flex items-center justify-between">
                     <div>
-                      <span className="font-semibold text-slate-500 dark:text-emerald-400/70 block text-[10px] uppercase">Declared Site Holidays</span>
+                      <span className="font-semibold text-slate-500 dark:text-emerald-400/70 block text-[11px] uppercase">Declared Site Holidays</span>
                       <span className="font-bold text-slate-800 dark:text-white">
                         {siteHolidaysList.length} Active
                       </span>
@@ -13291,7 +13291,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         setEditingEmpCode(null);
                         setIsHolidayModalOpen(true);
                       }}
-                      className="text-[10px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
                     >
                       Manage
                     </button>
@@ -13365,7 +13365,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
               <p className="text-amber-700 dark:text-amber-400">
                 Edit <code className="bg-amber-100 dark:bg-amber-900 px-1 rounded">.env.local</code> and set:
               </p>
-              <pre className="mt-2 bg-amber-100 dark:bg-amber-900/60 rounded-lg p-2 text-amber-800 dark:text-amber-200 font-mono text-[10px] leading-relaxed">
+              <pre className="mt-2 bg-amber-100 dark:bg-amber-900/60 rounded-lg p-2 text-amber-800 dark:text-amber-200 font-mono text-[11px] leading-relaxed">
 {`MSSQL_SERVER=WIN-0T8N581GN63
 MSSQL_INSTANCE=SQLEXPRESS
 MSSQL_DATABASE=etimetrackite1
@@ -13783,20 +13783,20 @@ MSSQL_PORT=1433`}
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
-                      <span className="text-[10px] text-slate-400 font-mono">#{index + 1}</span>
+                      <span className="text-[11px] text-slate-400 font-mono">#{index + 1}</span>
                       {site.siteName}
                     </p>
-                    <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 flex items-center gap-1">
+                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 flex items-center gap-1">
                       <Fingerprint size={10} />
                       {site.deviceCount} {site.deviceCount === 1 ? 'Hardware Device' : 'Hardware Devices'}
                     </p>
                     {site.deviceNames.length > 0 && (
-                      <p className="text-[9px] text-slate-400 dark:text-emerald-300/50 truncate font-mono mt-0.5">
+                      <p className="text-[11px] text-slate-400 dark:text-emerald-300/50 truncate font-mono mt-0.5">
                         {site.deviceNames.join(', ')}
                       </p>
                     )}
                   </div>
-                  <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 flex items-center gap-1 ${
+                  <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full shrink-0 flex items-center gap-1 ${
                     site.onlineCount > 0
                       ? 'bg-emerald-100 text-emerald-800 dark:bg-[#0c3821] dark:text-[#44D62C] border border-emerald-300 dark:border-emerald-800'
                       : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'

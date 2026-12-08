@@ -184,7 +184,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
               {/* Ops Lead Card */}
               <div className="p-4 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40 relative group">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
+                  <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
                     Operations Lead
                   </span>
                   <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -208,7 +208,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
               {/* Site Manager Card */}
               <div className="p-4 rounded-2xl bg-cyan-50/50 dark:bg-cyan-950/20 border border-cyan-100 dark:border-cyan-900/40 relative group">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-900/60 text-cyan-700 dark:text-cyan-300">
+                  <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-900/60 text-cyan-700 dark:text-cyan-300">
                     Site Manager
                   </span>
                   <Building2 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
@@ -237,7 +237,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
               {/* Field Officer Card */}
               <div className="p-4 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 relative group">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300">
+                  <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300">
                     Field Officer
                   </span>
                   <MapPin className="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -262,7 +262,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
               {/* HR Incharge Card */}
               <div className="p-4 rounded-2xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40 relative group">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
+                  <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300">
                     HR Incharge
                   </span>
                   <UserCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -286,7 +286,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
               {/* Accounts Incharge Card */}
               <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 relative group">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300">
+                  <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300">
                     Accounts Lead
                   </span>
                   <FileText className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -339,7 +339,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
 
                   <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2 items-center">
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-gray-400 block">{tier.role}</span>
+                      <span className="text-[11px] uppercase font-bold text-gray-400 block">{tier.role}</span>
                       {isEditing ? (
                         <Input 
                           value={tier.name} 

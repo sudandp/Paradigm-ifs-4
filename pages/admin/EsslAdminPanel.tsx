@@ -1685,7 +1685,7 @@ export default function EsslAdminPanel() {
                     <div className="flex items-start gap-4">
                       {/* Calendar date tile */}
                       <div className="w-14 h-16 rounded-2xl border border-emerald-200/90 overflow-hidden text-center shrink-0 shadow-2xs flex flex-col">
-                        <div className="bg-emerald-600 text-white font-black text-[10px] py-0.5 tracking-wider">
+                        <div className="bg-emerald-600 text-white font-black text-[11px] py-0.5 tracking-wider">
                           {monthName}
                         </div>
                         <div className="bg-emerald-50/60 flex-1 flex items-center justify-center font-black text-slate-900 text-xl">
@@ -1964,7 +1964,7 @@ export default function EsslAdminPanel() {
                                 <p className="font-mono font-bold text-slate-800 text-xs">
                                   {cmd.serialNumber || 'Universal Broadcast'}
                                 </p>
-                                <p className="text-[10px] text-slate-400">
+                                <p className="text-[11px] text-slate-400">
                                   {matchedDevice ? matchedDevice.deviceName : 'Terminal Serial'}
                                 </p>
                               </div>
@@ -2580,7 +2580,7 @@ export default function EsslAdminPanel() {
                   </div>
                   <div>
                     <strong className="block text-xs font-extrabold">Face Recognition</strong>
-                    <span className="text-[10px] text-slate-500 font-medium">Camera Terminal</span>
+                    <span className="text-[11px] text-slate-500 font-medium">Camera Terminal</span>
                   </div>
                 </button>
 
@@ -2601,7 +2601,7 @@ export default function EsslAdminPanel() {
                   </div>
                   <div>
                     <strong className="block text-xs font-extrabold">Fingerprint Sensor</strong>
-                    <span className="text-[10px] text-slate-500 font-medium">Optical Scanner</span>
+                    <span className="text-[11px] text-slate-500 font-medium">Optical Scanner</span>
                   </div>
                 </button>
               </div>
@@ -2615,7 +2615,7 @@ export default function EsslAdminPanel() {
                     Hardware Queue Telemetry
                   </span>
                   {enrollActiveCmdId && (
-                    <span className="bg-slate-800 px-2 py-0.5 rounded text-[10px] text-slate-300">
+                    <span className="bg-slate-800 px-2 py-0.5 rounded text-[11px] text-slate-300">
                       ID: #{enrollActiveCmdId}
                     </span>
                   )}

@@ -1266,13 +1266,13 @@ const DashboardStatCard: React.FC<{
                 
                 {/* Labels and Value */}
                 <div className="min-w-0">
-                    <p className="text-[9px] md:text-xs font-black md:font-bold uppercase tracking-widest truncate text-gray-400 md:text-muted max-md:text-white/40">
+                    <p className="text-[11px] md:text-xs font-black md:font-bold uppercase tracking-widest truncate text-gray-400 md:text-muted max-md:text-white/40">
                         {label}
                     </p>
                     <p className="text-lg md:text-2xl font-black mt-0.5 text-white md:text-primary-text max-md:text-white">
                         {value}
                         {suffix && (
-                            <span className="text-[10px] md:text-sm font-bold ml-1 md:ml-1.5 text-gray-400 md:text-muted max-md:text-white/30">
+                            <span className="text-[11px] md:text-sm font-bold ml-1 md:ml-1.5 text-gray-400 md:text-muted max-md:text-white/30">
                                 {suffix}
                             </span>
                         )}
@@ -1284,7 +1284,7 @@ const DashboardStatCard: React.FC<{
             {trend && (
                 <div className="flex items-center gap-1.5">
                     <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: color }} />
-                    <p className="text-[8px] md:text-[10px] font-black md:font-bold uppercase tracking-tighter text-gray-400 md:text-muted max-md:text-white/20">
+                    <p className="text-[11px] md:text-[11px] font-black md:font-bold uppercase tracking-tighter text-gray-400 md:text-muted max-md:text-white/20">
                         {trend}
                     </p>
                 </div>
@@ -5535,12 +5535,12 @@ const AttendanceDashboard: React.FC = () => {
                              <div className="font-bold text-white flex items-center gap-1.5 flex-wrap">
                                  <span>{row.userName || 'Unknown'}</span>
                                  {(row.leftDate || row.employeeStatus === 'left') && (
-                                     <span className="text-[10px] text-rose-400 bg-rose-500/15 px-1.5 py-0.5 rounded border border-rose-500/30 font-semibold">
+                                     <span className="text-[11px] text-rose-400 bg-rose-500/15 px-1.5 py-0.5 rounded border border-rose-500/30 font-semibold">
                                          Left{row.leftDate && row.leftDate !== 'Left' ? `: ${row.leftDate}` : ''}
                                      </span>
                                  )}
                              </div>
-                             <div className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                             <div className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                                  row.status === 'P' || row.type === 'punch-in' ? 'bg-emerald-500/20 text-emerald-400' : 
                                  row.status === 'A' || row.type === 'punch-out' ? 'bg-rose-500/20 text-rose-400' : 
                                  row.status === 'W/H' ? 'bg-teal-500/20 text-teal-400' :
@@ -5617,7 +5617,7 @@ const AttendanceDashboard: React.FC = () => {
                                          <div className="text-gray-300 font-medium flex items-center">
                                              {row.duration || row.time || row.checkIn || '-'}
                                              {row.isAutoCheckout && !row.checkOut && (
-                                                 <span className="ml-1.5 px-1.5 py-0.5 text-[8px] uppercase tracking-wider font-bold bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 flex items-center" title="Punched out by AI System">
+                                                 <span className="ml-1.5 px-1.5 py-0.5 text-[11px] uppercase tracking-wider font-bold bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 flex items-center" title="Punched out by AI System">
                                                      🤖 AI
                                                  </span>
                                              )}
@@ -5629,7 +5629,7 @@ const AttendanceDashboard: React.FC = () => {
                                              <div className="text-gray-300 font-medium flex items-center">
                                                  {row.checkOut}
                                                  {row.isAutoCheckout && (
-                                                     <span className="ml-1.5 px-1.5 py-0.5 text-[8px] uppercase tracking-wider font-bold bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 flex items-center" title="Punched out by AI System">
+                                                     <span className="ml-1.5 px-1.5 py-0.5 text-[11px] uppercase tracking-wider font-bold bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 flex items-center" title="Punched out by AI System">
                                                          🤖 AI
                                                      </span>
                                                  )}
@@ -5707,7 +5707,7 @@ const AttendanceDashboard: React.FC = () => {
                     >
                         <Zap className="w-4 h-4 text-emerald-300" />
                         <span>FMS Productivity Command Center (30 Items)</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${dashboardViewMode === 'productivity' ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-100 text-[#006B3F]'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${dashboardViewMode === 'productivity' ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-100 text-[#006B3F]'}`}>
                             Live
                         </span>
                     </button>
@@ -6866,7 +6866,7 @@ const AttritionRatioChart: React.FC<{ active: number; inactive: number }> = ({ a
             <canvas ref={canvasRef}></canvas>
             <div className="absolute flex flex-col items-center justify-center translate-y-[-15px]">
                 <span className="text-2xl font-black text-gray-900 md:text-gray-800">{rate}%</span>
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Turnover Rate</span>
+                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Turnover Rate</span>
             </div>
         </div>
     );

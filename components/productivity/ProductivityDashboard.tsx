@@ -385,7 +385,7 @@ npm start -- --user="${effectiveUserId}"`;
                           <span className="font-semibold text-slate-900 dark:text-white truncate">
                             {app.name || app.appName || app.processName || 'Application'}
                           </span>
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}>
+                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}>
                             {app.category}
                           </span>
                         </div>
@@ -465,7 +465,7 @@ npm start -- --user="${effectiveUserId}"`;
                           {log.windowTitle || '(No window title)'}
                         </td>
                         <td className="py-2.5 px-3">
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}>
+                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}>
                             {log.category}
                           </span>
                         </td>
@@ -526,7 +526,7 @@ npm start -- --user="${effectiveUserId}"`;
             {registeredLaptop ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div className="p-3 bg-slate-50 dark:bg-zinc-800/50 rounded-xl border border-slate-100 dark:border-zinc-800">
-                  <span className="text-slate-400 uppercase font-semibold text-[10px] block mb-1">
+                  <span className="text-slate-400 uppercase font-semibold text-[11px] block mb-1">
                     Laptop Name
                   </span>
                   <span className="font-bold text-slate-800 dark:text-zinc-200 text-sm">
@@ -534,7 +534,7 @@ npm start -- --user="${effectiveUserId}"`;
                   </span>
                 </div>
                 <div className="p-3 bg-slate-50 dark:bg-zinc-800/50 rounded-xl border border-slate-100 dark:border-zinc-800">
-                  <span className="text-slate-400 uppercase font-semibold text-[10px] block mb-1">
+                  <span className="text-slate-400 uppercase font-semibold text-[11px] block mb-1">
                     Hardware UUID
                   </span>
                   <span className="font-mono text-slate-800 dark:text-zinc-200 text-xs truncate block">
@@ -542,7 +542,7 @@ npm start -- --user="${effectiveUserId}"`;
                   </span>
                 </div>
                 <div className="p-3 bg-slate-50 dark:bg-zinc-800/50 rounded-xl border border-slate-100 dark:border-zinc-800">
-                  <span className="text-slate-400 uppercase font-semibold text-[10px] block mb-1">
+                  <span className="text-slate-400 uppercase font-semibold text-[11px] block mb-1">
                     Status
                   </span>
                   <span className="font-semibold text-emerald-600 flex items-center gap-1">

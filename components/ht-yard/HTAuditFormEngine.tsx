@@ -1323,10 +1323,10 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                         }`}>
                           {stage.title}
                           {stage.isDuplicate && (
-                            <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
+                            <span className="ml-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
                           )}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-medium">
+                        <span className="text-[11px] text-slate-400 font-medium">
                           {stage.subtitle}
                         </span>
                       </div>
@@ -1477,7 +1477,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                           ? 'Substation Yard Infrastructure & Compliance Auto-Fill'
                           : `Smart ${spec.title || 'Equipment'} Model Catalog Auto-Fill`}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">
                         ⚡ 1-Click
                       </span>
                     </div>
@@ -1662,11 +1662,11 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                         {/* Input Selector */}
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                            <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                               Observation / Value {field.unit ? `(${field.unit})` : ''}
                             </span>
                             {field.isCustom && (
-                              <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-200/50">
+                              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded border border-emerald-200/50">
                                 Custom
                               </span>
                             )}
@@ -1677,7 +1677,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                               {currentResponse.responseValue ? (
                                 <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800/60 space-y-1.5">
                                   <div className="flex items-center justify-between">
-                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">
+                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">
                                       <MapPin className="w-3 h-3" /> Geo-Tagged Verified
                                     </span>
                                     <button
@@ -1693,7 +1693,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                                   <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-relaxed">
                                     {currentResponse.responseValue}
                                   </div>
-                                  <div className="flex items-center justify-between pt-1 border-t border-emerald-200/60 dark:border-emerald-800/40 text-[10px] text-slate-500">
+                                  <div className="flex items-center justify-between pt-1 border-t border-emerald-200/60 dark:border-emerald-800/40 text-[11px] text-slate-500">
                                     <span>High Precision GPS Sensor</span>
                                     <a
                                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentResponse.responseValue.split('|')[0] || currentResponse.responseValue)}`}
@@ -1728,7 +1728,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                                       <Clock className="w-3.5 h-3.5 text-amber-600" />
                                       Mfg Year: <span className="font-extrabold font-mono text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded border border-amber-200">{mfgYear}</span>
                                     </span>
-                                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                                       healthStatus === 'GOOD' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
                                       healthStatus === 'WARNING' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' :
                                       'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
@@ -1739,18 +1739,18 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
                                   <div className="grid grid-cols-2 gap-2 text-center">
                                     <div className="p-2 bg-white dark:bg-slate-800 rounded-lg border border-amber-100 dark:border-slate-700">
-                                      <span className="text-[10px] text-slate-400 font-bold block uppercase">Asset Age</span>
+                                      <span className="text-[11px] text-slate-400 font-bold block uppercase">Asset Age</span>
                                       <span className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{age} Years Old</span>
                                     </div>
                                     <div className="p-2 bg-white dark:bg-slate-800 rounded-lg border border-amber-100 dark:border-slate-700">
-                                      <span className="text-[10px] text-slate-400 font-bold block uppercase">Remaining Useful Life</span>
+                                      <span className="text-[11px] text-slate-400 font-bold block uppercase">Remaining Useful Life</span>
                                       <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">{rul} Years Left</span>
                                     </div>
                                   </div>
 
                                   {/* Degradation Progress Bar */}
                                   <div>
-                                    <div className="flex justify-between text-[10px] font-bold text-slate-500 mb-1">
+                                    <div className="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
                                       <span>Lifespan Elapsed: {percentElapsed}%</span>
                                       <span>Design Life: {standardYears} Yrs</span>
                                     </div>
@@ -1811,7 +1811,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                                   <ShieldCheck className="w-4 h-4 text-emerald-600" /> Digital Signoff Stamp
                                 </span>
                                 {currentResponse.responseValue && (
-                                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded">
+                                  <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded">
                                     Signed & Verified
                                   </span>
                                 )}
@@ -1985,7 +1985,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                           return (
                             <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                                   <Layers className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                   Follow-up Questions & Details ({uniqueSubFields.length})
                                 </span>
@@ -2000,7 +2000,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                                     });
                                     setShowAddSubQuestionModal(true);
                                   }}
-                                  className="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                                  className="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
                                 >
                                   <Plus className="w-3 h-3" /> Add Detail
                                 </button>
@@ -2066,7 +2066,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                                    return (
                                      <div key={subField.key} id={`ht-audit-sub-field-${subField.key}`} className="space-y-1">
                                        <div className="flex items-center justify-between">
-                                         <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                                         <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                                            {subField.label}
                                          </span>
                                          <div className="flex items-center gap-1">
@@ -2227,7 +2227,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
                         {/* Remarks */}
                         <div>
-                          <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Remarks</span>
+                          <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Remarks</span>
                           <input
                             type="text"
                             placeholder="Add specific remarks..."
@@ -2400,10 +2400,10 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                       <span className="text-xs font-extrabold text-slate-900 dark:text-white">
                         {item.modelNumber}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                         {item.ratingCapacity}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                         {item.manufacturer}
                       </span>
                     </div>
@@ -2531,7 +2531,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                       <Tag className="w-3.5 h-3.5 text-emerald-600" />
                       Dropdown Choices ({fieldModalChoices.length})
                     </span>
-                    <span className="text-[10px] text-slate-400">Manage selectable choices</span>
+                    <span className="text-[11px] text-slate-400">Manage selectable choices</span>
                   </div>
 
                   {/* List of choices */}

@@ -285,7 +285,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
             {/* Check-In / Check-Out Times */}
             <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Punch In
                 </label>
                 <input
@@ -296,7 +296,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-500" /> Punch Out
                 </label>
                 <input
@@ -323,7 +323,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
               {includeBreak && (
                 <div className="bg-orange-50/50 rounded-2xl p-4 border border-orange-100/60 grid grid-cols-2 gap-4 animate-fade-in-down">
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-bold text-orange-500 uppercase tracking-wider">Break In</label>
+                    <label className="block text-[11px] font-bold text-orange-500 uppercase tracking-wider">Break In</label>
                     <input
                       type="time"
                       value={breakIn}
@@ -332,7 +332,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-bold text-orange-500 uppercase tracking-wider">Break Out</label>
+                    <label className="block text-[11px] font-bold text-orange-500 uppercase tracking-wider">Break Out</label>
                     <input
                       type="time"
                       value={breakOut}
@@ -359,7 +359,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
               {includeSiteOt && (
                 <div className="bg-indigo-50/50 rounded-2xl p-4 border border-indigo-100/60 grid grid-cols-2 gap-4 animate-fade-in-down">
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-bold text-indigo-500 uppercase tracking-wider">Site OT In</label>
+                    <label className="block text-[11px] font-bold text-indigo-500 uppercase tracking-wider">Site OT In</label>
                     <input
                       type="time"
                       value={siteOtIn}
@@ -368,7 +368,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-bold text-indigo-500 uppercase tracking-wider">Site OT Out</label>
+                    <label className="block text-[11px] font-bold text-indigo-500 uppercase tracking-wider">Site OT Out</label>
                     <input
                       type="time"
                       value={siteOtOut}

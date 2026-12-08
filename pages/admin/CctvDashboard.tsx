@@ -233,7 +233,7 @@ const NvrCameraStream: React.FC<{
                 style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none"
               >
-                <span className="h-3 w-3 rounded-full bg-rose-600 border border-white text-[7px] font-bold text-white flex items-center justify-center shadow-xs">
+                <span className="h-4 w-4 rounded-full bg-rose-600 border border-white text-[10px] font-bold text-white flex items-center justify-center shadow-xs">
                   {i + 1}
                 </span>
               </div>
@@ -244,22 +244,22 @@ const NvrCameraStream: React.FC<{
         {/* Top OSD Bar */}
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none z-20 gap-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/80 border border-white/10 text-[9px] sm:text-[10px] font-bold text-white backdrop-blur-md shadow-xs shrink-0">
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/80 border border-white/10 text-[11px] sm:text-[11px] font-bold text-white backdrop-blur-md shadow-xs shrink-0">
               <span className={`h-1.5 w-1.5 rounded-full bg-rose-500 ${isConnected ? 'animate-pulse' : ''}`} />
               LIVE
             </span>
-            <span className="text-[10px] sm:text-[11px] font-semibold text-neutral-200 bg-black/80 border border-white/10 px-2.5 py-0.5 rounded-full backdrop-blur-md truncate max-w-[140px] sm:max-w-[260px] whitespace-nowrap">
+            <span className="text-[11px] sm:text-[11px] font-semibold text-neutral-200 bg-black/80 border border-white/10 px-2.5 py-0.5 rounded-full backdrop-blur-md truncate max-w-[140px] sm:max-w-[260px] whitespace-nowrap">
               CAM-01 • {locationName ? locationName.replace(/\(Main Gate\)/i, 'Gate').trim() : 'Main Gate'}
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {hasValidActionZone && showZoneOverlay && (
-              <span className="text-[9px] font-bold text-rose-300 bg-rose-950/80 border border-rose-500/40 px-2 py-0.5 rounded-full backdrop-blur-md hidden xs:flex items-center gap-1">
+              <span className="text-[11px] font-bold text-rose-300 bg-rose-950/80 border border-rose-500/40 px-2 py-0.5 rounded-full backdrop-blur-md hidden xs:flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
                 ZONE
               </span>
             )}
-            <span className="text-[9px] sm:text-[10px] font-mono text-neutral-300 bg-black/80 border border-white/10 px-2 py-0.5 rounded-full backdrop-blur-md whitespace-nowrap">
+            <span className="text-[11px] sm:text-[11px] font-mono text-neutral-300 bg-black/80 border border-white/10 px-2 py-0.5 rounded-full backdrop-blur-md whitespace-nowrap">
               <span className="hidden sm:inline">{currentTime.split(' ')[0]} </span>
               {currentTime.split(' ')[1] || currentTime}
             </span>
@@ -269,10 +269,10 @@ const NvrCameraStream: React.FC<{
         {/* Bottom OSD Bar */}
         <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between pointer-events-none z-20 gap-1.5">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[9px] sm:text-[10px] font-medium text-[#44D62C] font-mono bg-black/80 border border-[#44D62C]/30 px-2 py-0.5 rounded-full backdrop-blur-md flex items-center gap-1">
+            <span className="text-[11px] sm:text-[11px] font-medium text-[#44D62C] font-mono bg-black/80 border border-[#44D62C]/30 px-2 py-0.5 rounded-full backdrop-blur-md flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-[#44D62C]" /> AI ACTIVE
             </span>
-            <span className="text-[9px] sm:text-[10px] font-mono text-neutral-300 bg-black/80 border border-white/10 px-2 py-0.5 rounded-full backdrop-blur-md">
+            <span className="text-[11px] sm:text-[11px] font-mono text-neutral-300 bg-black/80 border border-white/10 px-2 py-0.5 rounded-full backdrop-blur-md">
               {isConnected ? `${fps} FPS` : 'CONNECTING...'}
             </span>
           </div>
@@ -486,28 +486,28 @@ const RegisteredUsersTab: React.FC<{
           className={`px-4 py-2.5 text-center transition-all ${filterTab === 'enrolled' ? 'bg-emerald-50 border-b-2 border-emerald-600' : 'hover:bg-slate-100/60'}`}
         >
           <p className="text-base font-black text-emerald-600">{enrolledCount}</p>
-          <p className="text-[9px] text-emerald-950 uppercase tracking-widest font-bold">Face Enrolled</p>
+          <p className="text-[11px] text-emerald-950 uppercase tracking-widest font-bold">Face Enrolled</p>
         </button>
         <button
           onClick={() => setFilterTab('active')}
           className={`px-4 py-2.5 text-center transition-all ${filterTab === 'active' ? 'bg-blue-50 border-b-2 border-blue-600' : 'hover:bg-slate-100/60'}`}
         >
           <p className="text-base font-black text-blue-600">{activeCount}</p>
-          <p className="text-[9px] text-blue-950 uppercase tracking-widest font-bold">Active Today</p>
+          <p className="text-[11px] text-blue-950 uppercase tracking-widest font-bold">Active Today</p>
         </button>
         <button
           onClick={() => setFilterTab('unmapped')}
           className={`px-4 py-2.5 text-center transition-all ${filterTab === 'unmapped' ? 'bg-amber-50 border-b-2 border-amber-600' : 'hover:bg-slate-100/60'}`}
         >
           <p className="text-base font-black text-amber-600">{unmappedCount}</p>
-          <p className="text-[9px] text-amber-950 uppercase tracking-widest font-bold">Pending Face</p>
+          <p className="text-[11px] text-amber-950 uppercase tracking-widest font-bold">Pending Face</p>
         </button>
         <button
           onClick={() => setFilterTab('all')}
           className={`px-4 py-2.5 text-center transition-all ${filterTab === 'all' ? 'bg-slate-100 border-b-2 border-slate-600' : 'hover:bg-slate-100/60'}`}
         >
           <p className="text-base font-black text-slate-700">{userOptions.length}</p>
-          <p className="text-[9px] text-slate-700 uppercase tracking-widest font-bold">All Employees</p>
+          <p className="text-[11px] text-slate-700 uppercase tracking-widest font-bold">All Employees</p>
         </button>
       </div>
 
@@ -554,16 +554,16 @@ const RegisteredUsersTab: React.FC<{
                     <div className="flex items-center gap-2">
                       <p className="font-semibold text-sm text-primary-text truncate">{u.name}</p>
                       {u.isFaceEnrolled ? (
-                        <span className="hidden md:inline-flex items-center gap-1 text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">
+                        <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">
                           <Sparkles className="h-2.5 w-2.5 text-emerald-600" /> Face Enrolled
                         </span>
                       ) : (
-                        <span className="hidden md:inline-flex items-center gap-1 text-[9px] font-medium bg-slate-100 text-slate-500 border border-slate-200 px-2 py-0.5 rounded-full">
+                        <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-medium bg-slate-100 text-slate-500 border border-slate-200 px-2 py-0.5 rounded-full">
                           No Face Vector
                         </span>
                       )}
                     </div>
-                    <p className="text-[10px] text-muted truncate capitalize">
+                    <p className="text-[11px] text-muted truncate capitalize">
                       {u.role ? u.role.replace(/_/g, ' ') : ''}
                       {u.location ? ` · ${u.location}` : ''}
                     </p>
@@ -571,7 +571,7 @@ const RegisteredUsersTab: React.FC<{
 
                   {/* Biometric ID */}
                   {u.biometricId && (
-                    <span className="hidden sm:inline text-[9px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-full">
+                    <span className="hidden sm:inline text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-full">
                       🔑 {u.biometricId}
                     </span>
                   )}
@@ -579,15 +579,15 @@ const RegisteredUsersTab: React.FC<{
                   {/* Activity summary */}
                   {isActive ? (
                     <div className="flex items-center gap-1.5 flex-shrink-0">
-                      <span className="flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full text-[10px] font-bold">
+                      <span className="flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full text-[11px] font-bold">
                         <ArrowRight className="h-2.5 w-2.5" />{entries}
                       </span>
-                      <span className="flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-800 border border-blue-200 rounded-full text-[10px] font-bold">
+                      <span className="flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-800 border border-blue-200 rounded-full text-[11px] font-bold">
                         <ArrowLeft className="h-2.5 w-2.5" />{exits}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-[10px] text-muted italic flex-shrink-0">No activity</span>
+                    <span className="text-[11px] text-muted italic flex-shrink-0">No activity</span>
                   )}
 
                   {/* Expand chevron */}
@@ -602,7 +602,7 @@ const RegisteredUsersTab: React.FC<{
                     ) : (
                       <div className="ml-13 rounded-xl border border-border overflow-hidden bg-white/80 shadow-sm">
                         {/* Log list header */}
-                        <div className="grid grid-cols-4 text-[9px] font-bold uppercase tracking-widest text-muted bg-slate-50 border-b border-border px-3 py-2">
+                        <div className="grid grid-cols-4 text-[11px] font-bold uppercase tracking-widest text-muted bg-slate-50 border-b border-border px-3 py-2">
                           <span>Time</span>
                           <span>Direction</span>
                           <span>Camera / Location</span>
@@ -626,7 +626,7 @@ const RegisteredUsersTab: React.FC<{
                               </div>
 
                               {/* Direction */}
-                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold w-fit text-[10px] ${
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold w-fit text-[11px] ${
                                 log.direction === 'entry'
                                   ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                                   : 'bg-blue-100 text-blue-800 border border-blue-200'
@@ -1730,7 +1730,7 @@ const CctvDashboard: React.FC = () => {
                   <span className="font-bold text-emerald-950 dark:text-emerald-300 flex items-center gap-1">
                     <Sparkles className="h-3.5 w-3.5 text-emerald-600" /> Active CCTV Stream Base URL:
                   </span>
-                  <span className="font-mono text-[10px] bg-white dark:bg-black/50 px-2 py-0.5 rounded border border-border">
+                  <span className="font-mono text-[11px] bg-white dark:bg-black/50 px-2 py-0.5 rounded border border-border">
                     {ngrokProxy || 'No proxy URL set'}
                   </span>
                 </div>
@@ -1856,7 +1856,7 @@ const CctvDashboard: React.FC = () => {
                         <span className="font-semibold text-xs sm:text-sm text-primary-text truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                           {log.userName || 'Unknown Person'}
                         </span>
-                        <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                        <span className={`text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
                           log.direction === 'entry'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/60'
                             : 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800/60'
@@ -2091,7 +2091,7 @@ const CctvDashboard: React.FC = () => {
                         <span className="group-hover:text-emerald-700 transition-colors">{log.userName || <span className="text-muted italic">Unknown Person</span>}</span>
                       </td>
                       <td className="py-3 px-4">
-                        <span className={`px-2.5 py-0.5 rounded-full font-bold uppercase text-[10px] ${
+                        <span className={`px-2.5 py-0.5 rounded-full font-bold uppercase text-[11px] ${
                           log.direction === 'entry'
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                             : 'bg-blue-100 text-blue-800 border border-blue-200'
@@ -2406,7 +2406,7 @@ const CctvDashboard: React.FC = () => {
               ) : (
                 <div className="overflow-x-auto border border-border rounded-xl">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-100/80 text-slate-800 font-bold uppercase text-[10px] tracking-wider border-b border-border">
+                    <thead className="bg-slate-100/80 text-slate-800 font-bold uppercase text-[11px] tracking-wider border-b border-border">
                       <tr>
                         <th className="py-3 px-3">Status</th>
                         <th className="py-3 px-3">Confidence Score</th>
@@ -2423,11 +2423,11 @@ const CctvDashboard: React.FC = () => {
                         <tr key={idx} className={c.is_human_verified ? 'bg-emerald-50/30' : 'bg-rose-50/20'}>
                           <td className="py-3 px-3 font-semibold">
                             {c.is_human_verified ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                 <CheckCircle className="h-3 w-3 text-emerald-600" /> ACCEPTED (HUMAN)
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
                                 <XCircle className="h-3 w-3 text-rose-600" /> REJECTED
                               </span>
                             )}
@@ -2496,7 +2496,7 @@ const CctvDashboard: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-2">
                     <h4 className="font-bold text-base text-white">{zoomPhoto.title}</h4>
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                    <span className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                       zoomPhoto.direction === 'entry'
                         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                         : 'bg-blue-500/20 text-blue-300 border-blue-500/40'
@@ -2641,7 +2641,7 @@ const CctvDashboard: React.FC = () => {
                         </div>
                       </div>
                     )}
-                    <div className="absolute top-3 left-3 bg-neutral-950/85 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-full text-[10px] font-mono flex items-center gap-1.5 backdrop-blur-md">
+                    <div className="absolute top-3 left-3 bg-neutral-950/85 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-full text-[11px] font-mono flex items-center gap-1.5 backdrop-blur-md">
                       <Sparkles className="h-3 w-3" /> INSIGHTFACE 512D
                     </div>
                   </div>
@@ -2732,24 +2732,24 @@ const CctvDashboard: React.FC = () => {
             {/* Metadata Telemetry Bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-6 py-3 bg-neutral-900/80 border-t border-white/10 text-xs font-mono">
               <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-white/5">
-                <span className="text-neutral-400 text-[10px] block uppercase">Camera Channel / Location</span>
+                <span className="text-neutral-400 text-[11px] block uppercase">Camera Channel / Location</span>
                 <span className="font-bold text-white truncate block flex items-center gap-1">
                   <MapPin className="h-3 w-3 text-emerald-400 shrink-0" />
                   {formatCameraLocation(zoomPhoto.cameraName)}
                 </span>
               </div>
               <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-white/5">
-                <span className="text-neutral-400 text-[10px] block uppercase">Timestamp</span>
+                <span className="text-neutral-400 text-[11px] block uppercase">Timestamp</span>
                 <span className="font-bold text-white truncate block">{formatTime(zoomPhoto.detectedAt)}</span>
               </div>
               <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-white/5">
-                <span className="text-neutral-400 text-[10px] block uppercase">Gate Direction</span>
+                <span className="text-neutral-400 text-[11px] block uppercase">Gate Direction</span>
                 <span className={`font-bold uppercase ${zoomPhoto.direction === 'entry' ? 'text-emerald-400' : 'text-blue-400'}`}>
                   {zoomPhoto.direction === 'entry' ? '→ Punch-IN' : '← Punch-OUT'}
                 </span>
               </div>
               <div className="bg-neutral-950/60 p-2.5 rounded-xl border border-white/5">
-                <span className="text-neutral-400 text-[10px] block uppercase">Match Confidence</span>
+                <span className="text-neutral-400 text-[11px] block uppercase">Match Confidence</span>
                 <span className="font-bold text-emerald-400">
                   {(zoomPhoto.confidence * 100).toFixed(1)}% Match
                 </span>

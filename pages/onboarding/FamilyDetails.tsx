@@ -467,7 +467,7 @@ const FamilyDetails = () => {
                                             <span className="flex items-center gap-2">
                                                 Date of Birth
                                                 {age !== null && (
-                                                    <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                                    <span className="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                                                         Age: {age} yrs
                                                     </span>
                                                 )}

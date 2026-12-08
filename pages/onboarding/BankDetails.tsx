@@ -353,13 +353,13 @@ const BankDetails = () => {
                         {/* Name Comparison Pill Box */}
                         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-white/90 dark:bg-slate-900/80 p-3 rounded-lg border border-amber-200 dark:border-amber-900/60">
                             <div>
-                                <span className="text-muted block text-[10px] uppercase font-semibold">Employee Profile Name</span>
+                                <span className="text-muted block text-[11px] uppercase font-semibold">Employee Profile Name</span>
                                 <span className="font-semibold text-primary-text text-sm">
                                     {getFullName(data.personal)}
                                 </span>
                             </div>
                             <div>
-                                <span className="text-muted block text-[10px] uppercase font-semibold">Bank Account Holder Name</span>
+                                <span className="text-muted block text-[11px] uppercase font-semibold">Bank Account Holder Name</span>
                                 <span className="font-semibold text-rose-600 dark:text-rose-400 text-sm">
                                     {bankData.accountHolderName || '-'}
                                 </span>

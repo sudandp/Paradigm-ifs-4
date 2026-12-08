@@ -129,7 +129,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
         <h3 className="text-sm font-bold text-primary-text uppercase tracking-tight">Dynamic Letters & Contracts</h3>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-1 bg-[#006b3f] hover:bg-[#005230] text-white px-3 py-1.5 rounded-[2px] font-mono font-bold text-[10px] uppercase tracking-wider transition-all"
+          className="flex items-center gap-1 bg-[#006b3f] hover:bg-[#005230] text-white px-3 py-1.5 rounded-[2px] font-mono font-bold text-[11px] uppercase tracking-wider transition-all"
         >
           <Plus className="w-3.5 h-3.5" />
           Create Draft
@@ -140,7 +140,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
         <div className="text-center py-10 border border-dashed border-border rounded-[2px] bg-slate-50/50">
           <Mail className="w-8 h-8 mx-auto text-slate-300 mb-2" />
           <p className="text-sm font-bold text-slate-500">No letters generated yet</p>
-          <p className="text-[10px] text-slate-400 font-mono mt-1 uppercase">Create a draft to get started</p>
+          <p className="text-[11px] text-slate-400 font-mono mt-1 uppercase">Create a draft to get started</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -164,7 +164,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
                     <span className="text-sm font-bold text-primary-text">
                       {LETTER_LABELS[letter.letterType] || letter.letterType.toUpperCase()}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-[2px] text-[8px] font-mono font-bold uppercase tracking-wider ${
+                    <span className={`px-2 py-0.5 rounded-[2px] text-[11px] font-mono font-bold uppercase tracking-wider ${
                       isIssued ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
                       isRevoked ? 'bg-red-50 text-red-700 border border-red-100' :
                       'bg-slate-100 text-slate-700 border border-slate-200'
@@ -172,7 +172,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
                       {letter.status}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono font-bold uppercase">
+                  <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono font-bold uppercase">
                     <span>REF: {letter.refNumber}</span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
@@ -185,7 +185,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <button
                     onClick={() => setActiveWorkspaceId(letter.id)}
-                    className="px-3 py-1.5 border border-border hover:border-slate-400 text-slate-700 rounded-[2px] text-[10px] font-mono font-bold uppercase tracking-wider transition-colors"
+                    className="px-3 py-1.5 border border-border hover:border-slate-400 text-slate-700 rounded-[2px] text-[11px] font-mono font-bold uppercase tracking-wider transition-colors"
                   >
                     Open Workspace
                   </button>
@@ -195,7 +195,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
                       href={letter.pdfPath}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-50 border border-border hover:bg-slate-100 text-slate-700 rounded-[2px] text-[10px] font-mono font-bold uppercase tracking-wider transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-50 border border-border hover:bg-slate-100 text-slate-700 rounded-[2px] text-[11px] font-mono font-bold uppercase tracking-wider transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
                       PDF
@@ -205,7 +205,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
                   {isIssued && (
                     <button
                       onClick={() => handleRevoke(letter.id)}
-                      className="px-3 py-1.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 rounded-[2px] text-[10px] font-mono font-bold uppercase tracking-wider transition-colors"
+                      className="px-3 py-1.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 rounded-[2px] text-[11px] font-mono font-bold uppercase tracking-wider transition-colors"
                     >
                       Revoke
                     </button>
@@ -227,7 +227,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
             </h4>
             <form onSubmit={handleCreateDraft} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                   Select Letter Template
                 </label>
                 <select

@@ -666,7 +666,7 @@ const ManageDevices: React.FC = () => {
                         SN: {device.sn}
                       </span>
                       {device.direction && (
-                        <span className="text-[10px] font-bold uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded">
+                        <span className="text-[11px] font-bold uppercase bg-blue-50 text-blue-700 px-2 py-0.5 rounded">
                           {device.direction === 'in' ? 'IN Only' : device.direction === 'out' ? 'OUT Only' : 'IN + OUT'}
                         </span>
                       )}
@@ -877,17 +877,17 @@ const ManageDevices: React.FC = () => {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-white p-3 rounded-xl border border-gray-200 text-center">
-                <p className="text-[10px] uppercase font-bold text-muted">Server Port</p>
+                <p className="text-[11px] uppercase font-bold text-muted">Server Port</p>
                 <p className="text-base font-black text-primary-text mt-0.5">443</p>
               </div>
 
               <div className="bg-white p-3 rounded-xl border border-gray-200 text-center">
-                <p className="text-[10px] uppercase font-bold text-muted">Enable HTTPS</p>
+                <p className="text-[11px] uppercase font-bold text-muted">Enable HTTPS</p>
                 <p className="text-base font-black text-emerald-600 mt-0.5">ON</p>
               </div>
 
               <div className="bg-white p-3 rounded-xl border border-gray-200 text-center">
-                <p className="text-[10px] uppercase font-bold text-muted">Domain Name</p>
+                <p className="text-[11px] uppercase font-bold text-muted">Domain Name</p>
                 <p className="text-base font-black text-emerald-600 mt-0.5">ON</p>
               </div>
             </div>
@@ -898,7 +898,7 @@ const ManageDevices: React.FC = () => {
               <span className="text-muted">Target Serial Number: </span>
               <span className="font-mono font-bold text-primary-text">{setupDevice?.sn}</span>
             </div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px] uppercase">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[11px] uppercase">
               <CheckCircle2 className="h-3 w-3" /> Ready to pair
             </span>
           </div>
@@ -925,7 +925,7 @@ const ManageDevices: React.FC = () => {
                   <h3 className="text-xl font-bold text-primary-text">
                     {selectedDeviceForUsers?.name}
                   </h3>
-                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                     selectedDeviceForUsers?.status === 'online'
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : 'bg-gray-100 text-gray-500'
@@ -964,15 +964,15 @@ const ManageDevices: React.FC = () => {
           {/* Quick Stats Summary */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-blue-50/60 p-3 rounded-xl border border-blue-100">
-              <p className="text-[10px] uppercase font-bold text-blue-700 tracking-wider">Active Staff on Machine</p>
+              <p className="text-[11px] uppercase font-bold text-blue-700 tracking-wider">Active Staff on Machine</p>
               <p className="text-xl font-black text-blue-900 mt-0.5">{deviceUsersData.totalUniqueUsers}</p>
             </div>
             <div className="bg-emerald-50/60 p-3 rounded-xl border border-emerald-100">
-              <p className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider">Total Recorded Punches</p>
+              <p className="text-[11px] uppercase font-bold text-emerald-700 tracking-wider">Total Recorded Punches</p>
               <p className="text-xl font-black text-emerald-900 mt-0.5">{deviceUsersData.totalPunches}</p>
             </div>
             <div className="bg-gray-50 p-3 rounded-xl border border-gray-200">
-              <p className="text-[10px] uppercase font-bold text-gray-600 tracking-wider">Latest Punch Logged</p>
+              <p className="text-[11px] uppercase font-bold text-gray-600 tracking-wider">Latest Punch Logged</p>
               <p className="text-xs font-bold text-gray-900 mt-1 truncate">
                 {deviceUsersData.punches[0]?.logDate
                   ? new Date(deviceUsersData.punches[0].logDate).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' })
@@ -1072,7 +1072,7 @@ const ManageDevices: React.FC = () => {
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           {u.lastPunch ? (
                             <div className="flex items-center gap-1.5">
-                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                              <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold uppercase ${
                                 (u.lastDirection || '').toLowerCase().includes('in')
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : 'bg-amber-50 text-amber-700 border border-amber-200'
@@ -1145,7 +1145,7 @@ const ManageDevices: React.FC = () => {
                           {p.empName}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
                             (p.direction || '').toLowerCase().includes('in')
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : 'bg-amber-50 text-amber-700 border border-amber-200'

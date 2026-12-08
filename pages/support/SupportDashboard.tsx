@@ -67,12 +67,12 @@ const TicketRow: React.FC<{
             <p className={`font-semibold text-sm group-hover:text-emerald-500 transition-colors truncate leading-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>
                 {ticket.title}
             </p>
-            <p className={`text-[10px] font-mono mt-0.5 ${isMobile ? 'text-white/40' : 'text-muted/70'}`}>#{ticket.ticketNumber}</p>
+            <p className={`text-[11px] font-mono mt-0.5 ${isMobile ? 'text-white/40' : 'text-muted/70'}`}>#{ticket.ticketNumber}</p>
         </div>
 
         {/* Raised by */}
         <div className="hidden sm:flex items-center gap-1.5 flex-shrink-0 min-w-[110px]">
-            <div className="w-5 h-5 rounded-full bg-[#006B3F] flex items-center justify-center text-[9px] text-white font-black">
+            <div className="w-5 h-5 rounded-full bg-[#006B3F] flex items-center justify-center text-[10px] text-white font-black">
                 {(ticket.raisedByName || 'U').charAt(0)}
             </div>
             <span className="text-xs text-muted truncate max-w-[80px]">{ticket.raisedByName || 'Unknown'}</span>
@@ -114,13 +114,13 @@ const NearbyUserItem: React.FC<{
             <div className="flex items-center gap-1.5">
                 <p className={`font-bold truncate ${isMobile ? 'text-white text-sm' : 'text-slate-800 text-xs'}`}>{user.name}</p>
                 {user.isTeamMember && (
-                    <span className="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold uppercase tracking-tighter border border-blue-200">Team</span>
+                    <span className="text-[11px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold uppercase tracking-tighter border border-blue-200">Team</span>
                 )}
                 {user.isNearby && !user.isTeamMember && (
-                    <span className={`text-[9px] ${isMobile ? 'bg-[#041b0f] text-emerald-500' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'} px-1.5 py-0.5 rounded font-bold uppercase tracking-tighter`}>Nearby</span>
+                    <span className={`text-[11px] ${isMobile ? 'bg-[#041b0f] text-emerald-500' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'} px-1.5 py-0.5 rounded font-bold uppercase tracking-tighter`}>Nearby</span>
                 )}
             </div>
-            <p className={`truncate ${isMobile ? 'text-xs text-gray-400' : 'text-[10px] text-slate-500 mt-0.5'}`}>
+            <p className={`truncate ${isMobile ? 'text-xs text-gray-400' : 'text-[11px] text-slate-500 mt-0.5'}`}>
                 {user.locationName && <span className={`font-medium ${isMobile ? 'text-emerald-500/80' : 'text-[#006B3F]'}`}>{user.locationName} • </span>}
                 {user.role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
             </p>
@@ -547,7 +547,7 @@ const SupportDashboard: React.FC = () => {
             <div className={`${isMobile ? 'bg-[#092c19] border border-[#134426] shadow-lg p-6 rounded-2xl' : 'bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5'} flex flex-col gap-6`}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="relative">
-                        <label htmlFor="search-input" className={`block text-[10px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Search Tickets</label>
+                        <label htmlFor="search-input" className={`block text-[11px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Search Tickets</label>
                         <div className="relative">
                             <Search className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 ${isMobile ? 'text-emerald-500/70' : 'text-slate-400'}`} />
                             <Input
@@ -561,7 +561,7 @@ const SupportDashboard: React.FC = () => {
                         </div>
                     </div>
                     <div>
-                        <label htmlFor="role-filter-global" className={`block text-[10px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Filter by Role</label>
+                        <label htmlFor="role-filter-global" className={`block text-[11px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Filter by Role</label>
                         <Select
                             id="role-filter-global"
                             name="role"
@@ -576,7 +576,7 @@ const SupportDashboard: React.FC = () => {
                         </Select>
                     </div>
                     <div>
-                        <label htmlFor="status-filter-global" className={`block text-[10px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Status</label>
+                        <label htmlFor="status-filter-global" className={`block text-[11px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Status</label>
                         <Select
                             id="status-filter-global"
                             name="status"
@@ -593,7 +593,7 @@ const SupportDashboard: React.FC = () => {
                         </Select>
                     </div>
                     <div>
-                        <label htmlFor="priority-filter-global" className={`block text-[10px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Priority</label>
+                        <label htmlFor="priority-filter-global" className={`block text-[11px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Priority</label>
                         <Select
                             id="priority-filter-global"
                             name="priority"
@@ -622,7 +622,7 @@ const SupportDashboard: React.FC = () => {
                 ].map((stat, i) => (
                     <div key={i} className={`${isMobile ? 'bg-[#092c19] border-[#134426] p-4 rounded-2xl border shadow-sm' : 'bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 hover:shadow-md transition-all'}`}>
                         <div className="flex flex-col min-w-0">
-                            <p className={`text-[9px] font-bold mb-2 truncate uppercase tracking-widest ${isMobile ? 'text-white/50' : 'text-slate-400'}`}>{stat.title}</p>
+                            <p className={`text-[11px] font-bold mb-2 truncate uppercase tracking-widest ${isMobile ? 'text-white/50' : 'text-slate-400'}`}>{stat.title}</p>
                             <p className={`text-2xl font-black leading-none tracking-tighter ${isMobile ? stat.darkTextColor : ''}`}
                                style={isMobile ? {} : { color: stat.color }}>
                                 {stat.value}
@@ -716,7 +716,7 @@ const SupportDashboard: React.FC = () => {
                                                     <ProfilePlaceholder photoUrl={emp.userPhotoUrl} seed={emp.userId} className="w-10 h-10 rounded-full shadow-sm" />
                                                     <div className="min-w-0">
                                                         <p className={`text-sm font-bold truncate ${isMobile ? 'text-white' : 'text-slate-800'}`}>{emp.userName}</p>
-                                                        <p className={`text-[10px] uppercase tracking-wider font-medium truncate ${isMobile ? 'text-gray-400' : 'text-slate-400'}`}>{emp.userRole.replace(/_/g, ' ')}</p>
+                                                        <p className={`text-[11px] uppercase tracking-wider font-medium truncate ${isMobile ? 'text-gray-400' : 'text-slate-400'}`}>{emp.userRole.replace(/_/g, ' ')}</p>
                                                     </div>
                                                 </div>
 
@@ -734,7 +734,7 @@ const SupportDashboard: React.FC = () => {
                                                                 </svg>
                                                                 <span className="relative z-10 text-white font-bold text-[11px]">{badge.value}</span>
                                                             </div>
-                                                            <span className={`text-[8px] uppercase font-bold tracking-wider ${isMobile ? 'text-muted' : 'text-slate-400'}`}>{badge.label}</span>
+                                                            <span className={`text-[11px] uppercase font-bold tracking-wider ${isMobile ? 'text-muted' : 'text-slate-400'}`}>{badge.label}</span>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -770,7 +770,7 @@ const SupportDashboard: React.FC = () => {
                             <h3 className={`font-bold flex items-center gap-2 ${isMobile ? 'text-white uppercase tracking-tight' : 'text-slate-800 text-base'}`}>
                                 <MessageSquare className={`h-4 w-4 ${isMobile ? 'text-[#44D62C]' : 'text-[#006B3F]'}`} /> Active Tickets
                             </h3>
-                            <span className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest ${isMobile ? 'bg-[#041b0f] text-[#44D62C] border border-[#134426]' : 'bg-slate-100 text-slate-500'}`}>
+                            <span className={`text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-widest ${isMobile ? 'bg-[#041b0f] text-[#44D62C] border border-[#134426]' : 'bg-slate-100 text-slate-500'}`}>
                                 {filteredTickets.length} Found
                             </span>
                         </div>

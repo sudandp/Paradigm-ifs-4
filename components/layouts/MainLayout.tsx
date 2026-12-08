@@ -836,7 +836,7 @@ const MainLayout: React.FC = () => {
                             {!isSidebarExpanded ? (
                                 <div className="flex flex-col items-center gap-1.5 font-bold">
                                     <ChevronsRight className="h-5 w-5" />
-                                    <span className="text-[8px] tracking-tighter uppercase opacity-30">v{appVersion}</span>
+                                    <span className="text-[11px] tracking-tighter uppercase opacity-30">v{appVersion}</span>
                                 </div>
                             ) : (
                                 <ChevronsLeft className={`h-5 w-5 transition-transform duration-300 ${!isSidebarLocked ? 'opacity-50' : 'opacity-100'}`} />

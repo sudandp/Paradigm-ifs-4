@@ -153,7 +153,7 @@ export const DutyRosterPage: React.FC = () => {
                   : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 text-slate-700 dark:text-slate-300'
               }`}
             >
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {shift === 'ALL' ? 'Total Staff' : `Shift ${shift}`}
               </div>
               <div className="text-lg font-extrabold mt-1">
@@ -215,7 +215,7 @@ export const DutyRosterPage: React.FC = () => {
                     <span className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
                       {s.full_name}
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${shiftBadgeClass}`}>
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${shiftBadgeClass}`}>
                       Shift {s.shift_type || 'GS'}
                     </span>
                   </div>
@@ -224,12 +224,12 @@ export const DutyRosterPage: React.FC = () => {
                     {s.designation} • <span className="text-slate-500 dark:text-slate-400 font-normal">{s.department || 'Technical/Operations'}</span>
                   </div>
 
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
                     <Building className="w-3 h-3 text-slate-400" />
                     <span className="truncate">{s.site_name || siteDisplayName}</span>
                   </div>
 
-                  <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
                     Reports to: {s.reporting_manager_name || 'Site Manager'}
                   </div>
                 </div>

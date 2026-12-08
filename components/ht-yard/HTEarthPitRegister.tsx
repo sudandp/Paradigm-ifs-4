@@ -373,7 +373,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
                       <div>
                         <span className="break-words leading-relaxed">{row.label}</span>
                         {row.isCustom && (
-                          <span className="ml-2 inline-block px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-900/50 rounded">
+                          <span className="ml-2 inline-block px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-900/50 rounded">
                             Custom
                           </span>
                         )}

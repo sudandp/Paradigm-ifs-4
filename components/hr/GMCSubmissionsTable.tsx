@@ -245,7 +245,7 @@ const GMCSubmissionsTable: React.FC = () => {
                 {showAdvancedFilters && (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 bg-gray-50/50 p-6 rounded-2xl border border-border border-dashed shadow-inner animate-in slide-in-from-top-2 duration-200">
                         <div className="space-y-1.5">
-                            <label className="text-[10px] uppercase tracking-widest font-black text-muted flex items-center gap-1.5">
+                            <label className="text-[11px] uppercase tracking-widest font-black text-muted flex items-center gap-1.5">
                                 <Heart className="h-3 w-3" /> Marital Status
                             </label>
                             <select
@@ -265,7 +265,7 @@ const GMCSubmissionsTable: React.FC = () => {
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] uppercase tracking-widest font-black text-muted flex items-center gap-1.5">
+                            <label className="text-[11px] uppercase tracking-widest font-black text-muted flex items-center gap-1.5">
                                 <User className="h-3 w-3" /> Age Range
                             </label>
                             <div className="flex items-center gap-2">
@@ -294,7 +294,7 @@ const GMCSubmissionsTable: React.FC = () => {
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] uppercase tracking-widest font-black text-muted flex items-center gap-1.5">
+                            <label className="text-[11px] uppercase tracking-widest font-black text-muted flex items-center gap-1.5">
                                 <CalendarIcon className="h-3 w-3" /> Submitted From
                             </label>
                             <input
@@ -309,7 +309,7 @@ const GMCSubmissionsTable: React.FC = () => {
                         </div>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] uppercase tracking-widest font-black text-muted flex items-center gap-1.5">
+                            <label className="text-[11px] uppercase tracking-widest font-black text-muted flex items-center gap-1.5">
                                 <CalendarIcon className="h-3 w-3" /> Submitted To
                             </label>
                             <input
@@ -365,7 +365,7 @@ const GMCSubmissionsTable: React.FC = () => {
                                             </div>
                                             <div>
                                                 <p className="font-black text-primary-text leading-tight">{sub.employeeName}</p>
-                                                <p className="text-[10px] font-bold text-muted uppercase tracking-tight mt-0.5">
+                                                <p className="text-[11px] font-bold text-muted uppercase tracking-tight mt-0.5">
                                                     ID: {sub.employeeId} • {sub.designation}
                                                 </p>
                                             </div>
@@ -378,13 +378,13 @@ const GMCSubmissionsTable: React.FC = () => {
                                         <p className="text-sm font-bold text-primary-text">{sub.siteName}</p>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                        <div className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-100">
                                             {sub.planName}
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
                                         <p className="text-sm font-bold text-muted">{format(new Date(sub.updatedAt), 'MMM dd, yyyy')}</p>
-                                        <p className="text-[10px] text-muted tracking-tight font-medium uppercase mt-0.5">{format(new Date(sub.updatedAt), 'hh:mm a')}</p>
+                                        <p className="text-[11px] text-muted tracking-tight font-medium uppercase mt-0.5">{format(new Date(sub.updatedAt), 'hh:mm a')}</p>
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <Button 

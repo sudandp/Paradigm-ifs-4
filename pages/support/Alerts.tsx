@@ -322,7 +322,7 @@ const Alerts: React.FC = () => {
                                             <><Send className="h-6 w-6 mr-3" /> {selectedUserId && selectedUserId !== 'all' ? 'Send to User' : selectedRole !== 'all' ? 'Send to Role' : 'Send to All'}</>
                                         )}
                                     </Button>
-                                    <p className="text-[10px] text-gray-400 text-center mt-3 uppercase tracking-widest font-bold">
+                                    <p className="text-[11px] text-gray-400 text-center mt-3 uppercase tracking-widest font-bold">
                                         Secured Broadcast Channel
                                     </p>
                                 </div>

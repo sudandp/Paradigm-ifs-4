@@ -375,7 +375,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
                 {asset.assetCode}
               </span>
               <h4 className="font-bold text-gray-900">{asset.name}</h4>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
                 {asset.category}
               </span>
             </div>
@@ -469,12 +469,12 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
                     <div className="flex justify-between items-start mb-1">
                       <label className="text-xs font-bold text-gray-800">{param.label}</label>
                       {param.unit && (
-                        <span className="text-[10px] font-bold text-gray-500 bg-gray-200 px-1.5 py-0.2 rounded">
+                        <span className="text-[11px] font-bold text-gray-500 bg-gray-200 px-1.5 py-0.2 rounded">
                           {param.unit}
                         </span>
                       )}
                     </div>
-                    {param.desc && <p className="text-[10px] text-gray-500 mb-2">{param.desc}</p>}
+                    {param.desc && <p className="text-[11px] text-gray-500 mb-2">{param.desc}</p>}
 
                     {param.type === 'NUMBER' ? (
                       <div className="relative">
@@ -545,7 +545,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
                     Parameter Abnormalities Detected ({outOfRangeParams.length})
                   </h5>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
                   Auto-Dispatch: {computedPriority} SLA
                 </span>
               </div>

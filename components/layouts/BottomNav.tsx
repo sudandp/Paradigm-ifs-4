@@ -141,7 +141,7 @@ const BottomNav: React.FC = () => {
                             <AnimatePresence>
                                 {showReferBadge && (
                                     <div 
-                                        className="absolute -top-6 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[9px] font-black uppercase tracking-[0.1em] px-2.5 py-0.5 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.6)] whitespace-nowrap z-50 border border-amber-200/40 flex items-center gap-1 pointer-events-none animate-pulse"
+                                        className="absolute -top-6 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[11px] font-black uppercase tracking-[0.1em] px-2.5 py-0.5 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.6)] whitespace-nowrap z-50 border border-amber-200/40 flex items-center gap-1 pointer-events-none animate-pulse"
                                     >
                                         🧨 REFER & EARN 🎇
                                     </div>

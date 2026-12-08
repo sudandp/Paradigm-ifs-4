@@ -694,7 +694,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.totalSites}</div>
-                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Active Sites</div>
+                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Active Sites</div>
                     </div>
                 </div>
 
@@ -704,7 +704,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.totalManpower.toLocaleString()}</div>
-                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Total Manpower</div>
+                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Total Manpower</div>
                     </div>
                 </div>
 
@@ -714,7 +714,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.sitesWithManpower}</div>
-                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Manned Sites</div>
+                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Manned Sites</div>
                     </div>
                 </div>
 
@@ -724,7 +724,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.opsCount}</div>
-                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Ops Leads (RM)</div>
+                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Ops Leads (RM)</div>
                     </div>
                 </div>
 
@@ -734,7 +734,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.smCount}</div>
-                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Site Managers (SM)</div>
+                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Site Managers (SM)</div>
                     </div>
                 </div>
 
@@ -744,7 +744,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.locationsCount}</div>
-                        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">Locations</div>
+                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Locations</div>
                     </div>
                 </div>
             </div>
@@ -783,7 +783,7 @@ export const SiteManagement: React.FC = () => {
                 {/* Dropdown Filters: 8 Columns based on Image 1 Data */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 pt-2 border-t border-gray-100 dark:border-zinc-800">
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site / Client</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site / Client</label>
                         <select
                             value={filterSite}
                             onChange={(e) => { setFilterSite(e.target.value); setCurrentPage(1); }}
@@ -795,7 +795,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Location</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Location</label>
                         <select
                             value={filterLocation}
                             onChange={(e) => { setFilterLocation(e.target.value); setCurrentPage(1); }}
@@ -807,7 +807,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Manpower</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Manpower</label>
                         <select
                             value={filterManpower}
                             onChange={(e) => { setFilterManpower(e.target.value); setCurrentPage(1); }}
@@ -823,7 +823,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Ops Lead (RM)</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Ops Lead (RM)</label>
                         <select
                             value={filterOps}
                             onChange={(e) => { setFilterOps(e.target.value); setCurrentPage(1); }}
@@ -835,7 +835,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site Manager (SM)</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site Manager (SM)</label>
                         <select
                             value={filterSiteManager}
                             onChange={(e) => { setFilterSiteManager(e.target.value); setCurrentPage(1); }}
@@ -847,7 +847,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Field Staff (FS)</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Field Staff (FS)</label>
                         <select
                             value={filterFieldStaff}
                             onChange={(e) => { setFilterFieldStaff(e.target.value); setCurrentPage(1); }}
@@ -859,7 +859,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Agreement Status</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Agreement Status</label>
                         <select
                             value={filterStatus}
                             onChange={(e) => { setFilterStatus(e.target.value); setCurrentPage(1); }}
@@ -872,7 +872,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Sort By</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Sort By</label>
                         <select
                             value={sortBy}
                             onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
@@ -983,7 +983,7 @@ export const SiteManagement: React.FC = () => {
                                                                 </div>
                                                             )}
                                                             {isProvisional && (
-                                                                <span className={`mt-1 inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider ${daysLeft > 30 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>
+                                                                <span className={`mt-1 inline-flex items-center gap-1 text-[11px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider ${daysLeft > 30 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}`}>
                                                                     <AlertCircle className="w-3 h-3" />
                                                                     {daysLeft > 0 ? `${daysLeft} days left` : 'Expired'}
                                                                 </span>
@@ -1005,25 +1005,25 @@ export const SiteManagement: React.FC = () => {
                                                     <div className="text-xs space-y-1">
                                                         {displayRM && (
                                                             <div className="flex items-center gap-1.5" title="Reporting Manager (RM)">
-                                                                <span className="font-bold text-gray-500 text-[10px] uppercase tracking-wider">RM:</span>
+                                                                <span className="font-bold text-gray-500 text-[11px] uppercase tracking-wider">RM:</span>
                                                                 <span className="font-medium text-primary-text truncate">{displayRM}</span>
                                                             </div>
                                                         )}
                                                         {displaySM && (
                                                             <div className="flex items-center gap-1.5" title="Site Manager (SM)">
-                                                                <span className="font-bold text-gray-500 text-[10px] uppercase tracking-wider">SM:</span>
+                                                                <span className="font-bold text-gray-500 text-[11px] uppercase tracking-wider">SM:</span>
                                                                 <span className="font-medium text-primary-text truncate">{displaySM}</span>
                                                             </div>
                                                         )}
                                                         {displayFS && (
                                                             <div className="flex items-start gap-1.5" title="Field Staff (FS)">
-                                                                <span className="font-bold text-gray-500 text-[10px] uppercase tracking-wider whitespace-nowrap">FS:</span>
+                                                                <span className="font-bold text-gray-500 text-[11px] uppercase tracking-wider whitespace-nowrap">FS:</span>
                                                                 <span className="text-primary-text truncate max-w-[150px]">{displayFS}</span>
                                                             </div>
                                                         )}
                                                         {org.backendFieldStaffName && (
                                                             <div className="flex items-start gap-1.5" title="Backend Field Staff (BFS)">
-                                                                <span className="font-bold text-gray-500 text-[10px] uppercase tracking-wider whitespace-nowrap">BFS:</span>
+                                                                <span className="font-bold text-gray-500 text-[11px] uppercase tracking-wider whitespace-nowrap">BFS:</span>
                                                                 <span className="text-primary-text truncate max-w-[150px]">{org.backendFieldStaffName}</span>
                                                             </div>
                                                         )}

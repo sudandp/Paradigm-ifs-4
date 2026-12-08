@@ -172,7 +172,7 @@ export const SmartRemindersHub: React.FC<{
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
                 Smart Facility Reminders Hub
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#006B3F]">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#006B3F]">
                 {pendingCount} Active
               </span>
             </div>
@@ -241,15 +241,15 @@ export const SmartRemindersHub: React.FC<{
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5 mb-1">
                   {rem.isUrgent && !rem.isCompleted && (
-                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1">
+                    <span className="text-[11px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1">
                       <Flame className="w-3 h-3 text-rose-600" /> Urgent
                     </span>
                   )}
-                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                  <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
                     {rem.siteName}
                   </span>
                   {rem.recurrence && rem.recurrence !== 'none' && (
-                    <span className="text-[10px] font-medium text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 flex items-center gap-0.5 capitalize">
+                    <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 flex items-center gap-0.5 capitalize">
                       <RotateCw className="w-2.5 h-2.5" /> {rem.recurrence}
                     </span>
                   )}

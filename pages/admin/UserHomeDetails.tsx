@@ -282,7 +282,7 @@ const FilterMultiSelect: React.FC<FilterMultiSelectProps> = ({
                       <span className="truncate" title={opt.name}>{opt.name}</span>
                     </div>
                     {typeof opt.count === 'number' && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0">
+                      <span className="text-[11px] font-mono px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 shrink-0">
                         {opt.count}
                       </span>
                     )}
@@ -1295,23 +1295,23 @@ export default function UserHomeDetails() {
                             <div className="font-bold text-slate-900 dark:text-slate-100 text-sm flex items-center gap-1.5">
                               <span>{item.name}</span>
                               {item.hasAddress ? (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60" title="Home Address Configured">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60" title="Home Address Configured">
                                   <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                                   <span>Address Added</span>
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60" title="Address details not entered">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60" title="Address details not entered">
                                   <AlertCircle className="w-3 h-3 text-amber-500" />
                                   <span>Not Entered Details</span>
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${getRoleBadgeClass(item.role)}`}>
+                              <span className={`px-1.5 py-0.5 rounded text-[11px] font-semibold border ${getRoleBadgeClass(item.role)}`}>
                                 {item.roleDisplayName}
                               </span>
                               {item.user.biometricId && (
-                                <span className="text-[10px] font-mono text-slate-400">ID: {item.user.biometricId}</span>
+                                <span className="text-[11px] font-mono text-slate-400">ID: {item.user.biometricId}</span>
                               )}
                             </div>
                           </div>
@@ -1502,28 +1502,28 @@ export default function UserHomeDetails() {
                       <div className="font-bold text-slate-900 dark:text-slate-100 text-sm truncate flex items-center gap-1.5">
                         <span className="truncate">{item.name}</span>
                         {item.hasAddress ? (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                             <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
                             <span>Added</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
                             <AlertCircle className="w-2.5 h-2.5 text-amber-600" />
                             <span>Not Entered Details</span>
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${getRoleBadgeClass(item.role)}`}>
+                        <span className={`px-1.5 py-0.5 rounded text-[11px] font-semibold border ${getRoleBadgeClass(item.role)}`}>
                           {item.roleDisplayName}
                         </span>
                         {item.company && item.company !== 'Not Assigned' && (
-                          <span className="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/60 text-[10px] font-semibold truncate max-w-[120px]">
+                          <span className="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/60 text-[11px] font-semibold truncate max-w-[120px]">
                             {item.company}
                           </span>
                         )}
                         {item.user.biometricId && (
-                          <span className="text-[10px] font-mono text-slate-400">ID: {item.user.biometricId}</span>
+                          <span className="text-[11px] font-mono text-slate-400">ID: {item.user.biometricId}</span>
                         )}
                       </div>
                     </div>
@@ -1565,7 +1565,7 @@ export default function UserHomeDetails() {
                 {/* Contact Phone & Area */}
                 <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-slate-900/60 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/80">
                   <div>
-                    <div className="text-[10px] font-bold text-muted uppercase tracking-wider">Contact Phone</div>
+                    <div className="text-[11px] font-bold text-muted uppercase tracking-wider">Contact Phone</div>
                     <div className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-0.5 truncate flex items-center gap-1">
                       <Phone className="w-3 h-3 text-emerald-600 shrink-0" />
                       {item.phone ? (
@@ -1578,12 +1578,12 @@ export default function UserHomeDetails() {
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-muted uppercase tracking-wider">User Area (PIN)</div>
+                    <div className="text-[11px] font-bold text-muted uppercase tracking-wider">User Area (PIN)</div>
                     <div className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-0.5 truncate flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-teal-600 shrink-0" />
                       <span className="truncate">{item.area}</span>
                       {item.pincode !== 'N/A' && (
-                        <span className="text-[10px] font-mono text-teal-600 dark:text-teal-400">({item.pincode})</span>
+                        <span className="text-[11px] font-mono text-teal-600 dark:text-teal-400">({item.pincode})</span>
                       )}
                     </div>
                   </div>
@@ -1629,7 +1629,7 @@ export default function UserHomeDetails() {
                           </button>
                         </>
                       ) : (
-                        <span className="text-amber-600 text-[10px] font-bold">Not Entered Details</span>
+                        <span className="text-amber-600 text-[11px] font-bold">Not Entered Details</span>
                       )}
                     </div>
                   </div>
@@ -1852,29 +1852,29 @@ export default function UserHomeDetails() {
 
             <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-slate-900 p-3 rounded-xl">
               <div>
-                <span className="text-muted block text-[10px] uppercase font-bold">Company / Site</span>
+                <span className="text-muted block text-[11px] uppercase font-bold">Company / Site</span>
                 <span className="font-bold text-blue-600 dark:text-blue-400">{previewUser.company}</span>
               </div>
               <div>
-                <span className="text-muted block text-[10px] uppercase font-bold">Area / Locality</span>
+                <span className="text-muted block text-[11px] uppercase font-bold">Area / Locality</span>
                 <span className="font-bold text-slate-800 dark:text-slate-200">{previewUser.area}</span>
               </div>
               <div className="mt-2">
-                <span className="text-muted block text-[10px] uppercase font-bold">PIN Code</span>
+                <span className="text-muted block text-[11px] uppercase font-bold">PIN Code</span>
                 <span className="font-mono font-bold text-teal-600 dark:text-teal-400">{previewUser.pincode}</span>
               </div>
               <div className="mt-2">
-                <span className="text-muted block text-[10px] uppercase font-bold">Contact Number</span>
+                <span className="text-muted block text-[11px] uppercase font-bold">Contact Number</span>
                 <span className="font-mono font-bold text-slate-800 dark:text-slate-200">{previewUser.phone || 'N/A'}</span>
               </div>
               <div className="mt-2 col-span-2">
-                <span className="text-muted block text-[10px] uppercase font-bold">Reporting Manager</span>
+                <span className="text-muted block text-[11px] uppercase font-bold">Reporting Manager</span>
                 <span className="font-bold text-blue-600 dark:text-blue-400">{previewUser.reportingManagerName}</span>
               </div>
             </div>
 
             <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
-              <span className="text-muted block text-[10px] uppercase font-bold">Full Address</span>
+              <span className="text-muted block text-[11px] uppercase font-bold">Full Address</span>
               <p className="text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
                 {previewUser.fullAddress}
               </p>

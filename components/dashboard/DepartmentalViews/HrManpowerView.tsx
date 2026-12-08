@@ -176,7 +176,7 @@ export const HrManpowerView: React.FC<{
                 </div>
                 <div className="text-right">
                   <span className="text-sm font-black text-slate-900">{shift.present} Present</span>
-                  <span className={`text-[10px] font-bold block ${shift.present >= shift.required ? 'text-emerald-700' : 'text-rose-600'}`}>
+                  <span className={`text-[11px] font-bold block ${shift.present >= shift.required ? 'text-emerald-700' : 'text-rose-600'}`}>
                     {shift.present >= shift.required ? 'Full Roster' : `-${shift.required - shift.present} Shortfall`}
                   </span>
                 </div>

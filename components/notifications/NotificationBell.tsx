@@ -111,8 +111,8 @@ const NotificationBell: React.FC<{ className?: string; theme?: 'light' | 'dark' 
                                 isDark ? 'border-[#041b0f]' : 'border-white'
                             } ${
                                 totalUnreadCount > 9 
-                                ? 'px-1 h-4 min-w-[18px] text-[9px]' 
-                                : 'w-4 h-4 text-[9px]'
+                                ? 'px-1 h-4 min-w-[18px] text-[10px]' 
+                                : 'w-4 h-4 text-[10px]'
                             }`}>
                                 {totalUnreadCount > 99 ? '99+' : totalUnreadCount}
                             </span>

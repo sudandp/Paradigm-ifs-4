@@ -168,7 +168,7 @@ const UserForm: React.FC<UserFormProps> = ({ isOpen, onClose, onSave, initialDat
                   );
                 })}
               </div>
-              <p className="text-[10px] text-muted">Leave empty to use the company/site default weekly off.</p>
+              <p className="text-[11px] text-muted">Leave empty to use the company/site default weekly off.</p>
             </div>
           </div>
           <div className="mt-6 flex justify-end space-x-3">

@@ -140,7 +140,7 @@ export const DocumentVerificationBadges: React.FC<DocumentVerificationBadgesProp
                     return (
                         <span 
                             key={doc.key} 
-                            className={`inline-flex items-center justify-center gap-1 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-[#041b0f] text-slate-400 dark:text-white/40 border border-slate-200 dark:border-[#134426] ${
+                            className={`inline-flex items-center justify-center gap-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-[#041b0f] text-slate-400 dark:text-white/40 border border-slate-200 dark:border-[#134426] ${
                                 hideLabels ? 'w-6 h-6 p-0' : 'px-2 py-0.5'
                             }`}
                             title={`${doc.label}: Not Applicable`}
@@ -159,7 +159,7 @@ export const DocumentVerificationBadges: React.FC<DocumentVerificationBadgesProp
                             e.stopPropagation();
                             onToggleDoc?.(doc.key);
                         }}
-                        className={`inline-flex items-center justify-center gap-1 rounded-md text-[10px] font-bold transition-all duration-150 shadow-2xs ${
+                        className={`inline-flex items-center justify-center gap-1 rounded-md text-[11px] font-bold transition-all duration-150 shadow-2xs ${
                             hideLabels ? 'w-6 h-6 p-0' : 'px-2 py-0.5'
                         } ${
                             isVerified 
@@ -245,7 +245,7 @@ export const CompactDocSummary: React.FC<{ submission: OnboardingData; onToggleD
                         style={{ top: popTop, left: popLeft }}
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-white/50 mb-2">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-white/50 mb-2">
                             Documents · click to toggle
                         </div>
                         <DocumentVerificationBadges submission={submission} onToggleDoc={onToggleDoc} />

@@ -421,8 +421,8 @@ const EmailTagInput: React.FC<{
                     className="flex-1 min-w-[120px] bg-transparent border-none outline-none text-sm p-1 placeholder:text-muted/40"
                 />
             </div>
-            {error && <p className="text-[10px] text-red-500 font-medium ml-1">{error}</p>}
-            <p className="text-[10px] text-muted ml-1">Press Enter or comma to add multiple emails.</p>
+            {error && <p className="text-[11px] text-red-500 font-medium ml-1">{error}</p>}
+            <p className="text-[11px] text-muted ml-1">Press Enter or comma to add multiple emails.</p>
         </div>
     );
 };
@@ -1026,7 +1026,7 @@ const EmailConfigPanel: React.FC = () => {
                                     <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
                                 </div>
                                 <div className="ml-4 flex-1 flex justify-center">
-                                    <div className="bg-white px-4 py-1 rounded-md text-[10px] font-bold text-slate-400 tracking-widest uppercase shadow-sm border border-slate-200/50">Inbox - Paradigm FMS</div>
+                                    <div className="bg-white px-4 py-1 rounded-md text-[11px] font-bold text-slate-400 tracking-widest uppercase shadow-sm border border-slate-200/50">Inbox - Paradigm FMS</div>
                                 </div>
                                 <div className="w-12"></div> {/* Spacer for centering */}
                             </div>
@@ -1075,7 +1075,7 @@ const EmailConfigPanel: React.FC = () => {
                     >
                         <tab.icon className="mr-2 h-3.5 w-3.5" /> {tab.label}
                         {tab.id === 'smtp_pool' && smtpAccounts.length > 0 && (
-                            <span className="ml-1.5 bg-emerald-500 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5">{smtpAccounts.length}</span>
+                            <span className="ml-1.5 bg-emerald-500 text-white text-[11px] font-bold rounded-full px-1.5 py-0.5">{smtpAccounts.length}</span>
                         )}
                     </button>
                 ))}
@@ -1198,19 +1198,19 @@ const EmailConfigPanel: React.FC = () => {
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="p-4 bg-emerald-50 rounded-xl text-center border border-emerald-100">
                                     <div className="text-2xl font-black text-emerald-600">{emailLogs.filter(l => l.status === 'sent').length}</div>
-                                    <div className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Emails Sent</div>
+                                    <div className="text-[11px] font-bold text-emerald-500 uppercase tracking-wider">Emails Sent</div>
                                 </div>
                                 <div className="p-4 bg-red-50 rounded-xl text-center border border-red-100">
                                     <div className="text-2xl font-black text-red-600">{emailLogs.filter(l => l.status === 'failed').length}</div>
-                                    <div className="text-[10px] font-bold text-red-500 uppercase tracking-wider">Failed</div>
+                                    <div className="text-[11px] font-bold text-red-500 uppercase tracking-wider">Failed</div>
                                 </div>
                                 <div className="p-4 bg-blue-50 rounded-xl text-center border border-blue-100">
                                     <div className="text-2xl font-black text-blue-600">{templates.length}</div>
-                                    <div className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">Templates</div>
+                                    <div className="text-[11px] font-bold text-blue-500 uppercase tracking-wider">Templates</div>
                                 </div>
                                 <div className="p-4 bg-violet-50 rounded-xl text-center border border-violet-100">
                                     <div className="text-2xl font-black text-violet-600">{scheduleRules.filter(r => r.isActive).length}</div>
-                                    <div className="text-[10px] font-bold text-violet-500 uppercase tracking-wider">Active Schedules</div>
+                                    <div className="text-[11px] font-bold text-violet-500 uppercase tracking-wider">Active Schedules</div>
                                 </div>
                             </div>
                         </section>
@@ -1393,7 +1393,7 @@ const EmailConfigPanel: React.FC = () => {
                             return (
                                 <div key={tmpl.id} className={`bg-card p-5 rounded-2xl border border-border shadow-sm hover:shadow-md transition-all ${!tmpl.isActive ? 'opacity-50' : ''}`}>
                                     <div className="flex items-start justify-between mb-3">
-                                        <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-lg ${catColor.bg} ${catColor.text} ${catColor.border} border`}>
+                                        <span className={`text-[11px] font-black uppercase tracking-widest px-2 py-1 rounded-lg ${catColor.bg} ${catColor.text} ${catColor.border} border`}>
                                             {tmpl.category.replace('_', ' ')}
                                         </span>
                                         <div className="flex gap-1">
@@ -1413,9 +1413,9 @@ const EmailConfigPanel: React.FC = () => {
                                     {tmpl.variables && tmpl.variables.length > 0 && (
                                         <div className="flex flex-wrap gap-1">
                                             {tmpl.variables.slice(0, 4).map(v => (
-                                                <span key={v.key} className="text-[9px] px-1.5 py-0.5 bg-page rounded font-mono text-muted">{`{${v.key}}`}</span>
+                                                <span key={v.key} className="text-[11px] px-1.5 py-0.5 bg-page rounded font-mono text-muted">{`{${v.key}}`}</span>
                                             ))}
-                                            {tmpl.variables.length > 4 && <span className="text-[9px] text-muted">+{tmpl.variables.length - 4}</span>}
+                                            {tmpl.variables.length > 4 && <span className="text-[11px] text-muted">+{tmpl.variables.length - 4}</span>}
                                         </div>
                                     )}
                                 </div>
@@ -1701,7 +1701,7 @@ const EmailConfigPanel: React.FC = () => {
                                                         : editingSchedule.reportType === 'attendance_site_daily'
                                                         ? 'Site Attendance Report Filters'
                                                         : 'Attendance Report Data & Target Filters'}
-                                                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                                    <span className="text-[11px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                                                         Live System
                                                     </span>
                                                 </h5>
@@ -2242,7 +2242,7 @@ const EmailConfigPanel: React.FC = () => {
                                                     </span>
                                                 </label>
                                                 {editingSchedule.scheduleConfig?.filterEmployeeEnabled && (
-                                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">Active</span>
+                                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">Active</span>
                                                 )}
                                             </div>
 
@@ -2348,7 +2348,7 @@ const EmailConfigPanel: React.FC = () => {
                                                         <Building2 className="h-3.5 w-3.5 text-emerald-600" /> Filter Company / Entity
                                                     </span>
                                                 </label>
-                                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                                                <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
                                                     {(editingSchedule.scheduleConfig?.filterCompanies || []).length} / {availableCompanies.length}
                                                 </span>
                                             </div>
@@ -2442,7 +2442,7 @@ const EmailConfigPanel: React.FC = () => {
                                                         <MapPin className="h-3.5 w-3.5 text-emerald-600" /> Filter Department / Site
                                                     </span>
                                                 </label>
-                                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                                                <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
                                                     {(editingSchedule.scheduleConfig?.filterDepartments || []).length} / {availableDepartments.length}
                                                 </span>
                                             </div>
@@ -2713,64 +2713,64 @@ const EmailConfigPanel: React.FC = () => {
                                             <div>
                                                 <h4 className="font-bold text-primary-text">{rule.name}</h4>
                                                 <div className="flex items-center gap-3 mt-1 flex-wrap">
-                                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 font-bold uppercase">
+                                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 font-bold uppercase">
                                                         {rule.triggerType === 'scheduled' ? `${rule.scheduleConfig?.frequency || 'daily'} @ ${rule.scheduleConfig?.time}` :
                                                             rule.triggerType === 'event' ? `On: ${rule.eventType}` : 'Expiry Check'}
                                                     </span>
                                                     {rule.triggerType === 'scheduled' && (
                                                         rule.scheduleConfig?.dateRangeMode === 'yesterday' ? (
-                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">
+                                                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">
                                                                 📅 Yesterday's Data
                                                             </span>
                                                         ) : rule.scheduleConfig?.dateRangeMode === 'previous_month' ? (
-                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
+                                                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
                                                                 📅 Previous Month
                                                             </span>
                                                         ) : rule.scheduleConfig?.dateRangeMode === 'current_month' ? (
-                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-bold border border-teal-200">
+                                                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-bold border border-teal-200">
                                                                 📅 Current Month
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">
+                                                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">
                                                                 📅 Today's Data
                                                             </span>
                                                         )
                                                     )}
-                                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-page text-muted font-bold">
+                                                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-page text-muted font-bold">
                                                         📧 {templateName}
                                                     </span>
                                                     {rule.reportType && (
-                                                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold uppercase border border-emerald-200">
+                                                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold uppercase border border-emerald-200">
                                                             📊 {rule.reportType?.replace('_', ' ')}
                                                         </span>
                                                     )}
                                                     {rule.scheduleConfig?.filterCompanyEnabled && (rule.scheduleConfig?.filterCompanies?.length || 0) > 0 && (
-                                                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                                                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
                                                             🏢 {rule.scheduleConfig.filterCompanies!.length} Companies
                                                         </span>
                                                     )}
                                                     {rule.scheduleConfig?.filterDepartmentEnabled && (rule.scheduleConfig?.filterDepartments?.length || 0) > 0 && (
-                                                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">
+                                                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200">
                                                             📍 {rule.scheduleConfig.filterDepartments!.length} Depts / Sites
                                                         </span>
                                                     )}
                                                     {rule.scheduleConfig?.filterEmployeeStatus && rule.scheduleConfig.filterEmployeeStatus !== 'all' && (
-                                                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200">
+                                                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold border border-slate-200">
                                                             👤 {rule.scheduleConfig.filterEmployeeStatus === 'active' ? 'Active Staff' : 'Inactive Staff'}
                                                         </span>
                                                     )}
                                                     {rule.scheduleConfig?.groupBy && (
-                                                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">
+                                                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">
                                                             🗂️ {rule.scheduleConfig.groupBy}
                                                         </span>
                                                     )}
                                                     {rule.scheduleConfig?.exportFileFormat && (
-                                                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200 uppercase">
+                                                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200 uppercase">
                                                             📁 {rule.scheduleConfig.exportFileFormat}
                                                         </span>
                                                     )}
                                                     {rule.lastSentAt && (
-                                                        <span className="text-[10px] text-muted">
+                                                        <span className="text-[11px] text-muted">
                                                             Last sent: {format(new Date(rule.lastSentAt), 'MMM d, h:mm a')}
                                                         </span>
                                                     )}
@@ -2783,7 +2783,7 @@ const EmailConfigPanel: React.FC = () => {
                                                 variant="primary"
                                                 size="sm"
                                                 onClick={() => handleSendLiveSchedule(rule.id)}
-                                                className="text-[10px] h-8 px-3 font-bold bg-emerald-600 hover:bg-emerald-700 text-white tracking-wider flex items-center gap-1 shadow-sm"
+                                                className="text-[11px] h-8 px-3 font-bold bg-emerald-600 hover:bg-emerald-700 text-white tracking-wider flex items-center gap-1 shadow-sm"
                                                 title="Send present live report with data to email"
                                             >
                                                 <Send className="h-3 w-3" /> SEND
@@ -2792,7 +2792,7 @@ const EmailConfigPanel: React.FC = () => {
                                                 variant="secondary"
                                                 size="sm"
                                                 onClick={() => handleTestSchedule(rule.id)}
-                                                className="text-[10px] h-8 px-3 font-black tracking-tighter"
+                                                className="text-[11px] h-8 px-3 font-black tracking-tighter"
                                                 title="Send test sample email now"
                                             >
                                                 TEST
@@ -2864,12 +2864,12 @@ const EmailConfigPanel: React.FC = () => {
                             <table className="w-full">
                                 <thead>
                                     <tr className="bg-slate-50">
-                                        <th className="text-left text-[10px] font-bold uppercase tracking-wider text-muted px-4 py-3">Status</th>
-                                        <th className="text-left text-[10px] font-bold uppercase tracking-wider text-muted px-4 py-3">Recipient</th>
-                                        <th className="text-left text-[10px] font-bold uppercase tracking-wider text-muted px-4 py-3">Subject</th>
-                                        <th className="text-left text-[10px] font-bold uppercase tracking-wider text-muted px-4 py-3">Trigger</th>
-                                        <th className="text-left text-[10px] font-bold uppercase tracking-wider text-muted px-4 py-3">Sent At</th>
-                                        <th className="text-left text-[10px] font-bold uppercase tracking-wider text-muted px-4 py-3">Error</th>
+                                        <th className="text-left text-[11px] font-bold uppercase tracking-wider text-muted px-4 py-3">Status</th>
+                                        <th className="text-left text-[11px] font-bold uppercase tracking-wider text-muted px-4 py-3">Recipient</th>
+                                        <th className="text-left text-[11px] font-bold uppercase tracking-wider text-muted px-4 py-3">Subject</th>
+                                        <th className="text-left text-[11px] font-bold uppercase tracking-wider text-muted px-4 py-3">Trigger</th>
+                                        <th className="text-left text-[11px] font-bold uppercase tracking-wider text-muted px-4 py-3">Sent At</th>
+                                        <th className="text-left text-[11px] font-bold uppercase tracking-wider text-muted px-4 py-3">Error</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">
@@ -2897,15 +2897,15 @@ const EmailConfigPanel: React.FC = () => {
                                             <td className="px-4 py-3 text-sm text-muted max-w-[200px] truncate">{log.subject}</td>
                                             <td className="px-4 py-3">
                                                 {log.triggerType === 'manual' ? (
-                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold uppercase text-[9px] border border-slate-200">
+                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold uppercase text-[11px] border border-slate-200">
                                                         Manual
                                                     </span>
                                                 ) : (log.triggerType === 'automatic' || log.ruleId) ? (
-                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 font-bold uppercase text-[9px] border border-indigo-100">
+                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 font-bold uppercase text-[11px] border border-indigo-100">
                                                         Automatic
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold uppercase text-[9px] border border-slate-200">
+                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold uppercase text-[11px] border border-slate-200">
                                                         Manual
                                                     </span>
                                                 )}
@@ -3028,7 +3028,7 @@ const EmailConfigPanel: React.FC = () => {
                             <div className="flex-1">
                                 <Input label="Test Email Address" type="email" value={smtpTestEmail} onChange={e => setSmtpTestEmail(e.target.value)} placeholder="recipient@example.com" />
                             </div>
-                            <p className="text-[10px] text-muted pb-2">Used by the Test button on each account</p>
+                            <p className="text-[11px] text-muted pb-2">Used by the Test button on each account</p>
                         </div>
 
                         {/* Account Table */}
@@ -3047,7 +3047,7 @@ const EmailConfigPanel: React.FC = () => {
                                     <thead>
                                         <tr className="bg-slate-50 border-b border-border">
                                             {['Account Name', 'Gmail Address', 'Report Types', 'Usage Today', 'Status', 'Actions'].map(h => (
-                                                <th key={h} className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-muted">{h}</th>
+                                                <th key={h} className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-muted">{h}</th>
                                             ))}
                                         </tr>
                                     </thead>
@@ -3064,7 +3064,7 @@ const EmailConfigPanel: React.FC = () => {
                                                             {(acct.reportTypes || []).length === 0 ? (
                                                                 <span className="text-muted italic">None</span>
                                                             ) : (acct.reportTypes || []).map((rt: string) => (
-                                                                <span key={rt} className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded text-[9px] font-bold uppercase">
+                                                                <span key={rt} className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded text-[11px] font-bold uppercase">
                                                                     {REPORT_TYPE_OPTIONS.find(o => o.value === rt)?.label || rt}
                                                                 </span>
                                                             ))}
@@ -3075,14 +3075,14 @@ const EmailConfigPanel: React.FC = () => {
                                                             <div className="flex-1 bg-slate-200 rounded-full h-1.5 overflow-hidden">
                                                                 <div className={`h-full rounded-full ${barColor} transition-all`} style={{ width: `${pct}%` }} />
                                                             </div>
-                                                            <span className="text-[10px] font-bold text-muted whitespace-nowrap">{acct.sentToday || 0}/{acct.dailyLimit || 2000}</span>
+                                                            <span className="text-[11px] font-bold text-muted whitespace-nowrap">{acct.sentToday || 0}/{acct.dailyLimit || 2000}</span>
                                                         </div>
                                                     </td>
                                                     <td className="px-4 py-3">
                                                         {acct.isActive ? (
-                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full text-[9px] font-bold">● Active</span>
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full text-[11px] font-bold">● Active</span>
                                                         ) : (
-                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-500 border border-slate-200 rounded-full text-[9px] font-bold">○ Inactive</span>
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-500 border border-slate-200 rounded-full text-[11px] font-bold">○ Inactive</span>
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3">

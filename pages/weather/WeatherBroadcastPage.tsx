@@ -515,7 +515,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                           >
                             <div className="truncate">
                               <div className="font-bold truncate">{item.cleanName}</div>
-                              <div className="text-[10px] text-emerald-400/70">{item.lat.toFixed(3)}°N, {item.lon.toFixed(3)}°E</div>
+                              <div className="text-[11px] text-emerald-400/70">{item.lat.toFixed(3)}°N, {item.lon.toFixed(3)}°E</div>
                             </div>
                             {isSelected && <Check className="h-3.5 w-3.5 text-[#44D62C] shrink-0 ml-1" />}
                           </button>
@@ -636,7 +636,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                                 <MapPin className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${isSelected ? 'text-emerald-600' : 'text-slate-400'}`} />
                                 <div className="min-w-0">
                                   <div className="truncate font-semibold">{item.cleanName}</div>
-                                  <div className="text-[10px] text-slate-400 truncate">
+                                  <div className="text-[11px] text-slate-400 truncate">
                                     GPS: {item.lat.toFixed(4)}°N, {item.lon.toFixed(4)}°E
                                   </div>
                                 </div>
@@ -650,7 +650,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="p-2 border-t border-slate-100 bg-slate-50 text-[10px] text-slate-500 text-center font-medium">
+                    <div className="p-2 border-t border-slate-100 bg-slate-50 text-[11px] text-slate-500 text-center font-medium">
                       {displayLocations.length} enterprise sites registered • Live GPS synced
                     </div>
                   </div>
@@ -735,14 +735,14 @@ export const WeatherBroadcastPage: React.FC = () => {
               <div className={`rounded-xl border px-3.5 py-2 text-right ${
                 isMobile ? 'border-emerald-500/30 bg-black/40' : 'border-slate-200 bg-slate-50'
               }`}>
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400' : 'text-slate-500'}`}>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400' : 'text-slate-500'}`}>
                   Sensor Status
                 </div>
                 <div className="flex items-center justify-end gap-1.5 text-xs font-black text-emerald-600">
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
                   <span>Live Active</span>
                 </div>
-                <div className={`text-[10px] mt-0.5 ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>
+                <div className={`text-[11px] mt-0.5 ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>
                   Updated: {new Date(data.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </div>
               </div>
@@ -755,9 +755,9 @@ export const WeatherBroadcastPage: React.FC = () => {
                 isMobile ? 'border-emerald-500/20 bg-black/40' : 'border-slate-200/80 bg-slate-50'
               }`}>
                 <Droplets className="mx-auto h-4 w-4 text-sky-500 mb-1" />
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Rain Prob.</div>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Rain Prob.</div>
                 <div className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>{data.current.precipitationProbability}%</div>
-                <div className={`text-[9px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>Precip: {data.current.precipitation}mm</div>
+                <div className={`text-[11px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>Precip: {data.current.precipitation}mm</div>
               </div>
 
               {/* 2. Relative Humidity */}
@@ -765,9 +765,9 @@ export const WeatherBroadcastPage: React.FC = () => {
                 isMobile ? 'border-emerald-500/20 bg-black/40' : 'border-slate-200/80 bg-slate-50'
               }`}>
                 <Activity className="mx-auto h-4 w-4 text-emerald-500 mb-1" />
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Humidity</div>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Humidity</div>
                 <div className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>{data.current.relativeHumidity}%</div>
-                <div className={`text-[9px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>{data.current.relativeHumidity > 70 ? 'High' : 'Comfortable'}</div>
+                <div className={`text-[11px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>{data.current.relativeHumidity > 70 ? 'High' : 'Comfortable'}</div>
               </div>
 
               {/* 3. Wind & Gusts */}
@@ -775,9 +775,9 @@ export const WeatherBroadcastPage: React.FC = () => {
                 isMobile ? 'border-emerald-500/20 bg-black/40' : 'border-slate-200/80 bg-slate-50'
               }`}>
                 <Wind className="mx-auto h-4 w-4 text-slate-400 mb-1" />
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Wind</div>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Wind</div>
                 <div className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>{data.current.windSpeed} km/h</div>
-                <div className={`text-[9px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>{data.current.windDirection} • Gusts {data.current.windGusts}</div>
+                <div className={`text-[11px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>{data.current.windDirection} • Gusts {data.current.windGusts}</div>
               </div>
 
               {/* 4. UV Radiation */}
@@ -785,11 +785,11 @@ export const WeatherBroadcastPage: React.FC = () => {
                 isMobile ? 'border-emerald-500/20 bg-black/40' : 'border-slate-200/80 bg-slate-50'
               }`}>
                 <Sun className="mx-auto h-4 w-4 text-amber-500 mb-1" />
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>UV Radiation</div>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>UV Radiation</div>
                 <div className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>
                   {data.current.isDay ? data.current.uvIndex : '0 (Night)'}
                 </div>
-                <div className={`text-[9px] font-bold ${data.current.uvIndexMax >= 8 ? 'text-rose-600' : 'text-amber-600'}`}>
+                <div className={`text-[11px] font-bold ${data.current.uvIndexMax >= 8 ? 'text-rose-600' : 'text-amber-600'}`}>
                   Peak: {data.current.uvIndexMax} {data.current.uvIndexMax >= 8 ? '(Extreme)' : data.current.uvIndexMax >= 6 ? '(High)' : '(Moderate)'}
                 </div>
               </div>
@@ -799,11 +799,11 @@ export const WeatherBroadcastPage: React.FC = () => {
                 isMobile ? 'border-emerald-500/20 bg-black/40' : 'border-slate-200/80 bg-slate-50'
               }`}>
                 <Flame className="mx-auto h-4 w-4 text-emerald-600 mb-1" />
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Air Quality</div>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Air Quality</div>
                 <div className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>
-                  {data.current.aqi !== undefined ? data.current.aqi : 65} <span className="text-[10px] font-bold text-emerald-600">AQI</span>
+                  {data.current.aqi !== undefined ? data.current.aqi : 65} <span className="text-[11px] font-bold text-emerald-600">AQI</span>
                 </div>
-                <div className={`text-[9px] font-semibold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>
+                <div className={`text-[11px] font-semibold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>
                   {data.current.aqiCategory || 'Moderate'} {data.current.pm25 ? `• PM2.5: ${data.current.pm25}` : ''}
                 </div>
               </div>
@@ -813,9 +813,9 @@ export const WeatherBroadcastPage: React.FC = () => {
                 isMobile ? 'border-emerald-500/20 bg-black/40' : 'border-slate-200/80 bg-slate-50'
               }`}>
                 <Eye className="mx-auto h-4 w-4 text-indigo-500 mb-1" />
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Visibility</div>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Visibility</div>
                 <div className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>{data.current.visibility} km</div>
-                <div className={`text-[9px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>Clear Horizon</div>
+                <div className={`text-[11px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>Clear Horizon</div>
               </div>
 
               {/* 7. Cloud Cover */}
@@ -823,9 +823,9 @@ export const WeatherBroadcastPage: React.FC = () => {
                 isMobile ? 'border-emerald-500/20 bg-black/40' : 'border-slate-200/80 bg-slate-50'
               }`}>
                 <Cloud className="mx-auto h-4 w-4 text-sky-400 mb-1" />
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Cloud Cover</div>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Cloud Cover</div>
                 <div className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>{data.current.cloudCover}%</div>
-                <div className={`text-[9px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>Partly Overcast</div>
+                <div className={`text-[11px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>Partly Overcast</div>
               </div>
 
               {/* 8. Barometric Pressure */}
@@ -833,9 +833,9 @@ export const WeatherBroadcastPage: React.FC = () => {
                 isMobile ? 'border-emerald-500/20 bg-black/40' : 'border-slate-200/80 bg-slate-50'
               }`}>
                 <Gauge className="mx-auto h-4 w-4 text-teal-600 mb-1" />
-                <div className={`text-[10px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Pressure</div>
+                <div className={`text-[11px] uppercase font-bold ${isMobile ? 'text-emerald-400/70' : 'text-slate-500'}`}>Pressure</div>
                 <div className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>{data.current.pressure} mb</div>
-                <div className={`text-[9px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>Sea-Level MSL</div>
+                <div className={`text-[11px] ${isMobile ? 'text-emerald-400/60' : 'text-slate-400'}`}>Sea-Level MSL</div>
               </div>
             </div>
           </div>
@@ -898,7 +898,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase ${
                       risk.severity === 'CRITICAL' ? 'bg-rose-600 text-white' : 'bg-amber-200 text-amber-900'
                     }`}>
                       {risk.severity}
@@ -928,7 +928,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                         Dispatched via Automation • {new Date(dba.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase ${
                       isMobile ? 'bg-sky-500/20 text-sky-300' : 'bg-sky-200 text-sky-800'
                     }`}>
                       {dba.severity}
@@ -1000,13 +1000,13 @@ export const WeatherBroadcastPage: React.FC = () => {
                       >
                         {task.title}
                       </span>
-                      <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
+                      <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${
                         isMobile ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-100 text-slate-600'
                       }`}>
                         {task.category}
                       </span>
                       {task.urgency === 'CRITICAL' && (
-                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold text-rose-700 uppercase">
+                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[11px] font-bold text-rose-700 uppercase">
                           Urgent
                         </span>
                       )}
@@ -1080,7 +1080,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                 }`}>
                   {/* Time-slot filters */}
                   <div className="flex items-center gap-1 flex-wrap">
-                    <span className={`text-[10px] font-bold uppercase tracking-wider mr-1 ${isMobile ? 'text-emerald-400/70' : 'text-slate-400'}`}>
+                    <span className={`text-[11px] font-bold uppercase tracking-wider mr-1 ${isMobile ? 'text-emerald-400/70' : 'text-slate-400'}`}>
                       Period:
                     </span>
                     {(
@@ -1117,7 +1117,7 @@ export const WeatherBroadcastPage: React.FC = () => {
 
                   {/* Rain-level filters */}
                   <div className="flex items-center gap-1 flex-wrap">
-                    <span className={`text-[10px] font-bold uppercase tracking-wider mr-1 ${isMobile ? 'text-emerald-400/70' : 'text-slate-400'}`}>
+                    <span className={`text-[11px] font-bold uppercase tracking-wider mr-1 ${isMobile ? 'text-emerald-400/70' : 'text-slate-400'}`}>
                       Rain:
                     </span>
                     {(
@@ -1149,7 +1149,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => { setHourlyTimeFilter('all'); setHourlyRainFilter('all'); }}
-                      className={`ml-auto text-[10px] font-bold px-2 py-1 rounded-lg border cursor-pointer transition-all ${
+                      className={`ml-auto text-[11px] font-bold px-2 py-1 rounded-lg border cursor-pointer transition-all ${
                         isMobile
                           ? 'border-rose-500/40 text-rose-400 hover:bg-rose-950/30'
                           : 'border-rose-200 text-rose-600 hover:bg-rose-50'
@@ -1218,14 +1218,14 @@ export const WeatherBroadcastPage: React.FC = () => {
                           >
                             {/* Past badge */}
                             {isPast && (
-                              <span className="absolute top-1 right-1 text-[8px] font-black uppercase text-slate-400">past</span>
+                              <span className="absolute top-1 right-1 text-[11px] font-black uppercase text-slate-400">past</span>
                             )}
                             <span className={`text-[11px] font-bold ${isMobile ? 'text-emerald-300' : 'text-slate-500'}`}>{timeLabel}</span>
                             <span className="my-1.5 text-2xl">{h.weatherIcon}</span>
                             <span className={`text-sm font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>{h.temperature}°C</span>
 
                             <div className="mt-2 w-full space-y-1">
-                              <div className="flex items-center justify-center gap-1 text-[10px] text-sky-600 font-bold">
+                              <div className="flex items-center justify-center gap-1 text-[11px] text-sky-600 font-bold">
                                 <Droplets className="h-2.5 w-2.5" />
                                 <span>{h.precipitationProbability}%</span>
                               </div>
@@ -1242,7 +1242,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                             </div>
 
                             <span
-                              className={`mt-2 rounded-full px-1.5 py-0.5 text-[8px] font-extrabold uppercase ${
+                              className={`mt-2 rounded-full px-1.5 py-0.5 text-[11px] font-extrabold uppercase ${
                                 isRainAlert
                                   ? 'bg-sky-100 text-sky-800'
                                   : isModerateRain
@@ -1303,7 +1303,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <span className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-slate-900'}`}>{win.timeSlot}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase ${
                         win.status === 'AVOID'
                           ? 'bg-rose-600 text-white'
                           : win.status === 'CAUTION'
@@ -1317,7 +1317,7 @@ export const WeatherBroadcastPage: React.FC = () => {
 
                   <p className="text-[11px] leading-relaxed opacity-90">{win.reason}</p>
 
-                  <div className={`flex items-center justify-between text-[10px] pt-1 border-t ${
+                  <div className={`flex items-center justify-between text-[11px] pt-1 border-t ${
                     isMobile ? 'border-emerald-500/10' : 'border-slate-200/60'
                   }`}>
                     <span className={isMobile ? 'text-emerald-400/70' : 'text-slate-500'}>Peak Rain Chance</span>
@@ -1356,7 +1356,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                     <div className={`text-xs font-black ${isMobile ? 'text-white' : 'text-slate-900'}`}>
                       {day.temperatureMax}° / {day.temperatureMin}°
                     </div>
-                    <div className="mt-1 flex items-center gap-1 text-[10px] text-sky-600 font-bold">
+                    <div className="mt-1 flex items-center gap-1 text-[11px] text-sky-600 font-bold">
                       <Droplets className="h-2.5 w-2.5" />
                       <span>{day.precipitationProbabilityMax}%</span>
                     </div>

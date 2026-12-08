@@ -42,7 +42,7 @@ interface MandatoryFieldState {
 }
 
 const FieldRequirementBadge: React.FC<{ isMandatory: boolean }> = ({ isMandatory }) => (
-    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider select-none shrink-0 ${
+    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider select-none shrink-0 ${
         isMandatory
             ? 'bg-rose-500/10 text-rose-500 border border-rose-500/25 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-800/40'
             : 'bg-slate-100 text-slate-500 border border-slate-200 dark:bg-white/5 dark:text-slate-400 dark:border-white/10'
@@ -1748,10 +1748,10 @@ const PreUpload = () => {
                                         <div className="flex items-center justify-between mb-2">
                                             <span className="font-bold text-yellow-300">{log.docName}</span>
                                             <div className="flex items-center gap-2">
-                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${log.isOffline ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`}>
+                                                <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${log.isOffline ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`}>
                                                     {log.isOffline ? '📵 Local OCR (Offline)' : '⚡ Cloud OCR Engine'}
                                                 </span>
-                                                <span className="text-[10px] text-slate-400">{log.timestamp}</span>
+                                                <span className="text-[11px] text-slate-400">{log.timestamp}</span>
                                             </div>
                                         </div>
                                         <div className="text-emerald-400 bg-slate-950 p-2.5 rounded-lg mb-2 overflow-x-auto">

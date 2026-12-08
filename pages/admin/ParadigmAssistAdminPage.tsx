@@ -436,7 +436,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${
+                        <span className={`text-[11px] px-2 py-0.5 rounded font-bold uppercase ${
                           q.status === 'resolved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
                         }`}>
                           {q.status}
@@ -509,7 +509,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                   >
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold uppercase">
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold uppercase">
                           {it.source_table}
                         </span>
                         <span className="text-[11px] text-emerald-400 font-semibold">
@@ -589,7 +589,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                         <td className="p-3">{s.department}</td>
                         <td className="p-3">{s.phone}</td>
                         <td className="p-3">
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[11px]">
                             {s.shift_type || 'GS'}
                           </span>
                         </td>
@@ -629,7 +629,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                         <span className="text-xs font-bold text-white">{e.role_name}</span>
                       </div>
                       <div className="text-[11px] text-slate-300 mt-0.5">{e.contact_person} — {e.phone}</div>
-                      <div className="text-[10px] text-slate-400">TAT: {e.tat_minutes} mins • {e.escalation_trigger}</div>
+                      <div className="text-[11px] text-slate-400">TAT: {e.tat_minutes} mins • {e.escalation_trigger}</div>
                     </div>
                   </div>
                 ))}
@@ -709,7 +709,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
             </div>
 
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">
-              <span className="text-slate-500 block text-[10px] uppercase font-bold">User Question:</span>
+              <span className="text-slate-500 block text-[11px] uppercase font-bold">User Question:</span>
               <p className="font-semibold text-white mt-0.5">{resolveModalItem.question}</p>
             </div>
 

@@ -116,13 +116,13 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
     const days = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
     if (days < 0) {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-300">
           AMC Expired
         </span>
       );
     } else if (days <= 30) {
       return (
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
           AMC Expiring ({days}d)
         </span>
       );
@@ -298,7 +298,7 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
                         <span className="font-mono font-bold text-xs text-gray-900 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">
                           {asset.assetCode}
                         </span>
-                        <span className="ml-2 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                        <span className="ml-2 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                           {asset.category.replace('_', ' ')}
                         </span>
                       </div>
@@ -306,7 +306,7 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
 
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {getAmcBadge(asset.amcExpiryDate)}
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badge.bg}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badge.bg}`}>
                         {badge.text}
                       </span>
                     </div>
@@ -323,17 +323,17 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
                   {/* Metadata Chips */}
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-600 bg-slate-50 p-2.5 rounded-xl border border-gray-100">
                     <div>
-                      <span className="text-gray-400 block text-[10px] uppercase font-bold">Location</span>
+                      <span className="text-gray-400 block text-[11px] uppercase font-bold">Location</span>
                       <span className="font-semibold text-gray-800">{asset.location}</span>
                     </div>
                     <div>
-                      <span className="text-gray-400 block text-[10px] uppercase font-bold">Capacity</span>
+                      <span className="text-gray-400 block text-[11px] uppercase font-bold">Capacity</span>
                       <span className="font-semibold text-gray-800">{asset.capacity || 'Standard'}</span>
                     </div>
                     {asset.amcVendorName && (
                       <div className="col-span-2 pt-1 border-t border-gray-200/60 flex items-center justify-between">
                         <span>AMC: <span className="font-semibold text-gray-800">{asset.amcVendorName}</span></span>
-                        {asset.amcExpiryDate && <span className="text-gray-400 text-[10px]">Exp: {asset.amcExpiryDate}</span>}
+                        {asset.amcExpiryDate && <span className="text-gray-400 text-[11px]">Exp: {asset.amcExpiryDate}</span>}
                       </div>
                     )}
                   </div>
@@ -509,7 +509,7 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
             <div className="p-4 bg-slate-50 border-2 border-dashed border-gray-300 rounded-2xl space-y-3">
               <div className="w-40 h-40 bg-white border border-gray-200 rounded-xl mx-auto flex flex-col items-center justify-center p-2 shadow-inner">
                 <QrCode className="w-28 h-28 text-slate-900" />
-                <span className="text-[10px] font-mono font-bold text-gray-600 mt-1">{activeQrModalAsset.assetCode}</span>
+                <span className="text-[11px] font-mono font-bold text-gray-600 mt-1">{activeQrModalAsset.assetCode}</span>
               </div>
               <h4 className="font-bold text-sm text-gray-900">{activeQrModalAsset.name}</h4>
               <p className="text-xs text-gray-500">{activeQrModalAsset.location}</p>

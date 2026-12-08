@@ -96,7 +96,7 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                         icon ? 'left-7' : 'left-0'
                     } ${
                         isFloating
-                            ? '-top-2 text-[10px] font-bold tracking-wider uppercase'
+                            ? '-top-2 text-[11px] font-bold tracking-wider uppercase'
                             : 'top-1/2 -translate-y-1/2 text-[13px] sm:text-[14px] font-medium'
                     }`}
                 >

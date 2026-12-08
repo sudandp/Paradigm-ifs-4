@@ -216,7 +216,7 @@ export const ManagementView: React.FC<{
               <div key={esc.id} className="p-4 hover:bg-slate-50/70 transition-colors space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200">
+                    <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200">
                       {esc.severity}
                     </span>
                     <span className="text-xs font-bold text-slate-800">{esc.site}</span>

@@ -256,7 +256,7 @@ const GateAttendanceLogs: React.FC = () => {
                       )}
                       {log.department || '—'} • {format(new Date(log.markedAt), 'hh:mm a')}
                     </p>
-                    <p className="text-[10px] text-accent/60 font-medium truncate">{log.deviceInfo?.deviceName || 'Web'}</p>
+                    <p className="text-[11px] text-accent/60 font-medium truncate">{log.deviceInfo?.deviceName || 'Web'}</p>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${METHOD_COLORS[log.method]}`}>
                     {log.method}

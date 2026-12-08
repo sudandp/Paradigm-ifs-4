@@ -235,7 +235,7 @@ const ReportsDashboard: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full" style={{ backgroundColor: stageColor }} />
-                      <span className={`text-[10px] font-black uppercase tracking-widest ${isMobile ? 'text-white/80' : 'text-muted'}`}>
+                      <span className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/80' : 'text-muted'}`}>
                         {stage.replace('_', ' ')}
                       </span>
                     </div>
@@ -308,11 +308,11 @@ const ReportsDashboard: React.FC = () => {
                     <div className="flex items-center gap-4 shrink-0">
                       <div className="text-center">
                         <div className={`text-xs font-black ${isMobile ? 'text-white' : 'text-primary-text'}`}>{item.count}</div>
-                        <div className={`text-[8px] font-bold uppercase tracking-widest ${isMobile ? 'text-white/30' : 'text-muted'}`}>Total</div>
+                        <div className={`text-[11px] font-bold uppercase tracking-widest ${isMobile ? 'text-white/30' : 'text-muted'}`}>Total</div>
                       </div>
                       <div className="text-center">
                         <div className={`text-xs font-black ${isMobile ? 'text-emerald-400' : 'text-emerald-600'}`}>{item.joined}</div>
-                        <div className={`text-[8px] font-bold uppercase tracking-widest ${isMobile ? 'text-white/30' : 'text-muted'}`}>Hired</div>
+                        <div className={`text-[11px] font-bold uppercase tracking-widest ${isMobile ? 'text-white/30' : 'text-muted'}`}>Hired</div>
                       </div>
                     </div>
                   </div>
@@ -338,14 +338,14 @@ const KpiCard: React.FC<{ icon: React.ReactNode; label: string; value: string; c
         <div style={{ color }}>{icon}</div>
       </div>
       <div className="min-w-0">
-        <p className={`text-[9px] md:text-xs font-black uppercase tracking-widest truncate ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{label}</p>
+        <p className={`text-[11px] md:text-xs font-black uppercase tracking-widest truncate ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{label}</p>
         <p className={`text-lg md:text-2xl font-black mt-0.5 ${isMobile ? 'text-white' : 'text-primary-text'}`}>{value}</p>
       </div>
     </div>
     {trend && (
       <div className="flex items-center gap-1.5 relative z-10">
         <div className="w-1 h-1 rounded-full animate-pulse" style={{ backgroundColor: color }} />
-        <p className={`text-[8px] md:text-[10px] font-black uppercase tracking-tighter ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{trend}</p>
+        <p className={`text-[11px] md:text-[11px] font-black uppercase tracking-tighter ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{trend}</p>
       </div>
     )}
   </div>

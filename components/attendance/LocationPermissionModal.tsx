@@ -173,7 +173,7 @@ export const LocationPermissionModal: React.FC<LocationPermissionModalProps> = (
                                         <div>
                                             <strong className="text-slate-900 dark:text-white">Enable Windows 11 Location:</strong>
                                             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                                Press <kbd className="px-1 py-0.5 bg-white dark:bg-slate-700 border rounded text-[10px]">Win + I</kbd> → <em>Privacy & security</em> → <em>Location</em> → Turn <strong>ON</strong> <u>Location services</u> and <u>Let desktop apps access your location</u>.
+                                                Press <kbd className="px-1 py-0.5 bg-white dark:bg-slate-700 border rounded text-[11px]">Win + I</kbd> → <em>Privacy & security</em> → <em>Location</em> → Turn <strong>ON</strong> <u>Location services</u> and <u>Let desktop apps access your location</u>.
                                             </p>
                                         </div>
                                     </div>

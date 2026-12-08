@@ -26,7 +26,7 @@ const NativeDatePicker: React.FC<NativeDatePickerProps> = ({ label, error, class
                     `}
                 />
             </div>
-            {error && <p className="text-[10px] text-red-400 font-bold px-1 tracking-wide">{error}</p>}
+            {error && <p className="text-[11px] text-red-400 font-bold px-1 tracking-wide">{error}</p>}
         </div>
     );
 };

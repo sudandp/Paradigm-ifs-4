@@ -410,7 +410,7 @@ const StaffBillingConfig: React.FC = () => {
                   <tr key={row.userId} className="hover:bg-page/50 transition-colors">
                     <td className="px-3 py-2.5">
                       <p className="font-medium text-primary-text truncate max-w-[200px]">{row.name}</p>
-                      <p className="text-[10px] text-muted">{row.role}</p>
+                      <p className="text-[11px] text-muted">{row.role}</p>
                     </td>
                     <td className="px-3 py-2.5 text-sm text-muted">{row.siteName}</td>
                     <td className="px-3 py-2.5 text-right font-medium">
@@ -434,11 +434,11 @@ const StaffBillingConfig: React.FC = () => {
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       {c ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 text-[10px] font-bold bg-emerald-50 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-emerald-600 text-[11px] font-bold bg-emerald-50 px-2 py-0.5 rounded-full">
                           <CheckCircle className="h-3 w-3" /> Set
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-amber-600 text-[10px] font-bold bg-amber-50 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-amber-600 text-[11px] font-bold bg-amber-50 px-2 py-0.5 rounded-full">
                           <AlertCircle className="h-3 w-3" /> Pending
                         </span>
                       )}

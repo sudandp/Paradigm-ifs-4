@@ -235,7 +235,7 @@ const BulkUserUpdateModal: React.FC<BulkUserUpdateModalProps> = ({
                                         These users will follow the rules of:
                                     </p>
                                     <div className="mt-2">
-                                        <span className="text-[10px] font-black text-indigo-700 bg-indigo-100 py-1 px-2.5 rounded-md border border-indigo-200 uppercase tracking-widest">
+                                        <span className="text-[11px] font-black text-indigo-700 bg-indigo-100 py-1 px-2.5 rounded-md border border-indigo-200 uppercase tracking-widest">
                                             {detectedCategory} Staff
                                         </span>
                                     </div>

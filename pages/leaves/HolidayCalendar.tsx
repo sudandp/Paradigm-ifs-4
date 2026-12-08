@@ -102,7 +102,7 @@ const HolidayCalendar: React.FC<HolidayCalendarProps> = ({ adminHolidays, userSe
             ) : (
                 <div className="grid grid-cols-7 gap-1 flex-1">
                     {weekDays.map(d => (
-                        <div key={d} className={`text-center text-[10px] font-bold uppercase tracking-wider py-1 ${isMobile ? 'text-white/50' : 'text-muted'}`}>{d}</div>
+                        <div key={d} className={`text-center text-[11px] font-bold uppercase tracking-wider py-1 ${isMobile ? 'text-white/50' : 'text-muted'}`}>{d}</div>
                     ))}
                     {Array.from({ length: startDay }).map((_, i) => (
                         <div key={`empty-${i}`} className="h-9" />
@@ -114,7 +114,7 @@ const HolidayCalendar: React.FC<HolidayCalendarProps> = ({ adminHolidays, userSe
                             <div key={date.toISOString()} className={`h-9 rounded flex flex-col items-center justify-center ${colorClass} transition-colors group relative cursor-help border border-transparent hover:border-border/50`}>
                                 <span className="text-xs font-bold">{format(date, 'd')}</span>
                                 {holidayInfo.status !== 'neutral' && (
-                                    <div className="absolute bottom-[-30px] left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[9px] py-0.5 px-1.5 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-20 pointer-events-none transition-opacity shadow-lg">
+                                    <div className="absolute bottom-[-30px] left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[11px] py-0.5 px-1.5 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap z-20 pointer-events-none transition-opacity shadow-lg">
                                         {holidayInfo.name || (holidayInfo.status === 'fixed' ? 'Common Holiday' : holidayInfo.status === 'admin' ? 'Admin Allocated' : 'User Selected')}
                                     </div>
                                 )}
@@ -124,7 +124,7 @@ const HolidayCalendar: React.FC<HolidayCalendarProps> = ({ adminHolidays, userSe
                 </div>
             )}
             
-            <div className={`mt-auto pt-3 border-t flex items-center justify-center gap-6 text-[10px] uppercase font-bold tracking-tight leading-tight ${isMobile ? 'border-white/10 text-white/70' : 'border-border/50 text-muted-foreground'}`}>
+            <div className={`mt-auto pt-3 border-t flex items-center justify-center gap-6 text-[11px] uppercase font-bold tracking-tight leading-tight ${isMobile ? 'border-white/10 text-white/70' : 'border-border/50 text-muted-foreground'}`}>
                 <div className="flex items-center gap-1.5">
                     <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full flex-shrink-0"></div> 
                     <span>Gov Holiday</span>

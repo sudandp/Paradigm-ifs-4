@@ -70,14 +70,14 @@ const UniformSizeTable: React.FC<UniformSizeTableProps> = ({
                 <table className="min-w-full text-sm">
                     <thead className="bg-page/30">
                         <tr className="border-b border-border">
-                            <th className="px-3 py-2 text-left font-semibold text-muted/80 uppercase tracking-wider text-[10px]">Size</th>
+                            <th className="px-3 py-2 text-left font-semibold text-muted/80 uppercase tracking-wider text-[11px]">Size</th>
                             {headers.map(h => (
-                                <th key={h.key} className="px-3 py-2 text-left font-semibold text-muted/80 uppercase tracking-wider text-[10px]">
+                                <th key={h.key} className="px-3 py-2 text-left font-semibold text-muted/80 uppercase tracking-wider text-[11px]">
                                     {h.label}
                                 </th>
                             ))}
-                            {showQuantity && <th className="px-3 py-2 text-left font-semibold text-muted/80 uppercase tracking-wider text-[10px] w-20">Qty</th>}
-                            {showCost && <th className="px-3 py-2 text-left font-semibold text-muted/80 uppercase tracking-wider text-[10px] w-24">Cost (₹)</th>}
+                            {showQuantity && <th className="px-3 py-2 text-left font-semibold text-muted/80 uppercase tracking-wider text-[11px] w-20">Qty</th>}
+                            {showCost && <th className="px-3 py-2 text-left font-semibold text-muted/80 uppercase tracking-wider text-[11px] w-24">Cost (₹)</th>}
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-border">

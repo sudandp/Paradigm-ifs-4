@@ -175,7 +175,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
                 <h2 className="text-lg font-black uppercase tracking-wide text-white">
                   Planned Preventive Maintenance (PPM) Calendar
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">
                   Supabase Synced
                 </span>
               </div>
@@ -288,7 +288,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider ${
                       task.frequency === 'DAILY' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' :
                       task.frequency === 'WEEKLY' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300' :
                       task.frequency === 'MONTHLY' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' :
@@ -298,7 +298,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
                       {task.frequency} PPM
                     </span>
 
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                       isCompleted
                         ? 'bg-emerald-600 text-white'
                         : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -355,7 +355,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 uppercase">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 uppercase">
                     {activeTaskForExecution.frequency} PPM Checklist
                   </span>
                   <span className="text-xs text-slate-400">Target: {activeTaskForExecution.scheduledDate}</span>
@@ -393,7 +393,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 pl-7">
                           {item.description}
                         </p>
-                        <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium pl-7">
+                        <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium pl-7">
                           Acceptance: {item.acceptanceCriteria}
                         </div>
                       </div>
@@ -444,18 +444,18 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
                             className="w-full pl-3 pr-12 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
                           />
                           {item.unit && (
-                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-extrabold text-slate-400">
+                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-slate-400">
                               {item.unit}
                             </span>
                           )}
                         </div>
                         {item.minTolerance !== undefined && (
-                          <span className="text-[10px] text-slate-400 font-bold">
+                          <span className="text-[11px] text-slate-400 font-bold">
                             Min: {item.minTolerance} {item.unit}
                           </span>
                         )}
                         {item.maxTolerance !== undefined && (
-                          <span className="text-[10px] text-slate-400 font-bold">
+                          <span className="text-[11px] text-slate-400 font-bold">
                             Max: {item.maxTolerance} {item.unit}
                           </span>
                         )}

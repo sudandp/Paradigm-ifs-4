@@ -80,7 +80,7 @@ export const WeatherHeaderPill: React.FC<WeatherHeaderPillProps> = ({ className 
           <span className="text-xs font-black tracking-tight text-gray-900">
             {current.temperature}°
           </span>
-          <span className="text-[10px] font-semibold text-gray-500">C</span>
+          <span className="text-[11px] font-semibold text-gray-500">C</span>
         </div>
 
         {/* City & condition text (desktop) */}
@@ -131,7 +131,7 @@ export const WeatherHeaderPill: React.FC<WeatherHeaderPillProps> = ({ className 
                   {cleanLocationName(city || selectedLocation.name)}
                 </span>
                 {(selectedLocation?.isGps || selectedLocation?.name?.includes('GPS')) && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[9px] font-black text-emerald-700 shrink-0">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-black text-emerald-700 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     LIVE GPS
                   </span>

@@ -68,7 +68,7 @@ export const SkillsDrawerModal: React.FC<SkillsDrawerModalProps> = ({ isOpen, on
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 Digital Companion Skills Library
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                   54 Specialized Skills
                 </span>
               </h3>
@@ -136,7 +136,7 @@ export const SkillsDrawerModal: React.FC<SkillsDrawerModalProps> = ({ isOpen, on
                       {skill.name}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400">
                     {skill.slashCommand}
                   </span>
                 </div>

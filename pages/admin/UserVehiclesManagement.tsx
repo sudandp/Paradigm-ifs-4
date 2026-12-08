@@ -741,7 +741,7 @@ export default function UserVehiclesManagement() {
                                                 <td className="p-4 font-mono font-semibold text-emerald-600">₹{cost.toFixed(2)}</td>
                                                 <td className="p-4 font-mono font-bold text-slate-800">
                                                     <div>₹{monthlyCost.toFixed(0)}</div>
-                                                    <div className="text-[10px] text-slate-400 font-normal">{monthlyKm} km this month</div>
+                                                    <div className="text-[11px] text-slate-400 font-normal">{monthlyKm} km this month</div>
                                                 </td>
                                             </tr>
                                         );
@@ -841,7 +841,7 @@ export default function UserVehiclesManagement() {
                                             {vehicle.odometer_reading ? (
                                                 <div>
                                                     <div>{getLatestDailyKm(vehicle.user_id, travelLogs)} km</div>
-                                                    <div className="text-[10px] text-slate-400 font-normal">latest active day</div>
+                                                    <div className="text-[11px] text-slate-400 font-normal">latest active day</div>
                                                 </div>
                                             ) : '-'}
                                         </td>
@@ -925,20 +925,20 @@ export default function UserVehiclesManagement() {
                                                     {data.submissionsCount > 1 ? (
                                                         <div>
                                                             <span className="font-mono font-bold text-slate-700">{data.claimedKm.toLocaleString()} km</span>
-                                                            <div className="text-[10px] text-slate-400">
+                                                            <div className="text-[11px] text-slate-400">
                                                                 {data.odoStart} → {data.odoEnd} km
                                                             </div>
                                                         </div>
                                                     ) : (
                                                         <div>
                                                             <span className="text-slate-500 font-medium">Single Reading</span>
-                                                            <div className="text-[10px] text-slate-400">Initial: {data.odoStart} km</div>
+                                                            <div className="text-[11px] text-slate-400">Initial: {data.odoStart} km</div>
                                                         </div>
                                                     )}
                                                 </td>
                                                 <td className="p-4">
                                                     <span className="font-mono font-bold text-blue-600">{data.gpsKm.toLocaleString()} km</span>
-                                                    <div className="text-[10px] text-slate-400">
+                                                    <div className="text-[11px] text-slate-400">
                                                         {data.submissionsCount > 1 ? `${data.earliestDate} - ${data.latestDate}` : `Since ${data.earliestDate}`}
                                                     </div>
                                                 </td>
@@ -948,14 +948,14 @@ export default function UserVehiclesManagement() {
                                                             <span className={`font-mono font-bold ${data.diff > 0 ? 'text-amber-600' : 'text-slate-600'}`}>
                                                                 {data.diff > 0 ? `+${data.diff.toLocaleString()}` : data.diff.toLocaleString()} km
                                                             </span>
-                                                            <div className="text-[10px] text-slate-400">
+                                                            <div className="text-[11px] text-slate-400">
                                                                 {data.variancePct}% variance
                                                             </div>
                                                         </div>
                                                     ) : (
                                                         <div>
                                                             <span className="text-slate-400 text-xs">—</span>
-                                                            <div className="text-[10px] text-slate-400">All-time GPS: {data.totalGpsAllTime} km</div>
+                                                            <div className="text-[11px] text-slate-400">All-time GPS: {data.totalGpsAllTime} km</div>
                                                         </div>
                                                     )}
                                                 </td>
@@ -971,7 +971,7 @@ export default function UserVehiclesManagement() {
                                                         {data.status === 'error' && 'High Discrepancy'}
                                                         {data.status === 'pending' && 'Awaiting Update'}
                                                     </span>
-                                                    <div className="text-[10px] text-slate-400 mt-0.5">{data.message}</div>
+                                                    <div className="text-[11px] text-slate-400 mt-0.5">{data.message}</div>
                                                 </td>
                                                 <td className="p-4">
                                                     <div className="text-xs font-medium text-slate-600">
@@ -987,10 +987,10 @@ export default function UserVehiclesManagement() {
                                                         {data.submissions.map((sub, idx) => (
                                                             <div key={sub.id} className="flex-shrink-0 bg-white border border-slate-100 rounded-xl p-3 shadow-sm min-w-[200px]">
                                                                 <div className="flex items-center justify-between mb-2">
-                                                                    <span className="text-[10px] font-bold text-slate-400">
+                                                                    <span className="text-[11px] font-bold text-slate-400">
                                                                         #{idx + 1} · {format(new Date(sub.created_at), 'dd/MM/yyyy')}
                                                                     </span>
-                                                                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-semibold ${sub.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
+                                                                    <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${sub.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
                                                                         {sub.status}
                                                                     </span>
                                                                 </div>

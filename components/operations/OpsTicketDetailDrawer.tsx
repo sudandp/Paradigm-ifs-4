@@ -161,7 +161,7 @@ const Section: React.FC<{ icon: React.ElementType; title: string; right?: React.
 
 const Field: React.FC<{ label: string; value?: React.ReactNode }> = ({ label, value }) => (
   <div className="min-w-0">
-    <dt className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{label}</dt>
+    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{label}</dt>
     <dd className="text-sm font-medium text-gray-800 break-words">{value || <span className="text-gray-300">—</span>}</dd>
   </div>
 );
@@ -268,10 +268,10 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-xs font-bold text-accent">{ticket.ticketNumber}</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-gray-200 text-gray-700">{ticket.priority}</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">{ticket.status}</span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-gray-200 text-gray-700">{ticket.priority}</span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">{ticket.status}</span>
               {ticket.sourceChannel === 'whatsapp' && (
-                <span className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-200">
+                <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800 border border-green-200">
                   <MessageCircle className="w-3 h-3" /> WhatsApp
                 </span>
               )}
@@ -288,14 +288,14 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
                   <Clock className="w-3.5 h-3.5 text-gray-400" />
                   {ticket.etaAt ? 'ETA' : 'Due'} {formatDateTime(etaTarget)}
                   {isOverdue && (
-                    <span className="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white uppercase">
+                    <span className="ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white uppercase">
                       Overdue
                     </span>
                   )}
                 </span>
               )}
               {(ticket.reopenCount ?? 0) > 0 && (
-                <span className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-200">
+                <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-200">
                   <RotateCcw className="w-3 h-3" /> Reopened {ticket.reopenCount}x
                 </span>
               )}
@@ -362,7 +362,7 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
             title="Reporters"
             right={
               (ticket.reportCount ?? 1) > 1 ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
                   Reported by {ticket.reportCount}
                 </span>
               ) : undefined
@@ -416,7 +416,7 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-semibold text-gray-800">{friendlyEventLabel(ev.eventType)}</span>
                         {ev.isInternal && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-white">
+                          <span className="flex items-center gap-1 text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-white">
                             <Lock className="w-2.5 h-2.5" /> Internal
                           </span>
                         )}
@@ -471,7 +471,7 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
                         ) : (
                           <div
                             key={m.id}
-                            className="aspect-square rounded-lg border border-dashed border-gray-200 bg-gray-50 flex items-center justify-center text-[10px] text-gray-400 text-center p-1"
+                            className="aspect-square rounded-lg border border-dashed border-gray-200 bg-gray-50 flex items-center justify-center text-[11px] text-gray-400 text-center p-1"
                           >
                             Unavailable
                           </div>

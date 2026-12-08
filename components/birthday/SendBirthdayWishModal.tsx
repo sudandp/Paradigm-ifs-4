@@ -239,7 +239,7 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
                 <h4 className="text-sm sm:text-base font-black text-gray-900 dark:text-white truncate">
                   {celebrantName}
                 </h4>
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/40 text-[10px] font-extrabold uppercase">
+                <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/40 text-[11px] font-extrabold uppercase">
                   Birthday Star 🎈
                 </span>
               </div>
@@ -258,7 +258,7 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                   1-Click Quick Wishes
                 </label>
-                <span className="text-[10px] text-gray-400 font-semibold">Select or customize</span>
+                <span className="text-[11px] text-gray-400 font-semibold">Select or customize</span>
               </div>
 
               <div className="space-y-1.5">
@@ -298,7 +298,7 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
                 <label className="text-xs font-black uppercase tracking-wider text-gray-600 dark:text-gray-300">
                   Your Message
                 </label>
-                <span className="text-[10px] text-gray-400">{message.length}/350 chars</span>
+                <span className="text-[11px] text-gray-400">{message.length}/350 chars</span>
               </div>
 
               <textarea

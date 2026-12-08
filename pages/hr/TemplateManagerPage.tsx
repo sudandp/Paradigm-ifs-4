@@ -148,7 +148,7 @@ const TemplateManagerPage: React.FC = () => {
                 }`}
               >
                 <span className={`text-sm font-bold leading-tight ${isMobile ? 'text-white group-hover:text-[#44D62C]' : 'text-primary-text group-hover:text-accent'} transition-colors`}>{temp.name}</span>
-                <span className={`text-[10px] font-bold uppercase tracking-widest ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{temp.letterType}</span>
+                <span className={`text-[11px] font-bold uppercase tracking-widest ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{temp.letterType}</span>
               </button>
             ))}
           </div>
@@ -163,7 +163,7 @@ const TemplateManagerPage: React.FC = () => {
               <h3 className={`text-sm font-bold ${isMobile ? 'text-white' : 'text-primary-text'}`}>
                 {selectedTemplate?.name || 'Select a template'}
               </h3>
-              <p className={`text-[10px] font-bold uppercase tracking-widest mt-0.5 ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>
+              <p className={`text-[11px] font-bold uppercase tracking-widest mt-0.5 ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>
                 HTML Document Definition
               </p>
             </div>
@@ -171,7 +171,7 @@ const TemplateManagerPage: React.FC = () => {
             <div className={`flex p-1 rounded-2xl border ${isMobile ? 'bg-[#072414] border-[#134426]' : 'bg-page border-border'}`}>
               <button
                 onClick={() => setMode('edit')}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${
                   mode === 'edit'
                     ? (isMobile ? 'bg-[#065f46] text-white font-bold shadow-md shadow-[#065f46]/30 border border-white/10' : 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20')
                     : (isMobile ? 'text-[#7D967B] hover:text-white' : 'text-muted')
@@ -182,7 +182,7 @@ const TemplateManagerPage: React.FC = () => {
               </button>
               <button
                 onClick={() => setMode('preview')}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${
                   mode === 'preview'
                     ? (isMobile ? 'bg-[#065f46] text-white font-bold shadow-md shadow-[#065f46]/30 border border-white/10' : 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20')
                     : (isMobile ? 'text-[#7D967B] hover:text-white' : 'text-muted')
@@ -228,7 +228,7 @@ const TemplateManagerPage: React.FC = () => {
           {/* Hint banner */}
           <div className={`flex items-start gap-2 p-3 rounded-2xl mb-4 flex-shrink-0 ${isMobile ? 'bg-[#041b0f] border border-[#134426]' : 'bg-amber-50 border border-amber-200'}`}>
             <AlertTriangle className={`w-4 h-4 flex-shrink-0 mt-0.5 ${isMobile ? 'text-amber-400' : 'text-amber-600'}`} />
-            <span className={`text-[10px] leading-relaxed ${isMobile ? 'text-amber-300' : 'text-amber-700'}`}>
+            <span className={`text-[11px] leading-relaxed ${isMobile ? 'text-amber-300' : 'text-amber-700'}`}>
               Click any token to copy. Paste into the HTML source. They resolve dynamically.
             </span>
           </div>
@@ -246,7 +246,7 @@ const TemplateManagerPage: React.FC = () => {
                   </code>
                   <Copy className={`w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-all ${isMobile ? 'text-[#44D62C]' : 'text-accent'}`} />
                 </div>
-                <p className={`text-[10px] leading-normal ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>
+                <p className={`text-[11px] leading-normal ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>
                   {ph.desc}
                 </p>
               </div>

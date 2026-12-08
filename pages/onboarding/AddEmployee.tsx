@@ -597,7 +597,7 @@ const AddEmployee: React.FC = () => {
                                         Reason: <strong className="text-white font-bold">{data.rejectionReason || (data as any).rejection_reason || 'Please correct details and re-submit.'}</strong>
                                     </p>
                                     {data.rejectedBy && (
-                                        <p className="text-[10px] text-rose-300/80 mt-0.5">
+                                        <p className="text-[11px] text-rose-300/80 mt-0.5">
                                             Rejected by {data.rejectedBy}
                                         </p>
                                     )}

@@ -566,11 +566,11 @@ export const PPMDashboard: React.FC = () => {
                           <div className={`truncate ${isActive ? 'font-black text-emerald-900 dark:text-emerald-100' : 'font-semibold'}`}>
                             {cat.name}
                             {cat.isDuplicate && (
-                              <span className="ml-1 text-[9px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
+                              <span className="ml-1 text-[11px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
                             )}
                           </div>
                         )}
-                        <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500 block mt-0.5">
+                        <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500 block mt-0.5">
                           {cat.count} points
                         </span>
                       </div>
@@ -672,21 +672,21 @@ export const PPMDashboard: React.FC = () => {
                             </span>
                             <div className="flex items-center gap-1.5">
                               {(run as any).pending && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
                                   Queued Offline
                                 </span>
                               )}
                               {(run as any).outboxStatus === 'syncing' && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-300">
                                   Syncing…
                                 </span>
                               )}
                               {!(run as any).pending && (run as any).outboxStatus !== 'syncing' && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                   Synced
                                 </span>
                               )}
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                              <span className="px-2 py-0.5 rounded-full text-[11px] font-black uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
                                 {run.status || 'SUBMITTED'}
                               </span>
                             </div>

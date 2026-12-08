@@ -516,7 +516,7 @@ const SelectOrganization = () => {
                                             {selectedGroup?.name || 'AP Group'}
                                         </span>
                                     </div>
-                                    <span className="px-2 py-0.5 text-[10px] font-bold tracking-wider rounded bg-accent/10 text-accent border border-accent/20 uppercase">
+                                    <span className="px-2 py-0.5 text-[11px] font-bold tracking-wider rounded bg-accent/10 text-accent border border-accent/20 uppercase">
                                         Default
                                     </span>
                                 </div>

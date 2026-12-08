@@ -408,7 +408,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
                         }`}
                       >
                         <div className="truncate mr-2">
-                          <span className="font-mono text-[10px] block opacity-75">{asset.assetCode}</span>
+                          <span className="font-mono text-[11px] block opacity-75">{asset.assetCode}</span>
                           <span className="truncate block">{asset.name}</span>
                         </div>
                         <div className={`w-4 h-4 rounded flex items-center justify-center border ${
@@ -421,7 +421,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
                   })}
                 </div>
               )}
-              <span className="text-[10px] text-gray-400 mt-1 block">
+              <span className="text-[11px] text-gray-400 mt-1 block">
                 Saving will automatically synchronize the AMC Vendor Name and Expiry Date on each selected asset in the Equipment Register.
               </span>
             </div>

@@ -186,11 +186,11 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
             </h4>
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
               <div className="bg-white p-2.5 rounded-lg border border-blue-100">
-                <span className="text-gray-400 block text-[10px]">Response Time</span>
+                <span className="text-gray-400 block text-[11px]">Response Time</span>
                 <span className="font-bold text-gray-800">{contract.slaResponseTimeHours || 4} Hours</span>
               </div>
               <div className="bg-white p-2.5 rounded-lg border border-blue-100">
-                <span className="text-gray-400 block text-[10px]">Resolution Time</span>
+                <span className="text-gray-400 block text-[11px]">Resolution Time</span>
                 <span className="font-bold text-gray-800">{contract.slaResolutionTimeHours || 24} Hours</span>
               </div>
             </div>

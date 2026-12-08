@@ -128,7 +128,7 @@ const SignUp: React.FC = () => {
                         </Link>
                     </p>
                     <div className="pt-4 border-t border-white/10">
-                        <p className="text-[10px] uppercase tracking-widest font-medium leading-relaxed text-white/30">
+                        <p className="text-[11px] uppercase tracking-widest font-medium leading-relaxed text-white/30">
                             © Paradigm FMS Services. All rights reserved.
                         </p>
                     </div>
@@ -204,7 +204,7 @@ const SignUp: React.FC = () => {
                     </Link>
                 </p>
                 <div className="pt-4 border-t border-gray-100">
-                    <p className="text-[10px] uppercase tracking-widest font-medium leading-relaxed text-gray-400">
+                    <p className="text-[11px] uppercase tracking-widest font-medium leading-relaxed text-gray-400">
                         © Paradigm FMS Services. All rights reserved.
                     </p>
                 </div>

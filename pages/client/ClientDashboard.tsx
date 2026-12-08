@@ -845,19 +845,19 @@ const ClientDashboard: React.FC = () => {
                             <div className="space-y-6">
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     <div className={`p-4 border rounded-xl transition-colors ${isMobile ? 'bg-[#041b0f] border-[#134426]' : 'bg-slate-50/50 border-slate-100 hover:bg-slate-50'}`}>
-                                        <p className={`text-[10px] font-bold uppercase tracking-wider ${isMobile ? 'text-white/60' : 'text-slate-500'}`}>Estimated Subtotal</p>
+                                        <p className={`text-[11px] font-bold uppercase tracking-wider ${isMobile ? 'text-white/60' : 'text-slate-500'}`}>Estimated Subtotal</p>
                                         <p className={`text-2xl font-extrabold mt-1 ${isMobile ? 'text-white' : 'text-slate-900'}`}>
                                             ₹{billingSummary.totalCost.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                                         </p>
                                     </div>
                                     <div className={`p-4 border rounded-xl transition-colors ${isMobile ? 'bg-[#041b0f] border-[#134426]' : 'bg-slate-50/50 border-slate-100 hover:bg-slate-50'}`}>
-                                        <p className={`text-[10px] font-bold uppercase tracking-wider ${isMobile ? 'text-white/60' : 'text-slate-500'}`}>Billable Duties</p>
+                                        <p className={`text-[11px] font-bold uppercase tracking-wider ${isMobile ? 'text-white/60' : 'text-slate-500'}`}>Billable Duties</p>
                                         <p className={`text-2xl font-extrabold mt-1 ${isMobile ? 'text-white' : 'text-slate-900'}`}>
                                             {billingSummary.totalDuties.toFixed(1)}
                                         </p>
                                     </div>
                                     <div className={`p-4 border rounded-xl transition-colors ${isMobile ? 'bg-[#041b0f] border-[#134426]' : 'bg-slate-50/50 border-slate-100 hover:bg-slate-50'}`}>
-                                        <p className={`text-[10px] font-bold uppercase tracking-wider ${isMobile ? 'text-white/60' : 'text-slate-500'}`}>Configured Staff</p>
+                                        <p className={`text-[11px] font-bold uppercase tracking-wider ${isMobile ? 'text-white/60' : 'text-slate-500'}`}>Configured Staff</p>
                                         <p className={`text-2xl font-extrabold mt-1 ${isMobile ? 'text-white' : 'text-slate-900'}`}>
                                             {billingSummary.configuredUsersCount} / {siteUsers.length}
                                         </p>
@@ -912,7 +912,7 @@ const ClientDashboard: React.FC = () => {
                                                         <tr key={u.id} className={isMobile ? 'hover:bg-[#041b0f]/50' : 'hover:bg-slate-50/50'}>
                                                             <td className="p-3">
                                                                 <p className={`font-semibold ${isMobile ? 'text-white' : 'text-slate-800'}`}>{u.name}</p>
-                                                                <p className={`text-[10px] ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>{u.designation || 'Staff'}</p>
+                                                                <p className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>{u.designation || 'Staff'}</p>
                                                             </td>
                                                             <td className={`p-3 text-right font-medium ${isMobile ? 'text-white/80' : 'text-slate-600'}`}>
                                                                 ₹{perDayRate.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
@@ -1014,11 +1014,11 @@ const ClientDashboard: React.FC = () => {
                                             <div className="flex justify-between items-start">
                                                 <div>
                                                     <p className={`font-bold ${isMobile ? 'text-white' : 'text-slate-900'}`}>{leave.userName || userObj?.name || 'Unknown User'}</p>
-                                                    <p className={`text-[10px] mt-0.5 ${isMobile ? 'text-white/40' : 'text-slate-500'}`}>
+                                                    <p className={`text-[11px] mt-0.5 ${isMobile ? 'text-white/40' : 'text-slate-500'}`}>
                                                         Role: {userObj?.designation || 'Staff'}
                                                     </p>
                                                 </div>
-                                                <span className={`px-2 py-0.5 border rounded-full text-[9px] uppercase font-bold tracking-wider ${isMobile ? 'bg-[#041b0f] text-[#44D62C] border-[#134426]' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                                                <span className={`px-2 py-0.5 border rounded-full text-[11px] uppercase font-bold tracking-wider ${isMobile ? 'bg-[#041b0f] text-[#44D62C] border-[#134426]' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                                                     {leave.leaveType}
                                                 </span>
                                             </div>
@@ -1028,7 +1028,7 @@ const ClientDashboard: React.FC = () => {
                                                 </span>
                                             </div>
                                             {leave.reason && (
-                                                <p className={`mt-1.5 text-[10px] border rounded-lg italic p-2 ${isMobile ? 'text-white/80 bg-[#041b0f] border-[#134426]' : 'text-slate-600 bg-white border-slate-100'}`}>
+                                                <p className={`mt-1.5 text-[11px] border rounded-lg italic p-2 ${isMobile ? 'text-white/80 bg-[#041b0f] border-[#134426]' : 'text-slate-600 bg-white border-slate-100'}`}>
                                                     "{leave.reason}"
                                                 </p>
                                             )}

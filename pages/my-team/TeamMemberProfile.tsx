@@ -59,7 +59,7 @@ const ResolveAddress: React.FC<{ lat: number, lng: number, fallback?: string | n
     resolve();
   }, [lat, lng, fallback]);
 
-  if (loading) return <span className="animate-pulse text-accent/50 text-[10px]">Resolving address...</span>;
+  if (loading) return <span className="animate-pulse text-accent/50 text-[11px]">Resolving address...</span>;
   return <span>{resolvedAddress || fallback || `${lat.toFixed(4)}, ${lng.toFixed(4)}`}</span>;
 };
 
@@ -350,7 +350,7 @@ const TeamMemberProfile: React.FC = () => {
                   <div className="flex flex-col">
                     <h1 className="text-xl sm:text-2xl font-bold leading-tight">{member.name}</h1>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="text-[10px] sm:text-xs px-2 py-0.5 bg-accent/10 text-accent rounded-full font-bold uppercase tracking-wider">{member.role.replace(/_/g, ' ')}</span>
+                      <span className="text-[11px] sm:text-xs px-2 py-0.5 bg-accent/10 text-accent rounded-full font-bold uppercase tracking-wider">{member.role.replace(/_/g, ' ')}</span>
                       <span className="text-muted text-xs">•</span>
                       <span className="text-muted text-xs font-medium">{member.email}</span>
                     </div>
@@ -366,7 +366,7 @@ const TeamMemberProfile: React.FC = () => {
                       </svg>
                       <span className="relative z-10 text-white font-bold text-xs">{isScoresLoading ? '—' : (employeeScores?.performanceScore ?? '—')}</span>
                     </div>
-                    <span className="text-[9px] uppercase font-bold text-muted tracking-widest">Performance</span>
+                    <span className="text-[11px] uppercase font-bold text-muted tracking-widest">Performance</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
                     <div className="relative flex justify-center items-center w-11 h-11 text-[#6366f1] drop-shadow-md" title="Attendance Score">
@@ -375,7 +375,7 @@ const TeamMemberProfile: React.FC = () => {
                       </svg>
                       <span className="relative z-10 text-white font-bold text-xs">{isScoresLoading ? '—' : (employeeScores?.attendanceScore ?? '—')}</span>
                     </div>
-                    <span className="text-[9px] uppercase font-bold text-muted tracking-widest">Attendance</span>
+                    <span className="text-[11px] uppercase font-bold text-muted tracking-widest">Attendance</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
                     <div className="relative flex justify-center items-center w-11 h-11 text-[#111827] drop-shadow-md" title="Response Score">
@@ -384,7 +384,7 @@ const TeamMemberProfile: React.FC = () => {
                       </svg>
                       <span className="relative z-10 text-white font-bold text-xs">{isScoresLoading ? '—' : (employeeScores?.responseScore ?? '—')}</span>
                     </div>
-                    <span className="text-[9px] uppercase font-bold text-muted tracking-widest">Response</span>
+                    <span className="text-[11px] uppercase font-bold text-muted tracking-widest">Response</span>
                   </div>
                 </div>
               </div>
@@ -490,7 +490,7 @@ const TeamMemberProfile: React.FC = () => {
                           <div className={`p-4 rounded-2xl border transition-all duration-300 ${s.type === 'Work' ? 'bg-green-500/5 border-green-500/10 hover:border-green-500/30' : 'bg-orange-500/5 border-orange-500/10 hover:border-orange-500/30'}`}>
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                               <div className="flex items-center gap-2">
-                                <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${s.type === 'Work' ? 'bg-green-500 text-white' : 'bg-orange-500 text-white'}`}>{s.type === 'Work' ? 'At Location' : 'Travel'}</span>
+                                <span className={`text-[11px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${s.type === 'Work' ? 'bg-green-500 text-white' : 'bg-orange-500 text-white'}`}>{s.type === 'Work' ? 'At Location' : 'Travel'}</span>
                                 <h4 className="font-bold">{s.type === 'Work' ? (s.latitude && s.longitude ? <ResolveAddress lat={s.latitude} lng={s.longitude} fallback={s.locationName} /> : s.locationName) : 'Travel to next stop'}</h4>
                               </div>
                               <div className="flex items-center gap-3 text-xs font-medium text-muted">
@@ -536,7 +536,7 @@ const TeamMemberProfile: React.FC = () => {
                               <div key={req.id} className="p-4 rounded-xl border border-border bg-page/50 hover:bg-page transition-colors text-base">
                                 <div className="flex justify-between items-start mb-2">
                                   <div><p className="font-bold">{req.leaveType} Leave</p><p className="text-xs text-muted">{safeFormatISO(req.startDate, 'dd MMM')} - {safeFormatISO(req.endDate, 'dd MMM, yyyy')}</p></div>
-                                  <span className={`text-[10px] uppercase font-bold px-2 py-1 rounded-full ${req.status === 'approved' ? 'bg-green-500 text-white' : req.status === 'rejected' ? 'bg-red-500 text-white' : 'bg-yellow-500 text-white'}`}>{req.status.replace(/_/g, ' ')}</span>
+                                  <span className={`text-[11px] uppercase font-bold px-2 py-1 rounded-full ${req.status === 'approved' ? 'bg-green-500 text-white' : req.status === 'rejected' ? 'bg-red-500 text-white' : 'bg-yellow-500 text-white'}`}>{req.status.replace(/_/g, ' ')}</span>
                                 </div>
                                 <p className="text-sm text-muted line-clamp-2 italic">"{req.reason}"</p>
                               </div>
@@ -576,7 +576,7 @@ const MetricCard: React.FC<{ title: string; value: string; subtext: string; icon
       <div>
         <p className="text-xs font-medium text-muted uppercase tracking-wider">{title}</p>
         <h4 className="text-xl font-extrabold">{value}</h4>
-        <p className="text-[10px] text-muted mt-0.5">{subtext}</p>
+        <p className="text-[11px] text-muted mt-0.5">{subtext}</p>
       </div>
     </div>
   </div>

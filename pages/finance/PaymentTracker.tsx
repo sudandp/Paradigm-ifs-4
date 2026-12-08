@@ -250,21 +250,21 @@ const PaymentTracker: React.FC = () => {
                       <td className="p-4">
                         <div className="font-bold text-primary-text text-base">{receipt.invoiceNumber}</div>
                         <div className="text-xs text-muted mt-0.5">{receipt.entityName || 'Unknown Entity'}</div>
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-accent/70 mt-1">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-accent/70 mt-1">
                           {receipt.invoiceDate ? new Date(receipt.invoiceDate).toLocaleDateString('en-IN') : '-'}
                         </div>
                       </td>
                       <td className="p-4 text-right font-bold">
                         ₹ {invTotal.toLocaleString('en-IN')}
-                        <div className="text-[10px] text-muted font-normal mt-0.5">Base: ₹{(receipt.invoiceBaseAmount||0).toLocaleString('en-IN')}</div>
+                        <div className="text-[11px] text-muted font-normal mt-0.5">Base: ₹{(receipt.invoiceBaseAmount||0).toLocaleString('en-IN')}</div>
                       </td>
                       <td className="p-4 text-right">
                         <div className="font-bold text-green-600">₹ {(receipt.amountReceived||0).toLocaleString('en-IN')}</div>
-                        <div className="text-[10px] text-muted font-semibold mt-0.5">{receipt.paymentMode} {receipt.referenceNumber ? `(${receipt.referenceNumber})` : ''}</div>
+                        <div className="text-[11px] text-muted font-semibold mt-0.5">{receipt.paymentMode} {receipt.referenceNumber ? `(${receipt.referenceNumber})` : ''}</div>
                       </td>
                       <td className="p-4 text-right text-red-600 font-semibold">
                         ₹ {(receipt.tdsDeducted||0).toLocaleString('en-IN')}
-                        <div className="text-[10px] opacity-70 mt-0.5">{receipt.tdsSection}</div>
+                        <div className="text-[11px] opacity-70 mt-0.5">{receipt.tdsSection}</div>
                       </td>
                       <td className="p-4 text-right">
                         <span className={`font-bold ${outstanding > 0 ? 'text-orange-500' : 'text-gray-400'}`}>
@@ -272,7 +272,7 @@ const PaymentTracker: React.FC = () => {
                         </span>
                       </td>
                       <td className="p-4 text-center">
-                        <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold border ${STATUS_COLORS[receipt.status]}`}>
+                        <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold border ${STATUS_COLORS[receipt.status]}`}>
                           {receipt.status}
                         </span>
                       </td>

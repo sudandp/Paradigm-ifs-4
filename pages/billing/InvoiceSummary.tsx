@@ -53,14 +53,14 @@ const InvoiceContent: React.FC<{
 
     const MetaCell: React.FC<{ label: string; value?: React.ReactNode; className?: string }> = ({ label, value, className = '' }) => (
         <div className={`px-1.5 py-1 min-h-[34px] ${className}`}>
-            <div className="text-[9.5px] text-gray-600">{label}</div>
+            <div className="text-[11px] text-gray-600">{label}</div>
             <div className="font-bold">{value || ' '}</div>
         </div>
     );
 
     const PartyBlock: React.FC<{ title: string }> = ({ title }) => (
         <div className="px-2 py-1.5">
-            <div className="text-[9.5px] text-gray-600">{title}</div>
+            <div className="text-[11px] text-gray-600">{title}</div>
             <div className="font-bold text-[12px] uppercase">{buyer.legalName}</div>
             <div className="whitespace-pre-line leading-snug">{buyer.address}</div>
             <div className="grid grid-cols-[80px_1fr] mt-0.5">
@@ -78,7 +78,7 @@ const InvoiceContent: React.FC<{
             <div className="grid grid-cols-3 items-end mb-2">
                 <img src={seller.logo} alt="Paradigm" className="h-9 w-auto object-contain" />
                 <h1 className="text-center text-base font-bold tracking-wide">Tax Invoice</h1>
-                <div className="text-right text-[9.5px] italic text-gray-600">(Original for Recipient)</div>
+                <div className="text-right text-[11px] italic text-gray-600">(Original for Recipient)</div>
             </div>
 
             <div className="border border-black">
@@ -113,7 +113,7 @@ const InvoiceContent: React.FC<{
                         <PartyBlock title="Buyer (Bill to)" />
                     </div>
                     <div className="px-2 py-1.5">
-                        <div className="text-[9.5px] text-gray-600">Terms of Delivery</div>
+                        <div className="text-[11px] text-gray-600">Terms of Delivery</div>
                         <div className="mt-1">Facility management services rendered at <span className="font-bold">{invoiceData.siteName}</span> for the month of {dates.periodLabel}.</div>
                     </div>
                 </div>
@@ -158,7 +158,7 @@ const InvoiceContent: React.FC<{
                             <td className={`${cell} text-center`}>{++slNo}</td>
                             <td className={cell}>
                                 <div className="font-bold">Admin Charges-FM</div>
-                                <div className="italic text-[9.5px]">Admin, Overheads and Service Charges @ {formatPercent(adminPercent)}%</div>
+                                <div className="italic text-[11px]">Admin, Overheads and Service Charges @ {formatPercent(adminPercent)}%</div>
                             </td>
                             <td className={`${cell} text-center`}>{INVOICE_HSN_SAC}</td>
                             <td className={cell}></td><td className={cell}></td>
@@ -208,10 +208,10 @@ const InvoiceContent: React.FC<{
                 {/* Amount in words */}
                 <div className="border-t border-black px-2 py-1.5 flex justify-between gap-4">
                     <div>
-                        <div className="text-[9.5px] text-gray-600">Amount Chargeable (in words)</div>
+                        <div className="text-[11px] text-gray-600">Amount Chargeable (in words)</div>
                         <div className="font-bold">{amountInWords(calculations.finalTotal)}</div>
                     </div>
-                    <div className="italic text-[9.5px] shrink-0">E. &amp; O.E</div>
+                    <div className="italic text-[11px] shrink-0">E. &amp; O.E</div>
                 </div>
 
                 {/* HSN-wise tax summary */}
@@ -263,7 +263,7 @@ const InvoiceContent: React.FC<{
                     <div className="px-2 py-1.5 border-r border-black">
                         <div>Company's PAN : <span className="font-bold">{seller.pan}</span></div>
                         <div className="mt-2 underline">Declaration</div>
-                        <div className="text-[9.5px] leading-snug">We declare that this invoice shows the actual price of the services described and that all particulars are true and correct.</div>
+                        <div className="text-[11px] leading-snug">We declare that this invoice shows the actual price of the services described and that all particulars are true and correct.</div>
                     </div>
                     <div className="px-2 py-1.5 flex flex-col justify-between min-h-[80px] text-right">
                         <div className="font-bold">for {seller.name}</div>
@@ -271,7 +271,7 @@ const InvoiceContent: React.FC<{
                     </div>
                 </div>
             </div>
-            <div className="text-center text-[9.5px] mt-1.5">This is a Computer Generated Invoice</div>
+            <div className="text-center text-[11px] mt-1.5">This is a Computer Generated Invoice</div>
         </div>
     );
 };

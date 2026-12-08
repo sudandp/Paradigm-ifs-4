@@ -451,7 +451,7 @@ const EmailMarketingDashboard: React.FC = () => {
                 <Icon className="h-4 w-4" />
                 <span>{tab.label}</span>
                 {tab.count !== undefined && (
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full ${
+                  <span className={`text-[11px] px-2 py-0.5 rounded-full ${
                     isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-page text-muted'
                   }`}>
                     {tab.count}
@@ -594,7 +594,7 @@ const EmailMarketingDashboard: React.FC = () => {
                             <div className="text-xs text-muted line-clamp-1 mt-0.5">{c.subject}</div>
                           </td>
                           <td className="p-4">
-                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                            <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                               c.status === 'sent'
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : c.status === 'sending'
@@ -617,11 +617,11 @@ const EmailMarketingDashboard: React.FC = () => {
                           </td>
                           <td className="p-4 text-center">
                             <div className="font-black text-blue-600 text-sm">{openPct}%</div>
-                            <div className="text-[10px] text-muted">{c.openedCount || 0} opened</div>
+                            <div className="text-[11px] text-muted">{c.openedCount || 0} opened</div>
                           </td>
                           <td className="p-4 text-center">
                             <div className="font-black text-purple-600 text-sm">{clickPct}%</div>
-                            <div className="text-[10px] text-muted">{c.clickedCount || 0} clicks</div>
+                            <div className="text-[11px] text-muted">{c.clickedCount || 0} clicks</div>
                           </td>
                           <td className="p-4 text-muted text-xs">
                             {new Date(c.updatedAt).toLocaleDateString()}
@@ -708,7 +708,7 @@ const EmailMarketingDashboard: React.FC = () => {
                     onClick={() => setFormData({ ...formData, bodyHtml: t.html, subject: t.subject })}
                     className="p-3.5 text-left rounded-2xl border border-border hover:border-emerald-500 hover:bg-emerald-50/20 transition-all text-xs group"
                   >
-                    <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
                       {t.category}
                     </span>
                     <div className="font-bold text-primary-text mt-2 group-hover:text-emerald-700">{t.name}</div>
@@ -772,7 +772,7 @@ const EmailMarketingDashboard: React.FC = () => {
                   >
                     <Users className="h-3.5 w-3.5" />
                     <span>CRM Pipeline Leads</span>
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                    <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${
                       audienceMode === 'crm_leads' ? 'bg-white/20 text-white' : 'bg-page text-muted'
                     }`}>
                       {matchingRecipients.length}
@@ -800,7 +800,7 @@ const EmailMarketingDashboard: React.FC = () => {
                   >
                     <Mail className="h-3.5 w-3.5" />
                     <span>Custom Target Emails</span>
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                    <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${
                       audienceMode === 'manual_entry' ? 'bg-white/20 text-white' : 'bg-page text-muted'
                     }`}>
                       {parsedCustomEmails.length}
@@ -1042,7 +1042,7 @@ const EmailMarketingDashboard: React.FC = () => {
                           )}
                           <Icon className={`h-3.5 w-3.5 transition-colors ${isActive ? 'text-emerald-600' : 'text-muted'}`} />
                           <span>{tab.label}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black transition-colors ${
+                          <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-black transition-colors ${
                             isActive
                               ? 'bg-emerald-100 text-emerald-800'
                               : 'bg-page text-muted border border-border'
@@ -1471,7 +1471,7 @@ const EmailMarketingDashboard: React.FC = () => {
                       <span className="text-slate-400 font-semibold">From: </span>
                       <strong className="text-slate-700">{formData.senderName || 'Paradigm Services'}</strong> &lt;{formData.senderEmail || 'contact@paradigmfms.com'}&gt;
                     </div>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="text-[11px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
                       Live
                     </span>
                   </div>
@@ -1533,11 +1533,11 @@ const EmailMarketingDashboard: React.FC = () => {
                       <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
                       <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
                       <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                      <span className="text-[10px] text-emerald-200/60 font-mono ml-2">email-preview.html</span>
+                      <span className="text-[11px] text-emerald-200/60 font-mono ml-2">email-preview.html</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {t.badge && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#e3b94e]/20 text-[#f6d77e] border border-[#e3b94e]/40 flex items-center gap-1">
+                        <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#e3b94e]/20 text-[#f6d77e] border border-[#e3b94e]/40 flex items-center gap-1">
                           <Sparkles className="w-2.5 h-2.5 text-[#e3b94e]" /> {t.badge}
                         </span>
                       )}
@@ -1547,23 +1547,23 @@ const EmailMarketingDashboard: React.FC = () => {
                   {/* Inner miniature email presentation */}
                   <div className="bg-white/5 rounded-2xl p-4 border border-white/10 backdrop-blur-sm space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="px-2.5 py-1 rounded-full bg-white/10 text-white font-bold text-[10px] tracking-wider flex items-center gap-1.5 border border-white/15">
+                      <div className="px-2.5 py-1 rounded-full bg-white/10 text-white font-bold text-[11px] tracking-wider flex items-center gap-1.5 border border-white/15">
                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         PARADIGM SERVICES
                       </div>
-                      <span className="text-[9px] uppercase tracking-widest text-[#e3b94e] font-bold">
+                      <span className="text-[11px] uppercase tracking-widest text-[#e3b94e] font-bold">
                         Residential FM
                       </span>
                     </div>
 
                     <div className="text-center py-1">
-                      <p className="text-[9px] uppercase tracking-wider text-[#e3b94e] font-semibold mb-1">
+                      <p className="text-[11px] uppercase tracking-wider text-[#e3b94e] font-semibold mb-1">
                         A Question For Your Management Committee
                       </p>
                       <h5 className="text-sm font-extrabold text-white leading-snug">
                         You hired an FM agency. <span className="text-[#e3b94e]">Why are you still chasing daily problems?</span>
                       </h5>
-                      <p className="text-[10px] text-emerald-100/70 mt-1 line-clamp-1">
+                      <p className="text-[11px] text-emerald-100/70 mt-1 line-clamp-1">
                         Repeated complaints · Staff supervision · Equipment breakdowns · Inefficient AMCs
                       </p>
                     </div>
@@ -1572,15 +1572,15 @@ const EmailMarketingDashboard: React.FC = () => {
                     <div className="grid grid-cols-3 gap-1 bg-black/30 rounded-xl p-2 border border-white/10 text-center">
                       <div>
                         <div className="text-xs font-black text-[#e3b94e]">20</div>
-                        <div className="text-[8px] uppercase tracking-wider text-emerald-200/70 font-semibold">Years</div>
+                        <div className="text-[11px] uppercase tracking-wider text-emerald-200/70 font-semibold">Years</div>
                       </div>
                       <div className="border-x border-white/10">
                         <div className="text-xs font-black text-[#e3b94e]">150+</div>
-                        <div className="text-[8px] uppercase tracking-wider text-emerald-200/70 font-semibold">Communities</div>
+                        <div className="text-[11px] uppercase tracking-wider text-emerald-200/70 font-semibold">Communities</div>
                       </div>
                       <div>
                         <div className="text-xs font-black text-[#e3b94e]">5,000+</div>
-                        <div className="text-[8px] uppercase tracking-wider text-emerald-200/70 font-semibold">Staff</div>
+                        <div className="text-[11px] uppercase tracking-wider text-emerald-200/70 font-semibold">Staff</div>
                       </div>
                     </div>
                   </div>
@@ -1608,16 +1608,16 @@ const EmailMarketingDashboard: React.FC = () => {
                   <div className="space-y-4">
                     {/* Tags row */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <span className="text-[11px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                         {t.category}
                       </span>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
                         <Sparkles className="w-3 h-3 text-blue-500" /> Visual Editor Ready
                       </span>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-500" /> 100% Responsive
                       </span>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1">
                         <MousePointerClick className="w-3 h-3 text-amber-600" /> Tracking Active
                       </span>
                     </div>
@@ -1634,7 +1634,7 @@ const EmailMarketingDashboard: React.FC = () => {
 
                     {/* Subject line showcase bar */}
                     <div className="p-3 rounded-2xl bg-page border border-border/80 space-y-1">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
                         <Mail className="w-3.5 h-3.5 text-emerald-600" /> Default Subject Line
                       </div>
                       <p className="text-xs font-semibold text-primary-text line-clamp-1">
@@ -1648,7 +1648,7 @@ const EmailMarketingDashboard: React.FC = () => {
                         {t.stats.map(s => (
                           <div key={s.label}>
                             <div className="text-sm font-extrabold text-primary-text">{s.value}</div>
-                            <div className="text-[9px] uppercase tracking-wider text-muted font-bold mt-0.5">{s.label}</div>
+                            <div className="text-[11px] uppercase tracking-wider text-muted font-bold mt-0.5">{s.label}</div>
                           </div>
                         ))}
                       </div>
@@ -1725,7 +1725,7 @@ const EmailMarketingDashboard: React.FC = () => {
                     <td className="p-4 font-mono text-emerald-600">{l.email || l.contactPersonEmail || '—'}</td>
                     <td className="p-4 text-muted">{l.phone || '—'}</td>
                     <td className="p-4">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-page border border-border">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-page border border-border">
                         {l.status}
                       </span>
                     </td>
@@ -1868,7 +1868,7 @@ const EmailMarketingDashboard: React.FC = () => {
                     <h3 className="font-bold text-sm sm:text-base text-primary-text truncate">
                       {previewTemplateModal.name}
                     </h3>
-                    <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 hidden sm:inline-block">
+                    <span className="text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 hidden sm:inline-block">
                       {previewTemplateModal.category}
                     </span>
                   </div>

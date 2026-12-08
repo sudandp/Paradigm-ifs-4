@@ -183,7 +183,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <span className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded">
+                    <span className="text-[11px] font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded">
                       Failed
                     </span>
                   )}

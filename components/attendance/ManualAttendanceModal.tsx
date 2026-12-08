@@ -743,7 +743,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                                         <Clock className="w-4 h-4 mr-1.5 text-blue-600" /> Overall Attendance Session
                                     </h3>
                                     {existingEventIds.length > 0 && (
-                                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] rounded-full uppercase tracking-wider font-bold">
+                                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[11px] rounded-full uppercase tracking-wider font-bold">
                                             Edit Mode
                                         </span>
                                     )}
@@ -984,7 +984,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                                                             onChange={(e) => setSiteOtNextDay(e.target.checked)}
                                                             className="w-3 h-3 rounded border-gray-400 text-purple-600 focus:ring-purple-500"
                                                         />
-                                                        <span className="text-[10px] font-semibold text-purple-600 group-hover:text-purple-700">Next Day</span>
+                                                        <span className="text-[11px] font-semibold text-purple-600 group-hover:text-purple-700">Next Day</span>
                                                     </label>
                                                 </label>
                                                 <input
@@ -1000,7 +1000,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                                                     className="w-full p-1.5 border border-gray-300 rounded-md focus:ring-1 focus:ring-purple-500 bg-white text-xs font-medium"
                                                 />
                                                 {siteOtNextDay && (
-                                                    <p className="text-[10px] text-purple-600 font-medium mt-0.5">
+                                                    <p className="text-[11px] text-purple-600 font-medium mt-0.5">
                                                         ↳ Overtime ends on next calendar day
                                                     </p>
                                                 )}

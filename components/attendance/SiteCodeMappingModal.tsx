@@ -184,7 +184,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
               <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 Site Code Mapping Feeder
                 {isSyncing && (
-                  <span className="text-[10px] text-emerald-500 flex items-center gap-1 font-normal bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] text-emerald-500 flex items-center gap-1 font-normal bg-emerald-500/10 px-2 py-0.5 rounded-full">
                     <RefreshCw className="w-3 h-3 animate-spin" /> Syncing
                   </span>
                 )}
@@ -256,7 +256,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                     className="w-full pl-7 pr-3 py-2 text-sm font-mono font-bold rounded-xl bg-white dark:bg-[#041d0f] border border-slate-300 dark:border-[#134426] text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
-                <span className="text-[10px] text-slate-400 dark:text-emerald-400/60 mt-1 block">
+                <span className="text-[11px] text-slate-400 dark:text-emerald-400/60 mt-1 block">
                   Matches codes starting with {prefixInput ? `"${prefixInput}"` : 'this series'}
                 </span>
               </div>
@@ -372,7 +372,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                   <ArrowRight className="w-3 h-3" />
                   <span>{testResult.site}</span>
                   {testResult.matchedPrefix && (
-                    <span className="text-[10px] font-mono opacity-80">({testResult.matchedPrefix}xxx)</span>
+                    <span className="text-[11px] font-mono opacity-80">({testResult.matchedPrefix}xxx)</span>
                   )}
                 </div>
               )}
@@ -432,7 +432,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                             {rule.siteName}
                           </span>
                           {rule.company && (
-                            <span className="text-[10px] text-slate-400 dark:text-emerald-400/60 hidden sm:inline">
+                            <span className="text-[11px] text-slate-400 dark:text-emerald-400/60 hidden sm:inline">
                               • {rule.company}
                             </span>
                           )}

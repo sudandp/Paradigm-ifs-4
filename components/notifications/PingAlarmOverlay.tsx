@@ -77,7 +77,7 @@ export const PingAlarmOverlay: React.FC = () => {
                                 <User className="w-6 h-6 text-emerald-600" />
                             </div>
                             <div>
-                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Requested By</p>
+                                <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">Requested By</p>
                                 <p className="text-lg font-bold text-gray-900 leading-tight">{senderName}</p>
                             </div>
                         </div>
@@ -87,7 +87,7 @@ export const PingAlarmOverlay: React.FC = () => {
                                 <MapPin className="w-6 h-6 text-blue-600" />
                             </div>
                             <div>
-                                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Location</p>
+                                <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">Location</p>
                                 <p className="text-sm font-bold text-gray-700 leading-tight">{locationName}</p>
                             </div>
                         </div>
@@ -110,7 +110,7 @@ export const PingAlarmOverlay: React.FC = () => {
                             <CheckCircle className="w-6 h-6 mr-3 group-hover:scale-125 transition-transform" /> 
                             Acknowledge Request
                         </Button>
-                        <p className="text-[10px] text-gray-400 font-medium">Acknowledging will stop the alarm for all nearby support staff.</p>
+                        <p className="text-[11px] text-gray-400 font-medium">Acknowledging will stop the alarm for all nearby support staff.</p>
                     </div>
                 </div>
             </div>

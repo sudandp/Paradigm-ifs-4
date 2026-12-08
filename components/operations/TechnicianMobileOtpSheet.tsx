@@ -158,7 +158,7 @@ export const TechnicianMobileOtpSheet: React.FC<TechnicianMobileOtpSheetProps> =
                 <div className="p-3 bg-slate-50 border border-gray-200 rounded-xl space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-slate-800 text-xs">{currentTicket.ticketNumber}</span>
-                    <span className="font-bold text-[10px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
+                    <span className="font-bold text-[11px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
                       {currentTicket.priority} Priority
                     </span>
                   </div>

@@ -343,7 +343,7 @@ const NotificationPlanner: React.FC = () => {
                             </div>
                             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
                                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Live</span>
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Live</span>
                             </div>
                         </div>
 
@@ -358,7 +358,7 @@ const NotificationPlanner: React.FC = () => {
                                             </div>
                                             <div className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200/60 hover:border-emerald-200 hover:bg-white transition-all shadow-2xs">
                                                 <div className="flex items-center justify-between mb-1.5">
-                                                    <span className={`text-[9px] font-black tracking-wider px-1.5 py-0.5 rounded-md ${event.badgeBg}`}>
+                                                    <span className={`text-[11px] font-black tracking-wider px-1.5 py-0.5 rounded-md ${event.badgeBg}`}>
                                                         {event.type}
                                                     </span>
                                                     <span className={`text-xs font-bold font-mono ${event.color}`}>{event.time} IST</span>
@@ -368,7 +368,7 @@ const NotificationPlanner: React.FC = () => {
                                                 
                                                 {/* Instant Run Button */}
                                                 <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                                                    <span className="text-[10px] text-slate-400">Scheduled Trigger</span>
+                                                    <span className="text-[11px] text-slate-400">Scheduled Trigger</span>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleRunNow(event.jobType, event.rawId, event.title)}
@@ -573,7 +573,7 @@ const NotificationPlanner: React.FC = () => {
                                                                 <job.icon className="h-4 w-4" />
                                                             </div>
                                                             <div>
-                                                                <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border ${job.badgeBg}`}>
+                                                                <span className={`text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border ${job.badgeBg}`}>
                                                                     {job.badge}
                                                                 </span>
                                                             </div>
@@ -610,7 +610,7 @@ const NotificationPlanner: React.FC = () => {
                                                                     type="button"
                                                                     onClick={() => handleToggleActive(job.jobType as 'automated' | 'email', job.rawId, job.isActive)}
                                                                     title={job.isActive ? 'Pause Job' : 'Resume Job'}
-                                                                    className={`px-2 py-1 text-[10px] font-bold rounded-lg border transition-colors cursor-pointer ${
+                                                                    className={`px-2 py-1 text-[11px] font-bold rounded-lg border transition-colors cursor-pointer ${
                                                                         job.isActive 
                                                                             ? 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700' 
                                                                             : 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -675,10 +675,10 @@ const NotificationPlanner: React.FC = () => {
                                                     <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
                                                     <div>
                                                         <p className="text-xs font-bold text-slate-800 leading-tight">{item.title || 'Broadcast Announcement'}</p>
-                                                        <p className="text-[10px] text-slate-400">Sent to: {item.targetRole === 'all' ? 'All Staff' : item.targetRole}</p>
+                                                        <p className="text-[11px] text-slate-400">Sent to: {item.targetRole === 'all' ? 'All Staff' : item.targetRole}</p>
                                                     </div>
                                                 </div>
-                                                <span className="text-[10px] font-bold text-slate-400">
+                                                <span className="text-[11px] font-bold text-slate-400">
                                                     {format(parseISO(item.processedAt || item.scheduledAt), 'MMM d, h:mm a')}
                                                 </span>
                                             </div>

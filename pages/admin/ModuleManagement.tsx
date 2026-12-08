@@ -105,7 +105,7 @@ const ModuleManagement: React.FC = () => {
                 </div>
                 <p className="text-sm text-gray-300 md:text-muted mb-4 leading-relaxed line-clamp-2 md:line-clamp-none min-h-[40px] md:min-h-0">{group.description}</p>
                 <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 md:bg-transparent md:border-none md:p-0">
-                  <span className="text-[10px] md:text-xs font-bold md:font-semibold text-emerald-400 md:text-muted uppercase tracking-wider md:normal-case md:tracking-normal">
+                  <span className="text-[11px] md:text-xs font-bold md:font-semibold text-emerald-400 md:text-muted uppercase tracking-wider md:normal-case md:tracking-normal">
                     {group.permissions.length} permissions
                   </span>
                 </div>

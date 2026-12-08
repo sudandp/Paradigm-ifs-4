@@ -1441,7 +1441,7 @@ const SiteFinanceTracker: React.FC = () => {
                             type="date"
                             value={filters.startDate}
                             onChange={(e) => setFilters(prev => ({ ...prev, startDate: e.target.value }))}
-                            className="h-8 px-2 bg-transparent text-[10px] text-white md:text-gray-900 focus:outline-none font-semibold cursor-pointer"
+                            className="h-8 px-2 bg-transparent text-[11px] text-white md:text-gray-900 focus:outline-none font-semibold cursor-pointer"
                             title="Start Date"
                         />
                         <span className="text-white/30 md:text-gray-400 text-xs">-</span>
@@ -1449,7 +1449,7 @@ const SiteFinanceTracker: React.FC = () => {
                             type="date"
                             value={filters.endDate}
                             onChange={(e) => setFilters(prev => ({ ...prev, endDate: e.target.value }))}
-                            className="h-8 px-2 bg-transparent text-[10px] text-white md:text-gray-900 focus:outline-none font-semibold cursor-pointer"
+                            className="h-8 px-2 bg-transparent text-[11px] text-white md:text-gray-900 focus:outline-none font-semibold cursor-pointer"
                             title="End Date"
                         />
                     </div>
@@ -1552,7 +1552,7 @@ const SiteFinanceTracker: React.FC = () => {
                                         </div>
                                         <div>
                                             <p className="text-xs font-bold text-gray-800 dark:text-white">Export Current View</p>
-                                            <p className="text-[10px] text-gray-500 dark:text-emerald-400/40 mt-0.5">Current filter — single sheet</p>
+                                            <p className="text-[11px] text-gray-500 dark:text-emerald-400/40 mt-0.5">Current filter — single sheet</p>
                                         </div>
                                     </button>
                                     {/* Option 2 — Full Year */}
@@ -1565,7 +1565,7 @@ const SiteFinanceTracker: React.FC = () => {
                                         </div>
                                         <div>
                                             <p className="text-xs font-bold text-gray-800 dark:text-white">Full Year Export</p>
-                                            <p className="text-[10px] text-gray-500 dark:text-emerald-400/40 mt-0.5">Jan → current month, one sheet each + summary</p>
+                                            <p className="text-[11px] text-gray-500 dark:text-emerald-400/40 mt-0.5">Jan → current month, one sheet each + summary</p>
                                         </div>
                                     </button>
                                     {/* Option 3 — Re-upload template */}
@@ -1578,7 +1578,7 @@ const SiteFinanceTracker: React.FC = () => {
                                         </div>
                                         <div>
                                             <p className="text-xs font-bold text-gray-800 dark:text-white">Export as Re-upload Template</p>
-                                            <p className="text-[10px] text-gray-500 dark:text-emerald-400/40 mt-0.5">Editable yellow columns — import back after corrections</p>
+                                            <p className="text-[11px] text-gray-500 dark:text-emerald-400/40 mt-0.5">Editable yellow columns — import back after corrections</p>
 import MobileTopBar from '../../components/navigation/MobileTopBar';
                                         </div>
                                     </button>
@@ -1596,9 +1596,9 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                     <div className={`rounded-xl border p-4 md:p-5 transition-all duration-150 shadow-sm ${totalBillingVariation >= 0 ? 'bg-emerald-500/10 md:bg-white border-emerald-500/20 md:border-emerald-100' : 'bg-rose-500/10 md:bg-white border-rose-500/20 md:border-rose-100'}`}>
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[10px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Turnover variations</p>
+                                <p className="text-[11px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Turnover variations</p>
                                 <h3 className={`text-lg md:text-xl font-bold mt-1.5 ${totalBillingVariation >= 0 ? 'text-emerald-400 md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>{formatCurrency(totalBillingVariation)}</h3>
-                                <p className={`text-[9px] md:text-[10px] font-medium mt-1 ${totalBillingVariation >= 0 ? 'text-emerald-500/80' : 'text-rose-500/80'}`}>
+                                <p className={`text-[11px] md:text-[11px] font-medium mt-1 ${totalBillingVariation >= 0 ? 'text-emerald-500/80' : 'text-rose-500/80'}`}>
                                     {totalBillingVariation >= 0 ? '↑' : '↓'} Billing difference
                                 </p>
                             </div>
@@ -1612,9 +1612,9 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                     <div className={`rounded-xl border p-4 md:p-5 transition-all duration-150 shadow-sm ${totalFeeVariation >= 0 ? 'bg-emerald-500/10 md:bg-white border-emerald-500/20 md:border-emerald-100' : 'bg-rose-500/10 md:bg-white border-rose-500/20 md:border-rose-100'}`}>
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[10px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Management fee variations</p>
+                                <p className="text-[11px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Management fee variations</p>
                                 <h3 className={`text-lg md:text-xl font-bold mt-1.5 ${totalFeeVariation >= 0 ? 'text-emerald-400 md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>{formatCurrency(totalFeeVariation)}</h3>
-                                <p className={`text-[9px] md:text-[10px] font-medium mt-1 ${totalFeeVariation >= 0 ? 'text-emerald-500/80' : 'text-rose-500/80'}`}>
+                                <p className={`text-[11px] md:text-[11px] font-medium mt-1 ${totalFeeVariation >= 0 ? 'text-emerald-500/80' : 'text-rose-500/80'}`}>
                                     {totalFeeVariation >= 0 ? '↑' : '↓'} Fee difference
                                 </p>
                             </div>
@@ -1628,9 +1628,9 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                     <div className="bg-[#06251c] md:bg-white rounded-xl border border-white/5 md:border-gray-100 p-4 md:p-5 transition-all duration-150 shadow-sm">
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[10px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Profit Sites</p>
+                                <p className="text-[11px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Profit Sites</p>
                                 <h3 className="text-lg md:text-xl font-bold text-white md:text-gray-900 mt-1.5">{profitSitesCount} <span className="text-xs md:text-sm font-normal text-emerald-700">/ {filteredRecords.length}</span></h3>
-                                <p className="text-[9px] md:text-[10px] font-medium text-emerald-400 md:text-emerald-600/80 mt-1">
+                                <p className="text-[11px] md:text-[11px] font-medium text-emerald-400 md:text-emerald-600/80 mt-1">
                                     {filteredRecords.length > 0 ? Math.round((profitSitesCount / filteredRecords.length) * 100) : 0}% profitable
                                 </p>
                             </div>
@@ -1644,9 +1644,9 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                     <div className="bg-[#06251c] md:bg-white rounded-xl border border-white/5 md:border-gray-100 p-4 md:p-5 transition-all duration-150 shadow-sm">
                         <div className="flex items-start justify-between">
                             <div>
-                                <p className="text-[10px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Total Records</p>
+                                <p className="text-[11px] md:text-[11px] font-semibold text-emerald-400/60 md:text-gray-500 uppercase tracking-wider">Total Records</p>
                                 <h3 className="text-lg md:text-xl font-bold text-white md:text-gray-900 mt-1.5">{filteredRecords.length}</h3>
-                                <p className="text-[9px] md:text-[10px] font-medium text-emerald-400/50 md:text-gray-400 mt-1">
+                                <p className="text-[11px] md:text-[11px] font-medium text-emerald-400/50 md:text-gray-400 mt-1">
                                     For {(filters.year === 'all' || filters.month === 'all') 
                                         ? 'All Periods' 
                                         : format(new Date(Number(filters.year), Number(filters.month) - 1, 1), 'MMM yyyy')}
@@ -1795,14 +1795,14 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                         return (
                                                             <div className="min-w-0">
                                                                 <div className="font-bold text-white md:text-gray-900 text-xs sm:text-sm truncate" title={record.siteName}>{record.siteName}</div>
-                                                                <div className="text-[10px] text-emerald-400/30 md:text-gray-500 mt-0.5 font-bold uppercase tracking-wider truncate">{normalizeCompanyShortName(effectiveCompany) || '—'}</div>
+                                                                <div className="text-[11px] text-emerald-400/30 md:text-gray-500 mt-0.5 font-bold uppercase tracking-wider truncate">{normalizeCompanyShortName(effectiveCompany) || '—'}</div>
                                                             </div>
                                                         );
                                                     })()}
                                                     
                                                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                                                         {activeSubTab === 'log' && record.billingMonth && (
-                                                            <div className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 md:bg-emerald-50 border border-emerald-500/20 md:border-emerald-100 text-[#00D27F] md:text-emerald-700 font-black uppercase tracking-tighter">
+                                                            <div className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/10 md:bg-emerald-50 border border-emerald-500/20 md:border-emerald-100 text-[#00D27F] md:text-emerald-700 font-black uppercase tracking-tighter">
                                                                 For {format(parseISO(record.billingMonth), 'MMM yyyy')}
                                                             </div>
                                                         )}
@@ -1812,7 +1812,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                                     e.stopPropagation();
                                                                     setRevisionModal({ isOpen: true, recordId: record.id, siteName: record.siteName });
                                                                 }}
-                                                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 md:bg-blue-50 text-blue-400 md:text-blue-600 border border-blue-500/20 md:border-blue-100 text-[10px] font-bold uppercase tracking-tighter hover:bg-blue-500/20 md:hover:bg-blue-100 transition-colors cursor-pointer"
+                                                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/10 md:bg-blue-50 text-blue-400 md:text-blue-600 border border-blue-500/20 md:border-blue-100 text-[11px] font-bold uppercase tracking-tighter hover:bg-blue-500/20 md:hover:bg-blue-100 transition-colors cursor-pointer"
                                                             >
                                                                 <RotateCcw className="h-2.5 w-2.5" />
                                                                 Revised ({record.revisionCount})
@@ -1825,7 +1825,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                     <>
                                                         <td className="px-2.5 py-3 text-right font-mono tabular-nums">
                                                             <div className="text-xs font-black text-white md:text-gray-900">{formatCurrency(record.billedAmount)}</div>
-                                                            <div className="text-[10px] text-emerald-400/40 md:text-gray-400 mt-0.5">
+                                                            <div className="text-[11px] text-emerald-400/40 md:text-gray-400 mt-0.5">
                                                                 Ctr: {formatCurrency(record.contractAmount)}
                                                                 <span className={`ml-1.5 font-bold ${bDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
                                                                     ({bDiff >= 0 ? '+' : ''}{formatCurrency(bDiff)})
@@ -1834,7 +1834,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                         </td>
                                                         <td className="px-2.5 py-3 text-right font-mono tabular-nums">
                                                             <div className="text-xs font-black text-white md:text-gray-900">{formatCurrency(record.billedManagementFee)}</div>
-                                                            <div className="text-[10px] text-emerald-400/40 md:text-gray-400 mt-0.5">
+                                                            <div className="text-[11px] text-emerald-400/40 md:text-gray-400 mt-0.5">
                                                                 Base: {formatCurrency(record.contractManagementFee)}
                                                                 <span className={`ml-1.5 font-bold ${fDiff >= 0 ? 'text-[#00D27F] md:text-emerald-600' : 'text-rose-400 md:text-rose-600'}`}>
                                                                     ({fDiff >= 0 ? '+' : ''}{formatCurrency(fDiff)})
@@ -1845,7 +1845,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                             {isProfit ? '+' : ''}{formatCurrency(bDiff + fDiff)}
                                                         </td>
                                                         <td className="px-2.5 py-3 text-center whitespace-nowrap">
-                                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tight ${isProfit ? 'bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700' : 'bg-rose-500/10 md:bg-rose-50 text-rose-400 md:text-rose-700'}`}>
+                                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-tight ${isProfit ? 'bg-emerald-500/10 md:bg-emerald-50 text-[#00D27F] md:text-emerald-700' : 'bg-rose-500/10 md:bg-rose-50 text-rose-400 md:text-rose-700'}`}>
                                                                 <span className={`w-1.5 h-1.5 rounded-full ${isProfit ? 'bg-[#00D27F]' : 'bg-rose-400'}`} />
                                                                 {isProfit ? 'Profit' : 'Loss'}
                                                             </span>
@@ -1855,16 +1855,16 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                                 {(record.createdByName || record.createdByRole) && (
                                                                     <div className="flex items-center gap-1">
                                                                         {record.createdByName && (
-                                                                            <span className="text-[10px] font-black text-white md:text-gray-900 uppercase tracking-tighter">{record.createdByName.split(' ')[0]}</span>
+                                                                            <span className="text-[11px] font-black text-white md:text-gray-900 uppercase tracking-tighter">{record.createdByName.split(' ')[0]}</span>
                                                                         )}
                                                                         {record.createdByRole && (
-                                                                            <span className="text-[8px] px-1 py-0.2 bg-white/5 md:bg-gray-100 text-emerald-400/40 md:text-gray-500 rounded font-black uppercase tracking-wider border border-white/5 md:border-gray-200">
+                                                                            <span className="text-[11px] px-1 py-0.2 bg-white/5 md:bg-gray-100 text-emerald-400/40 md:text-gray-500 rounded font-black uppercase tracking-wider border border-white/5 md:border-gray-200">
                                                                                 {record.createdByRole.replace('_', ' ')}
                                                                             </span>
                                                                         )}
                                                                     </div>
                                                                 )}
-                                                                {record.createdAt && <div className="text-[9px] font-bold text-emerald-400/20 md:text-gray-400 uppercase tracking-wider whitespace-nowrap">{format(new Date(record.createdAt), 'MMM d, h:mm a')}</div>}
+                                                                {record.createdAt && <div className="text-[11px] font-bold text-emerald-400/20 md:text-gray-400 uppercase tracking-wider whitespace-nowrap">{format(new Date(record.createdAt), 'MMM d, h:mm a')}</div>}
                                                             </div>
                                                         </td>
                                                         <td className="px-3 py-3 text-right">
@@ -1945,7 +1945,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                                     <button 
                                                                         onClick={() => handleRestoreRecord(record.id)} 
                                                                         disabled={isRestoring === record.id}
-                                                                        className="px-3 py-1.5 text-[10px] font-black uppercase tracking-tighter text-[#041b0f] md:text-white bg-[#00D27F] md:bg-emerald-600 rounded-lg hover:bg-[#00b86e] md:hover:bg-emerald-700 transition-all flex items-center gap-1.5 disabled:opacity-50 shadow-lg md:shadow-none shadow-emerald-500/10"
+                                                                        className="px-3 py-1.5 text-[11px] font-black uppercase tracking-tighter text-[#041b0f] md:text-white bg-[#00D27F] md:bg-emerald-600 rounded-lg hover:bg-[#00b86e] md:hover:bg-emerald-700 transition-all flex items-center gap-1.5 disabled:opacity-50 shadow-lg md:shadow-none shadow-emerald-500/10"
                                                                     >
                                                                         {isRestoring === record.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <TrendingUp className="h-3 w-3" />}
                                                                         Restore
@@ -1959,7 +1959,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                                     </button>
                                                                 </div>
                                                             ) : (
-                                                                <span className="text-[10px] font-black text-emerald-400/20 uppercase tracking-widest italic">Admin Controlled</span>
+                                                                <span className="text-[11px] font-black text-emerald-400/20 uppercase tracking-widest italic">Admin Controlled</span>
                                                             )}
                                                         </td>
                                                     </>
@@ -2003,18 +2003,18 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                         const meta = getSiteMetadataFromMatrix(record.siteName, matrixList);
                                                         const effectiveCompany = record.companyName || meta?.billingCompany || '';
                                                         return (
-                                                            <p className="text-[10px] text-emerald-400/50 font-bold uppercase mt-0.5">{normalizeCompanyShortName(effectiveCompany) || '—'}</p>
+                                                            <p className="text-[11px] text-emerald-400/50 font-bold uppercase mt-0.5">{normalizeCompanyShortName(effectiveCompany) || '—'}</p>
                                                         );
                                                     })()}
                                                     {activeSubTab === 'log' && record.billingMonth && (
-                                                        <span className="inline-block mt-1 px-1.5 py-0.5 bg-emerald-500/10 text-[#00D27F] text-[9px] font-black rounded tracking-tighter uppercase">
+                                                        <span className="inline-block mt-1 px-1.5 py-0.5 bg-emerald-500/10 text-[#00D27F] text-[11px] font-black rounded tracking-tighter uppercase">
                                                             {format(new Date(record.billingMonth), 'MMM yyyy')}
                                                         </span>
                                                     )}
                                                 </div>
                                             </div>
                                             {activeSubTab === 'active' && (
-                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tighter ${isProfit ? 'bg-emerald-500/10 text-[#00D27F]' : 'bg-rose-500/10 text-rose-400'}`}>
+                                                <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-tighter ${isProfit ? 'bg-emerald-500/10 text-[#00D27F]' : 'bg-rose-500/10 text-rose-400'}`}>
                                                     {isProfit ? 'Profit' : 'Loss'}
                                                 </span>
                                             )}
@@ -2024,13 +2024,13 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                             <div className="space-y-4">
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div className="p-3 bg-[#041b0f] rounded-xl border border-white/5">
-                                                        <p className="text-[8px] font-black text-emerald-400/20 uppercase tracking-[0.2em] mb-1">Contract</p>
+                                                        <p className="text-[11px] font-black text-emerald-400/20 uppercase tracking-[0.2em] mb-1">Contract</p>
                                                         <p className="text-xs font-mono font-bold text-emerald-400/60">
                                                             {formatCurrency((record.contractAmount || 0) + (record.contractManagementFee || 0))}
                                                         </p>
                                                     </div>
                                                     <div className="p-3 bg-[#041b0f] rounded-xl border border-white/5 text-right">
-                                                        <p className="text-[8px] font-black text-emerald-400/20 uppercase tracking-[0.2em] mb-1">Billed</p>
+                                                        <p className="text-[11px] font-black text-emerald-400/20 uppercase tracking-[0.2em] mb-1">Billed</p>
                                                         <p className="text-sm font-mono font-black text-white">
                                                             {formatCurrency((record.billedAmount || 0) + (record.billedManagementFee || 0))}
                                                         </p>
@@ -2038,7 +2038,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                 </div>
                                                 <div className="flex items-center justify-between pt-2">
                                                     <div>
-                                                        <p className="text-[8px] font-black text-emerald-400/20 uppercase tracking-[0.2em] mb-1">Net Variation</p>
+                                                        <p className="text-[11px] font-black text-emerald-400/20 uppercase tracking-[0.2em] mb-1">Net Variation</p>
                                                         <p className={`text-sm font-mono font-black ${isProfit ? 'text-[#00D27F]' : 'text-rose-400'}`}>
                                                             {isProfit ? '+' : ''}{formatCurrency(bDiff + fDiff)}
                                                         </p>
@@ -2113,7 +2113,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                     <span>"{record.deletedReason || 'No reason provided'}"</span>
                                                 </div>
                                                 <div className="flex items-center justify-between pt-1">
-                                                    <div className="text-[10px] text-emerald-400/40">
+                                                    <div className="text-[11px] text-emerald-400/40">
                                                         <span className="font-bold text-white uppercase tracking-tight">{record.deletedByName || '—'}</span> • {record.deletedAt && format(new Date(record.deletedAt), 'dd MMM, HH:mm')}
                                                     </div>
                                                     {user?.role === 'admin' && (
@@ -2121,7 +2121,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                             <button 
                                                                 onClick={(e) => { e.stopPropagation(); handleRestoreRecord(record.id); }} 
                                                                 disabled={isRestoring === record.id}
-                                                                className="px-3 py-1.5 text-[10px] font-black uppercase tracking-tighter text-[#041b0f] bg-[#00D27F] rounded-lg hover:bg-[#00b86e] disabled:opacity-50 shadow-lg shadow-emerald-500/10"
+                                                                className="px-3 py-1.5 text-[11px] font-black uppercase tracking-tighter text-[#041b0f] bg-[#00D27F] rounded-lg hover:bg-[#00b86e] disabled:opacity-50 shadow-lg shadow-emerald-500/10"
                                                             >
                                                                 Restore
                                                             </button>
@@ -2146,7 +2146,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                             <div className="px-5 py-4 border-t border-white/5 md:border-border flex flex-col md:flex-row items-center justify-between bg-[#041b0f]/30 md:bg-card gap-4 md:gap-0">
                                 <div className="flex items-center gap-4">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-[10px] md:text-xs text-emerald-400/40 md:text-muted font-bold md:font-semibold uppercase tracking-widest md:tracking-wide">Rows:</span>
+                                        <span className="text-[11px] md:text-xs text-emerald-400/40 md:text-muted font-bold md:font-semibold uppercase tracking-widest md:tracking-wide">Rows:</span>
                                         <select
                                             value={rowsPerPage}
                                             onChange={(e) => {
@@ -2161,7 +2161,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                             <option value={100}>100</option>
                                         </select>
                                     </div>
-                                    <p className="text-[10px] md:text-xs text-emerald-400/40 md:text-muted font-bold md:font-semibold uppercase tracking-tight md:tracking-wide">
+                                    <p className="text-[11px] md:text-xs text-emerald-400/40 md:text-muted font-bold md:font-semibold uppercase tracking-tight md:tracking-wide">
                                         Showing {((currentPage - 1) * rowsPerPage) + 1}–{Math.min(currentPage * rowsPerPage, filteredRecords.length)} of {filteredRecords.length}
                                     </p>
                                 </div>
@@ -2170,7 +2170,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                         <button
                                             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                                             disabled={currentPage === 1}
-                                            className="px-3 md:px-4 py-1.5 md:h-9 text-[10px] md:text-xs font-black md:font-bold uppercase tracking-tighter md:tracking-wide text-emerald-400/60 md:text-primary-text bg-white/5 md:bg-page border border-white/5 md:border-border rounded-lg hover:bg-white/10 md:hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
+                                            className="px-3 md:px-4 py-1.5 md:h-9 text-[11px] md:text-xs font-black md:font-bold uppercase tracking-tighter md:tracking-wide text-emerald-400/60 md:text-primary-text bg-white/5 md:bg-page border border-white/5 md:border-border rounded-lg hover:bg-white/10 md:hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
                                         >Prev</button>
                                         <div className="flex items-center gap-1 mx-2">
                                             {getPageNumbers(currentPage, totalPages).map((p, idx) => (
@@ -2188,7 +2188,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                         <button
                                             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                                             disabled={currentPage === totalPages}
-                                            className="px-3 md:px-4 py-1.5 md:h-9 text-[10px] md:text-xs font-black md:font-bold uppercase tracking-tighter md:tracking-wide text-emerald-400/60 md:text-primary-text bg-white/5 md:bg-page border border-white/5 md:border-border rounded-lg hover:bg-white/10 md:hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
+                                            className="px-3 md:px-4 py-1.5 md:h-9 text-[11px] md:text-xs font-black md:font-bold uppercase tracking-tighter md:tracking-wide text-emerald-400/60 md:text-primary-text bg-white/5 md:bg-page border border-white/5 md:border-border rounded-lg hover:bg-white/10 md:hover:bg-gray-100 disabled:opacity-20 disabled:cursor-not-allowed transition-all"
                                         >Next</button>
                                     </div>
                                 )}
@@ -2226,7 +2226,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                 <p className="text-sm text-gray-500 mt-0.5">
                                     {changesToImport} of {previewData.length} rows will be saved{rejectedImportRows.length > 0 && ` · ${rejectedImportRows.length} rejected`}
                                     {importedMonth && (
-                                        <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-wider">
+                                        <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-black uppercase tracking-wider">
                                             <Clock className="h-3 w-3" />
                                             {importedMonth}
                                         </span>
@@ -2287,7 +2287,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                 <React.Fragment key={record._rowNumber}>
                                                     <tr className={`hover:bg-gray-100/50 transition-colors bg-white ${record._status === 'unchanged' ? 'opacity-60' : ''}`}>
                                                         <td className="px-5 py-3 align-top">
-                                                            <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                                                            <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider border ${
                                                                 record._status === 'new' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                                                 : record._status === 'updated' ? 'bg-amber-50 text-amber-700 border-amber-200'
                                                                 : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -2305,7 +2305,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                         </td>
                                                         <td className="px-4 py-3">
                                                             <div className="font-bold text-gray-900">{record.siteName}</div>
-                                                            <div className="text-[10px] text-gray-500 mt-1 font-bold uppercase tracking-wider">{record.companyName} · Row {record._rowNumber}</div>
+                                                            <div className="text-[11px] text-gray-500 mt-1 font-bold uppercase tracking-wider">{record.companyName} · Row {record._rowNumber}</div>
                                                         </td>
                                                         <td className={`px-4 py-3 text-right font-mono text-gray-600 ${changedCell('contractAmount')}`}>{formatCurrency(record.contractAmount || 0)}</td>
                                                         <td className={`px-4 py-3 text-right font-mono text-gray-600 ${changedCell('contractManagementFee')}`}>{formatCurrency(record.contractManagementFee || 0)}</td>
@@ -2482,9 +2482,9 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 
                             {!isBulkDeleting && recordToDelete && (
                                 <div className="bg-[#041b0f] rounded-2xl p-4 mb-8 border border-white/5">
-                                    <p className="text-[10px] font-black text-emerald-400/20 uppercase tracking-widest mb-2">Selected Site</p>
+                                    <p className="text-[11px] font-black text-emerald-400/20 uppercase tracking-widest mb-2">Selected Site</p>
                                     <p className="text-sm font-bold text-white">{recordToDelete.siteName}</p>
-                                    <p className="text-[10px] text-emerald-400/40 mt-1 font-bold uppercase tracking-wider">{recordToDelete.companyName}</p>
+                                    <p className="text-[11px] text-emerald-400/40 mt-1 font-bold uppercase tracking-wider">{recordToDelete.companyName}</p>
                                 </div>
                             )}
 

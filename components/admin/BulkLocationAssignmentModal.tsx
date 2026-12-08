@@ -156,7 +156,7 @@ export const BulkLocationAssignmentModal: React.FC<BulkLocationAssignmentModalPr
                           {loc.address}
                         </div>
                       )}
-                      <div className="text-[10px] text-slate-400 mt-0.5">
+                      <div className="text-[11px] text-slate-400 mt-0.5">
                         Radius: {loc.radius || 100}m
                       </div>
                     </div>

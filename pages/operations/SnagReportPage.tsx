@@ -910,7 +910,7 @@ const SnagReportPage: React.FC = () => {
                   <BarChart3 className="h-6 w-6 text-accent" />
                   Snag Audit Report
                 </h1>
-                <span className="bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                <span className="bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-full">
                   Manager View
                 </span>
               </div>
@@ -925,7 +925,7 @@ const SnagReportPage: React.FC = () => {
                 <Trash2 size={15} className="mr-1.5 text-red-600" />
                 Deleted Logs
                 {(deletedSnagLogs.length + deletedSiteAuditLogs.length + deletedPpmLogs.length) > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-black bg-red-600 text-white rounded-full">
+                  <span className="ml-1.5 px-1.5 py-0.5 text-[11px] font-black bg-red-600 text-white rounded-full">
                     {deletedSnagLogs.length + deletedSiteAuditLogs.length + deletedPpmLogs.length}
                   </span>
                 )}
@@ -1226,7 +1226,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                   <Zap className="h-6 w-6 text-emerald-500" />
                   Site Audit Report
                 </h1>
-                <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold px-2 py-0.5 rounded-full">
                   HT Yard & Site Take-Over Reports
                 </span>
               </div>
@@ -1244,7 +1244,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                 <Trash2 size={15} className="mr-1.5 text-red-600" />
                 Deleted Logs
                 {(deletedSnagLogs.length + deletedSiteAuditLogs.length + deletedPpmLogs.length) > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-black bg-red-600 text-white rounded-full">
+                  <span className="ml-1.5 px-1.5 py-0.5 text-[11px] font-black bg-red-600 text-white rounded-full">
                     {deletedSnagLogs.length + deletedSiteAuditLogs.length + deletedPpmLogs.length}
                   </span>
                 )}
@@ -1411,7 +1411,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                   <ShieldCheck className="h-6 w-6 text-indigo-500" />
                   PPM Audit Report
                 </h1>
-                <span className="bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                <span className="bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold px-2 py-0.5 rounded-full">
                   Planned Preventive Maintenance Log
                 </span>
               </div>
@@ -1429,7 +1429,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                 <Trash2 size={15} className="mr-1.5 text-red-600" />
                 Deleted Logs
                 {(deletedSnagLogs.length + deletedSiteAuditLogs.length + deletedPpmLogs.length) > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-black bg-red-600 text-white rounded-full">
+                  <span className="ml-1.5 px-1.5 py-0.5 text-[11px] font-black bg-red-600 text-white rounded-full">
                     {deletedSnagLogs.length + deletedSiteAuditLogs.length + deletedPpmLogs.length}
                   </span>
                 )}
@@ -1560,23 +1560,23 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
             <div className="p-6 space-y-4 overflow-y-auto flex-1 text-sm">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-muted/20 p-3.5 rounded-xl border border-border">
                 <div>
-                  <span className="text-[10px] font-bold text-muted uppercase block">Criticality</span>
+                  <span className="text-[11px] font-bold text-muted uppercase block">Criticality</span>
                   <span className={`inline-block px-2.5 py-0.5 mt-1 rounded-full text-xs font-bold border ${CRITICALITY_COLOR[viewingSnagEntry.criticality]}`}>
                     {viewingSnagEntry.criticality}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-muted uppercase block">Status</span>
+                  <span className="text-[11px] font-bold text-muted uppercase block">Status</span>
                   <span className={`inline-block px-2.5 py-0.5 mt-1 rounded-full text-xs font-bold ${STATUS_COLOR[viewingSnagEntry.status]}`}>
                     {viewingSnagEntry.status}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-muted uppercase block">Submitted By</span>
+                  <span className="text-[11px] font-bold text-muted uppercase block">Submitted By</span>
                   <span className="font-bold text-primary-text block mt-1">{viewingSnagEntry.submittedBy || viewingSnagEntry.emailAddress}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-muted uppercase block">Purpose of Visit</span>
+                  <span className="text-[11px] font-bold text-muted uppercase block">Purpose of Visit</span>
                   <span className="font-bold text-primary-text block mt-1">{viewingSnagEntry.purposeOfVisit.join(', ')}</span>
                 </div>
               </div>
@@ -1869,7 +1869,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                             </td>
                             <td className="p-3 font-bold text-primary-text">{item.nameOfSite}</td>
                             <td className="p-3">
-                              <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${CRITICALITY_COLOR[item.criticality]}`}>
+                              <span className={`px-2 py-0.5 rounded-full font-bold text-[11px] ${CRITICALITY_COLOR[item.criticality]}`}>
                                 {item.criticality}
                               </span>
                             </td>
@@ -2023,13 +2023,13 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
             <div className="p-6 space-y-4 overflow-y-auto flex-1 text-sm">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-muted/20 p-3.5 rounded-xl border border-border">
                 <div>
-                  <span className="text-[10px] font-bold text-muted uppercase block">Frequency</span>
+                  <span className="text-[11px] font-bold text-muted uppercase block">Frequency</span>
                   <span className="px-2.5 py-0.5 mt-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-block">
                     {viewingPPM.freq}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-muted uppercase block">Status</span>
+                  <span className="text-[11px] font-bold text-muted uppercase block">Status</span>
                   <span className={`inline-block px-2.5 py-0.5 mt-1 rounded-full text-xs font-bold ${
                     viewingPPM.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                   }`}>
@@ -2037,11 +2037,11 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-muted uppercase block">Scheduled Date</span>
+                  <span className="text-[11px] font-bold text-muted uppercase block">Scheduled Date</span>
                   <span className="font-bold text-primary-text block mt-1">{viewingPPM.date}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold text-muted uppercase block">Technician</span>
+                  <span className="text-[11px] font-bold text-muted uppercase block">Technician</span>
                   <span className="font-bold text-primary-text block mt-1">{viewingPPM.tech}</span>
                 </div>
               </div>

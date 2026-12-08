@@ -70,7 +70,7 @@ export const OfflineBrainModal: React.FC<OfflineBrainModalProps> = ({ isOpen, on
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 Offline AI Engine (Field Mode)
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+                <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
                   On-Device Neural Engine
                 </span>
               </h3>

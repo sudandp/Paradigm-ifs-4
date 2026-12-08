@@ -581,14 +581,14 @@ const AddSiteFinanceRecord: React.FC = () => {
                     {/* Bottom Summary Bar */}
                     <div className="bg-white rounded-3xl border border-gray-300 p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
                         <div className="space-y-1">
-                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">CALCULATED VARIATION</span>
+                            <span className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">CALCULATED VARIATION</span>
                             <div className={`text-4xl font-black flex items-center ${totalDiff >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                                 {totalDiff >= 0 ? '+' : '-'}₹{Math.abs(totalDiff).toLocaleString('en-IN')}
                             </div>
                         </div>
 
                         <div className="flex flex-col items-end gap-1.5">
-                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] w-full text-right">VARIATION STATUS</span>
+                            <span className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] w-full text-right">VARIATION STATUS</span>
                             <div className={`flex items-center gap-2 px-6 py-2 rounded-full text-xs font-black uppercase transition-all ${
                                 isProfit 
                                     ? 'bg-emerald-100 text-emerald-800' 

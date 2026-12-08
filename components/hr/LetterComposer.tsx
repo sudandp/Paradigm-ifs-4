@@ -140,7 +140,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
               <h2 className="text-sm font-bold text-primary-text uppercase tracking-tight">
                 Letter Workspace: {letter?.refNumber || 'Draft'}
               </h2>
-              <span className={`px-2 py-0.5 rounded-[2px] text-[8px] font-mono font-bold uppercase tracking-wider ${
+              <span className={`px-2 py-0.5 rounded-[2px] text-[11px] font-mono font-bold uppercase tracking-wider ${
                 isIssued ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
                 isRevoked ? 'bg-red-50 text-red-700 border border-red-100' :
                 'bg-slate-100 text-slate-700 border border-slate-200'
@@ -148,7 +148,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
                 {letter?.status}
               </span>
             </div>
-            <p className="text-[10px] text-slate-400 font-mono font-bold uppercase mt-0.5">
+            <p className="text-[11px] text-slate-400 font-mono font-bold uppercase mt-0.5">
               Type: {letter?.letterType} | Candidate: {letter?.candidate?.candidateName || 'N/A'}
             </p>
           </div>
@@ -159,7 +159,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
           <div className="flex border border-border p-0.5 rounded-[2px] bg-slate-50">
             <button
               onClick={() => setPreviewMode('edit')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-tighter rounded-[2px] transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-tighter rounded-[2px] transition-all ${
                 previewMode === 'edit' ? 'bg-white text-primary-text shadow-sm' : 'text-slate-500 hover:text-primary-text'
               }`}
               disabled={isIssued || isRevoked}
@@ -169,7 +169,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
             </button>
             <button
               onClick={() => setPreviewMode('preview')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-tighter rounded-[2px] transition-all ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-tighter rounded-[2px] transition-all ${
                 previewMode === 'preview' ? 'bg-white text-primary-text shadow-sm' : 'text-slate-500 hover:text-primary-text'
               }`}
             >
@@ -210,12 +210,12 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
         {previewMode === 'edit' && !isIssued && !isRevoked ? (
           <div className="flex-1 flex flex-col p-4 bg-slate-50 overflow-hidden">
             <div className="flex justify-between items-center mb-2">
-                <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">
                 HTML Document Source code
                 </label>
                 <button
                     onClick={() => setHtmlContent(BONAFIDE_TEMPLATE.trim())}
-                    className="text-[10px] font-mono font-bold uppercase tracking-wider text-accent hover:underline"
+                    className="text-[11px] font-mono font-bold uppercase tracking-wider text-accent hover:underline"
                 >
                     Load Bonafide Template
                 </button>
@@ -232,7 +232,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
             {/* Simulated A4 document page */}
             <div className="w-[210mm] min-h-[297mm] bg-white border border-border shadow-lg p-16 text-primary-text relative">
               {/* Ref stamp top right */}
-              <div className="absolute top-8 right-8 text-[10px] font-mono font-bold text-slate-400">
+              <div className="absolute top-8 right-8 text-[11px] font-mono font-bold text-slate-400">
                 REF: {letter?.refNumber || 'DRAFT'}
               </div>
 
@@ -253,7 +253,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
               <h3 className="text-xs font-bold text-primary-text uppercase tracking-tight">Placeholders Guide</h3>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-              <div className="bg-amber-50 border border-amber-200 rounded-[2px] p-3 text-[10px] text-amber-800 flex items-start gap-2 leading-relaxed">
+              <div className="bg-amber-50 border border-amber-200 rounded-[2px] p-3 text-[11px] text-amber-800 flex items-start gap-2 leading-relaxed">
                 <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span>
                   Click any placeholder below to copy its token, then insert it into your HTML source where needed.
@@ -272,7 +272,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
                     </code>
                     <Copy className="w-3 h-3 text-slate-400 group-hover:text-accent opacity-0 group-hover:opacity-100 transition-all" />
                   </div>
-                  <p className="text-[10px] text-slate-500 font-medium leading-normal">
+                  <p className="text-[11px] text-slate-500 font-medium leading-normal">
                     {ph.desc}
                   </p>
                 </div>

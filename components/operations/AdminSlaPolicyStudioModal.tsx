@@ -192,7 +192,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
                         onChange={(e) => handleChange(p, 'responseMins', parseInt(e.target.value) || 15)}
                         className="w-full px-3 py-1.5 text-xs font-bold border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-800"
                       />
-                      <span className="text-[10px] text-gray-400">Benchmark: {def.responseMins} min</span>
+                      <span className="text-[11px] text-gray-400">Benchmark: {def.responseMins} min</span>
                     </div>
 
                     <div>
@@ -207,7 +207,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
                         onChange={(e) => handleChange(p, 'resolutionMins', parseInt(e.target.value) || 120)}
                         className="w-full px-3 py-1.5 text-xs font-bold border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-800"
                       />
-                      <span className="text-[10px] text-gray-400">Benchmark: {def.resolutionMins} min ({(def.resolutionMins / 60)}h)</span>
+                      <span className="text-[11px] text-gray-400">Benchmark: {def.resolutionMins} min ({(def.resolutionMins / 60)}h)</span>
                     </div>
                   </div>
                 </div>

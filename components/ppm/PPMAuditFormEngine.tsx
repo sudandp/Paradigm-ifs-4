@@ -361,10 +361,10 @@ export const PPMAuditFormEngine: React.FC<PPMAuditFormEngineProps> = ({
                         }`}>
                           {stage.title}
                           {stage.isDuplicate && (
-                            <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
+                            <span className="ml-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
                           )}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-medium">
+                        <span className="text-[11px] text-slate-400 font-medium">
                           {stage.subtitle}
                         </span>
                       </div>
@@ -474,7 +474,7 @@ export const PPMAuditFormEngine: React.FC<PPMAuditFormEngineProps> = ({
                           <div className="flex-1 flex flex-col space-y-4">
                             {/* Observation / Value Input */}
                             <div>
-                              <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
+                              <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
                                 Observation / Value
                               </span>
                               {crit.inputType === 'YES_NO' ? (
@@ -524,7 +524,7 @@ export const PPMAuditFormEngine: React.FC<PPMAuditFormEngineProps> = ({
 
                             {/* Severity Selector */}
                             <div>
-                              <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
+                              <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
                                 Severity / Status
                               </span>
                               <div className="flex flex-wrap gap-1">
@@ -533,7 +533,7 @@ export const PPMAuditFormEngine: React.FC<PPMAuditFormEngineProps> = ({
                                     key={sev}
                                     type="button"
                                     onClick={() => onChangeObservation(obsKey, { severity: sev })}
-                                    className={`px-2 py-1 rounded text-[10px] font-bold border transition-colors ${
+                                    className={`px-2 py-1 rounded text-[11px] font-bold border transition-colors ${
                                       obs.severity === sev 
                                         ? sev === 'OK' ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300' :
                                           sev === 'CRITICAL' ? 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/40 dark:text-red-300' :
@@ -551,7 +551,7 @@ export const PPMAuditFormEngine: React.FC<PPMAuditFormEngineProps> = ({
 
                             {/* Remarks */}
                             <div>
-                              <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
+                              <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">
                                 Remarks
                               </span>
                               <input

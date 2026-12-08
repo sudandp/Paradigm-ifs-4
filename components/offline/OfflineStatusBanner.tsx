@@ -128,7 +128,7 @@ export const OfflineStatusBanner: React.FC<OfflineStatusBannerProps> = ({
           <button
             type="button"
             onClick={() => navigate('/settings/offline-diagnostics')}
-            className="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer"
+            className="px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer"
           >
             Status
           </button>
