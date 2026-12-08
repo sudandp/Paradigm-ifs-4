@@ -2026,9 +2026,11 @@ const App: React.FC = () => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const { settings: rawSettings, roles, holidays } = await apiService.getInitialAppData();
+        const [{ settings: rawSettings, roles, holidays }, recurringHolidays] = await Promise.all([
+          apiService.getInitialAppData(),
+          apiService.getRecurringHolidays(),
+        ]);
         const settings = rawSettings || {};
-        const recurringHolidays = await apiService.getRecurringHolidays();
 
         if (settings.enrollmentRules) {
           initEnrollmentRules(settings.enrollmentRules);
