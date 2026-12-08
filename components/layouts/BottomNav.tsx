@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { usePermissionsStore } from '../../store/permissionsStore';
 import { useAuthStore } from '../../store/authStore';
 import { useUiSettingsStore } from '../../store/uiSettingsStore';
+import { lightTap } from '../../utils/haptics';
 
 const BottomNav: React.FC = () => {
     const location = useLocation();
@@ -81,6 +82,7 @@ const BottomNav: React.FC = () => {
             <NavLink
                 key={item.to}
                 to={item.to}
+                onClick={() => { if (!active) lightTap(); }}
                 className="relative flex-1 flex items-center justify-center h-full"
             >
                 <div className="relative flex items-center justify-center">
@@ -124,6 +126,16 @@ const BottomNav: React.FC = () => {
             className="fixed left-0 right-0 z-40 select-none transition-transform duration-200 [.mobile-sheet-open_&]:hidden"
             style={{ bottom: 0, paddingBottom: 'calc(max(0.6rem, max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) + 0.35rem)' }}
         >
+            {/* Solid backdrop from the middle of the pill down to the screen edge, so page content
+                never shows below the bar (behind the system gesture bar), with a short fade above it.
+                The solid part takes taps so content hidden behind it can't be pressed by accident. */}
+            <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 -z-10 bg-[#041b0f]"
+                style={{ height: 'calc(max(0.6rem, max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) + 0.35rem + 34px)' }}
+            >
+                <div className="pointer-events-none absolute inset-x-0 bottom-full h-6 bg-gradient-to-t from-[#041b0f] to-transparent" />
+            </div>
             {/* Pill container — responsive width with horizontal padding that scales on larger phones */}
             <div className="w-full px-3 sm:px-6 max-w-lg mx-auto">
                 <div className="w-full bg-[#041b0f]/95 backdrop-blur-xl rounded-[28px] h-[68px] flex items-center justify-around shadow-[0_10px_30px_rgba(0,0,0,0.7)] border border-[#1d422f] relative px-1">
@@ -141,7 +153,7 @@ const BottomNav: React.FC = () => {
                             <AnimatePresence>
                                 {showReferBadge && (
                                     <div 
-                                        className="absolute -top-6 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[9px] font-black uppercase tracking-[0.1em] px-2.5 py-0.5 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.6)] whitespace-nowrap z-50 border border-amber-200/40 flex items-center gap-1 pointer-events-none animate-pulse"
+                                        className="absolute -top-6 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[11px] font-black uppercase tracking-[0.1em] px-2.5 py-0.5 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.6)] whitespace-nowrap z-50 border border-amber-200/40 flex items-center gap-1 pointer-events-none animate-pulse"
                                     >
                                         🧨 REFER & EARN 🎇
                                     </div>
@@ -152,7 +164,7 @@ const BottomNav: React.FC = () => {
                             <div className="w-[72px] h-[72px] rounded-full bg-[#041b0f] border border-[#1d422f] flex items-center justify-center shadow-[0_-4px_20px_rgba(0,0,0,0.5)] relative z-10">
                                 {/* Inner green circle — 52px */}
                                 <motion.button
-                                     onClick={() => setReferralModalOpen(true)}
+                                     onClick={() => { lightTap(); setReferralModalOpen(true); }}
                                      className="w-[52px] h-[52px] rounded-full flex items-center justify-center active:scale-90 transition-all duration-200 group relative overflow-hidden border border-emerald-500/40"
                                      style={{
                                          background: 'radial-gradient(circle at 40% 35%, #059669, #065f46 60%, #064e3b)',

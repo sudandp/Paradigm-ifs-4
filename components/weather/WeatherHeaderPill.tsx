@@ -46,7 +46,7 @@ export const WeatherHeaderPill: React.FC<WeatherHeaderPillProps> = ({ className 
       <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg border border-gray-200/80 bg-white text-gray-600 shadow-2xs select-none ${className}`}>
         <span className="text-base leading-none animate-pulse">🌤️</span>
         <span className="text-xs font-black tracking-tight text-gray-900">--°</span>
-        <span className="hidden sm:inline text-[11px] font-medium text-gray-400 pl-1 border-l border-gray-200">
+        <span className="hidden sm:inline text-[11px] font-medium text-gray-500 pl-1 border-l border-gray-200">
           Syncing...
         </span>
       </div>
@@ -80,7 +80,7 @@ export const WeatherHeaderPill: React.FC<WeatherHeaderPillProps> = ({ className 
           <span className="text-xs font-black tracking-tight text-gray-900">
             {current.temperature}°
           </span>
-          <span className="text-[10px] font-semibold text-gray-500">C</span>
+          <span className="text-[11px] font-semibold text-gray-500">C</span>
         </div>
 
         {/* City & condition text (desktop) */}
@@ -131,7 +131,7 @@ export const WeatherHeaderPill: React.FC<WeatherHeaderPillProps> = ({ className 
                   {cleanLocationName(city || selectedLocation.name)}
                 </span>
                 {(selectedLocation?.isGps || selectedLocation?.name?.includes('GPS')) && (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[9px] font-black text-emerald-700 shrink-0">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-black text-emerald-700 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     LIVE GPS
                   </span>
@@ -146,7 +146,7 @@ export const WeatherHeaderPill: React.FC<WeatherHeaderPillProps> = ({ className 
                   }}
                   disabled={isSyncingLocation}
                   title="Auto-Sync Live GPS Location"
-                  className="p-1 rounded-md text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
                 >
                   <LocateFixed className={`w-3.5 h-3.5 ${isSyncingLocation ? 'animate-spin text-emerald-600' : ''}`} />
                 </button>
@@ -158,7 +158,7 @@ export const WeatherHeaderPill: React.FC<WeatherHeaderPillProps> = ({ className 
                   }}
                   disabled={loading}
                   title="Refresh Live Data"
-                  className="p-1 rounded-md text-gray-400 hover:text-emerald-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-gray-500 hover:text-emerald-700 hover:bg-gray-100 transition-colors cursor-pointer"
                 >
                   <RotateCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-emerald-600' : ''}`} />
                 </button>
@@ -206,7 +206,7 @@ export const WeatherHeaderPill: React.FC<WeatherHeaderPillProps> = ({ className 
                 <span>Humidity: <strong className="text-gray-900">{current.relativeHumidity}%</strong></span>
               </div>
               <div className="flex items-center gap-1.5 text-gray-600">
-                <Wind className="w-3.5 h-3.5 text-slate-400" />
+                <Wind className="w-3.5 h-3.5 text-slate-500" />
                 <span>Wind: <strong className="text-gray-900">{current.windSpeed} km/h {current.windDirection}</strong></span>
               </div>
               <div className="flex items-center gap-1.5 text-gray-600">

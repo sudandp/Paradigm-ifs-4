@@ -128,7 +128,7 @@ export const DeviceSetup: React.FC = () => {
         {!device ? (
           <div className="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-xl border border-slate-200 border-dashed text-center">
             <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
-              <Smartphone className="w-8 h-8 text-slate-400" />
+              <Smartphone className="w-8 h-8 text-slate-500" />
             </div>
             <h3 className="text-slate-800 font-bold mb-2">No device connected</h3>
             <p className="text-slate-500 text-sm max-w-sm mb-6">
@@ -165,7 +165,7 @@ export const DeviceSetup: React.FC = () => {
                   <div className={`w-3 h-3 rounded-full animate-pulse ${device.is_connected ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
                   <h4 className="font-bold text-slate-800">{device.device_name || 'Unknown Device'}</h4>
                 </div>
-                <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider ${
                   device.is_connected ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
                 }`}>
                   {device.is_connected ? 'Connected' : 'Disconnected'}

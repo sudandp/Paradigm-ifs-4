@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Trash2, Loader2 } from 'lucide-react';
@@ -12,6 +13,7 @@ const DeleteAccountButton: React.FC<{ className?: string }> = ({ className }) =>
     const [typed, setTyped] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const dialogRef = useDialog(open, busy ? undefined : () => close());
 
     const close = () => {
         if (busy) return;
@@ -41,7 +43,7 @@ const DeleteAccountButton: React.FC<{ className?: string }> = ({ className }) =>
             <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className={className ?? 'flex items-center justify-center gap-2 py-2 text-xs font-semibold text-gray-400 hover:text-rose-600 transition-colors'}
+                className={className ?? 'flex items-center justify-center gap-2 py-2 text-xs font-semibold text-gray-500 hover:text-rose-600 transition-colors'}
             >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 Delete account
@@ -49,6 +51,7 @@ const DeleteAccountButton: React.FC<{ className?: string }> = ({ className }) =>
 
             {open && createPortal(
                 <div
+                    ref={dialogRef}
                     className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 sm:p-6 animate-fadeIn"
                     style={{
                         paddingTop: 'max(env(safe-area-inset-top, 0px), 1.5rem)',

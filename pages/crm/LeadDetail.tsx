@@ -367,7 +367,7 @@ const LeadDetail: React.FC = () => {
                 {isNew ? 'New Lead' : form.clientName}
               </h1>
               {!isNew && form.status && (
-                <div className="px-2 py-0.5 rounded-lg text-[8px] font-black text-white uppercase tracking-tighter shadow-lg shrink-0" style={{ backgroundColor: LEAD_STATUS_COLORS[form.status] }}>
+                <div className="px-2 py-0.5 rounded-lg text-[11px] font-black text-white uppercase tracking-tighter shadow-lg shrink-0" style={{ backgroundColor: LEAD_STATUS_COLORS[form.status] }}>
                   {form.status}
                 </div>
               )}
@@ -447,19 +447,19 @@ const LeadDetail: React.FC = () => {
                   </div>
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Client Name" requiredIndicator error={formErrors.clientName} value={form.clientName || ''} onChange={(e) => { const raw = e.target.value; const cleaned = raw.replace(/[^a-zA-Z\s.-]/g, ''); detectMismatch('clientName', raw, cleaned); setForm(p => ({ ...p, clientName: cleaned })); }} placeholder="e.g. Manu Srivatsa" />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Association Name / Billing Name" value={form.associationName || ''} onChange={(e) => setForm(p => ({ ...p, associationName: e.target.value.replace(/[^a-zA-Z0-9\s.&-]/g, '') }))} placeholder="e.g. Pramuk M M Meridian" />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Contact Person" requiredIndicator error={formErrors.contactPerson} value={form.contactPerson || ''} onChange={(e) => { const raw = e.target.value; const cleaned = raw.replace(/[^a-zA-Z\s.-]/g, ''); detectMismatch('contactPerson', raw, cleaned); setForm(p => ({ ...p, contactPerson: cleaned })); }} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Contact Person Designation" value={form.contactPersonDesignation || ''} onChange={(e) => { const raw = e.target.value; const cleaned = raw.replace(/[^a-zA-Z\s.-]/g, ''); detectMismatch('designation', raw, cleaned); setForm(p => ({ ...p, contactPersonDesignation: cleaned })); }} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Phone Number" requiredIndicator error={formErrors.phone} value={form.phone || ''} onChange={(e) => { const v = e.target.value.replace(/[^0-9+ -]/g, ''); if (v.length <= 13) setForm(p => ({ ...p, phone: v })); }} inputMode="tel" maxLength={13} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Contact Person Email ID" error={formErrors.contactPersonEmail} value={form.contactPersonEmail || ''} onChange={(e) => setForm(p => ({ ...p, contactPersonEmail: e.target.value.replace(/\s/g, '') }))} onBlur={(e) => {
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Client Name" requiredIndicator error={formErrors.clientName} value={form.clientName || ''} onChange={(e) => { const raw = e.target.value; const cleaned = raw.replace(/[^a-zA-Z\s.-]/g, ''); detectMismatch('clientName', raw, cleaned); setForm(p => ({ ...p, clientName: cleaned })); }} placeholder="e.g. Manu Srivatsa" />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Association Name / Billing Name" value={form.associationName || ''} onChange={(e) => setForm(p => ({ ...p, associationName: e.target.value.replace(/[^a-zA-Z0-9\s.&-]/g, '') }))} placeholder="e.g. Pramuk M M Meridian" />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Contact Person" requiredIndicator error={formErrors.contactPerson} value={form.contactPerson || ''} onChange={(e) => { const raw = e.target.value; const cleaned = raw.replace(/[^a-zA-Z\s.-]/g, ''); detectMismatch('contactPerson', raw, cleaned); setForm(p => ({ ...p, contactPerson: cleaned })); }} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Contact Person Designation" value={form.contactPersonDesignation || ''} onChange={(e) => { const raw = e.target.value; const cleaned = raw.replace(/[^a-zA-Z\s.-]/g, ''); detectMismatch('designation', raw, cleaned); setForm(p => ({ ...p, contactPersonDesignation: cleaned })); }} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Phone Number" requiredIndicator error={formErrors.phone} value={form.phone || ''} onChange={(e) => { const v = e.target.value.replace(/[^0-9+ -]/g, ''); if (v.length <= 13) setForm(p => ({ ...p, phone: v })); }} inputMode="tel" maxLength={13} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Contact Person Email ID" error={formErrors.contactPersonEmail} value={form.contactPersonEmail || ''} onChange={(e) => setForm(p => ({ ...p, contactPersonEmail: e.target.value.replace(/\s/g, '') }))} onBlur={(e) => {
                     if (e.target.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.target.value)) {
                       setFormErrors(prev => ({ ...prev, contactPersonEmail: 'Enter a valid email address' }));
                     } else {
                       setFormErrors(prev => { const copy = { ...prev }; delete copy.contactPersonEmail; return copy; });
                     }
                   }} type="email" />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Association Email Address" error={formErrors.email} value={form.email || ''} onChange={(e) => setForm(p => ({ ...p, email: e.target.value.replace(/\s/g, '') }))} onBlur={(e) => {
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Association Email Address" error={formErrors.email} value={form.email || ''} onChange={(e) => setForm(p => ({ ...p, email: e.target.value.replace(/\s/g, '') }))} onBlur={(e) => {
                     if (e.target.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.target.value)) {
                       setFormErrors(prev => ({ ...prev, email: 'Enter a valid email address' }));
                     } else {
@@ -467,7 +467,7 @@ const LeadDetail: React.FC = () => {
                     }
                   }} type="email" />
                   <div>
-                    <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Lead Source</label>
+                    <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Lead Source</label>
                     <select
                       className="form-input h-11"
                       value={form.source || ''}
@@ -481,12 +481,12 @@ const LeadDetail: React.FC = () => {
                   </div>
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider">Assigned To</label>
+                      <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider">Assigned To</label>
                       {!form.assignedTo && !isNew && (
                         <button
                           type="button"
                           onClick={handleClaimLead}
-                          className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                          className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
                         >
                           <UserCheck className="w-3.5 h-3.5" />
                           Assign to Me
@@ -518,7 +518,7 @@ const LeadDetail: React.FC = () => {
                       ))}
                     </select>
                     {!isAdminUser && form.assignedTo && (
-                      <p className="text-[10px] text-muted mt-1 italic">
+                      <p className="text-[11px] text-muted mt-1 italic">
                         {form.assignedTo === user?.id ? 'This lead is assigned to you.' : 'Only administrators can reassign leads.'}
                       </p>
                     )}
@@ -538,7 +538,7 @@ const LeadDetail: React.FC = () => {
 
                   {/* Employee/Outsider Toggle */}
                   <div className="mb-8">
-                    <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-3">Is the Referrer a Paradigm Employee?</label>
+                    <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-3">Is the Referrer a Paradigm Employee?</label>
                     <div className="flex gap-4">
                       <button
                         type="button"
@@ -579,7 +579,7 @@ const LeadDetail: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
                       <div className="relative" ref={dropdownRef}>
                         <Input
-                          labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2"
+                          labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2"
                           label="Referrer Name"
                           requiredIndicator
                           value={searchTerm}
@@ -630,7 +630,7 @@ const LeadDetail: React.FC = () => {
                                     className="w-full text-left px-4 py-3 hover:bg-emerald-800/20 md:hover:bg-gray-50 text-white md:text-gray-800 border-b border-emerald-900/10 md:border-gray-100 last:border-b-0 transition-colors flex flex-col gap-0.5 cursor-pointer animate-fade-in"
                                   >
                                     <span className="text-sm font-bold">{u.name}</span>
-                                    <span className="text-[10px] text-white/50 md:text-gray-400">
+                                    <span className="text-[11px] text-white/50 md:text-gray-400">
                                       {u.email} • {((Array.isArray(u.role) ? u.role[0]?.display_name : u.role?.display_name) || u.role_id)}
                                     </span>
                                   </button>
@@ -641,10 +641,10 @@ const LeadDetail: React.FC = () => {
                           </div>
                         )}
                       </div>
-                      <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Referrer Contact Number" requiredIndicator value={form.referrerMobile || ''} onChange={(e) => { const v = e.target.value.replace(/[^0-9]/g, ''); if (v.length <= 10) setForm(p => ({ ...p, referrerMobile: v })); }} inputMode="tel" maxLength={10} />
-                      <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Employee ID" value={form.referrerEmployeeId || ''} onChange={(e) => setForm(p => ({ ...p, referrerEmployeeId: e.target.value }))} placeholder="e.g. AP1234" />
+                      <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Referrer Contact Number" requiredIndicator value={form.referrerMobile || ''} onChange={(e) => { const v = e.target.value.replace(/[^0-9]/g, ''); if (v.length <= 10) setForm(p => ({ ...p, referrerMobile: v })); }} inputMode="tel" maxLength={10} />
+                      <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Employee ID" value={form.referrerEmployeeId || ''} onChange={(e) => setForm(p => ({ ...p, referrerEmployeeId: e.target.value }))} placeholder="e.g. AP1234" />
                       <div>
-                        <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Site / Location <span className="text-red-500">*</span></label>
+                        <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Site / Location <span className="text-red-500">*</span></label>
                         <select
                           className="form-input h-11"
                           value={form.referrerSiteLocation || ''}
@@ -656,7 +656,7 @@ const LeadDetail: React.FC = () => {
                           ))}
                         </select>
                       </div>
-                      <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Referrer Designation" requiredIndicator value={form.referrerDesignation || ''} onChange={(e) => setForm(p => ({ ...p, referrerDesignation: e.target.value.replace(/[^a-zA-Z\s.\-/]/g, '') }))} />
+                      <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Referrer Designation" requiredIndicator value={form.referrerDesignation || ''} onChange={(e) => setForm(p => ({ ...p, referrerDesignation: e.target.value.replace(/[^a-zA-Z\s.\-/]/g, '') }))} />
                     </div>
                   )}
 
@@ -664,26 +664,26 @@ const LeadDetail: React.FC = () => {
                   {form.referrerIsEmployee === false && (
                     <div className="space-y-6 animate-fade-in">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Referrer Name" requiredIndicator value={form.referrerName || ''} onChange={(e) => setForm(p => ({ ...p, referrerName: e.target.value.replace(/[^a-zA-Z\s.-]/g, '') }))} />
-                        <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Referrer Contact Number" requiredIndicator value={form.referrerMobile || ''} onChange={(e) => { const v = e.target.value.replace(/[^0-9]/g, ''); if (v.length <= 10) setForm(p => ({ ...p, referrerMobile: v })); }} inputMode="tel" maxLength={10} />
-                        <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Relation / Company" requiredIndicator value={form.referrerRelation || ''} onChange={(e) => setForm(p => ({ ...p, referrerRelation: e.target.value }))} placeholder="e.g. Friend, Vendor Name" />
+                        <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Referrer Name" requiredIndicator value={form.referrerName || ''} onChange={(e) => setForm(p => ({ ...p, referrerName: e.target.value.replace(/[^a-zA-Z\s.-]/g, '') }))} />
+                        <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Referrer Contact Number" requiredIndicator value={form.referrerMobile || ''} onChange={(e) => { const v = e.target.value.replace(/[^0-9]/g, ''); if (v.length <= 10) setForm(p => ({ ...p, referrerMobile: v })); }} inputMode="tel" maxLength={10} />
+                        <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Relation / Company" requiredIndicator value={form.referrerRelation || ''} onChange={(e) => setForm(p => ({ ...p, referrerRelation: e.target.value }))} placeholder="e.g. Friend, Vendor Name" />
                       </div>
 
                       {/* Payment Details */}
                       <div className="mt-4">
-                        <label className="block text-[10px] font-black text-amber-400 md:text-amber-600 uppercase tracking-widest md:tracking-wider mb-4">💰 Payment Details (For Referral Reward)</label>
+                        <label className="block text-[11px] font-black text-amber-400 md:text-amber-600 uppercase tracking-widest md:tracking-wider mb-4">💰 Payment Details (For Referral Reward)</label>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <div className="space-y-4 p-5 rounded-2xl border border-white/5 md:border-border bg-white/[0.02] md:bg-gray-50/50">
-                            <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest">🏦 Bank Transfer</label>
-                            <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Bank Name" value={form.referrerBankName || ''} onChange={(e) => setForm(p => ({ ...p, referrerBankName: e.target.value }))} placeholder="e.g. HDFC Bank" />
-                            <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Account Number" value={form.referrerAccountNumber || ''} onChange={(e) => setForm(p => ({ ...p, referrerAccountNumber: e.target.value.replace(/[^0-9]/g, '') }))} placeholder="Enter account number" />
-                            <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="IFSC Code" value={form.referrerIfscCode || ''} onChange={(e) => setForm(p => ({ ...p, referrerIfscCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }))} placeholder="e.g. HDFC0001234" />
+                            <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest">🏦 Bank Transfer</label>
+                            <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Bank Name" value={form.referrerBankName || ''} onChange={(e) => setForm(p => ({ ...p, referrerBankName: e.target.value }))} placeholder="e.g. HDFC Bank" />
+                            <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Account Number" value={form.referrerAccountNumber || ''} onChange={(e) => setForm(p => ({ ...p, referrerAccountNumber: e.target.value.replace(/[^0-9]/g, '') }))} placeholder="Enter account number" />
+                            <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="IFSC Code" value={form.referrerIfscCode || ''} onChange={(e) => setForm(p => ({ ...p, referrerIfscCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }))} placeholder="e.g. HDFC0001234" />
                           </div>
                           <div className="space-y-4 p-5 rounded-2xl border border-white/5 md:border-border bg-white/[0.02] md:bg-gray-50/50">
-                            <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest">📱 UPI Payment</label>
-                            <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="UPI ID" value={form.referrerUpiId || ''} onChange={(e) => setForm(p => ({ ...p, referrerUpiId: e.target.value }))} placeholder="e.g. 9876543210@paytm" />
+                            <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest">📱 UPI Payment</label>
+                            <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="UPI ID" value={form.referrerUpiId || ''} onChange={(e) => setForm(p => ({ ...p, referrerUpiId: e.target.value }))} placeholder="e.g. 9876543210@paytm" />
                             <div className="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                              <p className="text-[10px] font-bold text-amber-500 md:text-amber-600 leading-relaxed">* Please provide either Bank or UPI details to process the referral reward after successful verification.</p>
+                              <p className="text-[11px] font-bold text-amber-500 md:text-amber-600 leading-relaxed">* Please provide either Bank or UPI details to process the referral reward after successful verification.</p>
                             </div>
                           </div>
                         </div>
@@ -703,7 +703,7 @@ const LeadDetail: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   <div>
-                    <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Type</label>
+                    <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Type</label>
                     <select
                       className="form-input h-11"
                       value={form.propertyType || ''}
@@ -715,13 +715,13 @@ const LeadDetail: React.FC = () => {
                       <option value="Mixed Use">Mixed Use</option>
                     </select>
                   </div>
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="City" value={form.city || ''} onChange={(e) => setForm(p => ({ ...p, city: e.target.value.replace(/[^a-zA-Z\s-]/g, '') }))} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Exact Location" value={form.location || ''} onChange={(e) => setForm(p => ({ ...p, location: e.target.value.replace(/[^a-zA-Z0-9\s.,/#-]/g, '') }))} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Area (sqft)" type="number" min={0} value={form.areaSqft || ''} onChange={(e) => setForm(p => ({ ...p, areaSqft: Math.abs(Number(e.target.value)) || undefined }))} onKeyDown={(e) => { if (['-', '.', 'e', 'E'].includes(e.key)) e.preventDefault(); }} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="No. of Towers" type="number" min={0} value={form.towerCount || ''} onChange={(e) => setForm(p => ({ ...p, towerCount: Math.abs(Number(e.target.value)) || undefined }))} onKeyDown={(e) => { if (['-', '.', 'e', 'E'].includes(e.key)) e.preventDefault(); }} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="No. of Floors" type="number" min={0} value={form.floorCount || ''} onChange={(e) => setForm(p => ({ ...p, floorCount: Math.abs(Number(e.target.value)) || undefined }))} onKeyDown={(e) => { if (['-', '.', 'e', 'E'].includes(e.key)) e.preventDefault(); }} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Total Units" type="number" min={0} value={form.unitCount || ''} onChange={(e) => setForm(p => ({ ...p, unitCount: Math.abs(Number(e.target.value)) || undefined }))} onKeyDown={(e) => { if (['-', '.', 'e', 'E'].includes(e.key)) e.preventDefault(); }} />
-                  <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Expected Start" type="date" value={form.expectedStartDate || ''} onChange={(e) => setForm(p => ({ ...p, expectedStartDate: e.target.value }))} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="City" value={form.city || ''} onChange={(e) => setForm(p => ({ ...p, city: e.target.value.replace(/[^a-zA-Z\s-]/g, '') }))} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Exact Location" value={form.location || ''} onChange={(e) => setForm(p => ({ ...p, location: e.target.value.replace(/[^a-zA-Z0-9\s.,/#-]/g, '') }))} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Area (sqft)" type="number" min={0} value={form.areaSqft || ''} onChange={(e) => setForm(p => ({ ...p, areaSqft: Math.abs(Number(e.target.value)) || undefined }))} onKeyDown={(e) => { if (['-', '.', 'e', 'E'].includes(e.key)) e.preventDefault(); }} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="No. of Towers" type="number" min={0} value={form.towerCount || ''} onChange={(e) => setForm(p => ({ ...p, towerCount: Math.abs(Number(e.target.value)) || undefined }))} onKeyDown={(e) => { if (['-', '.', 'e', 'E'].includes(e.key)) e.preventDefault(); }} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="No. of Floors" type="number" min={0} value={form.floorCount || ''} onChange={(e) => setForm(p => ({ ...p, floorCount: Math.abs(Number(e.target.value)) || undefined }))} onKeyDown={(e) => { if (['-', '.', 'e', 'E'].includes(e.key)) e.preventDefault(); }} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Total Units" type="number" min={0} value={form.unitCount || ''} onChange={(e) => setForm(p => ({ ...p, unitCount: Math.abs(Number(e.target.value)) || undefined }))} onKeyDown={(e) => { if (['-', '.', 'e', 'E'].includes(e.key)) e.preventDefault(); }} />
+                  <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Expected Start" type="date" value={form.expectedStartDate || ''} onChange={(e) => setForm(p => ({ ...p, expectedStartDate: e.target.value }))} />
                 </div>
               </div>
 
@@ -733,17 +733,17 @@ const LeadDetail: React.FC = () => {
                         <div className="w-8 h-8 rounded-xl bg-orange-500/10 md:bg-orange-50 flex items-center justify-center">
                           <User className="w-4 h-4 text-orange-400 md:text-orange-600" />
                         </div>
-                        <h3 className="text-[10px] md:text-sm font-black text-white/40 md:text-primary-text uppercase tracking-widest md:tracking-wider">Current Vendors</h3>
+                        <h3 className="text-[11px] md:text-sm font-black text-white/40 md:text-primary-text uppercase tracking-widest md:tracking-wider">Current Vendors</h3>
                       </div>
-                    <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Present FMS" value={form.presentFmsCompany || ''} onChange={(e) => setForm(p => ({ ...p, presentFmsCompany: e.target.value }))} />
-                    <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Security Agency" value={form.presentSecurityAgency || ''} onChange={(e) => setForm(p => ({ ...p, presentSecurityAgency: e.target.value }))} />
+                    <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Present FMS" value={form.presentFmsCompany || ''} onChange={(e) => setForm(p => ({ ...p, presentFmsCompany: e.target.value }))} />
+                    <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Security Agency" value={form.presentSecurityAgency || ''} onChange={(e) => setForm(p => ({ ...p, presentSecurityAgency: e.target.value }))} />
                   </div>
                   <div className="space-y-6">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="w-8 h-8 rounded-xl bg-white/[0.05] md:bg-slate-50 flex items-center justify-center">
                         <MessageSquare className="w-4 h-4 text-white/40 md:text-slate-600" />
                       </div>
-                      <h3 className="text-[10px] md:text-sm font-black text-white/40 md:text-primary-text uppercase tracking-widest md:tracking-wider">Strategic Notes</h3>
+                      <h3 className="text-[11px] md:text-sm font-black text-white/40 md:text-primary-text uppercase tracking-widest md:tracking-wider">Strategic Notes</h3>
                     </div>
                     <textarea
                       className="w-full min-h-[120px] bg-white/[0.02] md:bg-page/30 border-white/5 md:border-border border-dashed border-2 rounded-2xl p-4 text-white md:text-primary-text placeholder:text-white/20 md:placeholder:text-muted hover:border-emerald-500/20 md:hover:border-accent/20 transition-all outline-none"
@@ -772,7 +772,7 @@ const LeadDetail: React.FC = () => {
                     className="btn btn-secondary btn-sm gap-2 border-white/10 md:border-border"
                   >
                     <Plus className="w-4 h-4" />
-                    <span className="uppercase tracking-widest text-[10px] font-black">New Entry</span>
+                    <span className="uppercase tracking-widest text-[11px] font-black">New Entry</span>
                   </button>
                 </div>
 
@@ -780,7 +780,7 @@ const LeadDetail: React.FC = () => {
                   <div className="bg-white/[0.02] md:bg-page/50 p-6 rounded-[2rem] md:rounded-2xl border border-white/5 md:border-border mb-8 animate-fade-in-down space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Interaction Type</label>
+                        <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Interaction Type</label>
                         <select
                           className="form-input h-10"
                           value={followupForm.type || 'Call'}
@@ -792,7 +792,7 @@ const LeadDetail: React.FC = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Next Follow-up</label>
+                        <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Next Follow-up</label>
                         <input
                           type="date"
                           className="form-input h-10"
@@ -802,7 +802,7 @@ const LeadDetail: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Discussion Notes</label>
+                      <label className="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2">Discussion Notes</label>
                       <textarea
                         className="w-full min-h-[80px] bg-white/[0.05] md:bg-white border border-white/10 md:border-border rounded-2xl p-4 text-white md:text-primary-text placeholder:text-white/20 md:placeholder:text-muted outline-none"
                         value={followupForm.notes || ''}
@@ -810,7 +810,7 @@ const LeadDetail: React.FC = () => {
                         placeholder="What was discussed?"
                       />
                     </div>
-                    <Input labelClassName="block text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Expected Outcome" value={followupForm.outcome || ''} onChange={(e) => setFollowupForm(p => ({ ...p, outcome: e.target.value }))} />
+                    <Input labelClassName="block text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest md:tracking-wider mb-2" label="Expected Outcome" value={followupForm.outcome || ''} onChange={(e) => setFollowupForm(p => ({ ...p, outcome: e.target.value }))} />
                     <div className="flex justify-end gap-3 pt-2">
                       <button onClick={() => setShowFollowupForm(false)} className="px-4 py-2 text-sm font-bold text-white/40 md:text-muted hover:text-white md:hover:text-primary-text">Cancel</button>
                       <button onClick={handleAddFollowup} className="btn btn-primary px-6 border-transparent">Add to Timeline</button>
@@ -824,7 +824,7 @@ const LeadDetail: React.FC = () => {
                       <div className="w-16 h-16 bg-white/[0.05] md:bg-page rounded-full flex items-center justify-center mx-auto mb-4 border border-dashed border-white/10 md:border-border">
                         <MessageSquare className="w-8 h-8 text-white/10 md:text-muted/30" />
                       </div>
-                      <p className="text-[10px] md:text-sm font-black md:font-bold text-white/20 md:text-muted uppercase tracking-[0.2em] md:tracking-widest">Initial journey starting...</p>
+                      <p className="text-[11px] md:text-sm font-black md:font-bold text-white/20 md:text-muted uppercase tracking-[0.2em] md:tracking-widest">Initial journey starting...</p>
                     </div>
                   )}
                   {timelineEvents.map((ev, idx) => (
@@ -845,11 +845,11 @@ const LeadDetail: React.FC = () => {
                       <div className="bg-white/[0.02] md:bg-page/40 p-6 rounded-[2rem] md:rounded-2xl border border-transparent group-hover:border-white/5 md:group-hover:border-border group-hover:bg-white/[0.04] md:group-hover:bg-white transition-all">
                         <div className="flex items-center justify-between gap-3 mb-2">
                           <div className="flex items-center gap-3">
-                            <span className={`text-[10px] font-black uppercase tracking-widest ${ev.timelineType === 'submission' ? 'text-blue-400' : ev.timelineType === 'quotation' ? 'text-amber-400' : 'text-emerald-400 md:text-primary-text'}`}>
+                            <span className={`text-[11px] font-black uppercase tracking-widest ${ev.timelineType === 'submission' ? 'text-blue-400' : ev.timelineType === 'quotation' ? 'text-amber-400' : 'text-emerald-400 md:text-primary-text'}`}>
                               {ev.timelineType === 'submission' ? 'Site Audit' : ev.timelineType === 'quotation' ? 'Proposal' : ev.type}
                             </span>
                             <span className="w-1 h-1 rounded-full bg-white/10 md:bg-border" />
-                            <span className="text-[9px] md:text-[10px] font-black md:font-bold text-white/20 md:text-muted uppercase md:capitalize tracking-widest md:tracking-normal">
+                            <span className="text-[11px] md:text-[11px] font-black md:font-bold text-white/20 md:text-muted uppercase md:capitalize tracking-widest md:tracking-normal">
                               {new Date(ev.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                             </span>
                           </div>
@@ -869,7 +869,7 @@ const LeadDetail: React.FC = () => {
                           <div className="mt-4 grid grid-cols-2 gap-2">
                             {Object.entries(ev.data).map(([key, val]: [string, any]) => (
                               <div key={key} className="bg-white/5 md:bg-page p-2 rounded-lg border border-white/5">
-                                <p className="text-[8px] uppercase text-white/40 md:text-muted mb-0.5">{key.replace('f_', '').replace('_', ' ')}</p>
+                                <p className="text-[11px] uppercase text-white/40 md:text-muted mb-0.5">{key.replace('f_', '').replace('_', ' ')}</p>
                                 <p className="text-xs font-bold text-emerald-400 md:text-primary-text">{val.toString()}</p>
                               </div>
                             ))}
@@ -878,12 +878,12 @@ const LeadDetail: React.FC = () => {
 
                         {ev.outcome && (
                           <div className="mt-4 p-4 md:p-3 rounded-2xl md:rounded-lg bg-emerald-500/5 md:bg-accent/5 border-l-4 border-emerald-500 md:border-accent">
-                            <p className="text-[9px] md:text-[10px] font-black text-emerald-400 md:text-accent uppercase tracking-widest md:tracking-wider mb-1">Outcome</p>
+                            <p className="text-[11px] md:text-[11px] font-black text-emerald-400 md:text-accent uppercase tracking-widest md:tracking-wider mb-1">Outcome</p>
                             <p className="text-xs font-bold text-white/80 md:text-primary-text">{ev.outcome}</p>
                           </div>
                         )}
                         {ev.nextFollowupDate && (
-                          <div className="mt-4 flex items-center gap-2 text-[9px] md:text-[10px] font-black text-orange-400 md:text-orange-600 uppercase bg-orange-400/5 md:bg-orange-50 w-fit px-3 py-1 rounded-lg md:rounded-full border border-orange-400/10 md:border-orange-100">
+                          <div className="mt-4 flex items-center gap-2 text-[11px] md:text-[11px] font-black text-orange-400 md:text-orange-600 uppercase bg-orange-400/5 md:bg-orange-50 w-fit px-3 py-1 rounded-lg md:rounded-full border border-orange-400/10 md:border-orange-100">
                             <Clock className="w-3.5 h-3.5" />
                             Next: {new Date(ev.nextFollowupDate).toLocaleDateString('en-IN')}
                           </div>
@@ -911,7 +911,7 @@ const LeadDetail: React.FC = () => {
                     className="btn btn-primary btn-sm gap-2"
                   >
                     <Plus className="w-4 h-4" />
-                    <span className="uppercase tracking-widest text-[10px] font-black">Build Proposal</span>
+                    <span className="uppercase tracking-widest text-[11px] font-black">Build Proposal</span>
                   </button>
                 </div>
 
@@ -920,7 +920,7 @@ const LeadDetail: React.FC = () => {
                     <div className="w-16 h-16 bg-white/[0.05] md:bg-page rounded-full flex items-center justify-center mx-auto mb-4 border border-dashed border-white/10 md:border-border">
                       <IndianRupee className="w-8 h-8 text-white/10 md:text-muted/30" />
                     </div>
-                    <p className="text-[10px] md:text-sm font-black md:font-bold text-white/20 md:text-muted uppercase tracking-[0.2em] md:tracking-widest mb-4">No quotations created yet</p>
+                    <p className="text-[11px] md:text-sm font-black md:font-bold text-white/20 md:text-muted uppercase tracking-[0.2em] md:tracking-widest mb-4">No quotations created yet</p>
                     <button
                       onClick={() => navigate(`/crm/leads/${id}/quotation`)}
                       className="btn btn-secondary px-6 border-white/10 md:border-border"
@@ -938,7 +938,7 @@ const LeadDetail: React.FC = () => {
                               Quotation #{q.quotationNumber || 'Draft'}
                             </span>
                             <span className="text-xs text-white/40 md:text-muted">v{q.version}</span>
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/10 text-emerald-400">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400">
                               {q.status}
                             </span>
                           </div>
@@ -975,7 +975,7 @@ const LeadDetail: React.FC = () => {
         <div className="lg:col-span-4 space-y-8">
           {/* Pipeline Status Widget */}
           <div className="bg-white/[0.03] md:bg-white backdrop-blur-xl md:backdrop-blur-none rounded-[2.5rem] md:rounded-3xl border border-white/5 md:border-border p-8 shadow-2xl md:shadow-sm">
-            <h3 className="text-[10px] font-black text-white/40 md:text-muted uppercase tracking-widest mb-8 text-center">Pipeline Workflow</h3>
+            <h3 className="text-[11px] font-black text-white/40 md:text-muted uppercase tracking-widest mb-8 text-center">Pipeline Workflow</h3>
             <div className="space-y-4">
               {LEAD_STATUS_ORDER.map((status, idx) => {
                 const isCurrent = form.status === status;
@@ -1021,7 +1021,7 @@ const LeadDetail: React.FC = () => {
                       }
                     }}
                   >
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-[10px] ${
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-[11px] ${
                       isPast 
                         ? 'bg-accent text-white shadow-lg' 
                         : isCurrent 
@@ -1030,7 +1030,7 @@ const LeadDetail: React.FC = () => {
                     }`}>
                       {isPast ? '✓' : idx + 1}
                     </div>
-                    <span className={`text-[10px] font-black uppercase tracking-widest ${
+                    <span className={`text-[11px] font-black uppercase tracking-widest ${
                       isCurrent ? 'text-accent' : isPast ? 'text-primary-text' : 'text-muted'
                     }`}>{status}</span>
                     {isCurrent && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />}
@@ -1044,7 +1044,7 @@ const LeadDetail: React.FC = () => {
           {!isNew && (
             <div className="bg-[#0d2c18] md:bg-white rounded-[2.5rem] md:rounded-3xl p-6 md:p-8 shadow-2xl md:shadow-sm space-y-6 relative overflow-hidden group border border-emerald-500/10 md:border-border">
               <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500 md:bg-accent opacity-5 rounded-full -mr-16 -mt-16 transition-all group-hover:scale-150" />
-              <h3 className="text-[10px] font-black text-emerald-400/40 md:text-muted uppercase tracking-widest relative z-10 text-center">Sales Actions</h3>
+              <h3 className="text-[11px] font-black text-emerald-400/40 md:text-muted uppercase tracking-widest relative z-10 text-center">Sales Actions</h3>
               
               <div className="space-y-4 relative z-10">
                 <button
@@ -1056,7 +1056,7 @@ const LeadDetail: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-sm font-black text-white md:text-primary-text">Property Survey</div>
-                    <div className="text-[10px] text-white/50 md:text-muted font-bold uppercase tracking-wider">Site audit & data</div>
+                    <div className="text-[11px] text-white/50 md:text-muted font-bold uppercase tracking-wider">Site audit & data</div>
                   </div>
                 </button>
 
@@ -1069,7 +1069,7 @@ const LeadDetail: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-sm font-black text-white md:text-primary-text">Build Proposal</div>
-                    <div className="text-[10px] text-white/50 md:text-muted font-bold uppercase tracking-wider">Dynamic costing engine</div>
+                    <div className="text-[11px] text-white/50 md:text-muted font-bold uppercase tracking-wider">Dynamic costing engine</div>
                   </div>
                 </button>
 
@@ -1089,7 +1089,7 @@ const LeadDetail: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-sm font-black text-white md:text-primary-text">Generate PDF</div>
-                    <div className="text-[10px] text-white/50 md:text-muted font-bold uppercase tracking-wider">Ready for client</div>
+                    <div className="text-[11px] text-white/50 md:text-muted font-bold uppercase tracking-wider">Ready for client</div>
                   </div>
                 </button>
 
@@ -1115,7 +1115,7 @@ const LeadDetail: React.FC = () => {
                     </div>
                     <div>
                       <div className="text-sm font-black text-white">Convert to Project</div>
-                      <div className="text-[10px] text-white/80 font-bold uppercase tracking-wider">Official Handover</div>
+                      <div className="text-[11px] text-white/80 font-bold uppercase tracking-wider">Official Handover</div>
                     </div>
                   </button>
                 )}

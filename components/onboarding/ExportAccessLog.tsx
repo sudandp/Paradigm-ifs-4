@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useCallback, useEffect, useState } from 'react';
 import { X, History, Loader2, Clock, CheckCircle2, XCircle, Download, RefreshCw, KeyRound } from 'lucide-react';
 import { supabase } from '@/services/supabase';
@@ -125,12 +126,13 @@ export const ExportAccessLog: React.FC<Props> = ({ open, onClose, userId, isAdmi
     if (open) load();
   }, [open, load]);
 
+  const dialogRef = useDialog(open, onClose);
   if (!open) return null;
 
   const nameOf = (id?: string | null) => (id && names[id]) || (id ? 'User' : '-');
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <div
         className="w-full max-w-2xl max-h-[85vh] flex flex-col bg-white dark:bg-[#092c19] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#134426]"
         onClick={(e) => e.stopPropagation()}
@@ -228,7 +230,7 @@ export const ExportAccessLog: React.FC<Props> = ({ open, onClose, userId, isAdmi
             </ol>
           )}
           {!isAdminView && (
-            <p className="mt-4 text-[11px] text-slate-400">Download entries are visible to admins.</p>
+            <p className="mt-4 text-[11px] text-slate-500">Download entries are visible to admins.</p>
           )}
         </div>
       </div>

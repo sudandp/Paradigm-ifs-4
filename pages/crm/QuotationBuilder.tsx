@@ -195,10 +195,10 @@ const QuotationBuilder: React.FC = () => {
             <div className="px-4 py-3 bg-page/50 flex items-center justify-between">
               <h3 className="text-sm font-bold text-primary-text">Manpower Planning</h3>
               <div className="flex items-center gap-2">
-                <button onClick={handleAutoSuggest} className="px-3 py-1.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors flex items-center gap-1">
+                <button onClick={handleAutoSuggest} className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors flex items-center gap-1">
                   <Zap className="w-3 h-3" /> Auto-Suggest
                 </button>
-                <button onClick={addRow} className="px-3 py-1.5 rounded-lg text-[10px] font-bold border border-border text-muted hover:border-accent transition-colors flex items-center gap-1">
+                <button onClick={addRow} className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-border text-muted hover:border-accent transition-colors flex items-center gap-1">
                   <Plus className="w-3 h-3" /> Add Role
                 </button>
               </div>
@@ -207,12 +207,12 @@ const QuotationBuilder: React.FC = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-page/30">
-                    <th className="text-left px-3 py-2 text-[10px] font-bold text-muted uppercase">Role</th>
-                    <th className="text-center px-2 py-2 text-[10px] font-bold text-muted uppercase w-20">Count</th>
-                    <th className="text-center px-2 py-2 text-[10px] font-bold text-muted uppercase w-28">Salary (₹)</th>
-                    <th className="text-center px-2 py-2 text-[10px] font-bold text-muted uppercase w-24">Shift</th>
-                    <th className="text-center px-2 py-2 text-[10px] font-bold text-muted uppercase w-20">Reliever</th>
-                    <th className="text-right px-3 py-2 text-[10px] font-bold text-muted uppercase w-28">Total</th>
+                    <th className="text-left px-3 py-2 text-[11px] font-bold text-muted uppercase">Role</th>
+                    <th className="text-center px-2 py-2 text-[11px] font-bold text-muted uppercase w-20">Count</th>
+                    <th className="text-center px-2 py-2 text-[11px] font-bold text-muted uppercase w-28">Salary (₹)</th>
+                    <th className="text-center px-2 py-2 text-[11px] font-bold text-muted uppercase w-24">Shift</th>
+                    <th className="text-center px-2 py-2 text-[11px] font-bold text-muted uppercase w-20">Reliever</th>
+                    <th className="text-right px-3 py-2 text-[11px] font-bold text-muted uppercase w-28">Total</th>
                     <th className="w-10"></th>
                   </tr>
                 </thead>
@@ -310,12 +310,12 @@ const QuotationBuilder: React.FC = () => {
                   { label: 'Admin Charges', key: 'adminChargesRate' },
                 ].map(item => (
                   <div key={item.key} className="p-2.5 rounded-lg bg-page/50 border border-border/50">
-                    <p className="text-[10px] text-muted font-medium">{item.label}</p>
+                    <p className="text-[11px] text-muted font-medium">{item.label}</p>
                     <p className="text-sm font-bold text-primary-text">{(statutory as any)[item.key]}%</p>
                   </div>
                 ))}
                 <div className="p-2.5 rounded-lg bg-accent/5 border border-accent/20">
-                  <p className="text-[10px] text-accent font-medium">Total Statutory</p>
+                  <p className="text-[11px] text-accent font-medium">Total Statutory</p>
                   <p className="text-sm font-bold text-accent">{fmt(calc.totalStatutory)}/mo</p>
                 </div>
               </div>
@@ -366,7 +366,7 @@ const QuotationBuilder: React.FC = () => {
             <div className="mt-3 p-3 rounded-lg bg-green-50 border border-green-200">
               <div className="flex items-center gap-1.5 mb-1">
                 <TrendingUp className="w-3.5 h-3.5 text-green-700" />
-                <span className="text-[10px] font-bold text-green-700 uppercase">Margin</span>
+                <span className="text-[11px] font-bold text-green-700 uppercase">Margin</span>
               </div>
               <p className="text-lg font-bold text-green-800">{fmt(calc.margin)}<span className="text-xs font-normal text-green-600 ml-1">({calc.marginPct.toFixed(1)}%)</span></p>
             </div>

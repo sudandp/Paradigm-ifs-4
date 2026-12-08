@@ -204,7 +204,7 @@ const CompOffCalendar: React.FC<CompOffCalendarProps> = ({
             case 'earned': return 'bg-emerald-500 text-white border-emerald-600 shadow-sm'; // Green for Earned
             case 'earned-half': return 'bg-emerald-300 text-emerald-900 border-emerald-400 shadow-sm'; // Lighter green for Half
             case 'taken': return 'bg-red-500 text-white border-red-600 shadow-sm'; // Red for Taken
-            default: return 'bg-gray-50 text-gray-400 border-gray-100'; // Neutral
+            default: return 'bg-gray-50 text-gray-500 border-gray-100'; // Neutral
         }
     };
 
@@ -249,7 +249,7 @@ const CompOffCalendar: React.FC<CompOffCalendarProps> = ({
             ) : (
                 <div className="grid grid-cols-7 gap-1 flex-1">
                     {weekDays.map(d => (
-                        <div key={d} className="text-center text-[10px] font-bold text-muted uppercase tracking-wider py-1">{d}</div>
+                        <div key={d} className="text-center text-[11px] font-bold text-muted uppercase tracking-wider py-1">{d}</div>
                     ))}
                     {Array.from({ length: startDay }).map((_, i) => (
                         <div key={`empty-${i}`} className="h-9" />
@@ -266,7 +266,7 @@ const CompOffCalendar: React.FC<CompOffCalendarProps> = ({
                 </div>
             )}
             
-            <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-3 gap-x-2 gap-y-2 text-[10px] text-muted-foreground uppercase font-bold tracking-tight leading-tight">
+            <div className="mt-4 pt-3 border-t border-border/50 grid grid-cols-3 gap-x-2 gap-y-2 text-[11px] text-muted-foreground uppercase font-bold tracking-tight leading-tight">
                 <div className="flex items-center gap-1.5"><div className="w-2 h-2 bg-emerald-500 rounded-full flex-shrink-0"></div> Earned (Full)</div>
                 <div className="flex items-center gap-1.5"><div className="w-2 h-2 bg-emerald-300 rounded-full flex-shrink-0"></div> Earned (Half)</div>
                 <div className="flex items-center gap-1.5"><div className="w-2 h-2 bg-red-500 rounded-full flex-shrink-0"></div> Taken</div>

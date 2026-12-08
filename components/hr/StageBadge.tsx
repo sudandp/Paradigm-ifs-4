@@ -92,7 +92,7 @@ const StageBadge: React.FC<StageBadgeProps> = ({ stage, className = '' }) => {
 
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-1 border rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${
+      className={`inline-flex items-center px-2.5 py-1 border rounded-lg text-[11px] font-black uppercase tracking-widest transition-all ${
         isMobile
           ? `${config.bgDark} ${config.textDark} ${config.borderDark}`
           : `${config.bgLight} ${config.textLight} ${config.borderLight}`

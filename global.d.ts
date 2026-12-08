@@ -1,6 +1,7 @@
 // FIX: Manually define ImportMetaEnv to resolve issues with Vite environment variables not being found.
 // This replaces the non-functional /// <reference types="vite/client" />
 /// <reference lib="webworker" />
+/// <reference types="vite-plugin-pwa/client" />
 
 interface ImportMetaEnv {
     readonly VITE_SUPABASE_URL: string;

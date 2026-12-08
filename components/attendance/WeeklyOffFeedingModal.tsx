@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   format,
@@ -124,12 +125,13 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
     }
   };
 
+  const dialogRef = useDialog(!(!isOpen || !employee), onClose);
   if (!isOpen || !employee) return null;
 
   const currentMonthSelectedCount = monthDays.filter(d => selectedDates.has(format(d, 'yyyy-MM-dd'))).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-lg bg-white dark:bg-[#072415] rounded-3xl border border-slate-200 dark:border-[#134426] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-5 border-b border-slate-100 dark:border-[#134426] flex items-center justify-between bg-slate-50/70 dark:bg-[#0a2f1c]">
@@ -140,7 +142,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
             <div>
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                 Feed Weekly Offs (WO)
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold tracking-wide">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold tracking-wide">
                   Calendar Picker
                 </span>
               </h3>
@@ -151,7 +153,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#134426] transition-all cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#134426] transition-all cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -174,7 +176,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
             <span className="text-xs font-bold text-amber-700 dark:text-amber-400">
               {currentMonthSelectedCount} WO Selected
             </span>
-            <div className="text-[10px] text-slate-400 dark:text-emerald-400/60">
+            <div className="text-[11px] text-slate-500 dark:text-emerald-400/60">
               for {format(currentMonth, 'MMM yyyy')}
             </div>
           </div>
@@ -210,7 +212,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
 
           {/* Quick Presets Bar */}
           <div className="flex flex-wrap items-center gap-1.5 py-1 border-y border-slate-100 dark:border-[#134426]">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Quick:</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">Quick:</span>
             <button
               onClick={() => markAllWeekday(0)}
               className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-950/60 dark:text-amber-300 transition-all cursor-pointer"
@@ -243,7 +245,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
               <div
                 key={dayName}
                 className={`text-[11px] font-bold py-1 uppercase tracking-wider ${
-                  idx === 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400 dark:text-emerald-400/60'
+                  idx === 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-emerald-400/60'
                 }`}
               >
                 {dayName}
@@ -276,7 +278,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
                 >
                   <span className="text-[12px]">{dayNum}</span>
                   {isSelected && (
-                    <span className="text-[8px] font-mono tracking-tighter uppercase px-1 rounded bg-amber-700 text-white mt-0.5">
+                    <span className="text-[11px] font-mono tracking-tighter uppercase px-1 rounded bg-amber-700 text-white mt-0.5">
                       WO
                     </span>
                   )}
@@ -285,7 +287,7 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
             })}
           </div>
 
-          <p className="text-[11px] text-slate-400 dark:text-emerald-400/60 text-center pt-2">
+          <p className="text-[11px] text-slate-500 dark:text-emerald-400/60 text-center pt-2">
             💡 Tap any day tile to toggle it as Weekly Off. Selected days count as <strong>WO</strong> in attendance calculations.
           </p>
         </div>

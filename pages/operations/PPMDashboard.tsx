@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Settings, FileText, Plus, Minus, Pencil, Search, Filter, ShieldCheck, Zap, Droplet, Check, ChevronRight, RefreshCw, Bug, Play, RotateCcw, X, AlertTriangle, CheckCircle2, Trash2, History } from 'lucide-react';
@@ -80,13 +81,14 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
     }
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const failedItems = items.filter(i => i.status === 'failed');
   const pendingItems = items.filter(i => i.status === 'pending');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in">
       <MobileTopBar title="PPM AUDITS" parentPath="/mobile-home" />
       <div className="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
         <div className="p-5 bg-gradient-to-r from-gray-900 to-gray-800 text-white flex items-center justify-between">
@@ -122,7 +124,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
 
         <div className="p-5 overflow-y-auto flex-1 space-y-3">
           {items.length === 0 ? (
-            <div className="text-center py-10 text-gray-400">
+            <div className="text-center py-10 text-gray-500">
               <CheckCircle2 size={40} className="mx-auto mb-2 text-emerald-500" />
               <p className="font-medium text-gray-600">Outbox is completely clear!</p>
               <p className="text-xs mt-1">All offline records have been synced to the database.</p>
@@ -147,7 +149,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
                     <span className="text-xs font-mono font-semibold text-gray-700">
                       {item.tableName}
                     </span>
-                    <span className="text-xs text-gray-400">ID: {item.id}</span>
+                    <span className="text-xs text-gray-500">ID: {item.id}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -500,7 +502,7 @@ export const PPMDashboard: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-xs">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800 px-1">
               <div>
-                <h2 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                <h2 className="text-xs font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider">
                   Facility Stepper
                 </h2>
                 <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Step {activeIndex + 1} of {categories.length}</p>
@@ -538,7 +540,7 @@ export const PPMDashboard: React.FC = () => {
                           : isPassed
                           ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800'
                           : cat.isDuplicate
-                          ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 border border-dashed border-slate-400'
+                          ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 border border-dashed border-slate-400'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
                       }`}>
                         {isPassed && !cat.isDuplicate ? (
@@ -566,11 +568,11 @@ export const PPMDashboard: React.FC = () => {
                           <div className={`truncate ${isActive ? 'font-black text-emerald-900 dark:text-emerald-100' : 'font-semibold'}`}>
                             {cat.name}
                             {cat.isDuplicate && (
-                              <span className="ml-1 text-[9px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
+                              <span className="ml-1 text-[11px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
                             )}
                           </div>
                         )}
-                        <span className="text-[10px] font-normal text-slate-400 dark:text-slate-500 block mt-0.5">
+                        <span className="text-[11px] font-normal text-slate-500 dark:text-slate-500 block mt-0.5">
                           {cat.count} points
                         </span>
                       </div>
@@ -623,7 +625,7 @@ export const PPMDashboard: React.FC = () => {
         <div className="md:col-span-3 space-y-4">
           <div className="flex items-center justify-between">
             <div className="relative w-full max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
                 type="text"
                 placeholder={`Search ${activeCategoryObj.name} audit runs...`}
@@ -672,21 +674,21 @@ export const PPMDashboard: React.FC = () => {
                             </span>
                             <div className="flex items-center gap-1.5">
                               {(run as any).pending && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
                                   Queued Offline
                                 </span>
                               )}
                               {(run as any).outboxStatus === 'syncing' && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-300">
                                   Syncing…
                                 </span>
                               )}
                               {!(run as any).pending && (run as any).outboxStatus !== 'syncing' && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                   Synced
                                 </span>
                               )}
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                              <span className="px-2 py-0.5 rounded-full text-[11px] font-black uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
                                 {run.status || 'SUBMITTED'}
                               </span>
                             </div>

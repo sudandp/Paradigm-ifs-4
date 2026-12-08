@@ -27,6 +27,56 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
 import { syncEngine } from './services/offline/syncEngine';
 import { checkAndHandleAppUpgrade } from './services/appUpgradeManager';
+import { Capacitor } from '@capacitor/core';
+
+/**
+ * Native app look & feel. Marks <html> so CSS can target the Android/iOS apps only
+ * (see "NATIVE APP FEEL" in index.css), and turns off page pinch-zoom there: native
+ * screens don't zoom, and iOS otherwise zooms in when a small input is focused.
+ * The website is unchanged.
+ */
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add('native-app', `platform-${Capacitor.getPlatform()}`);
+  const viewport = document.querySelector('meta[name="viewport"]');
+  if (viewport) {
+    viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+  }
+}
+
+/**
+ * PWA service worker: web only.
+ * In the native app the bundle is already local; the Workbox SW would intercept
+ * requests and serve stale cached chunks, so Android drifts from web/Windows.
+ * On native we also remove any Workbox SW + caches left by older builds.
+ * firebase-messaging-sw.js is left untouched.
+ */
+async function setupServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+
+  if (!Capacitor.isNativePlatform()) {
+    const { registerSW } = await import('virtual:pwa-register');
+    registerSW({ immediate: true });
+    return;
+  }
+
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(
+    registrations
+      .filter((r) => {
+        const url = (r.active || r.waiting || r.installing)?.scriptURL || '';
+        return !url.includes('firebase-messaging-sw');
+      })
+      .map((r) => r.unregister())
+  );
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((k) => k.startsWith('workbox-') || k === 'supabase-api-cache')
+        .map((k) => caches.delete(k))
+    );
+  }
+}
 
 // Initialize PWA elements for camera support in web browser
 defineCustomElements(window);
@@ -65,7 +115,8 @@ async function bootstrap() {
       <QueryClientProvider client={queryClient}>
         <HashRouter {...{ future: { v7_startTransition: true, v7_relativeSplatPath: true } } as any}>
           <App />
-          <SpeedInsights />
+          {/* Vercel analytics only exist on the hosted site; in the app the script 404s. */}
+          {!Capacitor.isNativePlatform() && <SpeedInsights />}
         </HashRouter>
       </QueryClientProvider>
     </React.StrictMode>
@@ -79,6 +130,11 @@ async function bootstrap() {
   } catch (err) {
     console.warn('[Bootstrap] Upgrade check synchronous warning:', err);
   }
+
+  // 2b. Register (web) or clean up (native) the PWA service worker.
+  setupServiceWorker().catch((err) => {
+    console.warn('[Bootstrap] Service worker setup warning:', err);
+  });
 
   // 3. Start the offline sync engine — listens for reconnect and drains the outbox.
   // No-op when VITE_OFFLINE_ENABLED !== 'true'.

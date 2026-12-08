@@ -142,7 +142,7 @@ const SettingRow: React.FC<{ title: React.ReactNode; description?: string; tag?:
             <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold text-primary-text">{title}</span>
-                    {tag && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-page text-muted border border-border uppercase tracking-wide">{tag}</span>}
+                    {tag && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-page text-muted border border-border uppercase tracking-wide">{tag}</span>}
                 </div>
                 {description && <p className="text-xs text-muted mt-0.5 leading-relaxed">{description}</p>}
                 {children}
@@ -608,7 +608,7 @@ const EnrollmentRules: React.FC = () => {
                                             }`}
                                         >
                                             {cat.label}
-                                            <span className="block text-[10px] font-medium opacity-70">{designationsByCategory[cat.id].length}</span>
+                                            <span className="block text-[11px] font-medium opacity-70">{designationsByCategory[cat.id].length}</span>
                                         </button>
                                     );
                                 })}
@@ -666,7 +666,7 @@ const EnrollmentRules: React.FC = () => {
                                 <button type="button" onClick={handleClearAllSelections} className="text-muted hover:text-primary-text cursor-pointer">Clear</button>
                             </div>
                         </div>
-                        <div className="px-3 py-2 border-t border-border bg-page/50 text-[10px] text-muted flex items-center gap-3">
+                        <div className="px-3 py-2 border-t border-border bg-page/50 text-[11px] text-muted flex items-center gap-3">
                             <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Own rules</span>
                             <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-slate-300" /> Default</span>
                             <span className="ml-auto">Click name = edit only that role</span>
@@ -720,7 +720,7 @@ const EnrollmentRules: React.FC = () => {
                                         >
                                             {tab.label}
                                             <span className={`ml-1.5 text-[11px] font-medium ${active ? 'text-emerald-600/80' : 'text-muted/80'}`}>{tab.meta}</span>
-                                            {tab.scope === 'global' && <span className="ml-1 text-[9px] font-bold uppercase text-amber-600/80" title="Applies to all roles">all</span>}
+                                            {tab.scope === 'global' && <span className="ml-1 text-[11px] font-bold uppercase text-amber-600/80" title="Applies to all roles">all</span>}
                                             {active && <span className="absolute left-2 right-2 -bottom-px h-0.5 rounded-full bg-emerald-600" />}
                                         </button>
                                     );

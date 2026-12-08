@@ -286,7 +286,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
 
           {/* Search */}
           <div className="relative flex-1 sm:flex-initial min-w-[140px]">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-emerald-400" />
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-emerald-400" />
             <input
               type="text"
               value={search}
@@ -403,7 +403,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
               </div>
             ))
           ) : filteredEmployees.length === 0 ? (
-            <div className="py-16 text-center text-slate-400 dark:text-emerald-400">
+            <div className="py-16 text-center text-slate-500 dark:text-emerald-400">
               <Database size={36} className="mx-auto mb-2 opacity-40" />
               <p className="font-medium text-slate-500 dark:text-emerald-300">
                 {data?.connectionStatus === 'error' ? 'Database unavailable — check connection.' : 'No records found.'}
@@ -458,12 +458,12 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                           #{emp.empCode || '—'}
                         </span>
                         {(emp as any).lifecycleStatus === 'New Joinee' && (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-800 bg-emerald-100 dark:bg-[#0d3820] dark:text-[#44D62C] border border-transparent dark:border-[#1a5532] px-1.5 py-0.5 rounded">
+                          <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-800 bg-emerald-100 dark:bg-[#0d3820] dark:text-[#44D62C] border border-transparent dark:border-[#1a5532] px-1.5 py-0.5 rounded">
                             <UserPlus size={9} /> New Joinee
                           </span>
                         )}
                         {isEmpNameCorrectedCard && (
-                          <span className="text-[9px] text-emerald-600 dark:text-[#44D62C] font-bold uppercase">✏ Corrected</span>
+                          <span className="text-[11px] text-emerald-600 dark:text-[#44D62C] font-bold uppercase">✏ Corrected</span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-emerald-300/80 mt-1 flex-wrap">
@@ -479,7 +479,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                           const deptKey = override.departmentOverride || getEmployeeDepartment({ designation: displayDesignation, empCode: emp.empCode, department: displaySite, departmentOverride: override.departmentOverride });
                           const deptMeta = DEPARTMENT_METAS[deptKey] || DEPARTMENT_METAS.other;
                           return (
-                            <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-extrabold ${deptMeta?.badgeBg || 'bg-slate-100'} ${deptMeta?.badgeText || 'text-slate-700'}`}>
+                            <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[11px] font-extrabold ${deptMeta?.badgeBg || 'bg-slate-100'} ${deptMeta?.badgeText || 'text-slate-700'}`}>
                               <span>{deptMeta?.icon || '🏢'}</span>
                               <span>{deptMeta?.shortLabel || 'Other'}</span>
                             </span>
@@ -510,7 +510,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             e.stopPropagation();
                             onNotifyMissedPunchOut(emp);
                           }}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition-all active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition-all active:scale-95 cursor-pointer"
                           title="Inform Reporting Manager and Operations Manager"
                         >
                           <Bell size={10} className="shrink-0 animate-bounce" />
@@ -518,7 +518,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                         </button>
                       )}
                       {emp.lateMinutes > 0 && !(emp as any).isNewEnrolled && emp.status !== 'New Enrolled' && !(emp as any).isMissedPunchIn && emp.status !== 'Missed Punch IN' && (
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                           <Clock size={9} className="shrink-0 text-amber-600" />
                           Late {emp.lateMinutes >= 60 ? `${Math.floor(emp.lateMinutes / 60)}h ${emp.lateMinutes % 60}m` : `${emp.lateMinutes}m`}
                         </span>
@@ -528,7 +528,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                           <button
                             type="button"
                             onClick={() => openEditModal(emp)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-[#44D62C] hover:bg-emerald-50 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                            className="p-1 rounded-lg text-slate-500 hover:text-[#44D62C] hover:bg-emerald-50 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                             title="Edit employee details"
                           >
                             <Pencil size={12} />
@@ -537,7 +537,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                         <button
                           type="button"
                           onClick={() => onFeedWeeklyOff(emp, displayEmpName, displaySite)}
-                          className="p-1 rounded-lg text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer flex items-center gap-0.5 text-[9px] font-extrabold"
+                          className="p-1 rounded-lg text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer flex items-center gap-0.5 text-[11px] font-extrabold"
                           title={`Feed Weekly Offs for ${displayEmpName}`}
                         >
                           <Calendar size={12} />
@@ -554,11 +554,11 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-[#134426] text-xs">
                     {/* IN */}
                     <div className="bg-slate-50 dark:bg-[#041b0f] p-2.5 rounded-xl border border-slate-100 dark:border-[#134426]">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-emerald-300/70 tracking-wider">In Punch</p>
+                      <p className="text-[11px] uppercase font-bold text-slate-500 dark:text-emerald-300/70 tracking-wider">In Punch</p>
                       {emp.inTime ? (
                         <div className="mt-0.5">
                           <p className="font-mono font-bold text-emerald-600 dark:text-[#44D62C] text-xs">{emp.inTime}</p>
-                          <p className="text-[10px] text-slate-400 dark:text-emerald-400/60 font-medium">
+                          <p className="text-[11px] text-slate-500 dark:text-emerald-400/60 font-medium">
                             {(emp as any).isNewEnrolled || emp.status === 'New Enrolled'
                               ? `${new Date(selectedDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} (Enrolled)`
                               : emp.inTime.includes('Prev Night')
@@ -573,20 +573,20 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                       ) : (emp as any).isMissedPunchIn ? (
                         <p className="font-bold text-amber-600 dark:text-amber-400 text-xs mt-0.5">Missed IN</p>
                       ) : (
-                        <p className="text-slate-400 dark:text-emerald-300/40 text-xs mt-0.5">—</p>
+                        <p className="text-slate-500 dark:text-emerald-300/40 text-xs mt-0.5">—</p>
                       )}
                     </div>
 
                     {/* OUT */}
                     <div className="bg-slate-50 dark:bg-[#041b0f] p-2.5 rounded-xl border border-slate-100 dark:border-[#134426]">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-emerald-300/70 tracking-wider">Out Punch</p>
+                      <p className="text-[11px] uppercase font-bold text-slate-500 dark:text-emerald-300/70 tracking-wider">Out Punch</p>
                       {emp.outTime ? (
                         <div className="mt-0.5">
                           <p className="font-mono font-bold text-slate-700 dark:text-emerald-100 text-xs">
                             {emp.outTime}
-                            {isNextDay && <span className="text-[9px] text-[#44D62C] ml-1 font-bold">+1d</span>}
+                            {isNextDay && <span className="text-[11px] text-[#44D62C] ml-1 font-bold">+1d</span>}
                           </p>
-                          <p className="text-[10px] text-emerald-600 dark:text-emerald-300/70 font-medium">
+                          <p className="text-[11px] text-emerald-600 dark:text-emerald-300/70 font-medium">
                             {(() => {
                               if (emp.outTime && emp.outTime.includes('Pending')) {
                                 return 'Active Shift';
@@ -603,13 +603,13 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                       ) : (emp as any).isMissedPunchOut ? (
                         <p className="font-bold text-amber-600 dark:text-amber-400 text-xs mt-0.5">Missed OUT</p>
                       ) : (
-                        <p className="text-slate-400 dark:text-emerald-300/40 text-xs mt-0.5">—</p>
+                        <p className="text-slate-500 dark:text-emerald-300/40 text-xs mt-0.5">—</p>
                       )}
                     </div>
 
                     {/* DURATION */}
                     <div className="bg-slate-50 dark:bg-[#041b0f] p-2.5 rounded-xl border border-slate-100 dark:border-[#134426]">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-emerald-300/70 tracking-wider">Hours Worked</p>
+                      <p className="text-[11px] uppercase font-bold text-slate-500 dark:text-emerald-300/70 tracking-wider">Hours Worked</p>
                       <p className="font-mono font-bold text-slate-800 dark:text-white mt-0.5 text-xs">
                         {formatLiveWorkingHours(emp, selectedDate)}
                       </p>
@@ -617,7 +617,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
 
                     {/* OT */}
                     <div className="bg-slate-50 dark:bg-[#041b0f] p-2.5 rounded-xl border border-slate-100 dark:border-[#134426]">
-                      <p className="text-[10px] uppercase font-bold text-slate-400 dark:text-emerald-300/70 tracking-wider">Overtime</p>
+                      <p className="text-[11px] uppercase font-bold text-slate-500 dark:text-emerald-300/70 tracking-wider">Overtime</p>
                       <p className="font-mono font-bold text-amber-600 dark:text-amber-400 mt-0.5 text-xs">
                         {emp.otHours || '0h 00m'}
                       </p>
@@ -689,7 +689,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             className={`p-1 rounded-md transition-all cursor-pointer ${
                               isFiltered
                                 ? 'bg-emerald-600 text-white shadow-xs'
-                                : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 dark:hover:bg-[#0d3820] dark:text-emerald-300'
+                                : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/70 dark:hover:bg-[#0d3820] dark:text-emerald-300'
                             }`}
                             title={`Smart Filter by ${col.label}`}
                           >
@@ -697,7 +697,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                           </button>
 
                           {isFiltered && (
-                            <span className="w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] font-mono font-extrabold flex items-center justify-center -ml-0.5">
+                            <span className="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-mono font-extrabold flex items-center justify-center -ml-0.5">
                               {activeSelectedVals.length}
                             </span>
                           )}
@@ -710,7 +710,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             className="absolute top-full left-0 mt-1.5 z-50 w-64 p-3 bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] rounded-2xl shadow-2xl space-y-2.5 font-sans normal-case text-left text-slate-900 dark:text-white"
                           >
                             <div className="relative">
-                              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-emerald-400" />
+                              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-emerald-400" />
                               <input
                                 type="text"
                                 placeholder={`Search ${col.label}...`}
@@ -739,7 +739,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
 
                             <div className="max-h-52 overflow-y-auto space-y-0.5 pr-1 text-xs font-semibold">
                               {filteredUnique.length === 0 ? (
-                                <p className="py-4 text-center text-slate-400 dark:text-emerald-400/60 text-[11px]">No matching values</p>
+                                <p className="py-4 text-center text-slate-500 dark:text-emerald-400/60 text-[11px]">No matching values</p>
                               ) : (
                                 filteredUnique.map(item => {
                                   const isChecked = activeSelectedVals.includes(item.val);
@@ -761,7 +761,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                                         />
                                         <span className="truncate font-semibold text-xs">{item.val}</span>
                                       </div>
-                                      <span className="text-[10px] font-mono text-slate-400 dark:text-emerald-400/70 font-bold ml-2">
+                                      <span className="text-[11px] font-mono text-slate-500 dark:text-emerald-400/70 font-bold ml-2">
                                         {item.count}
                                       </span>
                                     </label>
@@ -773,7 +773,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             <div className="pt-2 border-t border-slate-100 dark:border-[#134426] flex items-center justify-between">
                               <button
                                 onClick={() => handleSort(col.key as keyof EmployeeRow)}
-                                className="text-[10px] font-bold text-slate-500 dark:text-emerald-300 hover:text-slate-800 dark:hover:text-white cursor-pointer flex items-center gap-1"
+                                className="text-[11px] font-bold text-slate-500 dark:text-emerald-300 hover:text-slate-800 dark:hover:text-white cursor-pointer flex items-center gap-1"
                               >
                                 Sort {sortKey === col.key && sortDir === 'asc' ? 'Z → A' : 'A → Z'}
                               </button>
@@ -804,7 +804,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                   ))
                 ) : filteredEmployees.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-16 text-center text-slate-400">
+                    <td colSpan={11} className="py-16 text-center text-slate-500">
                       <Database size={36} className="mx-auto mb-2 opacity-40" />
                       <p className="font-medium text-slate-500 dark:text-emerald-300/80">
                         {data?.connectionStatus === 'error' ? 'Database unavailable — check connection.' : 'No records found.'}
@@ -884,10 +884,10 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                                 {displayEmpName}
                               </span>
                               {isEmpNameCorrected && (
-                                <span className="text-[9px] text-emerald-600 dark:text-[#44D62C] font-bold uppercase tracking-wide">✏ Corrected</span>
+                                <span className="text-[11px] text-emerald-600 dark:text-[#44D62C] font-bold uppercase tracking-wide">✏ Corrected</span>
                               )}
                               {(emp as any).lifecycleStatus === 'New Joinee' && (
-                                <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 px-1.5 py-0.2 rounded w-max">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 px-1.5 py-0.2 rounded w-max">
                                   <UserPlus size={9} /> New Joinee
                                 </span>
                               )}
@@ -895,7 +895,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             {isEditable && (
                               <button
                                 onClick={() => openEditModal(emp)}
-                                className="opacity-0 group-hover/empname:opacity-100 ml-0.5 p-0.5 rounded text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer shrink-0"
+                                className="opacity-0 group-hover/empname:opacity-100 ml-0.5 p-0.5 rounded text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer shrink-0"
                                 title="Correct employee name"
                               >
                                 <Pencil size={11} />
@@ -904,7 +904,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             <button
                               type="button"
                               onClick={() => onFeedWeeklyOff(emp, displayEmpName, displaySite)}
-                              className="p-1 rounded-md text-amber-600 hover:text-amber-800 hover:bg-amber-100/60 dark:hover:bg-amber-950/40 transition-all cursor-pointer shrink-0 flex items-center gap-1 text-[9px] font-extrabold"
+                              className="p-1 rounded-md text-amber-600 hover:text-amber-800 hover:bg-amber-100/60 dark:hover:bg-amber-950/40 transition-all cursor-pointer shrink-0 flex items-center gap-1 text-[11px] font-extrabold"
                               title={`Feed Weekly Offs for ${displayEmpName}`}
                             >
                               <Calendar size={11} className="text-amber-500" />
@@ -921,7 +921,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                                 {displaySite}
                               </span>
                               {isSiteCorrected && (
-                                <span className="text-[9px] text-emerald-600 dark:text-[#44D62C] font-bold uppercase tracking-wide">✏ Corrected</span>
+                                <span className="text-[11px] text-emerald-600 dark:text-[#44D62C] font-bold uppercase tracking-wide">✏ Corrected</span>
                               )}
                             </div>
                             {(emp as any).isSmartSite && !override.site && (
@@ -933,7 +933,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             {isEditable && (
                               <button
                                 onClick={() => openEditModal(emp)}
-                                className="opacity-0 group-hover/site:opacity-100 ml-0.5 p-0.5 rounded text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer"
+                                className="opacity-0 group-hover/site:opacity-100 ml-0.5 p-0.5 rounded text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer"
                                 title={isAdminUser ? 'Admin: Edit Site / Shift / Designation' : 'Correct auto-assigned details for your site staff'}
                               >
                                 <Pencil size={11} />
@@ -948,13 +948,13 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             <div className="flex flex-col gap-0.5">
                               <ShiftBadge shiftName={displayShift} shiftTiming={override.shiftName ? undefined : (emp as any).shiftTiming} />
                               {isShiftCorrected && (
-                                <span className="text-[9px] text-emerald-600 dark:text-[#44D62C] font-bold uppercase tracking-wide">✏ Corrected</span>
+                                <span className="text-[11px] text-emerald-600 dark:text-[#44D62C] font-bold uppercase tracking-wide">✏ Corrected</span>
                               )}
                             </div>
                             {isEditable && (
                               <button
                                 onClick={() => openEditModal(emp)}
-                                className="opacity-0 group-hover/shift:opacity-100 ml-0.5 p-0.5 rounded text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer"
+                                className="opacity-0 group-hover/shift:opacity-100 ml-0.5 p-0.5 rounded text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer"
                                 title="Correct auto-assigned shift"
                               >
                                 <Pencil size={11} />
@@ -970,7 +970,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                             const deptMeta = DEPARTMENT_METAS[deptKey] || DEPARTMENT_METAS.other;
                             return (
                               <div className="flex items-center gap-1.5 group/desig flex-wrap">
-                                <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-extrabold ${deptMeta?.badgeBg || 'bg-slate-100'} ${deptMeta?.badgeText || 'text-slate-700'} shrink-0`}>
+                                <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[11px] font-extrabold ${deptMeta?.badgeBg || 'bg-slate-100'} ${deptMeta?.badgeText || 'text-slate-700'} shrink-0`}>
                                   <span>{deptMeta?.icon || '🏢'}</span>
                                   <span>{deptMeta?.shortLabel || 'Other'}</span>
                                 </span>
@@ -978,12 +978,12 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                                   {displayDesignation}
                                 </span>
                                 {isDesignationCorrected && (
-                                  <span className="text-[9px] text-emerald-600 font-bold">✏</span>
+                                  <span className="text-[11px] text-emerald-600 font-bold">✏</span>
                                 )}
                                 {isEditable && (
                                   <button
                                     onClick={() => openEditModal(emp)}
-                                    className="opacity-0 group-hover/desig:opacity-100 ml-0.5 p-0.5 rounded text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer shrink-0"
+                                    className="opacity-0 group-hover/desig:opacity-100 ml-0.5 p-0.5 rounded text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer shrink-0"
                                     title="Correct auto-assigned designation"
                                   >
                                     <Pencil size={11} />
@@ -999,7 +999,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                           {emp.inTime ? (
                             <div className="flex flex-col">
                               <span className="text-emerald-600 dark:text-[#44D62C] font-semibold">{emp.inTime}</span>
-                              <span className="text-[10px] text-slate-400 dark:text-emerald-400/60 font-medium">
+                              <span className="text-[11px] text-slate-500 dark:text-emerald-400/60 font-medium">
                                 {(emp as any).isNewEnrolled || emp.status === 'New Enrolled'
                                   ? `${new Date(selectedDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })} (Enrolled)`
                                   : emp.inTime.includes('Prev Night')
@@ -1014,7 +1014,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                           ) : (emp as any).isMissedPunchIn ? (
                             <div className="flex flex-col">
                               <span className="text-amber-600 dark:text-amber-400 font-bold text-xs">Missed IN</span>
-                              <span className="text-[10px] text-slate-400 dark:text-emerald-400/60 font-medium">
+                              <span className="text-[11px] text-slate-500 dark:text-emerald-400/60 font-medium">
                                 {new Date(selectedDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                               </span>
                             </div>
@@ -1030,7 +1030,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                               <span className={emp.outTime.includes('Pending') ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-slate-700 dark:text-emerald-100 font-semibold"}>
                                 {emp.outTime}
                               </span>
-                              <span className="text-[10px] text-emerald-600 dark:text-emerald-300/80 font-medium">
+                              <span className="text-[11px] text-emerald-600 dark:text-emerald-300/80 font-medium">
                                 {(() => {
                                   if (emp.outTime.includes('Pending')) {
                                     return 'Active Shift';
@@ -1048,7 +1048,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                           ) : (emp as any).isMissedPunchOut ? (
                             <div className="flex flex-col">
                               <span className="text-amber-600 dark:text-amber-400 font-bold text-xs">Missed OUT</span>
-                              <span className="text-[10px] text-slate-400 dark:text-emerald-400/60 font-medium">
+                              <span className="text-[11px] text-slate-500 dark:text-emerald-400/60 font-medium">
                                 {new Date(selectedDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                               </span>
                             </div>
@@ -1088,7 +1088,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                                   e.stopPropagation();
                                   onNotifyMissedPunchOut(emp);
                                 }}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition-all active:scale-95 cursor-pointer mt-0.5"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition-all active:scale-95 cursor-pointer mt-0.5"
                                 title="Inform Reporting Manager & Ops Manager about missed punch OUT"
                               >
                                 <Bell size={10} className="shrink-0 animate-bounce" />
@@ -1096,7 +1096,7 @@ export const EmployeeTable: React.FC<EmployeeTableProps> = React.memo(({
                               </button>
                             )}
                             {emp.lateMinutes > 0 && !(emp as any).isNewEnrolled && emp.status !== 'New Enrolled' && !(emp as any).isMissedPunchIn && emp.status !== 'Missed Punch IN' && (
-                              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                                 <Clock size={10} className="shrink-0 text-amber-600" />
                                 Late by {emp.lateMinutes >= 60 ? `${Math.floor(emp.lateMinutes / 60)}h ${emp.lateMinutes % 60}m` : `${emp.lateMinutes}m`}
                               </span>

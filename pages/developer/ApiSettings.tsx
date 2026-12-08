@@ -379,7 +379,7 @@ export const ApiSettings: React.FC = () => {
                                             Automatically notifies outdated mobile devices via FCM push notifications even when the app is closed or killed.
                                         </p>
                                     </div>
-                                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 whitespace-nowrap">
+                                    <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 whitespace-nowrap">
                                         Play Store: com.paradigm.ifs
                                     </span>
                                 </div>

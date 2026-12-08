@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, AlertTriangle, RefreshCw, Smartphone, Laptop, CheckCircle2, X, ExternalLink, ShieldAlert } from 'lucide-react';
@@ -35,6 +36,7 @@ export const LocationPermissionModal: React.FC<LocationPermissionModalProps> = (
         }
     }, [isOpen, isDesktop]);
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     const handleRetry = async () => {
@@ -74,7 +76,7 @@ export const LocationPermissionModal: React.FC<LocationPermissionModalProps> = (
     };
 
     return (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div ref={dialogRef} className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
             <div 
                 className="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
                 onClick={(e) => e.stopPropagation()}
@@ -173,7 +175,7 @@ export const LocationPermissionModal: React.FC<LocationPermissionModalProps> = (
                                         <div>
                                             <strong className="text-slate-900 dark:text-white">Enable Windows 11 Location:</strong>
                                             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                                Press <kbd className="px-1 py-0.5 bg-white dark:bg-slate-700 border rounded text-[10px]">Win + I</kbd> → <em>Privacy & security</em> → <em>Location</em> → Turn <strong>ON</strong> <u>Location services</u> and <u>Let desktop apps access your location</u>.
+                                                Press <kbd className="px-1 py-0.5 bg-white dark:bg-slate-700 border rounded text-[11px]">Win + I</kbd> → <em>Privacy & security</em> → <em>Location</em> → Turn <strong>ON</strong> <u>Location services</u> and <u>Let desktop apps access your location</u>.
                                             </p>
                                         </div>
                                     </div>

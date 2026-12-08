@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React from 'react';
 import Button from '../ui/Button';
 import { AlertTriangle } from 'lucide-react';
@@ -12,10 +13,11 @@ interface MismatchModalProps {
 }
 
 const MismatchModal: React.FC<MismatchModalProps> = ({ isOpen, onClose, onOverride, employeeName, bankName, reason }) => {
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60" aria-modal="true" role="dialog">
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" aria-modal="true" role="dialog">
             <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-lg m-4 animate-fade-in-scale">
                 <div className="flex items-start">
                     <div className="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-red-100">

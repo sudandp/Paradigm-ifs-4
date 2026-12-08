@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Paradigm IFS</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,69 +15,67 @@
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
-	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
-	<key>UIDeviceFamily</key>
-	<array>
-		<integer>1</integer>
-		<integer>2</integer>
-	</array>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<false/>
-	</dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+
+	<!-- Permission prompts (App Review requires a specific purpose for each) -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Paradigm IFS uses your location to verify attendance at your assigned work site when you check in or out.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Paradigm IFS uses your location, including when the app is closed, to record your field route and site visits while you are checked in for a shift. Tracking stops when you check out.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>Paradigm IFS uses your location, including when the app is closed, to record your field route and site visits while you are checked in for a shift. Tracking stops when you check out.</string>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>We need access to your camera to upload photos.</string>
+	<string>Paradigm IFS uses the camera for attendance selfies, document photos and site reports.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your photo library to upload files.</string>
+	<string>Paradigm IFS lets you choose photos and documents from your library to upload.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Paradigm IFS saves photos you capture, such as ID cards and reports, to your library.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>We need access to your microphone for video uploads.</string>
+	<string>Paradigm IFS uses the microphone for voice input and video uploads.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Paradigm IFS uses Bluetooth for beacon site proximity verification.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Used to count your steps during working hours for field staff attendance.</string>
+	<string>Paradigm IFS counts your steps during working hours for field staff attendance.</string>
+
+	<!-- Background route tracking + attendance sync (BackgroundTrackingService) and push -->
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
 		<string>fetch</string>
+		<string>remote-notification</string>
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.paradigm.ifs.attendance-sync</string>
 	</array>
-	<key>UIApplicationSceneManifest</key>
-	<dict>
-		<key>UIApplicationSupportsMultipleScenes</key>
-		<false/>
-		<key>UISceneConfigurations</key>
+
+	<!-- URL schemes: com.paradigm.ifs (google-callback deep link, same as Android).
+	     For native Google sign-in also add the iOS client's reversed ID as a second scheme:
+	     com.googleusercontent.apps.<ios-client-id-without-.apps.googleusercontent.com> -->
+	<key>CFBundleURLTypes</key>
+	<array>
 		<dict>
-			<key>UIWindowSceneSessionRoleApplication</key>
+			<key>CFBundleURLName</key>
+			<string>com.paradigm.ifs</string>
+			<key>CFBundleURLSchemes</key>
 			<array>
-				<dict>
-					<key>UISceneConfigurationName</key>
-					<string>Default Configuration</string>
-					<key>UISceneDelegateClassName</key>
-					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
-				</dict>
+				<string>com.paradigm.ifs</string>
 			</array>
 		</dict>
-	</dict>
+	</array>
+
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>
@@ -93,5 +93,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
 </dict>
 </plist>

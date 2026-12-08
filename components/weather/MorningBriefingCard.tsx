@@ -77,7 +77,7 @@ export const MorningBriefingCard: React.FC<MorningBriefingCardProps> = ({
                 <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400/80">
                   Daily Weather Briefing
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#44D62C] animate-ping" />
                   Live
                 </span>
@@ -122,7 +122,7 @@ export const MorningBriefingCard: React.FC<MorningBriefingCardProps> = ({
             </div>
 
             <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/40 px-3 py-1.5 text-right">
-              <div className="text-[10px] uppercase font-semibold text-emerald-400/70">Station</div>
+              <div className="text-[11px] uppercase font-semibold text-emerald-400/70">Station</div>
               <div className="text-xs font-bold text-white truncate max-w-[140px]">{cleanLocationName(city)}</div>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Sparkles, Check } from 'lucide-react';
@@ -86,8 +87,11 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
     };
   }, []);
 
-  // Fetch full celebrant profile details if ID is available
+  // Fetch full celebrant profile details if ID is available.
+  // Only while the modal is open: it is always mounted (App.tsx), so fetching on mount ran
+  // on every app start, even on the login screen before anyone was signed in.
   useEffect(() => {
+    if (!isOpen) return;
     const targetId = celebrantId || DEFAULT_CELEBRANT_ID;
 
     let isMounted = true;
@@ -95,7 +99,8 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
       try {
         const { data } = await supabase
           .from('users')
-          .select('id, name, role_id, photo_url, location, location_name')
+          // users has no location / location_name columns (asking for them returned HTTP 400)
+          .select('id, name, role_id, photo_url')
           .eq('id', targetId)
           .maybeSingle();
 
@@ -103,7 +108,6 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
         if (data.name) setCelebrantName(data.name);
         if (data.role_id) setCelebrantRole(data.role_id.replace(/_/g, ' ').toUpperCase());
         if (data.photo_url) setCelebrantPhoto(data.photo_url);
-        if (data.location_name || data.location) setCelebrantSite(data.location_name || data.location);
       } catch (err) {
         console.warn('[SendBirthdayWishModal] Error loading celebrant:', err);
       }
@@ -113,7 +117,7 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [celebrantId]);
+  }, [celebrantId, isOpen]);
 
   const handleClose = useCallback(() => {
     setIsOpen(false);
@@ -192,11 +196,12 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
     }
   };
 
+  const dialogRef = useDialog(isOpen, handleClose);
   if (!isOpen) return null;
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm select-none">
+      <div ref={dialogRef} className="fixed inset-0 z-[9999999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm select-none">
         <motion.div
           initial={{ opacity: 0, scale: 0.92, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -239,7 +244,7 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
                 <h4 className="text-sm sm:text-base font-black text-gray-900 dark:text-white truncate">
                   {celebrantName}
                 </h4>
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/40 text-[10px] font-extrabold uppercase">
+                <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/40 text-[11px] font-extrabold uppercase">
                   Birthday Star 🎈
                 </span>
               </div>
@@ -258,7 +263,7 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                   1-Click Quick Wishes
                 </label>
-                <span className="text-[10px] text-gray-400 font-semibold">Select or customize</span>
+                <span className="text-[11px] text-gray-500 font-semibold">Select or customize</span>
               </div>
 
               <div className="space-y-1.5">
@@ -298,7 +303,7 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
                 <label className="text-xs font-black uppercase tracking-wider text-gray-600 dark:text-gray-300">
                   Your Message
                 </label>
-                <span className="text-[10px] text-gray-400">{message.length}/350 chars</span>
+                <span className="text-[11px] text-gray-500">{message.length}/350 chars</span>
               </div>
 
               <textarea

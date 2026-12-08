@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useEffect } from 'react';
 import { KeyRound, ShieldCheck, AlertCircle, Phone, Home, User, Clock, RefreshCw, X, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import type { OpsTicket } from '../../types/operations';
@@ -50,6 +51,7 @@ export const ClosureOtpModal: React.FC<ClosureOtpModalProps> = ({
     }
   }, [isOpen, ticket.id]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSendOtp = async () => {
@@ -149,7 +151,7 @@ export const ClosureOtpModal: React.FC<ClosureOtpModalProps> = ({
   const residentPhone = ticket.residentPhone || ticket.reportedByPhone || '+91 ••••• •••••';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">
@@ -190,7 +192,7 @@ export const ClosureOtpModal: React.FC<ClosureOtpModalProps> = ({
             <span className="font-mono font-bold text-slate-700 bg-white border border-gray-200 px-2 py-0.5 rounded text-[11px]">
               {ticket.ticketNumber || ticket.id.slice(0, 8)}
             </span>
-            <p className="text-[10px] text-gray-500 mt-0.5 max-w-[120px] truncate">{ticket.title}</p>
+            <p className="text-[11px] text-gray-500 mt-0.5 max-w-[120px] truncate">{ticket.title}</p>
           </div>
         </div>
 

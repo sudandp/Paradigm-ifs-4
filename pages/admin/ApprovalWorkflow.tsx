@@ -444,7 +444,7 @@ const ApprovalWorkflow: React.FC = () => {
                             <div>
                                 <h3 className="text-xs font-bold text-primary-text dark:text-slate-100 uppercase tracking-wide flex items-center gap-1.5">
                                     Bulk Reporting Manager Assignment
-                                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
+                                    <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
                                         Fast Configuration
                                     </span>
                                 </h3>

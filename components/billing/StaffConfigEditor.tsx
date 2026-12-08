@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Save, Loader2, History, IndianRupee, Calculator } from 'lucide-react';
 import Button from '../ui/Button';
@@ -20,6 +21,7 @@ interface StaffConfigEditorProps {
 const StaffConfigEditor: React.FC<StaffConfigEditorProps> = ({
   userId, employeeName, siteName, existingConfig, onClose, onSaved
 }) => {
+  const dialogRef = useDialog(true, onClose);
   const currentUser = useAuthStore(s => s.user);
   const [isSaving, setIsSaving] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -127,7 +129,7 @@ const StaffConfigEditor: React.FC<StaffConfigEditorProps> = ({
   const fmtCurrency = (v: number) => v.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-card rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-border" onClick={e => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-border sticky top-0 bg-card rounded-t-2xl z-10">
@@ -373,7 +375,7 @@ const StaffConfigEditor: React.FC<StaffConfigEditorProps> = ({
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-[10px] text-emerald-500 mt-1.5">
+                  <p className="text-[11px] text-emerald-500 mt-1.5">
                     {form.nhBillingConfig === 'NA' ? '⚠ NA: Holidays not deducted from billable duties. Pay only for duties performed.' : `✓ ${form.nfhPerAnnum} holidays deducted from billable duties (${ratePreview.billableDutiesInYear.toFixed(0)} days/year).`}
                   </p>
                 </div>

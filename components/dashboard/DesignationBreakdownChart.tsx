@@ -121,7 +121,7 @@ const DesignationBreakdownChart: React.FC<DesignationBreakdownChartProps> = ({ d
             </div>
             <div className="flex-1 min-w-0 space-y-2.5">
                 {isEmpty ? (
-                    <p className="text-xs text-slate-400 italic">No present staff today</p>
+                    <p className="text-xs text-slate-500 italic">No present staff today</p>
                 ) : (
                     displayEntries.map((entry) => (
                         <div key={entry.label} className="flex items-center gap-2">

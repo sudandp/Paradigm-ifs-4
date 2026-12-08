@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React from 'react';
 import { 
   X, 
@@ -41,6 +42,7 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
   onClose,
   onRenew
 }) => {
+  const dialogRef = useDialog(!(!isOpen || !contract), onClose);
   if (!isOpen || !contract) return null;
 
   const today = new Date();
@@ -54,7 +56,7 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
   const badgeStyle = STATUS_BADGE_STYLES[contract.status] || STATUS_BADGE_STYLES['Active'];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex justify-end animate-fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex justify-end animate-fade-in">
       <div 
         className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-gray-200 animate-slide-left"
         onClick={(e) => e.stopPropagation()}
@@ -74,13 +76,13 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
               {contract.contractTitle}
             </h2>
             <div className="flex items-center gap-2 text-xs text-gray-500">
-              <Building2 className="w-3.5 h-3.5 text-gray-400" />
+              <Building2 className="w-3.5 h-3.5 text-gray-500" />
               <span>{contract.entityName || 'Unassigned Society'}</span>
             </div>
           </div>
           <button 
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition"
+            className="p-1.5 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -127,14 +129,14 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
           {/* Financials & Value */}
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3.5 rounded-xl border border-gray-100 bg-white shadow-sm">
-              <span className="text-[11px] font-semibold text-gray-400 block mb-1">Total Agreement Value</span>
+              <span className="text-[11px] font-semibold text-gray-500 block mb-1">Total Agreement Value</span>
               <div className="flex items-center gap-1 text-lg font-bold text-gray-900">
                 <IndianRupee className="w-4 h-4 text-gray-500" />
                 <span>{(contract.contractValue || 0).toLocaleString('en-IN')}</span>
               </div>
             </div>
             <div className="p-3.5 rounded-xl border border-gray-100 bg-white shadow-sm">
-              <span className="text-[11px] font-semibold text-gray-400 block mb-1">Billing Frequency</span>
+              <span className="text-[11px] font-semibold text-gray-500 block mb-1">Billing Frequency</span>
               <div className="text-sm font-bold text-gray-800">
                 {contract.paymentFrequency || 'Quarterly'}
               </div>
@@ -144,14 +146,14 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
           {/* Vendor & Emergency Escalation */}
           {contract.vendorName && (
             <div className="p-4 rounded-xl border border-gray-200 bg-white shadow-sm space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-primary" /> Vendor Particulars & Support Desk
               </h4>
               <div className="space-y-2">
                 <div className="text-sm font-bold text-gray-900">{contract.vendorName}</div>
                 {contract.vendorContactPerson && (
                   <div className="flex items-center gap-2 text-xs text-gray-600">
-                    <User className="w-3.5 h-3.5 text-gray-400" />
+                    <User className="w-3.5 h-3.5 text-gray-500" />
                     <span>POC: {contract.vendorContactPerson}</span>
                   </div>
                 )}
@@ -186,11 +188,11 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
             </h4>
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
               <div className="bg-white p-2.5 rounded-lg border border-blue-100">
-                <span className="text-gray-400 block text-[10px]">Response Time</span>
+                <span className="text-gray-500 block text-[11px]">Response Time</span>
                 <span className="font-bold text-gray-800">{contract.slaResponseTimeHours || 4} Hours</span>
               </div>
               <div className="bg-white p-2.5 rounded-lg border border-blue-100">
-                <span className="text-gray-400 block text-[10px]">Resolution Time</span>
+                <span className="text-gray-500 block text-[11px]">Resolution Time</span>
                 <span className="font-bold text-gray-800">{contract.slaResolutionTimeHours || 24} Hours</span>
               </div>
             </div>
@@ -199,7 +201,7 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
           {/* Covered Physical Assets */}
           {contract.coveredAssetIds && contract.coveredAssetIds.length > 0 && (
             <div className="p-4 rounded-xl border border-gray-200 bg-white shadow-sm space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-primary" /> Covered Site Assets ({contract.coveredAssetIds.length})
               </h4>
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -218,7 +220,7 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
           {/* Scope of Work */}
           {contract.scopeOfWork && (
             <div className="p-4 rounded-xl border border-gray-200 bg-white shadow-sm space-y-1.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400">Scope of Work & Maintenance Terms</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">Scope of Work & Maintenance Terms</h4>
               <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-line">
                 {contract.scopeOfWork}
               </p>
@@ -241,10 +243,10 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
                   <FileText className="w-4 h-4 text-primary" />
                   <span>View Signed Contract PDF</span>
                 </div>
-                <ExternalLink className="w-4 h-4 text-gray-400" />
+                <ExternalLink className="w-4 h-4 text-gray-500" />
               </a>
             ) : (
-              <div className="p-3 bg-white rounded-lg border border-dashed border-gray-300 text-center text-xs text-gray-400">
+              <div className="p-3 bg-white rounded-lg border border-dashed border-gray-300 text-center text-xs text-gray-500">
                 No signed agreement PDF uploaded yet.
               </div>
             )}

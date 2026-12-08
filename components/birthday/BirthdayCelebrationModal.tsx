@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -384,6 +385,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
     setTouchStartX(null);
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const firstName = user?.name ? user.name.split(' ')[0] : 'Champion';
@@ -393,7 +395,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
   const userSite = (user as any)?.siteName || (user as any)?.site || 'Paradigm Integrated Services';
 
     return (
-    <div 
+    <div ref={dialogRef} 
       className={`fixed inset-0 z-[999999] w-full h-[100dvh] overflow-hidden select-none flex flex-col ${
         viewMode === 'landing-page'
           ? 'bg-gradient-to-br from-[#290457] via-[#200244] to-[#120028] text-white'
@@ -477,7 +479,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
                 alt="Paradigm Logo" 
                 className="w-7 h-7 object-contain rounded-md shadow-md"
               />
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/30 text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1">
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/30 text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1">
                 <Sparkles className="w-2.5 h-2.5 text-amber-300 fill-amber-300" />
                 Special Day
               </span>
@@ -535,7 +537,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
             </div>
             <div className="leading-tight text-left min-w-0 flex-1">
               <span className="block text-sm font-extrabold text-white truncate">{fullUserName}</span>
-              <span className="block text-[10px] text-amber-300 font-bold uppercase tracking-wider truncate">
+              <span className="block text-[11px] text-amber-300 font-bold uppercase tracking-wider truncate">
                 {userRole} • {userSite}
               </span>
             </div>
@@ -739,7 +741,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
               </button>
             </div>
 
-            <span className="text-[10px] text-white/60 tracking-wider">
+            <span className="text-[11px] text-white/60 tracking-wider">
               Paradigm IFS Cultural Honors • ISO 9001:2015
             </span>
           </footer>
@@ -771,7 +773,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
                 <span className="font-black text-sm sm:text-base tracking-widest text-white uppercase block">
                   Paradigm IFS
                 </span>
-                <span className="text-[10px] text-amber-300 font-extrabold tracking-widest block uppercase">
+                <span className="text-[11px] text-amber-300 font-extrabold tracking-widest block uppercase">
                   Annual Birthday Honors
                 </span>
               </div>
@@ -805,7 +807,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
               >
                 <span>💌 Colleagues' Wishes</span>
                 {wishes.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black animate-pulse">
+                  <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[11px] font-black animate-pulse">
                     {wishes.length}
                   </span>
                 )}
@@ -921,7 +923,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
                 </div>
                 <div className="flex flex-col gap-0.5 text-[#ffb703]">
                   <Sparkles className="w-4 h-4 animate-twinkle" />
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#00c4cc]">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#00c4cc]">
                     Celebration Cake
                   </span>
                 </div>
@@ -1059,7 +1061,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
                           <h5 className="font-black text-sm text-white truncate leading-tight">
                             {w.sender_name}
                           </h5>
-                          <p className="text-[10px] text-amber-300/80 font-bold uppercase tracking-wider truncate">
+                          <p className="text-[11px] text-amber-300/80 font-bold uppercase tracking-wider truncate">
                             {w.sender_role || 'Colleague'}
                           </p>
                         </div>
@@ -1070,7 +1072,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
                       </div>
 
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-[10px] text-white/50 font-medium">
+                        <span className="text-[11px] text-white/50 font-medium">
                           {new Date(w.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
 

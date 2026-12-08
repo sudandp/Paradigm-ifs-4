@@ -1,4 +1,5 @@
 
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -155,19 +156,19 @@ const UserRow = React.memo(({
                         <ActivityDot status={activityStatus} />
                         <div className="font-semibold text-primary-text text-xs sm:text-sm truncate" title={user.name}>{user.name}</div>
                         {user.status === 'left' || user.leftDate ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider whitespace-nowrap shrink-0" title={`Exit: ${user.leftDate || ''} (${user.exitReason || 'Relieved'})`}>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider whitespace-nowrap shrink-0" title={`Exit: ${user.leftDate || ''} (${user.exitReason || 'Relieved'})`}>
                                 Left {user.leftDate ? `(${user.leftDate})` : ''}
                             </span>
                         ) : user.isBlocked ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-800 uppercase tracking-wider shrink-0">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 uppercase tracking-wider shrink-0">
                                 Blocked
                             </span>
                         ) : inactivityTier === '90d' ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 3 months — treated as Left / Inactive">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 3 months — treated as Left / Inactive">
                                 Left / 90d+
                             </span>
                         ) : inactivityTier === '30d' ? (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 30 days">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider whitespace-nowrap shrink-0" title="No attendance punch in past 30 days">
                                 30d+
                             </span>
                         ) : null}
@@ -177,14 +178,14 @@ const UserRow = React.memo(({
             </td>
             <td data-label="Role" className="px-2.5 py-2.5 align-middle">
                 <div className="flex flex-wrap items-center gap-1 min-w-0">
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider truncate max-w-full ${getRoleBadgeClass(user.role)}`} title={getRoleName(user.role)}>
+                    <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider truncate max-w-full ${getRoleBadgeClass(user.role)}`} title={getRoleName(user.role)}>
                         {getRoleName(user.role)}
                     </span>
                     {user.role === 'unverified' && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 uppercase tracking-tight whitespace-nowrap">Pending</span>
+                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 uppercase tracking-tight whitespace-nowrap">Pending</span>
                     )}
                     {user.role === 'gate_only' && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 uppercase tracking-tight whitespace-nowrap">Gate</span>
+                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 uppercase tracking-tight whitespace-nowrap">Gate</span>
                     )}
                 </div>
             </td>
@@ -259,7 +260,7 @@ const UserRow = React.memo(({
                         onClick={() => handleToggleBlock(user)} 
                         aria-label={`${user.isBlocked ? 'Unblock' : 'Block'} ${user.name}`} 
                         title={`${user.isBlocked ? 'Unblock' : 'Block'} ${user.name}`} 
-                        className={`p-1 rounded transition-all ${user.isBlocked ? 'text-red-600 hover:text-red-700 hover:bg-red-100' : 'text-slate-400 hover:text-red-600 hover:bg-red-50'}`}
+                        className={`p-1 rounded transition-all ${user.isBlocked ? 'text-red-600 hover:text-red-700 hover:bg-red-100' : 'text-slate-500 hover:text-red-600 hover:bg-red-50'}`}
                     >
                         <Ban className="h-3.5 w-3.5" />
                     </button>
@@ -296,11 +297,11 @@ const UserCard = React.memo(({
                             <ActivityDot status={activityStatus} />
                             <h3 className="font-semibold text-primary-text">{user.name}</h3>
                             {user.status === 'left' || user.leftDate ? (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider">
                                     Left {user.leftDate ? `(${user.leftDate})` : ''}
                                 </span>
                             ) : user.isBlocked ? (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-800 uppercase tracking-wider">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 uppercase tracking-wider">
                                     Blocked
                                 </span>
                             ) : null}
@@ -331,7 +332,7 @@ const UserCard = React.memo(({
             <div className="user-card-actions pt-4 mt-auto border-t border-white/5 flex items-center gap-3 px-2">
                 <button 
                     onClick={() => handleEdit(user)} 
-                    className="p-2.5 rounded-xl !bg-white/5 !border !border-white/10 text-slate-400 hover:text-white hover:bg-white/10 transition-all active:scale-90 flex-shrink-0"
+                    className="p-2.5 rounded-xl !bg-white/5 !border !border-white/10 text-slate-500 hover:text-white hover:bg-white/10 transition-all active:scale-90 flex-shrink-0"
                     aria-label="Edit"
                 >
                     <Edit className="h-4 w-4" />
@@ -362,7 +363,7 @@ const UserCard = React.memo(({
                 {(user.role === 'unverified' || user.role === 'gate_only') && (
                     <button 
                         onClick={() => handleApprove(user)} 
-                        className="px-4 py-2.5 rounded-xl !bg-emerald-500 text-white font-black text-[9px] uppercase tracking-widest hover:bg-emerald-600 transition-all active:scale-95 flex items-center gap-2 flex-shrink-0"
+                        className="px-4 py-2.5 rounded-xl !bg-emerald-500 text-white font-black text-[11px] uppercase tracking-widest hover:bg-emerald-600 transition-all active:scale-95 flex items-center gap-2 flex-shrink-0"
                     >
                         <UserCheck className="h-3 w-3" />
                         <span>Approve</span>
@@ -385,7 +386,7 @@ const UserCard = React.memo(({
                     className={`p-2.5 rounded-xl !border transition-all active:scale-90 flex-shrink-0 ${
                         user.isBlocked 
                             ? '!bg-red-500/20 !border-red-500/40 text-red-500 hover:text-red-400 hover:bg-red-500/30' 
-                            : '!bg-white/5 !border-white/10 text-slate-400 hover:text-red-400 hover:bg-white/10 hover:border-red-500/20'
+                            : '!bg-white/5 !border-white/10 text-slate-500 hover:text-red-400 hover:bg-white/10 hover:border-red-500/20'
                     }`}
                     aria-label={user.isBlocked ? 'Unblock' : 'Block'}
                     title={user.isBlocked ? 'Unblock' : 'Block'}
@@ -421,6 +422,7 @@ const UserManagement: React.FC = () => {
     const [impersonateTarget, setImpersonateTarget] = useState<User | null>(null);
     const [impersonateReason, setImpersonateReason] = useState('');
     const [isImpersonateModalOpen, setIsImpersonateModalOpen] = useState(false);
+    const impersonateDialogRef = useDialog(!!(isImpersonateModalOpen && impersonateTarget), () => setIsImpersonateModalOpen(false));
     const [isStartingImpersonation, setIsStartingImpersonation] = useState(false);
 
     // Activity status map: userId -> 'active' | 'inactive' | 'unknown'
@@ -1381,7 +1383,7 @@ const UserManagement: React.FC = () => {
             <div className="bg-transparent md:bg-white p-0 md:p-4 rounded-xl shadow-none md:shadow-sm border-none md:border md:border-gray-100 mb-6 flex flex-col gap-6">
                 <div className="grid grid-cols-2 md:grid-cols-4 items-end gap-x-3 gap-y-3.5">
                     <div className="col-span-1">
-                        <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Location</label>
+                        <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Location</label>
                         <div className="relative">
                             <select
                                 name="location"
@@ -1394,14 +1396,14 @@ const UserManagement: React.FC = () => {
                                     <option key={loc} value={loc}>{loc}</option>
                                 ))}
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
                     </div>
 
                     <div className="col-span-1">
-                        <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Company</label>
+                        <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Company</label>
                         <div className="relative">
                             <select
                                 name="company"
@@ -1414,14 +1416,14 @@ const UserManagement: React.FC = () => {
                                     <option key={org.id} value={org.id}>{org.name}</option>
                                 ))}
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
                     </div>
 
                     <div className="col-span-1">
-                        <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Site</label>
+                        <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Site</label>
                         <div className="relative">
                             <select
                                 name="site"
@@ -1434,14 +1436,14 @@ const UserManagement: React.FC = () => {
                                     <option key={soc.id} value={soc.id}>{soc.name}</option>
                                 ))}
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
                     </div>
 
                     <div className="col-span-1">
-                        <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Role</label>
+                        <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Role</label>
                         <div className="relative">
                             <select
                                 name="role"
@@ -1454,14 +1456,14 @@ const UserManagement: React.FC = () => {
                                     <option key={role.id} value={role.id}>{role.displayName || role.id}</option>
                                 ))}
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
                     </div>
 
                     <div className="col-span-1">
-                        <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Approval Status</label>
+                        <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Approval Status</label>
                         <div className="relative">
                             <select
                                 name="status"
@@ -1476,14 +1478,14 @@ const UserManagement: React.FC = () => {
                                 {filteredStatusesCascade.blocked && <option value="blocked">Blocked</option>}
                                 <option value="left">Left / Relieved</option>
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
                     </div>
 
                     <div className="col-span-2 md:col-span-1">
-                        <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Employee</label>
+                        <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Employee</label>
                         <div className="relative">
                             <select
                                 name="employee"
@@ -1496,7 +1498,7 @@ const UserManagement: React.FC = () => {
                                     <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
                                 ))}
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
@@ -1504,7 +1506,7 @@ const UserManagement: React.FC = () => {
 
                     {/* Activity Status Filter — client-side, instant, no Apply needed */}
                     <div className="col-span-1">
-                        <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Activity</label>
+                        <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Activity</label>
                         <div className="relative">
                             <select
                                 className="w-full border border-[#1a3d2c] md:border-gray-200 rounded-lg pl-3 pr-10 py-2 text-sm bg-[#041b0f] md:bg-white text-white md:text-gray-900 focus:ring-2 focus:ring-emerald-500 outline-none appearance-none shadow-sm transition-all"
@@ -1516,7 +1518,7 @@ const UserManagement: React.FC = () => {
                                 <option value="inactive">🔴 Inactive — no punch (14d+)</option>
                                 <option value="app_inactive">⚪ Leadership/office — no app login (14d+)</option>
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
@@ -1595,7 +1597,7 @@ const UserManagement: React.FC = () => {
                         {/* Subtle loading indicator that doesn't block interactions */}
                         {isLoading && (
                             <div className="absolute top-0 right-0 p-1">
-                                <span className="animate-pulse text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">AUTO-REFRESHING...</span>
+                                <span className="animate-pulse text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">AUTO-REFRESHING...</span>
                             </div>
                         )}
                         <table className="w-full border-collapse text-sm table-fixed">
@@ -1604,7 +1606,7 @@ const UserManagement: React.FC = () => {
                                     <th scope="col" className="px-2.5 py-3 text-left w-[3.5%] border-b border-border">
                                         <button 
                                             onClick={toggleAllSelection}
-                                            className={`transition-colors ${selectedUserIds.length === filteredUsers.length && filteredUsers.length > 0 ? 'text-emerald-500' : 'text-slate-400 hover:text-slate-600'}`}
+                                            className={`transition-colors ${selectedUserIds.length === filteredUsers.length && filteredUsers.length > 0 ? 'text-emerald-500' : 'text-slate-500 hover:text-slate-600'}`}
                                             title="Select All Visible"
                                         >
                                             {selectedUserIds.length === filteredUsers.length && filteredUsers.length > 0 ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
@@ -1817,12 +1819,12 @@ const UserManagement: React.FC = () => {
                     onClick={(e) => e.stopPropagation()}
                 >
                     <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                        <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
+                        <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-widest">
                             Selection Options ({selectedUserIds.length})
                         </span>
                         <button
                             onClick={() => setContextMenu(null)}
-                            className="text-slate-400 hover:text-slate-600 p-0.5 rounded transition-colors"
+                            className="text-slate-500 hover:text-slate-600 p-0.5 rounded transition-colors"
                         >
                             <X className="h-3.5 w-3.5" />
                         </button>
@@ -1927,7 +1929,7 @@ const UserManagement: React.FC = () => {
                             }}
                             className="w-full flex items-center gap-3 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors text-left"
                         >
-                            <Ban className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                            <Ban className="h-4 w-4 text-slate-500 flex-shrink-0" />
                             <span>Unblock Selected</span>
                         </button>
 
@@ -1952,14 +1954,14 @@ const UserManagement: React.FC = () => {
                         }}
                         className="w-full flex items-center gap-3 px-4 py-2 text-xs font-medium text-slate-500 hover:bg-slate-50 transition-colors text-left"
                     >
-                        <X className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                        <X className="h-4 w-4 text-slate-500 flex-shrink-0" />
                         <span>Clear Selection</span>
                     </button>
                 </div>
             )}
             {/* ── Impersonation Confirmation Modal ── */}
             {isImpersonateModalOpen && impersonateTarget && (
-                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                <div ref={impersonateDialogRef} className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md p-6 flex flex-col gap-5 border border-slate-200 dark:border-slate-700">
                         {/* Header */}
                         <div className="flex items-start gap-3">

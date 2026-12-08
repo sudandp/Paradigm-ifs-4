@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
@@ -86,6 +87,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
     return list.sort((a, b) => a.localeCompare(b));
   }, [availableSites]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const effectiveSite = siteInput === '__custom__' ? customSiteInput.trim() : siteInput;
@@ -171,7 +173,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
   const testResult = testCodeInput.trim() ? resolveSiteFromCode(testCodeInput.trim()) : null;
 
   return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white dark:bg-[#072415] border-2 border-emerald-500/40 rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Header */}
@@ -184,7 +186,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
               <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 Site Code Mapping Feeder
                 {isSyncing && (
-                  <span className="text-[10px] text-emerald-500 flex items-center gap-1 font-normal bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] text-emerald-500 flex items-center gap-1 font-normal bg-emerald-500/10 px-2 py-0.5 rounded-full">
                     <RefreshCw className="w-3 h-3 animate-spin" /> Syncing
                   </span>
                 )}
@@ -196,7 +198,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-[#134426]/50 transition-colors"
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-600 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-[#134426]/50 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -246,7 +248,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                   Code Prefix / Series <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-xs text-slate-400 font-mono">#</span>
+                  <span className="absolute left-3 top-2.5 text-xs text-slate-500 font-mono">#</span>
                   <input
                     type="text"
                     required
@@ -256,7 +258,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                     className="w-full pl-7 pr-3 py-2 text-sm font-mono font-bold rounded-xl bg-white dark:bg-[#041d0f] border border-slate-300 dark:border-[#134426] text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
-                <span className="text-[10px] text-slate-400 dark:text-emerald-400/60 mt-1 block">
+                <span className="text-[11px] text-slate-500 dark:text-emerald-400/60 mt-1 block">
                   Matches codes starting with {prefixInput ? `"${prefixInput}"` : 'this series'}
                 </span>
               </div>
@@ -372,7 +374,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                   <ArrowRight className="w-3 h-3" />
                   <span>{testResult.site}</span>
                   {testResult.matchedPrefix && (
-                    <span className="text-[10px] font-mono opacity-80">({testResult.matchedPrefix}xxx)</span>
+                    <span className="text-[11px] font-mono opacity-80">({testResult.matchedPrefix}xxx)</span>
                   )}
                 </div>
               )}
@@ -390,7 +392,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
 
               <div className="flex items-center gap-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-400" />
+                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-slate-500" />
                   <input
                     type="text"
                     placeholder="Search prefix or site..."
@@ -403,7 +405,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                   type="button"
                   onClick={handleResetDefaults}
                   title="Reset to factory default rules"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#134426]/50 transition-colors"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#134426]/50 transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -412,7 +414,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
 
             <div className="border border-slate-200 dark:border-[#134426] rounded-2xl overflow-hidden divide-y divide-slate-100 dark:divide-[#134426]/60">
               {filteredRules.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400 dark:text-slate-500">
+                <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-500">
                   No rules match your search. Feed a new prefix rule above.
                 </div>
               ) : (
@@ -432,7 +434,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                             {rule.siteName}
                           </span>
                           {rule.company && (
-                            <span className="text-[10px] text-slate-400 dark:text-emerald-400/60 hidden sm:inline">
+                            <span className="text-[11px] text-slate-500 dark:text-emerald-400/60 hidden sm:inline">
                               • {rule.company}
                             </span>
                           )}
@@ -448,14 +450,14 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleStartEdit(rule)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-emerald-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-500 hover:bg-emerald-500/10 transition-colors"
                         title="Edit rule"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteRule(rule.id, rule.prefix)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-red-500 hover:bg-red-500/10 transition-colors"
                         title="Delete rule"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

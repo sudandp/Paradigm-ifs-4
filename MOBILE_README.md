@@ -1,9 +1,10 @@
 # Native Mobile App - Build Instructions
 
 This document explains how to build and run the native Android and iOS apps
-generated for **Paradigm IFS**. These apps use a **pure Native WebView**
-approach (no Capacitor/Cordova) for maximum control and zero external
-dependencies.
+for **Paradigm IFS**. Both are **Capacitor** apps: the React app in `dist/` is
+bundled into the native shell, and native features (camera, location, push,
+haptics, offline storage, etc.) come from the Capacitor plugins in
+`package.json`.
 
 ---
 
@@ -47,54 +48,81 @@ The Android project is a standard **Android Studio** project located in the
 
 ## 🍎 iOS Build
 
-The iOS source code is located in `ios/ParadigmIFS/`.
+The iOS project is a standard Capacitor project in `ios/App/` (Xcode project +
+CocoaPods). Custom native code lives in `ios/App/App/`:
+
+- `MainViewController.swift` - Capacitor bridge view controller. Registers the
+  `iosBridge` script handler used by `services/routeTrackingService.ts` and
+  `services/supabase.ts` (`startTracking`, `stopTracking`, `sessionChanged`).
+- `BackgroundTrackingService.swift` - native background route tracking and
+  `BGTaskScheduler` attendance sync (tokens stored in the Keychain).
+- `AppDelegate.swift` - registers background tasks and forwards push / URL
+  events to Capacitor.
+- `PrivacyInfo.xcprivacy`, `App.entitlements` (push), `Info.plist`
+  (permission strings, background modes).
 
 ### **Prerequisites**
 
-- macOS with [Xcode](https://developer.apple.com/xcode/) installed.
+- macOS with [Xcode](https://developer.apple.com/xcode/) 15+ and
+  [CocoaPods](https://cocoapods.org/).
+- `npm install` run in the project root.
 
-### **Steps to Setup & Run**
+### **Steps to Run**
 
-Since we generated the source files directly (to avoid fragile project file
-issues), you'll create a fresh project and drag the files in.
+```bash
+npm run build          # build the web app into dist/
+npx cap sync ios       # copy dist/ + update native plugins, runs pod install
+npx cap open ios       # opens ios/App/App.xcworkspace in Xcode
+```
 
-1. Open **Xcode**.
-2. Select **"Create a new Xcode Project"**.
-3. Choose **iOS** > **App**.
-4. Set **Product Name** to `ParadigmIFS`.
-5. Set **Organization Identifier** to `com.paradigm` (so Bundle ID is
-   `com.paradigm.ParadigmIFS`).
-6. Interface: **Storyboard**.
-7. Language: **Swift**.
-8. Save the project to the `ios/` folder (or anywhere you prefer).
-9. **Delete** the default `ViewController.swift`, `SceneDelegate.swift`, and
-   `AppDelegate.swift` created by Xcode.
-10. **Drag and Drop** the following files from `ios/ParadigmIFS/` into your
-    Xcode project (ensure "Copy items if needed" is checked):
-    - `AppDelegate.swift`
-    - `SceneDelegate.swift`
-    - `ViewController.swift`
-    - `Info.plist` (Choose "Replace" if asked, or manually merge permissions)
-    - `LaunchScreen.storyboard` (Replace the default one)
-    - `GoogleService-Info.plist`
-11. Select your target device (Simulator or Physics Device).
-12. Click **Run (Play)**.
+1. In Xcode, select the **App** target > **Signing & Capabilities** and choose
+   your **Team**. Bundle ID is `com.paradigm.ifs` (same as Android).
+2. Confirm the **Push Notifications** and **Background Modes** (Location,
+   Background fetch, Remote notifications) capabilities are listed.
+3. Pick a simulator or device and press **Run**.
 
-### **Permissions**
+Always open `App.xcworkspace` (not `App.xcodeproj`) so the Pods are linked.
 
-The `Info.plist` includes permissions for:
+### **Release**
 
-- Camera (File Uploads)
-- Photo Library (File Uploads)
-- Microphone (Video Uploads)
+- Version and build number are `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`
+  in the target's build settings (currently 29.8.0 / 209, matching Android).
+- `App.entitlements` has `aps-environment = development`; Xcode switches it to
+  production when archiving for the App Store with automatic signing.
+- `Product` > `Archive`, then distribute to App Store Connect.
 
-### **Firebase**
+### **App Icon & Splash**
 
-1. Add the **Firebase SDK** via Swift Package Manager (`File` > `Add Packages` >
-   `https://github.com/firebase/firebase-ios-sdk`).
-2. Replace `GoogleService-Info.plist` with your real file.
-3. Uncomment the Firebase code in `AppDelegate.swift` (it's currently prepared
-   for you).
+- Icon: `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`
+  (1024x1024, no transparency; source `resources/icon.png`).
+- Splash: `Assets.xcassets/Splash.imageset` (2732x2732, brand mark on
+  `#041b0f`, matching the `SplashScreen` config in `capacitor.config.ts`).
+
+### **Push notifications**
+
+The code is in place: the `FirebaseMessaging` pod is in the `Podfile`, and
+`AppDelegate.swift` exchanges the APNs token for an FCM token (the backend sends
+through FCM for both platforms). Until the steps below are done the app runs, but
+without push. To turn it on:
+
+1. Firebase Console > Project settings > add an **iOS app** with bundle ID
+   `com.paradigm.ifs`; download `GoogleService-Info.plist`.
+2. Drag it into Xcode under `App/App` with **Copy items if needed** and the
+   **App** target ticked (it must be in the app bundle, not just the folder).
+3. Apple Developer > Keys > create an **APNs key** (.p8); upload it in Firebase
+   Console > Project settings > Cloud Messaging > Apple app configuration.
+4. `npx cap sync ios` (runs `pod install`), build, sign in, allow notifications:
+   a row with `platform = ios` appears in `fcm_tokens`.
+
+### **Google sign-in**
+
+1. Google Cloud Console > Credentials > **Create OAuth client ID** > iOS,
+   bundle ID `com.paradigm.ifs`.
+2. Put the client ID in `VITE_GOOGLE_IOS_CLIENT_ID` (or `iosClientId` in
+   `config/authConfig.ts`) and rebuild the web app.
+3. In `ios/App/App/Info.plist` > `CFBundleURLTypes`, add a second URL scheme:
+   the reversed client ID, `com.googleusercontent.apps.<id>` (the part before
+   `.apps.googleusercontent.com`).
 
 ---
 
@@ -106,11 +134,11 @@ The `Info.plist` includes permissions for:
   `Build, Execution, Deployment` > `Build Tools` > `Gradle`).
 - Try `File` > `Invalidate Caches / Restart`.
 
-### **iOS: "File not found"?**
+### **iOS: "No such module Capacitor" / Pods errors?**
 
-- Ensure you checked "Copy items if needed" when dragging files into Xcode.
-- Ensure the file targets are checked in the File Inspector (right sidebar in
-  Xcode).
+- Open `App.xcworkspace`, not `App.xcodeproj`.
+- Run `npx cap sync ios` (or `pod install` in `ios/App`), then
+  `Product` > `Clean Build Folder`.
 
 ### **WebView White Screen?**
 

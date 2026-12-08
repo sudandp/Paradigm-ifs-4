@@ -86,14 +86,14 @@ const ScreeningFormPanel: React.FC<ScreeningFormPanelProps> = ({ candidateId, on
   return (
     <div className="bg-white border border-border rounded-3xl p-6 md:p-8 shadow-sm">
       <div className="flex items-center gap-2 mb-6 pb-2 border-b border-slate-50">
-        <ClipboardList className="w-5 h-5 text-slate-400" />
+        <ClipboardList className="w-5 h-5 text-slate-500" />
         <h3 className="text-base font-bold text-primary-text uppercase tracking-tight">Candidate Screening Form</h3>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
-            <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Current Monthly CTC (INR)
             </label>
             <input
@@ -106,7 +106,7 @@ const ScreeningFormPanel: React.FC<ScreeningFormPanelProps> = ({ candidateId, on
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Expected Monthly CTC (INR)
             </label>
             <input
@@ -122,7 +122,7 @@ const ScreeningFormPanel: React.FC<ScreeningFormPanelProps> = ({ candidateId, on
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div>
-            <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Notice Period (Days)
             </label>
             <input
@@ -136,7 +136,7 @@ const ScreeningFormPanel: React.FC<ScreeningFormPanelProps> = ({ candidateId, on
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Highest Qualification
             </label>
             <select
@@ -155,7 +155,7 @@ const ScreeningFormPanel: React.FC<ScreeningFormPanelProps> = ({ candidateId, on
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               English Communication
             </label>
             <select
@@ -172,7 +172,7 @@ const ScreeningFormPanel: React.FC<ScreeningFormPanelProps> = ({ candidateId, on
         </div>
 
         <div>
-          <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+          <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1.5">
             Recruiter Interview Notes
           </label>
           <textarea

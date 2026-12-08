@@ -172,11 +172,11 @@ export const HrManpowerView: React.FC<{
               <div key={idx} className="p-3 hover:bg-slate-50/70 transition-colors flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800">{shift.name}</h4>
-                  <p className="text-[11px] text-slate-400">Required: {shift.required} staff</p>
+                  <p className="text-[11px] text-slate-500">Required: {shift.required} staff</p>
                 </div>
                 <div className="text-right">
                   <span className="text-sm font-black text-slate-900">{shift.present} Present</span>
-                  <span className={`text-[10px] font-bold block ${shift.present >= shift.required ? 'text-emerald-700' : 'text-rose-600'}`}>
+                  <span className={`text-[11px] font-bold block ${shift.present >= shift.required ? 'text-emerald-700' : 'text-rose-600'}`}>
                     {shift.present >= shift.required ? 'Full Roster' : `-${shift.required - shift.present} Shortfall`}
                   </span>
                 </div>

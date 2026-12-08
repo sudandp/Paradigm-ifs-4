@@ -149,7 +149,7 @@ export const TranscriptViewer: React.FC<TranscriptViewerProps> = ({ candidateId 
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8 text-slate-400">
+      <div className="flex items-center justify-center p-8 text-slate-500">
         <Loader2 className="w-6 h-6 animate-spin mr-2" />
         <span>Loading transcripts...</span>
       </div>
@@ -201,16 +201,16 @@ export const TranscriptViewer: React.FC<TranscriptViewerProps> = ({ candidateId 
                 <div className="h-8 w-px bg-slate-200"></div>
                 
                 <div className="flex flex-col items-start gap-1">
-                  <span className="inline-flex px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-bold uppercase tracking-wide">
+                  <span className="inline-flex px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px] font-bold uppercase tracking-wide">
                     {mins}:{secs.toString().padStart(2, '0')} mins
                   </span>
                   {transcript && (
                     <>
-                      <span className="inline-flex px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-[10px] font-bold uppercase tracking-wide">
+                      <span className="inline-flex px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-[11px] font-bold uppercase tracking-wide">
                         {transcript.call_outcome?.replace('_', ' ')}
                       </span>
                       {transcript.candidate_interest && (
-                        <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${
+                        <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wide ${
                           String(transcript.candidate_interest).toLowerCase() === 'high' ? 'bg-emerald-50 text-emerald-600' :
                           String(transcript.candidate_interest).toLowerCase() === 'low' ? 'bg-red-50 text-red-600' :
                           'bg-amber-50 text-amber-600'
@@ -230,7 +230,7 @@ export const TranscriptViewer: React.FC<TranscriptViewerProps> = ({ candidateId 
                     Suggested: {transcript.suggested_stage}
                   </span>
                 )}
-                <div className="p-1.5 rounded-full bg-slate-100 text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
+                <div className="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-600 transition-colors">
                   {isExpanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
                 </div>
               </div>
@@ -290,7 +290,7 @@ export const TranscriptViewer: React.FC<TranscriptViewerProps> = ({ candidateId 
                           </li>
                         ))}
                         {(!transcript.key_points || transcript.key_points.length === 0) && (
-                          <li className="text-sm text-slate-400 italic">No key points extracted.</li>
+                          <li className="text-sm text-slate-500 italic">No key points extracted.</li>
                         )}
                       </ul>
                     </div>
@@ -312,12 +312,12 @@ export const TranscriptViewer: React.FC<TranscriptViewerProps> = ({ candidateId 
                               className="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-500 focus:ring-emerald-500 transition-colors" 
                             />
                             <span className={`text-sm transition-colors ${
-                              (checkedItems[recording.id] || []).includes(idx) ? 'text-slate-400 line-through' : 'text-slate-700 group-hover:text-slate-900'
+                              (checkedItems[recording.id] || []).includes(idx) ? 'text-slate-500 line-through' : 'text-slate-700 group-hover:text-slate-900'
                             }`}>{item}</span>
                           </label>
                         ))}
                         {(!transcript.action_items || transcript.action_items.length === 0) && (
-                          <span className="text-sm text-slate-400 italic">No action items detected.</span>
+                          <span className="text-sm text-slate-500 italic">No action items detected.</span>
                         )}
                       </div>
                     </div>

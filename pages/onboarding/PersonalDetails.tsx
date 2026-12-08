@@ -380,7 +380,7 @@ const PersonalDetails = () => {
                                         <span className="flex items-center gap-2">
                                             Date of Birth
                                             {age !== null && (
-                                                <span className={`px-1.5 py-0.5 text-[10px] font-semibold rounded ${isUnder18 ? 'bg-red-500/20 text-red-400 border border-red-500/30 animate-pulse' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}`}>
+                                                <span className={`px-1.5 py-0.5 text-[11px] font-semibold rounded ${isUnder18 ? 'bg-red-500/20 text-red-400 border border-red-500/30 animate-pulse' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}`}>
                                                     Age: {age} yrs {isUnder18 && '(Minor)'}
                                                 </span>
                                             )}

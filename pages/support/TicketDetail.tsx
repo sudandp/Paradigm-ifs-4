@@ -249,7 +249,7 @@ const TicketDetail: React.FC = () => {
 
                         {statusDropdownOpen && (
                             <div className="absolute left-0 mt-1.5 w-52 bg-white dark:bg-[#0d1f15] border border-slate-200 dark:border-[#1d422f] rounded-2xl shadow-xl z-50 overflow-hidden">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-muted px-3 pt-3 pb-1">Set Status To</p>
+                                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-muted px-3 pt-3 pb-1">Set Status To</p>
                                 {STATUS_OPTIONS.filter(opt => opt.value !== ticket.status).map(opt => (
                                     <button
                                         key={opt.value}
@@ -398,7 +398,7 @@ const TicketDetail: React.FC = () => {
                                     <div className="pt-5 border-t border-[#1d422f]/40 space-y-5">
                                         {/* Category Info Pill */}
                                         <div className="flex items-center justify-between bg-[#0a1c13] border border-[#1d422f]/60 rounded-xl p-3 shadow-inner">
-                                            <span className="text-[10px] uppercase font-bold tracking-[0.15em] text-emerald-500/80">Category</span>
+                                            <span className="text-[11px] uppercase font-bold tracking-[0.15em] text-emerald-500/80">Category</span>
                                             <span className="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/20 font-bold tracking-wide">
                                                 {ticket.category}
                                             </span>
@@ -408,7 +408,7 @@ const TicketDetail: React.FC = () => {
                                         <div className="bg-[#0a1c13]/60 border border-[#1d422f]/40 rounded-2xl p-5 shadow-2xl relative overflow-hidden">
                                             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
                                             
-                                            <h4 className="font-black text-emerald-500 uppercase tracking-[0.15em] text-[10px] mb-6 flex items-center gap-2">
+                                            <h4 className="font-black text-emerald-500 uppercase tracking-[0.15em] text-[11px] mb-6 flex items-center gap-2">
                                                 <Clock className="w-3.5 h-3.5" /> Timeline & Allocation
                                             </h4>
                                             
@@ -418,9 +418,9 @@ const TicketDetail: React.FC = () => {
                                                     <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-[#006B3F] border-2 border-[#041b0f] shadow-[0_0_8px_rgba(0,107,63,0.8)] flex items-center justify-center">
                                                         <div className="w-1.5 h-1.5 bg-emerald-300 rounded-full"></div>
                                                     </div>
-                                                    <p className="text-[10px] text-emerald-500 uppercase tracking-widest font-black">Ticket Raised</p>
+                                                    <p className="text-[11px] text-emerald-500 uppercase tracking-widest font-black">Ticket Raised</p>
                                                     <p className="text-white font-bold text-sm mt-0.5">By {ticket.raisedByName}</p>
-                                                    <p className="text-gray-400 text-[10px] mt-1 flex items-center gap-1 font-mono">
+                                                    <p className="text-gray-400 text-[11px] mt-1 flex items-center gap-1 font-mono">
                                                         <Clock3 className="w-3 h-3 text-[#006B3F]" />
                                                         {format(new Date(ticket.raisedAt), 'dd MMM, yyyy • hh:mm a')}
                                                     </p>
@@ -431,7 +431,7 @@ const TicketDetail: React.FC = () => {
                                                     <div className={`absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full border-2 border-[#041b0f] flex items-center justify-center ${ticket.assignedToId ? 'bg-[#006B3F] shadow-[0_0_8px_rgba(0,107,63,0.8)]' : 'bg-gray-800'}`}>
                                                         <div className={`w-1.5 h-1.5 rounded-full ${ticket.assignedToId ? 'bg-emerald-300' : 'bg-gray-600'}`}></div>
                                                     </div>
-                                                    <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black">Allocation Status</p>
+                                                    <p className="text-[11px] text-gray-400 uppercase tracking-widest font-black">Allocation Status</p>
                                                     <p className="text-white font-bold text-sm mt-0.5">
                                                         {ticket.assignedToName ? `Allocated to ${ticket.assignedToName}` : 'Unassigned / Pending Allocation'}
                                                     </p>
@@ -443,9 +443,9 @@ const TicketDetail: React.FC = () => {
                                                         <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-[#006B3F] border-2 border-[#041b0f] shadow-[0_0_8px_rgba(0,107,63,0.8)] flex items-center justify-center">
                                                             <div className="w-1.5 h-1.5 bg-emerald-300 rounded-full"></div>
                                                         </div>
-                                                        <p className="text-[10px] text-emerald-500 uppercase tracking-widest font-black">Resolved</p>
+                                                        <p className="text-[11px] text-emerald-500 uppercase tracking-widest font-black">Resolved</p>
                                                         <p className="text-white font-bold text-sm mt-0.5">Issue Fixed</p>
-                                                        <p className="text-gray-400 text-[10px] mt-1 flex items-center gap-1 font-mono">
+                                                        <p className="text-gray-400 text-[11px] mt-1 flex items-center gap-1 font-mono">
                                                             <Clock3 className="w-3 h-3 text-[#006B3F]" />
                                                             {format(new Date(ticket.resolvedAt), 'dd MMM, yyyy • hh:mm a')}
                                                         </p>
@@ -458,15 +458,15 @@ const TicketDetail: React.FC = () => {
                                                         <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-gray-700 border-2 border-[#041b0f] flex items-center justify-center">
                                                             <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
                                                         </div>
-                                                        <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black">Closed</p>
+                                                        <p className="text-[11px] text-gray-400 uppercase tracking-widest font-black">Closed</p>
                                                         <p className="text-white font-bold text-sm mt-0.5">Ticket Archived</p>
-                                                        <p className="text-gray-400 text-[10px] mt-1 flex items-center gap-1 font-mono">
+                                                        <p className="text-gray-400 text-[11px] mt-1 flex items-center gap-1 font-mono">
                                                             <Clock3 className="w-3 h-3 text-gray-500" />
                                                             {format(new Date(ticket.closedAt), 'dd MMM, yyyy • hh:mm a')}
                                                         </p>
                                                         {ticket.rating && (
                                                             <div className="flex items-center gap-1.5 mt-2.5 bg-yellow-500/10 border border-yellow-500/20 px-3 py-1.5 rounded-xl w-fit text-yellow-400 shadow-sm animate-pulse">
-                                                                <span className="text-[10px] font-black uppercase tracking-wider text-yellow-500">Feedback Rating:</span>
+                                                                <span className="text-[11px] font-black uppercase tracking-wider text-yellow-500">Feedback Rating:</span>
                                                                 <span className="font-black text-sm leading-none">{ticket.rating}</span>
                                                                 <Star className="w-3.5 h-3.5 fill-current" />
                                                             </div>
@@ -575,7 +575,7 @@ const TicketDetail: React.FC = () => {
                                                 <p className="text-sm font-semibold truncate">{u.name}</p>
                                                 {u.isNearby && <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-accent" title="Nearby"></span>}
                                             </div>
-                                            <p className="text-[10px] text-muted truncate">
+                                            <p className="text-[11px] text-muted truncate">
                                                 {u.locationName && <span className="text-accent/70">{u.locationName} • </span>}
                                                 {u.role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                                             </p>

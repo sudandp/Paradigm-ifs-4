@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -73,6 +74,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
     };
   }, [isOpen]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const conflicts = items.filter((i) => i.status === 'conflict');
@@ -145,7 +147,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
 
   return createPortal(
     <>
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+      <div ref={dialogRef} className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
         <div 
           className="relative w-full max-w-3xl max-h-[85vh] flex flex-col bg-[#0b1310] border border-emerald-500/30 rounded-2xl shadow-2xl overflow-hidden text-slate-100"
           style={{
@@ -213,7 +215,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
               }`}
             >
               <span>All Items</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 text-[10px]">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 text-[11px]">
                 {items.length}
               </span>
             </button>
@@ -229,7 +231,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
               <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
               <span>Conflicts</span>
               {conflicts.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-amber-500/30 text-amber-300 font-bold text-[10px]">
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-500/30 text-amber-300 font-bold text-[11px]">
                   {conflicts.length}
                 </span>
               )}
@@ -246,7 +248,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
               <AlertCircle className="w-3.5 h-3.5 text-red-400" />
               <span>Needs Attention</span>
               {failed.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-red-500/30 text-red-300 font-bold text-[10px]">
+                <span className="px-1.5 py-0.2 rounded-full bg-red-500/30 text-red-300 font-bold text-[11px]">
                   {failed.length}
                 </span>
               )}
@@ -263,7 +265,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
               <Clock className="w-3.5 h-3.5 text-cyan-400" />
               <span>Pending / Syncing</span>
               {pending.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-cyan-500/30 text-cyan-300 text-[10px]">
+                <span className="px-1.5 py-0.2 rounded-full bg-cyan-500/30 text-cyan-300 text-[11px]">
                   {pending.length}
                 </span>
               )}
@@ -297,7 +299,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
                     <div className="flex items-center space-x-2">
                       <span className="font-semibold text-white font-mono">{item.tableName}</span>
                       <span
-                        className={`px-2 py-0.5 rounded-full font-mono text-[10px] uppercase font-bold ${
+                        className={`px-2 py-0.5 rounded-full font-mono text-[11px] uppercase font-bold ${
                           item.status === 'conflict'
                             ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                             : item.status === 'failed'
@@ -311,7 +313,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
                       >
                         {item.status.replace('_', ' ')}
                       </span>
-                      <span className="text-slate-500 text-[10px]">
+                      <span className="text-slate-500 text-[11px]">
                         Attempts: {item.attempts}
                       </span>
                     </div>

@@ -11,25 +11,32 @@ html {
     -webkit-tap-highlight-color: transparent;
 }
 
-@media (min-width: 1024px) {
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE ROOT SIZE (tablet & desktop)
+   Almost all spacing/text is rem-based, so the root size sets the density of
+   every page. It follows the viewport WIDTH and HEIGHT (whichever is tighter):
+   a laptop with 125-150% Windows scaling reports ~1280-1536px wide but only
+   ~600-720px tall, so a width-only rule made it render like a big monitor.
+     1366x590 -> 12.5px   1536x720 -> ~13.7px   1920x900 -> ~15.5px   2560+ -> 16px
+   Phones (<768px) keep their own rule below.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 768px) {
     html {
-        font-size: 14px;
+        font-size: clamp(12.5px, min(0.42vw + 7.5px, 1vh + 6.5px), 16px);
     }
+    /* Keep small Tailwind sizes readable (and in order) when the root shrinks. */
+    :root {
+        --text-xs: max(11px, 0.75rem);
+        --text-sm: max(12px, 0.875rem);
+    }
+}
+@media (min-width: 1024px) {
     body {
         min-height: 100vh;
     }
 }
-@media (min-width: 1440px) {
-    html {
-        font-size: 15px;
-    }
-}
-@media (min-width: 1920px) {
-    html {
-        font-size: 16px;
-    }
-}
-@media (max-width: 1023px) and (min-width: 768px) {
+/* Touch tablets keep a fixed, comfortable size so tap targets don't shrink. */
+@media (min-width: 768px) and (pointer: coarse) {
     html {
         font-size: 14px;
     }
@@ -143,6 +150,15 @@ html {
 }
 .animate-fade-in {
     animation: fade-in 0.5s ease-out forwards;
+}
+
+/* Thin indeterminate progress bar (Leave Dashboard month switching) */
+@keyframes month-progress {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    [class*="animate-[month-progress"] { animation: none; transform: none; width: 100%; opacity: 0.6; }
 }
 
 @keyframes scan-line-vertical {
@@ -862,25 +878,29 @@ body {
         border: none !important;
     }
 
-    section, [class*="card"], [class*="container"]:not(nav), .bg-card {
+    /* Staggered fade-in of every card/section: website only. In the Android/iOS app it made
+       pages feel slow (≈0.7 s before content settles), fought the native page transitions,
+       and left anything that sets its own animation (e.g. the bottom sheet) stuck at
+       opacity 0. The :where() prefix adds no specificity. */
+    :where(html:not(.native-app)) :is(section, [class*="card"], [class*="container"]:not(nav), .bg-card) {
         animation: fadeInUp 0.6s ease-out forwards;
         opacity: 0;
         animation-delay: 0.1s;
     }
-    section > div, [class*="card"] > div {
+    :where(html:not(.native-app)) :is(section > div, [class*="card"] > div) {
         animation: fadeInUp 0.5s ease-out forwards;
         opacity: 0;
     }
-    section > div:nth-child(1), [class*="card"] > div:nth-child(1) {
+    :where(html:not(.native-app)) :is(section > div:nth-child(1), [class*="card"] > div:nth-child(1)) {
         animation-delay: 0.2s;
     }
-    section > div:nth-child(2), [class*="card"] > div:nth-child(2) {
+    :where(html:not(.native-app)) :is(section > div:nth-child(2), [class*="card"] > div:nth-child(2)) {
         animation-delay: 0.3s;
     }
-    section > div:nth-child(3), [class*="card"] > div:nth-child(3) {
+    :where(html:not(.native-app)) :is(section > div:nth-child(3), [class*="card"] > div:nth-child(3)) {
         animation-delay: 0.4s;
     }
-    section > div:nth-child(4), [class*="card"] > div:nth-child(4) {
+    :where(html:not(.native-app)) :is(section > div:nth-child(4), [class*="card"] > div:nth-child(4)) {
         animation-delay: 0.5s;
     }
     button, input, textarea, select, a {
@@ -2045,7 +2065,7 @@ html.dark .fo-btn-secondary:active {
     color: rgba(255, 255, 255, 0.6) !important;
     text-transform: uppercase !important;
     letter-spacing: 0.1em !important;
-    font-size: 10px !important;
+    font-size: 11px !important;
 }
 
 .thin-scrollbar::-webkit-scrollbar {
@@ -2270,7 +2290,7 @@ html.dark .fo-btn-secondary:active {
 
 /* Eyebrow label */
 .referral-eyebrow {
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -2430,7 +2450,7 @@ html.dark .fo-btn-secondary:active {
 .referral-panel--mobile .referral-card-title { color: #ffffff; }
 
 .referral-card-badge {
-    font-size: 0.6rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -2733,4 +2753,123 @@ input::-ms-clear {
     -webkit-text-fill-color: #ffffff !important;
     caret-color: #ffffff !important;
     transition: background-color 5000s ease-in-out 0s !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NATIVE APP FEEL (Android/iOS app only; html.native-app is set in index.tsx)
+   A long press in a native app doesn't select text, show a copy/share callout
+   or start dragging an image. Text you type or should copy stays selectable:
+   inputs, textareas, contenteditable, and anything marked .selectable.
+   ═══════════════════════════════════════════════════════════════════════════ */
+html.native-app body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+html.native-app :is(input, textarea, [contenteditable]:not([contenteditable="false"]), .selectable, .selectable *) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
+html.native-app :is(img, a, svg) {
+    -webkit-user-drag: none;
+}
+/* The page itself never rubber-bands; scrolling areas inside it still do. */
+html.native-app {
+    overscroll-behavior: none;
+}
+
+/* Page transitions (classes added by MobileLayout on route change).
+   Material "shared axis": a short slide + fade, forward from the right, Back from the left;
+   switching bottom tabs fades. No fill-mode, so the transform is gone once it ends and
+   position:fixed children behave normally afterwards. */
+@keyframes page-enter-forward {
+    from { transform: translateX(32px); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+}
+@keyframes page-enter-back {
+    from { transform: translateX(-32px); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+}
+@keyframes page-enter-fade {
+    from { opacity: 0; transform: scale(0.985); }
+    to   { opacity: 1; transform: none; }
+}
+html.native-app .page-enter-forward { animation: page-enter-forward 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+html.native-app .page-enter-back    { animation: page-enter-back 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+html.native-app .page-enter-fade    { animation: page-enter-fade 200ms ease-out; }
+
+/* Bottom sheet (components/ui/Modal.tsx on phones in the app). */
+@keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to   { transform: none; }
+}
+@keyframes sheet-backdrop-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+.animate-sheet-up { animation: sheet-up 280ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+.animate-sheet-backdrop { animation: sheet-backdrop-in 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+    html.native-app :is(.page-enter-forward, .page-enter-back, .page-enter-fade),
+    .animate-sheet-up, .animate-sheet-backdrop { animation: none; }
+}
+
+/* Bigger touch targets. Phone guidelines ask for at least 44-48px, but many icon buttons
+   here (info, eye, close) are 20-32px. An invisible ::after grows the area that takes the
+   tap to 44x44 without changing the layout. Only icon-only buttons (an SVG as the only
+   element child), which are the small ones; making every button position:relative would
+   move absolutely positioned children of larger buttons. :where() keeps the specificity
+   at zero, so any class that positions a button (absolute, fixed...) still wins.
+   Buttons that already style ::after, or are marked .no-hit-expand, are skipped. */
+:where(html.native-app) :where(button, [role="button"]):where(:has(> svg:only-child)):where(:not([class*="after:"]):not(.no-hit-expand)) {
+    position: relative;
+}
+:where(html.native-app) :where(button, [role="button"]):where(:has(> svg:only-child)):where(:not([class*="after:"]):not(.no-hit-expand))::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+}
+
+/* Opt-in bottom sheets for custom popups (phone, native app). Mark the backdrop with
+   data-sheet and its panel with data-sheet-panel; useDialog adds swipe-down-to-close.
+   components/ui/Modal.tsx does the same in its own markup. */
+@media (max-width: 767px) {
+    html.native-app [data-sheet] {
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+    }
+    html.native-app [data-sheet] > [data-sheet-panel] {
+        position: relative;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        max-height: 92dvh;
+        overflow-y: auto;
+        border-radius: 22px 22px 0 0;
+        border-bottom-width: 0;
+        padding-top: 1.75rem;
+        padding-bottom: calc(1.25rem + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+        animation: sheet-up 280ms cubic-bezier(0.2, 0.9, 0.25, 1);
+        opacity: 1;
+        overscroll-behavior: contain;
+    }
+    /* Grab handle */
+    html.native-app [data-sheet] > [data-sheet-panel]::before {
+        content: '';
+        position: absolute;
+        top: 0.625rem;
+        left: 50%;
+        width: 2.5rem;
+        height: 0.375rem;
+        margin-left: -1.25rem;
+        border-radius: 9999px;
+        background: rgb(148 163 184 / 0.5);
+    }
 }

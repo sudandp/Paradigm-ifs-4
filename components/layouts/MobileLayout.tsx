@@ -1,5 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useDialog } from '../../hooks/useDialog';
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense } from 'react';
+import { Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { Capacitor } from '@capacitor/core';
+import { RefreshCw } from 'lucide-react';
+import PageSkeleton, { InPageLoadingContext } from '../ui/PageSkeleton';
+import { lightTap, mediumTap } from '../../utils/haptics';
+import { clearSupabaseReadCache } from '../../services/supabaseReadCache';
+import { getPullToRefreshHandler } from '../../hooks/usePullToRefresh';
 import Header from './Header';
 import BottomNav from './BottomNav';
 import { NotificationPanel } from '../notifications/NotificationPanel';
@@ -13,6 +21,17 @@ import { InteractiveTutorialSimulator } from '../tutorial/InteractiveTutorialSim
 import { APP_VERSION } from '../../src/config/appVersion';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import FloatingChatbotWidget from '../assist/FloatingChatbotWidget';
+
+// Native app only: the website keeps its existing behaviour.
+const IS_NATIVE = Capacitor.isNativePlatform();
+
+// Bottom-tab destinations (BottomNav). Switching between them fades; anything else slides
+// like a native push/pop.
+const TAB_PATHS = new Set(['/', '/home', '/mobile-home', '/tasks', '/leaves/dashboard', '/profile']);
+
+// Pull-to-refresh tuning (px of finger travel).
+const PULL_THRESHOLD = 80;
+const PULL_MAX = 130;
 
 const MobileLayout: React.FC = () => {
     const store = useSettingsStore();
@@ -35,6 +54,7 @@ const MobileLayout: React.FC = () => {
         }
     };
     const { fetchNotifications, isPanelOpen, setIsPanelOpen } = useNotificationStore();
+    const panelDialogRef = useDialog(isPanelOpen, () => setIsPanelOpen(false));
     const { user } = useAuthStore();
     const isMobileHome = location.pathname === '/mobile-home' || location.pathname === '/';
     const [isHeaderVisible, setIsHeaderVisible] = useState(!isMobileHome);
@@ -45,6 +65,75 @@ const MobileLayout: React.FC = () => {
     const touchStartY = useRef<number | null>(null);
     const touchStartX = useRef<number | null>(null);
     const autoHideTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const queryClient = useQueryClient();
+    const navigationType = useNavigationType();
+
+    // ── Page transitions (native app) ────────────────────────────────────────────
+    // Re-triggers a short CSS animation on the page wrapper on every route change instead of
+    // re-mounting the page: forward = slide in from the right, Back = from the left,
+    // tab switch = fade. Classes and keyframes live in index.css ("NATIVE APP FEEL").
+    const pageRef = useRef<HTMLDivElement>(null);
+    const prevPathRef = useRef(location.pathname);
+    useLayoutEffect(() => {
+        const prev = prevPathRef.current;
+        prevPathRef.current = location.pathname;
+        const el = pageRef.current;
+        if (!IS_NATIVE || !el || prev === location.pathname) return;
+        const cls = TAB_PATHS.has(prev) && TAB_PATHS.has(location.pathname)
+            ? 'page-enter-fade'
+            : navigationType === 'POP' ? 'page-enter-back' : 'page-enter-forward';
+        el.classList.remove('page-enter-fade', 'page-enter-back', 'page-enter-forward');
+        void el.offsetWidth; // restart the animation
+        el.classList.add(cls);
+    }, [location.key]);
+
+    // ── Pull to refresh (native app) ─────────────────────────────────────────────
+    // Pulling down from the top of a page and letting go past PULL_THRESHOLD reloads it:
+    // cached queries are invalidated and the page is re-mounted so its own fetches run again.
+    // The indicator is moved with direct style updates, not React state, so dragging doesn't
+    // re-render the page on every touchmove.
+    const [refreshKey, setRefreshKey] = useState(0);
+    const pullIndicatorRef = useRef<HTMLDivElement>(null);
+    const pullDistanceRef = useRef(0);
+    const refreshingRef = useRef(false);
+    const setPullVisual = (distance: number, spinning = false) => {
+        const el = pullIndicatorRef.current;
+        if (!el) return;
+        const progress = Math.min(distance / PULL_THRESHOLD, 1);
+        el.style.opacity = distance > 4 || spinning ? String(Math.max(progress, spinning ? 1 : 0)) : '0';
+        el.style.transform = `translate(-50%, ${Math.min(distance, PULL_MAX) * 0.6}px)`;
+        const icon = el.firstElementChild as HTMLElement | null;
+        if (icon) {
+            icon.style.transform = spinning ? '' : `rotate(${progress * 270}deg)`;
+            icon.classList.toggle('animate-spin', spinning);
+            icon.style.color = progress >= 1 || spinning ? '#34d399' : '#7D967B';
+        }
+    };
+    const runPullRefresh = React.useCallback(() => {
+        if (refreshingRef.current) return;
+        refreshingRef.current = true;
+        mediumTap();
+        setPullVisual(PULL_THRESHOLD, true);
+        clearSupabaseReadCache();
+        queryClient.invalidateQueries();
+        fetchNotifications();
+        window.dispatchEvent(new CustomEvent('app:pull-refresh'));
+        const finish = () => {
+            refreshingRef.current = false;
+            setPullVisual(0);
+        };
+        // A page that registered usePullToRefresh reloads its own data and keeps its state;
+        // the spinner stays until it finishes (at least 600 ms, at most 15 s).
+        const pageHandler = getPullToRefreshHandler();
+        if (pageHandler) {
+            const minSpin = new Promise(r => setTimeout(r, 600));
+            const maxWait = new Promise(r => setTimeout(r, 15000));
+            Promise.race([Promise.all([Promise.resolve().then(pageHandler).catch(() => {}), minSpin]), maxWait]).then(finish);
+            return;
+        }
+        setRefreshKey(k => k + 1);
+        setTimeout(finish, 900);
+    }, [queryClient]);
 
     // Initial state per route: On MobileHome, start hidden as Image 1. On other pages, start visible.
     useEffect(() => {
@@ -113,11 +202,24 @@ const MobileLayout: React.FC = () => {
             if (el.scrollTop <= 5 && diffY > 30 && diffY > diffX * 1.2) {
                 triggerPullReveal();
             }
+
+            if (IS_NATIVE && !refreshingRef.current) {
+                const pulling = el.scrollTop <= 0 && diffY > 0 && diffY > diffX * 1.2;
+                const distance = pulling ? diffY * 0.55 : 0; // resistance, like a native pull
+                if ((distance >= PULL_THRESHOLD) !== (pullDistanceRef.current >= PULL_THRESHOLD) && distance > 0) lightTap();
+                pullDistanceRef.current = distance;
+                setPullVisual(distance);
+            }
         };
 
         const onTouchEnd = () => {
             touchStartY.current = null;
             touchStartX.current = null;
+            if (IS_NATIVE && !refreshingRef.current) {
+                if (pullDistanceRef.current >= PULL_THRESHOLD) runPullRefresh();
+                else setPullVisual(0);
+            }
+            pullDistanceRef.current = 0;
         };
 
         // Mouse drag support for DevTools emulation
@@ -166,7 +268,7 @@ const MobileLayout: React.FC = () => {
             window.removeEventListener('mouseup', onMouseUp);
             el.removeEventListener('wheel', onWheel);
         };
-    }, [triggerPullReveal]);
+    }, [triggerPullReveal, runPullRefresh]);
 
     // Scroll listener for auto-hiding
     useEffect(() => {
@@ -248,9 +350,20 @@ const MobileLayout: React.FC = () => {
                 </div>
             )}
 
+            {IS_NATIVE && (
+                <div
+                    ref={pullIndicatorRef}
+                    aria-hidden="true"
+                    className="fixed left-1/2 z-[60] pointer-events-none w-10 h-10 rounded-full bg-[#0b2a1a] border border-emerald-700/50 shadow-lg flex items-center justify-center transition-opacity duration-150"
+                    style={{ top: 'calc(max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)) + 4.25rem)', opacity: 0, transform: 'translate(-50%, 0px)' }}
+                >
+                    <RefreshCw className="w-5 h-5" strokeWidth={2.5} />
+                </div>
+            )}
+
             <main
                 ref={mainRef}
-                className={`flex-1 flex flex-col min-h-0 overflow-y-auto transition-[padding] duration-300 ease-out ${
+                className={`flex-1 flex flex-col min-h-0 overflow-y-auto transition-[padding] duration-300 ease-out ${IS_NATIVE ? 'overscroll-y-none' : ''} ${
                     location.pathname.startsWith('/referral/') 
                         ? 'px-0 pt-0' 
                         : (location.pathname.startsWith('/onboarding/') || location.pathname.startsWith('/finance/attendance/add') || location.pathname.startsWith('/finance/attendance/edit') || location.pathname.startsWith('/finance/site-tracker/add') || location.pathname.startsWith('/finance/site-tracker/edit'))
@@ -269,8 +382,15 @@ const MobileLayout: React.FC = () => {
                 }}
             >
                 <OfflineStatusBanner variant="card" />
-                <div className="w-full flex-1 flex flex-col">
-                    <Outlet />
+                <div ref={pageRef} className="w-full flex-1 flex flex-col">
+                    {/* Pages load inside the layout, so the header and tab bar stay on screen. */}
+                    <InPageLoadingContext.Provider value={IS_NATIVE}>
+                        <Suspense fallback={<PageSkeleton />}>
+                            <React.Fragment key={refreshKey}>
+                                <Outlet />
+                            </React.Fragment>
+                        </Suspense>
+                    </InPageLoadingContext.Provider>
                 </div>
                 
                 {/* App Version Footer - Shown only on Mobile Home at the bottom of the feed */}
@@ -279,12 +399,12 @@ const MobileLayout: React.FC = () => {
                     <div className="h-[1px] w-8 bg-gradient-to-r from-transparent via-white/40 to-transparent mb-1.5" />
                     <p 
                         onClick={handleVersionTap}
-                        className="text-[9px] text-white font-semibold tracking-[0.1em] uppercase mb-0.5 cursor-pointer active:scale-95 transition-transform"
+                        className="text-[11px] text-white font-semibold tracking-[0.1em] uppercase mb-0.5 cursor-pointer active:scale-95 transition-transform"
                         title="App version (tap 5 times for offline diagnostics)"
                     >
                         Paradigm FMS Services v{appVersion}
                     </p>
-                    <p className="text-[8px] text-white/70 tracking-normal leading-relaxed">
+                    <p className="text-[11px] text-white/70 tracking-normal leading-relaxed">
                         © All rights reserved. Developed by Sudhan<br />
                         <a href="mailto:sudhan@paradigmfms.com" className="active:text-emerald-400">sudhan@paradigmfms.com</a>
                     </p>
@@ -327,7 +447,7 @@ const MobileLayout: React.FC = () => {
 
             {/* Notification Panel Overlay */}
             {isPanelOpen && (
-                <div className="fixed inset-0 z-[100] animate-slide-in-right">
+                <div ref={panelDialogRef} className="fixed inset-0 z-[100] animate-slide-in-right">
                     <NotificationPanel isOpen={isPanelOpen} onClose={() => setIsPanelOpen(false)} isMobile={true} />
                 </div>
             )}

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, SubmitHandler, Resolver } from 'react-hook-form';
@@ -203,6 +204,7 @@ const AddUserPage: React.FC = () => {
   // Auto-sync: when saving a user with an unmapped role, intercept and prompt for category
   const [pendingSubmitData, setPendingSubmitData] = useState<any>(null);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const categoryDialogRef = useDialog(!!(showCategoryModal && pendingSubmitData), () => { setShowCategoryModal(false); setPendingSubmitData(null); });
 
   const { user: currentUser } = useAuthStore();
 
@@ -847,7 +849,7 @@ const AddUserPage: React.FC = () => {
 
         <div className="border border-gray-200 rounded-xl p-2 bg-white max-h-56 overflow-y-auto space-y-1 shadow-inner transition-all focus-within:ring-2 focus-within:ring-emerald-500/20 focus-within:border-emerald-500">
           {filteredOptions.length === 0 ? (
-            <div className="py-4 text-center text-xs text-gray-400 italic">
+            <div className="py-4 text-center text-xs text-gray-500 italic">
               No sites matching "{siteSearchTerm}"
             </div>
           ) : (
@@ -884,7 +886,7 @@ const AddUserPage: React.FC = () => {
                   </div>
 
                   {isHeadOffice && (
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md uppercase tracking-wider">
                       Mandatory (HQ)
                     </span>
                   )}
@@ -972,7 +974,7 @@ const AddUserPage: React.FC = () => {
             );
           })}
         </div>
-        <p className="text-[10px] text-muted">
+        <p className="text-[11px] text-muted">
           {canEditResponsibilityAreas
             ? 'This user will see records of their own team plus all staff in the ticked departments. Nothing ticked = own team only.'
             : 'Only an admin can change department responsibility.'}
@@ -1316,7 +1318,7 @@ const AddUserPage: React.FC = () => {
                     );
                   })}
                 </div>
-                <p className="text-[10px] text-muted">Leave empty to use the company/site default weekly off.</p>
+                <p className="text-[11px] text-muted">Leave empty to use the company/site default weekly off.</p>
               </div>
 
               {!watch('organizationId') && (
@@ -1352,7 +1354,7 @@ const AddUserPage: React.FC = () => {
                       ) : (
                         <div className="space-y-2">
                           <p className="text-xs text-muted italic">No biometric devices found.</p>
-                          <p className="text-[10px] text-accent-dark bg-accent/5 p-2 rounded border border-accent/10">
+                          <p className="text-[11px] text-accent-dark bg-accent/5 p-2 rounded border border-accent/10">
                             Mobile app check-in/out will be used for this site. Biometric ID is not mandatory.
                           </p>
                         </div>
@@ -1462,7 +1464,7 @@ const AddUserPage: React.FC = () => {
         </footer>
         {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
         {showCategoryModal && pendingSubmitData && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div ref={categoryDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-5">
               <div className="text-center">
                 <div className="text-4xl mb-2">🔔</div>
@@ -1470,7 +1472,7 @@ const AddUserPage: React.FC = () => {
                 <p className="text-sm text-gray-500 mt-1">
                   The role <span className="font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded">{pendingSubmitData.role}</span> isn't categorized yet.
                 </p>
-                <p className="text-xs text-gray-400 mt-1">Which staff group does this role belong to?</p>
+                <p className="text-xs text-gray-500 mt-1">Which staff group does this role belong to?</p>
               </div>
               <div className="space-y-2">
                 <button onClick={() => saveUserWithCategory(pendingSubmitData, 'site')}
@@ -1499,7 +1501,7 @@ const AddUserPage: React.FC = () => {
                 </button>
               </div>
               <button onClick={() => { setShowCategoryModal(false); setPendingSubmitData(null); }}
-                className="w-full text-xs text-gray-400 hover:text-gray-600 py-1">Cancel</button>
+                className="w-full text-xs text-gray-500 hover:text-gray-600 py-1">Cancel</button>
             </div>
           </div>
         )}
@@ -1747,7 +1749,7 @@ const AddUserPage: React.FC = () => {
                 );
               })}
             </div>
-            <p className="text-[10px] text-muted">Leave empty to use the company/site default weekly off.</p>
+            <p className="text-[11px] text-muted">Leave empty to use the company/site default weekly off.</p>
           </div>
 
           {!watch('organizationId') && (
@@ -1947,7 +1949,7 @@ const AddUserPage: React.FC = () => {
       </div>
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
       {showCategoryModal && pendingSubmitData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div ref={categoryDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-6">
             <div className="text-center">
               <div className="text-5xl mb-3">🔔</div>
@@ -1955,7 +1957,7 @@ const AddUserPage: React.FC = () => {
               <p className="text-sm text-gray-500 mt-2">
                 The role <span className="font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded-md">{pendingSubmitData.role}</span> isn't in any staff category yet.
               </p>
-              <p className="text-xs text-gray-400 mt-1">Select a category to auto-add it to Attendance Settings and save the user in one step.</p>
+              <p className="text-xs text-gray-500 mt-1">Select a category to auto-add it to Attendance Settings and save the user in one step.</p>
             </div>
             <div className="space-y-3">
               <button onClick={() => saveUserWithCategory(pendingSubmitData, 'site')}
@@ -1987,7 +1989,7 @@ const AddUserPage: React.FC = () => {
               </button>
             </div>
             <button onClick={() => { setShowCategoryModal(false); setPendingSubmitData(null); }}
-              className="w-full text-sm text-gray-400 hover:text-gray-600 py-1 transition-colors">Cancel — categorize later</button>
+              className="w-full text-sm text-gray-500 hover:text-gray-600 py-1 transition-colors">Cancel — categorize later</button>
           </div>
         </div>
       )}

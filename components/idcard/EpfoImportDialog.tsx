@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useMemo, useState } from 'react';
 import hotToast from 'react-hot-toast';
 import { CheckCircle2, FileSpreadsheet, Loader2, Upload, X } from 'lucide-react';
@@ -101,6 +102,7 @@ const toRaw = (table: any[][]): Raw[] => {
 };
 
 const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = ({ onClose, onDone }) => {
+  const dialogRef = useDialog(true, onClose);
   const [fileName, setFileName] = useState('');
   const [raw, setRaw] = useState<Raw[]>([]);
   const [digits, setDigits] = useState<Record<string, number>>({});
@@ -160,7 +162,7 @@ const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = 
   const unmatched = results?.filter(r => !r.submissionId).length || 0;
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white dark:bg-[#041b0f] rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-[#134426]">
           <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><FileSpreadsheet className="w-4 h-4" /> Import EPFO member list</h3>
@@ -243,10 +245,10 @@ const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = 
                     {results.map(r => (
                       <tr key={r.rowNo} className="border-t border-slate-100 dark:border-[#134426]">
                         <td className="px-3 py-1.5 text-slate-800 dark:text-white">{r.csvName}</td>
-                        <td className="px-3 py-1.5">{r.employeeName || <span className="text-slate-400">—</span>}</td>
+                        <td className="px-3 py-1.5">{r.employeeName || <span className="text-slate-500">—</span>}</td>
                         <td className="px-3 py-1.5 text-slate-500" title={r.matchedBy?.includes('records') ? 'Same person has more than one onboarding record — all of them get this Emp ID' : undefined}>{r.matchedBy || '—'}</td>
                         <td className="px-3 py-1.5">
-                          {r.currentEmpNo && r.currentEmpNo !== r.empNo ? <span className="text-slate-400 line-through mr-1">{r.currentEmpNo}</span> : null}
+                          {r.currentEmpNo && r.currentEmpNo !== r.empNo ? <span className="text-slate-500 line-through mr-1">{r.currentEmpNo}</span> : null}
                           <b>{r.empNo}</b>
                         </td>
                         <td className={`px-3 py-1.5 ${!r.submissionId ? 'text-amber-600' : r.result === 'Updated' ? 'text-emerald-700' : 'text-slate-600'}`}

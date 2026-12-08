@@ -230,7 +230,7 @@ const SiteAttendanceConfig: React.FC<SiteAttendanceConfigProps> = ({ currentRule
                                 updateConfig(dept.id, { weeklyOffDays: updated });
                               }}
                               className={`
-                                w-7 h-7 text-[10px] font-bold rounded-md transition-all border
+                                w-7 h-7 text-[11px] font-bold rounded-md transition-all border
                                 ${isSelected
                                   ? 'bg-accent text-white border-accent shadow-sm'
                                   : 'bg-transparent text-muted border-border/40 hover:border-accent/40'

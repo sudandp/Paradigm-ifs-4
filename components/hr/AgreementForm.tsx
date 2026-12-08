@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect } from 'react';
 import { useForm, Controller, SubmitHandler, Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -31,6 +32,7 @@ interface AgreementFormProps {
 }
 
 const AgreementForm: React.FC<AgreementFormProps> = ({ onSave, onClose, initialData }) => {
+    const dialogRef = useDialog(true, onClose);
     const { register, handleSubmit, control, formState: { errors }, reset } = useForm<Agreement>({
         resolver: yupResolver(schema) as Resolver<Agreement>,
     });
@@ -45,7 +47,7 @@ const AgreementForm: React.FC<AgreementFormProps> = ({ onSave, onClose, initialD
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
             <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-3xl m-4 animate-fade-in-scale" onClick={e => e.stopPropagation()}>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <h3 className="text-lg font-bold mb-4">{initialData ? 'Edit' : 'Add'} Agreement</h3>

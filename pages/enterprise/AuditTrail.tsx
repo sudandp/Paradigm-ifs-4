@@ -63,13 +63,13 @@ const AuditTrail: React.FC = () => {
       <MobileTopBar title="AUDIT TRAIL" parentPath="/mobile-home" />
         <div>
           <h4 className="text-xs font-bold text-red-500 uppercase tracking-wider mb-2 flex items-center gap-1">Old State <ArrowRight className="w-3 h-3"/></h4>
-          <pre className={`text-[10px] p-3 rounded-md overflow-x-auto ${isMobile ? 'bg-black/50 border border-red-900/50 text-gray-300' : 'bg-page border border-border text-muted'}`}>
+          <pre className={`text-[11px] p-3 rounded-md overflow-x-auto ${isMobile ? 'bg-black/50 border border-red-900/50 text-gray-300' : 'bg-page border border-border text-muted'}`}>
             {oldData ? JSON.stringify(oldData, null, 2) : 'null'}
           </pre>
         </div>
         <div>
           <h4 className="text-xs font-bold text-green-500 uppercase tracking-wider mb-2 flex items-center gap-1">New State <ArrowRight className="w-3 h-3"/></h4>
-          <pre className={`text-[10px] p-3 rounded-md overflow-x-auto font-medium shadow-inner ${isMobile ? 'bg-[#041b0f] border border-green-900/50 text-[#22c55e]' : 'bg-page border border-border text-primary-text'}`}>
+          <pre className={`text-[11px] p-3 rounded-md overflow-x-auto font-medium shadow-inner ${isMobile ? 'bg-[#041b0f] border border-green-900/50 text-[#22c55e]' : 'bg-page border border-border text-primary-text'}`}>
             {newData ? JSON.stringify(newData, null, 2) : 'null'}
           </pre>
         </div>
@@ -130,8 +130,8 @@ const AuditTrail: React.FC = () => {
                        <div className="p-4 flex items-center justify-between active:scale-[0.98] cursor-pointer" onClick={() => setExpandedRow(isExpanded ? null : log.id)}>
                          <div>
                             <div className="flex items-center gap-2 mb-1">
-                               <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${getActionColor(log.actionType)}`}>{log.actionType}</span>
-                               <span className="text-xs text-gray-400 font-mono">{new Date(log.createdAt).toLocaleString('en-IN')}</span>
+                               <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getActionColor(log.actionType)}`}>{log.actionType}</span>
+                               <span className="text-xs text-gray-500 font-mono">{new Date(log.createdAt).toLocaleString('en-IN')}</span>
                             </div>
                             <div className="font-bold text-white text-sm">{log.tableName}</div>
                             <div className="text-xs text-[#22c55e]">{log.userName || 'System'} <span className="text-gray-500">• {log.moduleName}</span></div>
@@ -143,7 +143,7 @@ const AuditTrail: React.FC = () => {
                        {isExpanded && (
                           <div className="p-4 border-t border-[#1d422f] bg-black/40">
                              {renderJsonDiff(log.oldData, log.newData)}
-                             <div className="mt-3 text-[10px] text-gray-500 font-mono break-all">ID: {log.recordId}</div>
+                             <div className="mt-3 text-[11px] text-gray-500 font-mono break-all">ID: {log.recordId}</div>
                           </div>
                        )}
                      </div>
@@ -185,14 +185,14 @@ const AuditTrail: React.FC = () => {
                         </td>
                         <td className="p-4">
                           <div className="font-semibold text-primary-text">{log.userName || 'System'}</div>
-                          <div className="text-[10px] text-muted">{log.userEmail || '-'}</div>
+                          <div className="text-[11px] text-muted">{log.userEmail || '-'}</div>
                         </td>
                         <td className="p-4">
                           <div className="font-bold text-primary-text">{log.tableName}</div>
-                          <div className="text-[10px] uppercase tracking-wider text-accent font-semibold">{log.moduleName}</div>
+                          <div className="text-[11px] uppercase tracking-wider text-accent font-semibold">{log.moduleName}</div>
                         </td>
                         <td className="p-4">
-                          <span className={`px-2 py-1 rounded-md text-[10px] font-bold border ${getActionColor(log.actionType)}`}>
+                          <span className={`px-2 py-1 rounded-md text-[11px] font-bold border ${getActionColor(log.actionType)}`}>
                             {log.actionType}
                           </span>
                         </td>

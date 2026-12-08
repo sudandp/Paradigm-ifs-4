@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useCallback } from 'react';
 import {
   Download, Upload, FileSpreadsheet, CheckCircle2, AlertTriangle, X, ChevronDown,
@@ -61,6 +62,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
   const [isUploading, setIsUploading] = useState(false);
   const [isCommitting, setIsCommitting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const showPreviewDialogRef = useDialog(!!showPreview, () => setShowPreview(false));
   const [showChangeLogs, setShowChangeLogs] = useState(false);
   const [changeLogs, setChangeLogs] = useState<ChangeLogEntry[]>([]);
   const [logsLoading, setLogsLoading] = useState(false);
@@ -69,6 +71,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
   const [isMasterMode, setIsMasterMode] = useState(false);
   const [masterResult, setMasterResult] = useState<MasterParseResult | null>(null);
   const [isPreparing, setIsPreparing] = useState(false);
+  const isPreparingDialogRef = useDialog(!!isPreparing, () => setIsPreparing(false));
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isActualDone, setIsActualDone] = useState(false);
   const [isRestoring, setIsRestoring] = useState<string | null>(null);
@@ -530,7 +533,9 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
               } else if (['backoffice_heads', 'gmc_policy'].includes(template.id)) {
                 // Settings singleton update
                 const settingKey = template.id === 'backoffice_heads' ? 'back_office_id_series' : 'gmc_policy';
-                const { data: settings } = await supabase.from('settings').select('*').eq('id', 'singleton').single();
+                // Only the column being changed: the rest of the row holds credentials (not
+                // readable here, and must not end up in the audit log's previousState).
+                const { data: settings } = await supabase.from('settings').select(`id, ${settingKey}`).eq('id', 'singleton').single() as { data: Record<string, any> | null };
                 if (settings) previousStates[template.id].push({ table: 'settings', data: settings });
                 
                 const currentData = settings?.[settingKey] || [];
@@ -914,7 +919,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
 
       {isPreparing && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div ref={isPreparingDialogRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">
           <div className="bg-card p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full mx-4 animate-in zoom-in-95 duration-200">
             <div className="relative w-20 h-20 mx-auto mb-6">
               <div className="absolute inset-0 border-4 border-[#006b3f]/10 rounded-full"></div>
@@ -936,7 +941,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
                 style={{ width: `${displayProgress}%` }}
               ></div>
             </div>
-            <p className="text-[10px] text-muted uppercase tracking-wider font-bold">Preparation Progress: {Math.round(displayProgress)}%</p>
+            <p className="text-[11px] text-muted uppercase tracking-wider font-bold">Preparation Progress: {Math.round(displayProgress)}%</p>
           </div>
         </div>
       )}
@@ -1032,7 +1037,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
                           size="sm" 
                           onClick={(e) => { e.stopPropagation(); handleRestore(log); }}
                           disabled={!!isRestoring}
-                          className="h-7 text-[10px] font-bold border-amber-200 text-amber-600 hover:bg-amber-50"
+                          className="h-7 text-[11px] font-bold border-amber-200 text-amber-600 hover:bg-amber-50"
                         >
                           {isRestoring === log.id ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Restore Version'}
                         </Button>
@@ -1071,14 +1076,14 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
               <p className="text-sm text-muted mb-5 line-clamp-2">{template.description}</p>
               <div className="mb-5 flex flex-wrap gap-1.5">
                 {template.columns.filter(c => c.required).slice(0, 4).map(col => (
-                  <span key={col.key} className="text-[10px] font-medium bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">{col.header}</span>
+                  <span key={col.key} className="text-[11px] font-medium bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">{col.header}</span>
                 ))}
-                {template.columns.filter(c => c.required).length > 4 && <span className="text-[10px] text-muted">+{template.columns.filter(c => c.required).length - 4} more</span>}
+                {template.columns.filter(c => c.required).length > 4 && <span className="text-[11px] text-muted">+{template.columns.filter(c => c.required).length - 4} more</span>}
               </div>
 
               {template.id === 'attendance_monthly_bulk' && (
                 <div className="mb-5 p-4 rounded-2xl bg-page border border-border group-hover:border-[#006b3f]/20 transition-all duration-300">
-                  <label className="text-[10px] uppercase font-bold text-muted mb-2.5 block tracking-widest">Target Month for Download</label>
+                  <label className="text-[11px] uppercase font-bold text-muted mb-2.5 block tracking-widest">Target Month for Download</label>
                   <div className="relative group/input">
                     <input 
                       type="month" 
@@ -1087,7 +1092,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
                       className="form-input !text-xs w-full bg-white font-bold cursor-pointer hover:border-[#006b3f] transition-all pr-10 shadow-sm"
                     />
                   </div>
-                  <p className="text-[10px] text-muted mt-3 leading-relaxed opacity-80 italic">Template will automatically adjust to 28, 30, or 31 days for this month.</p>
+                  <p className="text-[11px] text-muted mt-3 leading-relaxed opacity-80 italic">Template will automatically adjust to 28, 30, or 31 days for this month.</p>
                 </div>
               )}
 
@@ -1105,7 +1110,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
       </div>
 
       {showPreview && ((parseResult && activeTemplate) || (isMasterMode && masterResult)) && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { setShowPreview(false); setParseResult(null); setMasterResult(null); }}>
+        <div ref={showPreviewDialogRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { setShowPreview(false); setParseResult(null); setMasterResult(null); }}>
           <div className="bg-card rounded-2xl shadow-2xl w-full max-w-[95vw] xl:max-w-[85vw] max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200 overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div>
@@ -1127,7 +1132,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
                       <div key={template.id} className="p-4 border border-border rounded-xl bg-page/30">
                         <div className="flex items-center justify-between mb-3">
                           <h4 className="font-bold text-primary-text flex items-center gap-2">{React.createElement(ICON_MAP[template.icon] || FileSpreadsheet, { className: "h-4 w-4 text-[#006b3f]" })}{template.name}</h4>
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${result.allValid ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{result.allValid ? 'READY' : 'HAS ERRORS'}</span>
+                          <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${result.allValid ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>{result.allValid ? 'READY' : 'HAS ERRORS'}</span>
                         </div>
                         <div className="flex items-center gap-4 text-xs">
                           <div className="flex items-center gap-1.5 text-muted"><FileSpreadsheet className="h-3.5 w-3.5" />{result.rows.length} rows</div>
@@ -1166,7 +1171,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
                                 <span className="inline-flex items-center text-red-500 text-xs font-medium">
                                   <AlertTriangle className="h-3.5 w-3.5 mr-1" /> Error
                                 </span>
-                                <span className="text-[10px] text-red-400 mt-0.5 max-w-[200px] whitespace-normal leading-tight">
+                                <span className="text-[11px] text-red-400 mt-0.5 max-w-[200px] whitespace-normal leading-tight">
                                   {row.errors[0]?.message}
                                 </span>
                               </div>

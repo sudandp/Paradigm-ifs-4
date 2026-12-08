@@ -164,7 +164,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
           </div>
 
           <div className="grid grid-cols-7 w-full mb-4 flex-shrink-0">
-            {weekDays.map(day => <div key={day} className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/40">{day}</div>)}
+            {weekDays.map(day => <div key={day} className="text-center text-[11px] font-black uppercase tracking-[0.3em] text-emerald-500/40">{day}</div>)}
           </div>
 
           <div className="grid grid-cols-7 w-full gap-1 flex-shrink-0">
@@ -202,7 +202,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
           <div className="p-10 pb-[40vh] flex justify-end flex-shrink-0 mt-8 mb-auto">
             <div className={`p-6 bg-white/5 backdrop-blur-2xl rounded-[2.5rem] border border-white/10 flex flex-col items-center gap-4 transition-all duration-500 ${tempStart ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
               <div className="text-center space-y-1">
-                <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-white/30">Active Selection</span>
+                <span className="block text-[11px] font-black uppercase tracking-[0.2em] text-white/30">Active Selection</span>
                 <span className="block text-lg font-bold text-emerald-400 tabular-nums">
                   {tempStart ? (
                     singleDateOnly 
@@ -242,7 +242,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         </div>
         {isOpen && (isMobile ? createPortal(calendarContent, document.body) : calendarContent)}
       </div>
-      {error && <p className="mt-1.5 text-[10px] font-medium text-red-500 tracking-wide">{error}</p>}
+      {error && <p className="mt-1.5 text-[11px] font-medium text-red-500 tracking-wide">{error}</p>}
     </div>
   );
 };

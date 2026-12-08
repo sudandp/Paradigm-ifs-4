@@ -223,7 +223,7 @@ const HolidaySelectionPage: React.FC = () => {
                                     return (
                                         <div key={i} className={`flex items-center gap-4 p-4 rounded-xl border ${isMobile ? 'bg-[#041b0f] border-[#134426]' : 'bg-accent-light border-border'}`}>
                                             <div className={`h-12 w-12 rounded-xl flex flex-col items-center justify-center ring-1 flex-shrink-0 ${isMobile ? 'bg-[#134426]/30 ring-[#134426] text-[#44D62C]' : 'bg-accent/20 text-accent-dark ring-accent/20'}`}>
-                                                <span className="text-[9px] font-black uppercase leading-none">
+                                                <span className="text-[11px] font-black uppercase leading-none">
                                                     {d.toLocaleDateString('en-IN', { month: 'short' })}
                                                 </span>
                                                 <span className="text-lg font-black leading-none mt-0.5">{d.getDate()}</span>
@@ -413,7 +413,7 @@ const HolidaySelectionPage: React.FC = () => {
                                                     ? (isMobile ? 'bg-amber-950/20 text-amber-400 border border-amber-800/40' : 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 border border-amber-100 dark:border-amber-500/20')
                                                     : (isMobile ? 'bg-[#041b0f] text-[#44D62C] border border-[#134426]' : 'bg-accent-light text-accent-dark')
                                             }`}>
-                                                <span className="text-[9px] font-black uppercase leading-none tracking-tight">
+                                                <span className="text-[11px] font-black uppercase leading-none tracking-tight">
                                                     {dateObj.toLocaleDateString('en-IN', { month: 'short' })}
                                                 </span>
                                                 <span className="text-lg font-black leading-none mt-0.5">{dateObj.getDate()}</span>
@@ -433,7 +433,7 @@ const HolidaySelectionPage: React.FC = () => {
                                                 <p className={`text-xs font-medium mt-1 flex items-center flex-wrap gap-1 ${isMobile ? 'text-white/40' : 'text-muted'}`}>
                                                     <span>{dateObj.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                                                     {(isPastOrToday || isLocked) && (
-                                                        <span className={`px-1.5 py-0.5 rounded-full font-bold uppercase text-[9px] ${
+                                                        <span className={`px-1.5 py-0.5 rounded-full font-bold uppercase text-[11px] ${
                                                             isSelected 
                                                                 ? 'bg-accent/20 text-accent-dark' 
                                                                 : (isMobile ? 'bg-amber-950/40 text-amber-400 border border-amber-800/30' : 'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400')
@@ -501,7 +501,7 @@ const HolidaySelectionPage: React.FC = () => {
                                         <Sparkles className="h-4 w-4 text-[#44D62C]" />
                                         <h4 className={`text-xs font-black uppercase tracking-wider ${isMobile ? 'text-white' : 'text-primary-text'}`}>Your Chosen Holidays</h4>
                                     </div>
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#041b0f] text-[#44D62C] border border-[#134426]">
+                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#041b0f] text-[#44D62C] border border-[#134426]">
                                         {selectedHolidays.length} / {maxEmployeeHolidays}
                                     </span>
                                 </div>
@@ -516,14 +516,14 @@ const HolidaySelectionPage: React.FC = () => {
                                             return (
                                                 <div key={i} className="flex items-center gap-3 py-2 px-1 rounded-xl transition-colors hover:bg-white/[0.02]">
                                                     <div className={`h-9 w-9 rounded-xl flex flex-col items-center justify-center flex-shrink-0 ${isMobile ? 'bg-[#041b0f] border border-[#134426] text-[#44D62C]' : 'bg-accent-light'}`}>
-                                                        <span className={`text-[8px] font-black uppercase leading-none ${isMobile ? 'text-[#44D62C]' : 'text-accent-dark'}`}>
+                                                        <span className={`text-[11px] font-black uppercase leading-none ${isMobile ? 'text-[#44D62C]' : 'text-accent-dark'}`}>
                                                             {d.toLocaleDateString('en-IN', { month: 'short' })}
                                                         </span>
                                                         <span className={`text-sm font-black leading-none mt-0.5 ${isMobile ? 'text-[#44D62C]' : 'text-accent-dark'}`}>{d.getDate()}</span>
                                                     </div>
                                                     <div className="flex-1 min-w-0">
                                                         <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-primary-text'}`}>{h.name}</p>
-                                                        <p className={`text-[10px] font-medium ${isMobile ? 'text-white/40' : 'text-muted'}`}>
+                                                        <p className={`text-[11px] font-medium ${isMobile ? 'text-white/40' : 'text-muted'}`}>
                                                             {d.toLocaleDateString('en-IN', { weekday: 'short' })}
                                                         </p>
                                                     </div>
@@ -567,7 +567,7 @@ const HolidaySelectionPage: React.FC = () => {
                                 <CalendarIcon className={`h-5 w-5 ${selectedHolidays.length === maxEmployeeHolidays ? 'text-emerald-600' : 'text-amber-600'}`} />
                             </div>
                             <div className="flex flex-col">
-                                <span className={`text-[10px] font-black uppercase tracking-widest ${selectedHolidays.length === maxEmployeeHolidays ? 'text-emerald-600' : 'text-amber-600'}`}>
+                                <span className={`text-[11px] font-black uppercase tracking-widest ${selectedHolidays.length === maxEmployeeHolidays ? 'text-emerald-600' : 'text-amber-600'}`}>
                                     {selectedHolidays.length} / {maxEmployeeHolidays} Holidays Selected
                                 </span>
                                 <p className="text-xs font-bold text-muted uppercase tracking-tight">

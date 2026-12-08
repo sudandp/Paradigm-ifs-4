@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
@@ -1979,6 +1980,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
     };
   }, [isOpen, activeMode, isLiveCameraActive, Boolean(capturedImage), showCropper, updateVfBounds]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const displayImage = croppedImage || capturedImage;
@@ -2004,6 +2006,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
   const modalContent = (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-[99999] flex flex-col bg-[#0b0f17] text-white select-none overflow-hidden font-sans"
       style={{ touchAction: 'none' }}
     >
@@ -2330,7 +2333,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Capture Review</span>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {croppedImage ? 'Cropped' : 'Original Photo'}
               </span>
             </div>
@@ -2347,31 +2350,31 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                 {!isUanDoc && previewDetails.aadhaarNumber && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Aadhaar Number</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Aadhaar Number</span>
                     <span className="font-mono font-bold text-emerald-300 tracking-wider text-xs">{previewDetails.aadhaarNumber}</span>
                   </div>
                 )}
                 {!isUanDoc && previewDetails.panNumber && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">PAN Number</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">PAN Number</span>
                     <span className="font-mono font-bold text-emerald-300 tracking-wider text-xs">{previewDetails.panNumber}</span>
                   </div>
                 )}
                 {previewDetails.name && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Full Name</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Full Name</span>
                     <span className="font-semibold text-white truncate block text-xs">{previewDetails.name}</span>
                   </div>
                 )}
                 {previewDetails.uanNumber && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">UAN Number</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">UAN Number</span>
                     <span className="font-mono font-bold text-emerald-300 tracking-wider text-xs">{previewDetails.uanNumber}</span>
                   </div>
                 )}
                 {!isUanDoc && previewDetails.dob && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Date of Birth / Age</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Date of Birth / Age</span>
                     <span className="font-semibold text-white text-xs">
                       {formatDobToDDMMYYYY(previewDetails.dob)}
                       {calculateAge(previewDetails.dob) !== null && (
@@ -2382,13 +2385,13 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 )}
                 {!isUanDoc && previewDetails.gender && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Gender</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Gender</span>
                     <span className="font-semibold text-white capitalize text-xs">{previewDetails.gender}</span>
                   </div>
                 )}
                 {!isUanDoc && previewDetails.accountNumber && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Account Number</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Account Number</span>
                     <span className="font-mono font-bold text-emerald-300 tracking-wider text-xs">{previewDetails.accountNumber}</span>
                   </div>
                 )}
@@ -2397,14 +2400,14 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                   isSalaryDoc ? (
                     (previewDetails.netPay || previewDetails.netSalary || previewDetails.grossSalary) && (
                       <div>
-                        <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Net Pay</span>
+                        <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Net Pay</span>
                         <span className="font-mono font-bold text-emerald-300 tracking-wider text-xs">₹ {formatNetPay(previewDetails.netPay || previewDetails.netSalary || previewDetails.grossSalary)}</span>
                       </div>
                     )
                   ) : (
                     previewDetails.ifscCode && (
                       <div>
-                        <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">IFSC Code</span>
+                        <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">IFSC Code</span>
                         <span className="font-mono font-bold text-emerald-300 tracking-wider text-xs">{previewDetails.ifscCode}</span>
                       </div>
                     )
@@ -2412,19 +2415,19 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 )}
                 {!isUanDoc && previewDetails.bankName && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Bank Name</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Bank Name</span>
                     <span className="font-semibold text-white truncate block text-xs">{previewDetails.bankName}</span>
                   </div>
                 )}
                 {!isUanDoc && !isFamilyDoc && previewDetails.fatherName && (
                   <div>
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Father / Guardian</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Father / Guardian</span>
                     <span className="font-semibold text-white truncate block text-xs">{previewDetails.fatherName}</span>
                   </div>
                 )}
                 {!isUanDoc && (previewDetails.address?.pincode || previewDetails.pincode) && (
                   <div className="col-span-2">
-                    <span className="text-[9px] uppercase tracking-wider text-white/50 block font-semibold">Address / Pincode</span>
+                    <span className="text-[11px] uppercase tracking-wider text-white/50 block font-semibold">Address / Pincode</span>
                     <span className="font-semibold text-emerald-200 truncate block text-xs">
                       {previewDetails.address?.line1 ? `${previewDetails.address.line1}, ` : ''}
                       {previewDetails.address?.city || previewDetails.city ? `${previewDetails.address?.city || previewDetails.city}, ` : ''}
@@ -2436,11 +2439,11 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             ) : (
               <div className="flex items-center justify-between text-xs py-1 text-white/80">
                 <div className="flex flex-col">
-                  <span className="text-[9px] uppercase tracking-wider text-white/50 font-semibold">Target Document</span>
+                  <span className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">Target Document</span>
                   <span className="font-bold text-emerald-300">{documentTitle || docType || 'ID Document'}</span>
                 </div>
                 <div className="text-right flex flex-col">
-                  <span className="text-[9px] uppercase tracking-wider text-white/50 font-semibold">Framing Status</span>
+                  <span className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">Framing Status</span>
                   <span className="text-emerald-400 font-semibold flex items-center gap-1 justify-end">
                     <Check className="w-3 h-3 text-emerald-400 stroke-[3]" />
                     Ready to crop or confirm
@@ -2663,7 +2666,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                           <span className="text-4xl font-black text-emerald-400 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] animate-pulse">
                             {activeCountdown}s
                           </span>
-                          <span className="text-[9px] font-bold tracking-widest uppercase text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                          <span className="text-[11px] font-bold tracking-widest uppercase text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
                             Hold Still
                           </span>
                         </div>
@@ -2922,7 +2925,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <div className="w-12 h-12 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 flex items-center justify-center">
                   <RotateCcw className="w-5 h-5 text-white/90" />
                 </div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-white/60">Retake</span>
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-white/60">Retake</span>
               </button>
 
               <button
@@ -2934,7 +2937,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <div className="w-12 h-12 rounded-full bg-indigo-500/15 border border-indigo-500/40 flex items-center justify-center hover:bg-indigo-500/25">
                   <RotateCw className="w-5 h-5 text-indigo-400" />
                 </div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-indigo-400">Rotate</span>
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-indigo-400">Rotate</span>
               </button>
 
               <button
@@ -2945,7 +2948,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <div className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 shadow-xl shadow-emerald-500/40 flex items-center justify-center ring-2 ring-emerald-300/40">
                   <Check className="w-7 h-7 text-white stroke-[2.5]" />
                 </div>
-                <span className="text-[10px] font-bold tracking-wider uppercase text-emerald-400">Use Photo</span>
+                <span className="text-[11px] font-bold tracking-wider uppercase text-emerald-400">Use Photo</span>
               </button>
             </div>
           ) : (
@@ -2958,7 +2961,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/15 transition-all">
                   <RotateCcw className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-white/60">Retake</span>
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-white/60">Retake</span>
               </button>
 
               <button
@@ -2970,7 +2973,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <div className="w-12 h-12 rounded-full bg-indigo-500/15 border border-indigo-500/40 flex items-center justify-center hover:bg-indigo-500/25 transition-all">
                   <RotateCw className="w-5 h-5 text-indigo-400" />
                 </div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-indigo-400">Rotate</span>
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-indigo-400">Rotate</span>
               </button>
 
               <button
@@ -2981,7 +2984,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <div className="w-12 h-12 rounded-full bg-blue-500/15 border border-blue-500/40 flex items-center justify-center hover:bg-blue-500/25 transition-all">
                   <CropIcon className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-blue-400">Crop</span>
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-blue-400">Crop</span>
               </button>
 
               <button
@@ -2992,7 +2995,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 <div className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 shadow-xl shadow-emerald-500/40 flex items-center justify-center active:scale-95 transition-all ring-2 ring-emerald-300/40">
                   <Check className="w-7 h-7 text-white stroke-[2.5]" />
                 </div>
-                <span className="text-[10px] font-bold tracking-wider uppercase text-emerald-400">Confirm & Fill</span>
+                <span className="text-[11px] font-bold tracking-wider uppercase text-emerald-400">Confirm & Fill</span>
               </button>
             </div>
           )

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Save, Loader2, Calendar as CalendarIcon, CalendarCheck, User, FileText, Info, Clock, Paperclip, MapPin, Activity, MessageSquare, AlertTriangle, ChevronDown, History, Timer } from 'lucide-react';
 import { supabase } from '../../services/supabase';
@@ -64,7 +65,7 @@ const SelectField: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({ 
         <select {...props} className={`${fieldCls} appearance-none pr-10 cursor-pointer ${className}`}>
             {children}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
     </div>
 );
 
@@ -261,7 +262,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
             }
             setIsLoadingBalance(true);
             try {
-                const b = await api.getLeaveBalancesForUser(selectedUserId);
+                const b = await api.getLeaveBalancesForUser(selectedUserId, startDate);
                 if (!cancelled) setBalance(b);
             } catch (err) {
                 console.error('Error fetching balance:', err);
@@ -271,7 +272,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
         };
         fetchBalance();
         return () => { cancelled = true; };
-    }, [selectedUserId, isOpen]);
+    }, [selectedUserId, isOpen, startDate]);
 
     useEffect(() => {
         if (!isOpen || !selectedUserId || !isSingleDay || !isAttendanceFix) return;
@@ -448,13 +449,25 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
             'Pink Leave': 'pinkUsed'
         };
 
+        const pendingKeyMap: Record<string, keyof LeaveBalance> = {
+            'Earned': 'earnedPending',
+            'Sick': 'sickPending',
+            'Floating': 'floatingPending',
+            'Comp Off': 'compOffPending',
+            'Maternity': 'maternityPending',
+            'Child Care': 'childCarePending',
+            'Pink Leave': 'pinkPending'
+        };
+
         const totalKey = typeKeyMap[leaveType];
         const usedKey = usedKeyMap[leaveType];
+        const pendingKey = pendingKeyMap[leaveType];
         if (!totalKey || !usedKey) return 0;
 
         const total = (balance[totalKey] as number) || 0;
         const used = (balance[usedKey] as number) || 0;
-        return total - used;
+        const pending = pendingKey ? ((balance[pendingKey] as number) || 0) : 0;
+        return Math.max(0, total - used - pending);
     }, [balance, leaveType]);
 
     const needsBalance = !BALANCE_EXEMPT_TYPES.includes(leaveType);
@@ -731,10 +744,11 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
     const reasonLength = reason.trim().length;
     const HeaderIcon = isCorrection ? History : isPermission ? Timer : CalendarCheck;
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div
                 role="dialog"
                 aria-modal="true"
@@ -756,7 +770,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                         onClick={onClose}
                         disabled={isSubmitting}
                         aria-label="Close"
-                        className="text-gray-400 hover:text-gray-600 transition-colors p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
+                        className="text-gray-500 hover:text-gray-600 transition-colors p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
                     >
                         <X size={20} />
                     </button>
@@ -919,7 +933,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                                 {/* One summary card: recorded punches + what this request will do */}
                                 <div className={`rounded-lg bg-white border border-gray-200 border-l-4 ${isCorrection ? 'border-l-amber-400' : 'border-l-accent'} px-3 py-2.5 text-xs space-y-1.5`}>
                                     <div className="flex items-start gap-2 text-gray-600">
-                                        <History className="w-3.5 h-3.5 mt-0.5 shrink-0 text-gray-400" />
+                                        <History className="w-3.5 h-3.5 mt-0.5 shrink-0 text-gray-500" />
                                         {!selectedUserId ? (
                                             <span className="text-gray-500">Select an employee to see their punches for this day.</span>
                                         ) : isLoadingLogs || !actualDay ? (
@@ -930,7 +944,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                                             <span>
                                                 <span className="font-semibold text-gray-700">Recorded: </span>
                                                 {actualDay.sessions.length === 0
-                                                    ? <span className="text-gray-400">{actualDay.hasAttendance ? 'Site punches only' : 'No punches on this day'}</span>
+                                                    ? <span className="text-gray-500">{actualDay.hasAttendance ? 'Site punches only' : 'No punches on this day'}</span>
                                                     : actualDay.sessions.map((s, i) => (
                                                         <span key={i} className="whitespace-nowrap">
                                                             {i > 0 && <span className="text-gray-300"> · </span>}
@@ -1007,7 +1021,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                                                             : 'border-gray-200 bg-white text-gray-700 hover:border-accent hover:text-accent'}`}
                                                     >
                                                         <span className="font-semibold">{sg.label}</span>
-                                                        <span className={active ? 'text-white/80' : 'text-gray-400'}> · {formatTime12(sg.from)} – {formatTime12(sg.to)} ({formatMins(toMins(sg.to) - toMins(sg.from))})</span>
+                                                        <span className={active ? 'text-white/80' : 'text-gray-500'}> · {formatTime12(sg.from)} – {formatTime12(sg.to)} ({formatMins(toMins(sg.to) - toMins(sg.from))})</span>
                                                     </button>
                                                 );
                                             })}
@@ -1164,7 +1178,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                                 className="form-input h-24 resize-none"
                                 required
                             />
-                            <p className={`text-[11px] text-right ${reasonLength >= MIN_REASON_LENGTH ? 'text-accent' : 'text-gray-400'}`}>
+                            <p className={`text-[11px] text-right ${reasonLength >= MIN_REASON_LENGTH ? 'text-accent' : 'text-gray-500'}`}>
                                 {reasonLength < MIN_REASON_LENGTH
                                     ? `${MIN_REASON_LENGTH - reasonLength} more character${MIN_REASON_LENGTH - reasonLength === 1 ? '' : 's'} needed`
                                     : `${reasonLength} characters`}

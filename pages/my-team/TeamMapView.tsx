@@ -1394,7 +1394,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                   )),
                 ])}
               </select>
-              <ChevronDown className="w-3 h-3 text-gray-400 absolute right-1.5 pointer-events-none" />
+              <ChevronDown className="w-3 h-3 text-gray-500 absolute right-1.5 pointer-events-none" />
             </div>
           </div>
         )}
@@ -1406,7 +1406,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <span className="text-[11px] sm:text-xs font-bold text-white">{membersToPlot.length}</span>
             {activeCountToday > 0 && (
-              <span className="text-emerald-400 text-[10px] sm:text-[11px] font-bold">
+              <span className="text-emerald-400 text-[11px] sm:text-[11px] font-bold">
                 ({activeCountToday}{isMobile ? '' : ' live'})
               </span>
             )}
@@ -1509,7 +1509,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                 <Layers className="w-3.5 h-3.5" />
               </div>
               <div className="flex flex-col text-left">
-                <span className="text-[10px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Layers</span>
+                <span className="text-[11px] uppercase font-bold text-gray-500 dark:text-gray-500 tracking-wider">Layers</span>
                 <span className="text-xs font-bold capitalize">{MAP_STYLES[mapStyle]?.name || 'Default'}</span>
               </div>
             </button>
@@ -1525,7 +1525,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowLayersPanel(false)}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-gray-500 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1533,7 +1533,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
 
             {/* Shortcuts grid */}
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Map details</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-500">Map details</span>
               <div className="grid grid-cols-4 gap-2">
                 {/* Active-only toggle */}
                 <button
@@ -1548,7 +1548,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center mb-1 ${onlyActiveToday ? 'bg-emerald-500 text-white' : 'bg-gray-200/70 dark:bg-slate-700/60'}`}>
                     <CheckCircle className="w-4 h-4" />
                   </div>
-                  <span className="text-[10px] font-bold text-center leading-tight">Active</span>
+                  <span className="text-[11px] font-bold text-center leading-tight">Active</span>
                 </button>
 
                 {/* Labels toggle */}
@@ -1564,7 +1564,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center mb-1 ${showLabels ? 'bg-emerald-500 text-white' : 'bg-gray-200/70 dark:bg-slate-700/60'}`}>
                     <Navigation className="w-4 h-4" />
                   </div>
-                  <span className="text-[10px] font-bold text-center leading-tight">Labels</span>
+                  <span className="text-[11px] font-bold text-center leading-tight">Labels</span>
                 </button>
 
                 {/* Fit All */}
@@ -1576,7 +1576,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                   <div className="w-8 h-8 rounded-xl flex items-center justify-center mb-1 bg-gray-200/70 dark:bg-slate-700/60">
                     <Crosshair className="w-4 h-4" />
                   </div>
-                  <span className="text-[10px] font-bold text-center leading-tight">Fit All</span>
+                  <span className="text-[11px] font-bold text-center leading-tight">Fit All</span>
                 </button>
 
                 {/* Fullscreen */}
@@ -1592,14 +1592,14 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center mb-1 ${isFullscreen ? 'bg-emerald-500 text-white' : 'bg-gray-200/70 dark:bg-slate-700/60'}`}>
                     {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                   </div>
-                  <span className="text-[10px] font-bold text-center leading-tight">Screen</span>
+                  <span className="text-[11px] font-bold text-center leading-tight">Screen</span>
                 </button>
               </div>
             </div>
 
             {/* Map type thumbnails */}
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Map type</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-500">Map type</span>
               <div className="grid grid-cols-4 gap-2">
                 {(Object.keys(MAP_STYLES) as MapStyleKey[]).map(key => {
                   const item = MAP_STYLES[key];
@@ -1622,7 +1622,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                           </div>
                         )}
                       </div>
-                      <span className={`text-[10px] font-bold truncate max-w-full ${sel ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-600 dark:text-gray-400'}`}>
+                      <span className={`text-[11px] font-bold truncate max-w-full ${sel ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-600 dark:text-gray-400'}`}>
                         {item.name}
                       </span>
                     </button>
@@ -1697,20 +1697,20 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                       <div className="min-w-0 flex-1">
                         <h4 className="font-extrabold text-sm text-white truncate">{displayName}</h4>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <span className="text-[10px] font-bold uppercase text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-500/30">
+                          <span className="text-[11px] font-bold uppercase text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-500/30">
                             {formattedRole}
                           </span>
                           {(() => {
                             const mConnInfo = detectDeviceConnectionStatus(loc?.source, loc?.deviceName);
                             return (
-                              <span className="text-[10px] font-bold text-emerald-200 bg-black/40 px-2 py-0.5 rounded-md border border-white/10 flex items-center gap-1">
+                              <span className="text-[11px] font-bold text-emerald-200 bg-black/40 px-2 py-0.5 rounded-md border border-white/10 flex items-center gap-1">
                                 <span>{mConnInfo.hasLaptop && mConnInfo.hasPhone ? '📱💻' : mConnInfo.hasLaptop ? '💻' : '📱'}</span>
                                 <span>{mConnInfo.statusText}</span>
                               </span>
                             );
                           })()}
                           {assignedFacility && (
-                            <span className="text-[10px] text-gray-300 truncate max-w-[130px]">
+                            <span className="text-[11px] text-gray-300 truncate max-w-[130px]">
                               • {assignedFacility}
                             </span>
                           )}
@@ -1735,13 +1735,13 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                         <p className="text-xs font-bold text-gray-100 truncate">
                           {isLoadingLocation ? 'Finding building / landmark...' : (selectedMemberLocation?.landmark || 'Facility Area')}
                         </p>
-                        <p className="text-[10px] text-gray-400 truncate">
+                        <p className="text-[11px] text-gray-400 truncate">
                           {selectedMemberLocation?.road || (loc ? `${loc.latitude.toFixed(5)}, ${loc.longitude.toFixed(5)}` : 'Coordinates unavailable')}
                         </p>
                       </div>
                     </div>
                     {loc && (
-                      <p className="text-[10px] text-emerald-400 font-medium pl-5">
+                      <p className="text-[11px] text-emerald-400 font-medium pl-5">
                         {active ? '🟢 Active today' : '🔴 Last active'}: {formatDistanceToNow(new Date(loc.timestamp))} ago
                       </p>
                     )}
@@ -1828,7 +1828,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setOnlyActiveToday(p => !p)}
-                  className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
                     onlyActiveToday
                       ? 'bg-emerald-500 text-white border-emerald-400 shadow-sm'
                       : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'
@@ -1867,7 +1867,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                           {photo ? (
                             <img src={photo} alt="" className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full bg-emerald-800 flex items-center justify-center font-bold text-[10px] text-white">
+                            <div className="w-full h-full bg-emerald-800 flex items-center justify-center font-bold text-[11px] text-white">
                               {initials}
                             </div>
                           )}
@@ -1875,7 +1875,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-[11px] font-bold text-white truncate leading-tight">{displayName}</p>
-                          <p className="text-[9px] text-emerald-400 font-medium truncate mt-0.5 capitalize">{formattedRole}</p>
+                          <p className="text-[11px] text-emerald-400 font-medium truncate mt-0.5 capitalize">{formattedRole}</p>
                         </div>
                       </button>
                     );

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ArrowLeft, Plus, Trash2, Save, Loader2, Zap, Calendar,
@@ -99,7 +100,7 @@ const CalcPreview: React.FC<{ config: AutoSiteConfigData }> = ({ config }) => {
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
       {cards.map(c => (
         <div key={c.label} className={`rounded-xl border p-3.5 ${c.bg}`}>
-          <p className="text-[10px] uppercase font-bold tracking-widest text-muted mb-1">{c.sub}</p>
+          <p className="text-[11px] uppercase font-bold tracking-widest text-muted mb-1">{c.sub}</p>
           <p className={`text-xl font-extrabold ${c.color}`}>{c.value}</p>
           <p className="text-[11px] text-muted mt-0.5">{c.label}</p>
         </div>
@@ -130,7 +131,7 @@ const RoleRuleRow: React.FC<{
             {rule.designation || 'New Role'}
           </span>
           {rule.department && (
-            <span className="text-[10px] bg-page border border-border px-2 py-0.5 rounded-full text-muted font-medium">
+            <span className="text-[11px] bg-page border border-border px-2 py-0.5 rounded-full text-muted font-medium">
               {rule.department}
             </span>
           )}
@@ -159,7 +160,7 @@ const RoleRuleRow: React.FC<{
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {/* Designation */}
         <div className="col-span-2 md:col-span-1">
-          <label className="block text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Designation</label>
+          <label className="block text-[11px] font-bold uppercase tracking-widest text-muted mb-1">Designation</label>
           <input
             type="text"
             value={rule.designation}
@@ -171,7 +172,7 @@ const RoleRuleRow: React.FC<{
 
         {/* Department */}
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Department</label>
+          <label className="block text-[11px] font-bold uppercase tracking-widest text-muted mb-1">Department</label>
           <input
             type="text"
             value={rule.department}
@@ -183,7 +184,7 @@ const RoleRuleRow: React.FC<{
 
         {/* EL */}
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-widest text-muted mb-1">EL / Year</label>
+          <label className="block text-[11px] font-bold uppercase tracking-widest text-muted mb-1">EL / Year</label>
           <input
             type="number"
             min={0}
@@ -196,7 +197,7 @@ const RoleRuleRow: React.FC<{
 
         {/* CL */}
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-widest text-muted mb-1">CL / Year</label>
+          <label className="block text-[11px] font-bold uppercase tracking-widest text-muted mb-1">CL / Year</label>
           <input
             type="number"
             min={0}
@@ -209,7 +210,7 @@ const RoleRuleRow: React.FC<{
 
         {/* Week Off */}
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Week Off</label>
+          <label className="block text-[11px] font-bold uppercase tracking-widest text-muted mb-1">Week Off</label>
           <select
             value={rule.weeklyOffDay}
             onChange={e => update({ weeklyOffDay: e.target.value as AutoRoleRule['weeklyOffDay'] })}
@@ -221,7 +222,7 @@ const RoleRuleRow: React.FC<{
 
         {/* Per-Day Formula */}
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-widest text-muted mb-1">Per-Day Formula</label>
+          <label className="block text-[11px] font-bold uppercase tracking-widest text-muted mb-1">Per-Day Formula</label>
           <select
             value={rule.perDaySalaryFormula}
             onChange={e => update({ perDaySalaryFormula: e.target.value as AutoRoleRule['perDaySalaryFormula'] })}
@@ -259,6 +260,7 @@ const AutoSiteConfig: React.FC<AutoSiteConfigProps> = ({
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const showResetConfirmDialogRef = useDialog(!!showResetConfirm, () => setShowResetConfirm(false));
 
   useEffect(() => {
     let mounted = true;
@@ -347,7 +349,7 @@ const AutoSiteConfig: React.FC<AutoSiteConfigProps> = ({
                   </span>
                 )}
                 {/* Auto mode badge */}
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide border"
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide border"
                   style={{ background: 'linear-gradient(135deg,#0ea5e9,#6366f1)', color: '#fff', border: 'none' }}>
                   <Zap className="h-3 w-3" /> AUTO MODE
                 </span>
@@ -380,7 +382,7 @@ const AutoSiteConfig: React.FC<AutoSiteConfigProps> = ({
 
       {/* Reset confirm overlay */}
       {showResetConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div ref={showResetConfirmDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-card border border-border rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 bg-red-50 rounded-xl text-red-500"><AlertCircle className="h-5 w-5" /></div>

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { Settings2, Clock, ShieldCheck, X, CheckCircle2, RefreshCw, AlertTriangle, HelpCircle } from 'lucide-react';
 import type { HelpdeskSlaPolicy, TicketPriority } from '../../types/operations';
@@ -76,6 +77,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
     }
   }, [slaPolicies]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleChange = (priority: TicketPriority, field: 'responseMins' | 'resolutionMins', value: number) => {
@@ -115,7 +117,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between">
@@ -174,7 +176,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
                     </div>
 
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 px-2.5 py-1 rounded-lg">
-                      <Clock className="w-3.5 h-3.5 text-gray-400" />
+                      <Clock className="w-3.5 h-3.5 text-gray-500" />
                       <span>Resolution: {resolutionHours} Hours</span>
                     </div>
                   </div>
@@ -192,7 +194,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
                         onChange={(e) => handleChange(p, 'responseMins', parseInt(e.target.value) || 15)}
                         className="w-full px-3 py-1.5 text-xs font-bold border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-800"
                       />
-                      <span className="text-[10px] text-gray-400">Benchmark: {def.responseMins} min</span>
+                      <span className="text-[11px] text-gray-500">Benchmark: {def.responseMins} min</span>
                     </div>
 
                     <div>
@@ -207,7 +209,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
                         onChange={(e) => handleChange(p, 'resolutionMins', parseInt(e.target.value) || 120)}
                         className="w-full px-3 py-1.5 text-xs font-bold border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-800"
                       />
-                      <span className="text-[10px] text-gray-400">Benchmark: {def.resolutionMins} min ({(def.resolutionMins / 60)}h)</span>
+                      <span className="text-[11px] text-gray-500">Benchmark: {def.resolutionMins} min ({(def.resolutionMins / 60)}h)</span>
                     </div>
                   </div>
                 </div>

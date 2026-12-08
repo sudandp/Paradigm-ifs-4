@@ -1,5 +1,6 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { getMessaging, type Messaging } from 'firebase/messaging';
+import { Capacitor } from '@capacitor/core';
 
 const env = (typeof import.meta !== 'undefined' && (import.meta as any).env) ? (import.meta as any).env : (typeof process !== 'undefined' ? process.env : {});
 
@@ -29,8 +30,10 @@ let messaging: Messaging | null = null;
 if (hasFirebaseConfig) {
   try {
     app = initializeApp(firebaseConfig);
-    // Initialize Firebase Cloud Messaging (browser only)
-    if (typeof window !== 'undefined') {
+    // Initialize Firebase Cloud Messaging (browser only). The Android/iOS apps get push
+    // through @capacitor/push-notifications; in their WebView getMessaging() fails its
+    // support check and throws an uncaught promise error on every launch.
+    if (typeof window !== 'undefined' && !Capacitor.isNativePlatform()) {
       messaging = getMessaging(app);
     }
   } catch (err) {

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import PageSkeleton, { InPageLoadingContext } from './PageSkeleton';
 import { createPortal } from 'react-dom';
 import { useLoadingScreenStore } from '../../store/loadingScreenStore';
 import { useThemeStore } from '../../store/themeStore';
@@ -10,7 +11,14 @@ interface LoadingScreenProps {
     fullScreen?: boolean;
 }
 
-const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...', fullScreen = true }) => {
+// In the native app's page area, a page loading its data shows a skeleton in place (the
+// header and tab bar stay); everywhere else the branded loading screen is unchanged.
+const LoadingScreen: React.FC<LoadingScreenProps> = (props) => {
+    const inPage = useContext(InPageLoadingContext);
+    return inPage ? <PageSkeleton /> : <BrandedLoadingScreen {...props} />;
+};
+
+const BrandedLoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...', fullScreen = true }) => {
     const setFullScreenLoading = useLoadingScreenStore((s) => s.setFullScreenLoading);
     const { theme } = useThemeStore();
     
@@ -115,7 +123,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...', f
 
     const textSub = isMobile
         ? (isSouthWall ? 'text-amber-300/90' : 'text-emerald-200/80')
-        : (isDark ? (isSouthWall ? 'text-amber-400' : 'text-slate-400') : (isSouthWall ? 'text-blue-800' : 'text-slate-500'));
+        : (isDark ? (isSouthWall ? 'text-amber-400' : 'text-slate-500') : (isSouthWall ? 'text-blue-800' : 'text-slate-500'));
 
     const statusText = isMobile
         ? (isSouthWall ? 'text-blue-300' : 'text-emerald-400')

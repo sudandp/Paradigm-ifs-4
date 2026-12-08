@@ -249,7 +249,7 @@ const BulkEarnedLeaveModal: React.FC<BulkEarnedLeaveModalProps> = ({ isOpen, onC
                                             <td className="px-3 py-2 text-center font-bold bg-blue-50/30 text-blue-700">{row.sickLeaveOpeningBalance}</td>
                                             <td className="px-3 py-2 text-center font-bold bg-amber-50/30 text-amber-700">{row.compOffOpeningBalance}</td>
                                             <td className="px-3 py-2 text-center font-bold bg-purple-50/30 text-purple-700">{row.floatingLeaveOpeningBalance}</td>
-                                            <td className="px-3 py-2 text-right text-[10px] text-muted italic">
+                                            <td className="px-3 py-2 text-right text-[11px] text-muted italic">
                                                 All types
                                             </td>
                                         </tr>

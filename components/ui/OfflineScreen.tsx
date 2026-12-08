@@ -332,7 +332,7 @@ const OfflineScreen: React.FC<OfflineScreenProps> = ({ forceBlock = false, onRet
               You're Offline
             </h1>
             <p
-              className="font-bold text-[10px] uppercase tracking-[0.2em] mt-1.5 offline-sub-green"
+              className="font-bold text-[11px] uppercase tracking-[0.2em] mt-1.5 offline-sub-green"
               style={{ color: '#006b3f' }}
             >
               Service Disconnected
@@ -410,7 +410,7 @@ const OfflineScreen: React.FC<OfflineScreenProps> = ({ forceBlock = false, onRet
             </button>
           </div>
 
-          <p className="text-[8px] font-bold tracking-widest uppercase select-none mt-1" style={{ color: '#94a3b8' }}>
+          <p className="text-[11px] font-bold tracking-widest uppercase select-none mt-1" style={{ color: '#94a3b8' }}>
             Paradigm FMS v1.8.0
           </p>
         </div>
@@ -442,7 +442,7 @@ const OfflineScreen: React.FC<OfflineScreenProps> = ({ forceBlock = false, onRet
         <div className="flex items-center">
           <Logo className="h-8 md:h-9 w-auto max-w-[240px] object-contain" variant="original" />
         </div>
-        <div className="text-[9px] font-bold tracking-widest uppercase font-outfit" style={{ color: '#94a3b8' }}>
+        <div className="text-[11px] font-bold tracking-widest uppercase font-outfit" style={{ color: '#94a3b8' }}>
           System Portal
         </div>
       </div>
@@ -458,7 +458,7 @@ const OfflineScreen: React.FC<OfflineScreenProps> = ({ forceBlock = false, onRet
         <div className="flex-1 flex flex-col items-start text-left max-w-xl">
           <motion.div
             variants={itemVariants}
-            className="inline-flex items-center gap-2 bg-[#e6f4ed] border border-[#b2dfc8] rounded-full px-3.5 py-1 mb-6 text-[10px] font-bold uppercase tracking-wider shadow-sm"
+            className="inline-flex items-center gap-2 bg-[#e6f4ed] border border-[#b2dfc8] rounded-full px-3.5 py-1 mb-6 text-[11px] font-bold uppercase tracking-wider shadow-sm"
             style={{ backgroundColor: '#e6f4ed', borderColor: '#b2dfc8', color: '#006b3f' }}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -577,7 +577,7 @@ const OfflineScreen: React.FC<OfflineScreenProps> = ({ forceBlock = false, onRet
 
       {/* Footer */}
       <div
-        className="w-full text-center py-6 border-t border-slate-200/50 text-[8px] font-bold tracking-[0.25em] uppercase relative z-10 bg-white/10"
+        className="w-full text-center py-6 border-t border-slate-200/50 text-[11px] font-bold tracking-[0.25em] uppercase relative z-10 bg-white/10"
         style={{ color: '#94a3b8' }}
       >
         Paradigm FMS Terminal &bull; All Systems Monitored

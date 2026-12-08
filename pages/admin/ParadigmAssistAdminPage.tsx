@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import {
   BookOpen, HelpCircle, FileText, Users, Sliders, CheckCircle2,
@@ -30,6 +31,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
   // Unanswered Queue
   const [unanswered, setUnanswered] = useState<any[]>([]);
   const [resolveModalItem, setResolveModalItem] = useState<any | null>(null);
+  const resolveModalItemDialogRef = useDialog(!!resolveModalItem, () => setResolveModalItem(null));
   const [resolveAnswer, setResolveAnswer] = useState('');
   const [resolveCategory, setResolveCategory] = useState('FAQ');
   const [publishing, setPublishing] = useState(false);
@@ -38,6 +40,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
   const [knowledgeItems, setKnowledgeItems] = useState<any[]>([]);
   const [searchItem, setSearchItem] = useState('');
   const [createItemModal, setCreateItemModal] = useState(false);
+  const createItemModalDialogRef = useDialog(!!createItemModal, () => setCreateItemModal(false));
   const [newItemTitle, setNewItemTitle] = useState('');
   const [newItemContent, setNewItemContent] = useState('');
   const [newItemCategory, setNewItemCategory] = useState('General');
@@ -389,7 +392,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                   <Users className="w-4 h-4 text-emerald-500" />
                   Official Site Staff Directories & Roster
                 </h3>
-                <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                <p className="text-xs text-slate-500 leading-relaxed mb-4">
                   Manage on-duty facility managers, technical supervisors, electricians, plumbers, and DG operators. Employees query rosters dynamically in Paradigm Assist.
                 </p>
                 <button
@@ -409,7 +412,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-bold text-white">Unanswered Question Queue</h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Questions that fell below the confidence threshold. Resolve once to answer and notify all asking staff.
                 </p>
               </div>
@@ -436,7 +439,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${
+                        <span className={`text-[11px] px-2 py-0.5 rounded font-bold uppercase ${
                           q.status === 'resolved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
                         }`}>
                           {q.status}
@@ -482,7 +485,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="relative flex-1 min-w-[240px]">
-                <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                 <input
                   type="text"
                   placeholder="Filter published SOPs, checklists, policies..."
@@ -509,7 +512,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                   >
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold uppercase">
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold uppercase">
                           {it.source_table}
                         </span>
                         <span className="text-[11px] text-emerald-400 font-semibold">
@@ -538,7 +541,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-white">Site Staff Duty Directory ({staffList.length} staff)</h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Import roster via Excel/CSV or export official PDF documents.
                 </p>
               </div>
@@ -589,7 +592,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                         <td className="p-3">{s.department}</td>
                         <td className="p-3">{s.phone}</td>
                         <td className="p-3">
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[11px]">
                             {s.shift_type || 'GS'}
                           </span>
                         </td>
@@ -606,7 +609,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h2 className="text-sm font-bold text-white">Incident Escalation Matrix ({escalationList.length} levels)</h2>
-                  <p className="text-xs text-slate-400">Emergency hierarchy configured across sites.</p>
+                  <p className="text-xs text-slate-500">Emergency hierarchy configured across sites.</p>
                 </div>
                 <button
                   onClick={() => exportEscalationMatrixPDF({
@@ -629,7 +632,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                         <span className="text-xs font-bold text-white">{e.role_name}</span>
                       </div>
                       <div className="text-[11px] text-slate-300 mt-0.5">{e.contact_person} — {e.phone}</div>
-                      <div className="text-[10px] text-slate-400">TAT: {e.tat_minutes} mins • {e.escalation_trigger}</div>
+                      <div className="text-[11px] text-slate-400">TAT: {e.tat_minutes} mins • {e.escalation_trigger}</div>
                     </div>
                   </div>
                 ))}
@@ -696,7 +699,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
 
       {/* ── Resolve Modal ── */}
       {resolveModalItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+        <div ref={resolveModalItemDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -709,7 +712,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
             </div>
 
             <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">
-              <span className="text-slate-500 block text-[10px] uppercase font-bold">User Question:</span>
+              <span className="text-slate-500 block text-[11px] uppercase font-bold">User Question:</span>
               <p className="font-semibold text-white mt-0.5">{resolveModalItem.question}</p>
             </div>
 
@@ -769,7 +772,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
 
       {/* ── Create Knowledge Item Modal ── */}
       {createItemModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+        <div ref={createItemModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">

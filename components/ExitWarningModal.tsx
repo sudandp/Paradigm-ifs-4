@@ -2,6 +2,7 @@
 // Custom-styled exit warning modal for when users try to minimize/close
 // the app while clocked in. Replaces the plain window.confirm() dialog
 // with a premium dark modal matching the app's emerald/dark green theme.
+import { useDialog } from '../hooks/useDialog';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, MapPin, IndianRupee, X, ArrowDown } from 'lucide-react';
@@ -13,10 +14,12 @@ interface ExitWarningModalProps {
 }
 
 const ExitWarningModal: React.FC<ExitWarningModalProps> = ({ isOpen, onConfirm, onCancel }) => {
+    const dialogRef = useDialog(isOpen, onCancel);
     return (
         <AnimatePresence>
             {isOpen && (
                 <motion.div
+                    ref={dialogRef}
                     key="exit-warning-overlay"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -66,7 +69,7 @@ const ExitWarningModal: React.FC<ExitWarningModalProps> = ({ isOpen, onConfirm, 
 
                             {/* Title */}
                             <div className="text-center mb-4">
-                                <p className="text-[10px] font-black text-amber-400 uppercase tracking-[0.2em] mb-1">
+                                <p className="text-[11px] font-black text-amber-400 uppercase tracking-[0.2em] mb-1">
                                     Important Warning
                                 </p>
                                 <h2 className="text-xl font-black text-white leading-tight">
@@ -91,7 +94,7 @@ const ExitWarningModal: React.FC<ExitWarningModalProps> = ({ isOpen, onConfirm, 
                                         <p className="text-[11px] font-bold text-white/80 leading-snug">
                                             GPS tracking will stop if you force close this app.
                                         </p>
-                                        <p className="text-[10px] text-white/40 mt-0.5">
+                                        <p className="text-[11px] text-white/40 mt-0.5">
                                             Your route & work hours won't be recorded.
                                         </p>
                                     </div>
@@ -112,7 +115,7 @@ const ExitWarningModal: React.FC<ExitWarningModalProps> = ({ isOpen, onConfirm, 
                                         <p className="text-[11px] font-bold text-white/80 leading-snug">
                                             This directly affects your salary & attendance.
                                         </p>
-                                        <p className="text-[10px] text-white/40 mt-0.5">
+                                        <p className="text-[11px] text-white/40 mt-0.5">
                                             Missing data may lead to payroll discrepancies.
                                         </p>
                                     </div>
@@ -148,7 +151,7 @@ const ExitWarningModal: React.FC<ExitWarningModalProps> = ({ isOpen, onConfirm, 
                                 </button>
                             </div>
 
-                            <p className="text-center text-[9px] text-slate-600 mt-4 font-medium">
+                            <p className="text-center text-[11px] text-slate-600 mt-4 font-medium">
                                 The app must remain open in the background for accurate tracking.
                             </p>
                         </div>

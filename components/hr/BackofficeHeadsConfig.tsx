@@ -123,7 +123,7 @@ const BackofficeHeadsConfig: React.FC = () => {
                                         {isMobile ? (
                                             <>
                                                 <div className="flex items-center justify-between pb-1 border-b border-[#134426]/60">
-                                                    <span className="text-[10px] font-black uppercase tracking-wider text-[#44D62C]">
+                                                    <span className="text-[11px] font-black uppercase tracking-wider text-[#44D62C]">
                                                         Series Item #{item.originalIndex + 1}
                                                     </span>
                                                     <button 
@@ -136,7 +136,7 @@ const BackofficeHeadsConfig: React.FC = () => {
                                                     </button>
                                                 </div>
                                                 <div>
-                                                    <label className="block text-[10px] font-bold text-white/50 uppercase tracking-wider mb-1">Designation</label>
+                                                    <label className="block text-[11px] font-bold text-white/50 uppercase tracking-wider mb-1">Designation</label>
                                                     <input 
                                                         placeholder="e.g. Field Staff" 
                                                         {...register(`series.${item.originalIndex}.designation`)}
@@ -145,7 +145,7 @@ const BackofficeHeadsConfig: React.FC = () => {
                                                 </div>
                                                 <div className="grid grid-cols-2 gap-2">
                                                     <div>
-                                                        <label className="block text-[10px] font-bold text-white/50 uppercase tracking-wider mb-1">Permanent ID</label>
+                                                        <label className="block text-[11px] font-bold text-white/50 uppercase tracking-wider mb-1">Permanent ID</label>
                                                         <input 
                                                             placeholder="e.g. MSD-01" 
                                                             {...register(`series.${item.originalIndex}.permanentId`)}
@@ -153,7 +153,7 @@ const BackofficeHeadsConfig: React.FC = () => {
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-[10px] font-bold text-white/50 uppercase tracking-wider mb-1">Temporary ID</label>
+                                                        <label className="block text-[11px] font-bold text-white/50 uppercase tracking-wider mb-1">Temporary ID</label>
                                                         <input 
                                                             placeholder="e.g. Temp-BO-01" 
                                                             {...register(`series.${item.originalIndex}.temporaryId`)}

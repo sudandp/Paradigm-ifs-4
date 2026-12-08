@@ -184,7 +184,7 @@ export const BackOfficeView: React.FC<{
 
                 <h4 className="text-sm font-semibold text-slate-800">{po.item}</h4>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
                   <span>Vendor: <strong className="text-slate-600">{po.vendor}</strong></span>
                   <span className={`font-semibold px-2 py-0.5 rounded-full ${
                     po.status.includes('Approved') 
@@ -223,11 +223,11 @@ export const BackOfficeView: React.FC<{
               <div key={idx} className="p-4 hover:bg-slate-50/70 transition-colors flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <h4 className="text-xs font-bold text-slate-800">{spare.name}</h4>
-                  <p className="text-[11px] text-slate-400">Bay: {spare.location}</p>
+                  <p className="text-[11px] text-slate-500">Bay: {spare.location}</p>
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-black text-slate-900 block">{spare.stock}</span>
-                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                     {spare.condition}
                   </span>
                 </div>

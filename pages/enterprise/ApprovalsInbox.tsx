@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useEnterpriseStore } from '../../store/enterpriseStore';
 import { useAuthStore } from '../../store/authStore';
@@ -305,6 +306,7 @@ const ApprovalsInbox: React.FC = () => {
   
   // Modals
   const [showRejectModal, setShowRejectModal] = useState<OpsApprovalRequest | null>(null);
+  const showRejectModalDialogRef = useDialog(!!showRejectModal, () => setShowRejectModal(null));
   const [rejectReason, setRejectReason] = useState('');
 
   // Historical Site Change Requests State
@@ -312,7 +314,9 @@ const ApprovalsInbox: React.FC = () => {
   const [isLoadingSiteChanges, setIsLoadingSiteChanges] = useState(false);
   const [processingSiteId, setProcessingSiteId] = useState<string | null>(null);
   const [selectedDiffRequest, setSelectedDiffRequest] = useState<SiteChangeRequest | null>(null);
+  const selectedDiffRequestDialogRef = useDialog(!!selectedDiffRequest, () => setSelectedDiffRequest(null));
   const [showSiteRejectModal, setShowSiteRejectModal] = useState<SiteChangeRequest | null>(null);
+  const showSiteRejectModalDialogRef = useDialog(!!showSiteRejectModal, () => setShowSiteRejectModal(null));
   const [siteRejectReason, setSiteRejectReason] = useState('');
 
   const fetchSiteChanges = async () => {
@@ -740,7 +744,7 @@ const ApprovalsInbox: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-4 flex-1 w-full">
             {/* Filter by Requester */}
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-black uppercase tracking-wider text-muted">Filter by Employee</label>
+              <label className="block text-[11px] font-black uppercase tracking-wider text-muted">Filter by Employee</label>
               <select
                 value={requesterFilter}
                 onChange={e => setRequesterFilter(e.target.value)}
@@ -755,7 +759,7 @@ const ApprovalsInbox: React.FC = () => {
 
             {/* Filter by Module */}
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-black uppercase tracking-wider text-muted">Quick Filters</label>
+              <label className="block text-[11px] font-black uppercase tracking-wider text-muted">Quick Filters</label>
               <select
                 value={quickFilter}
                 onChange={e => handleQuickFilter(e.target.value)}
@@ -770,7 +774,7 @@ const ApprovalsInbox: React.FC = () => {
 
             {/* Filter by Module Type */}
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-black uppercase tracking-wider text-muted">Module Type</label>
+              <label className="block text-[11px] font-black uppercase tracking-wider text-muted">Module Type</label>
               <select
                 value={moduleFilter}
                 onChange={e => setModuleFilter(e.target.value)}
@@ -785,7 +789,7 @@ const ApprovalsInbox: React.FC = () => {
 
             {/* Start Date */}
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-black uppercase tracking-wider text-muted">Start Date</label>
+              <label className="block text-[11px] font-black uppercase tracking-wider text-muted">Start Date</label>
               <input
                 type="date"
                 value={startDate}
@@ -796,7 +800,7 @@ const ApprovalsInbox: React.FC = () => {
 
             {/* End Date */}
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-black uppercase tracking-wider text-muted">End Date</label>
+              <label className="block text-[11px] font-black uppercase tracking-wider text-muted">End Date</label>
               <input
                 type="date"
                 value={endDate}
@@ -890,7 +894,7 @@ const ApprovalsInbox: React.FC = () => {
                 }`}
               >
                 <span>{tab.label}</span>
-                <span className={`px-2 py-0.5 rounded-full text-[9px] font-black ${
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-black ${
                   activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'
                 }`}>
                   {tab.count}
@@ -950,7 +954,7 @@ const ApprovalsInbox: React.FC = () => {
                             </div>
                             <div>
                               <div className="text-sm font-bold text-gray-900">{req.requestedByName}</div>
-                              <div className="text-[10px] text-muted uppercase font-semibold">{req.requestedByRole?.replace('_', ' ') || 'Staff'}</div>
+                              <div className="text-[11px] text-muted uppercase font-semibold">{req.requestedByRole?.replace('_', ' ') || 'Staff'}</div>
                             </div>
                           </div>
                         </td>
@@ -963,17 +967,17 @@ const ApprovalsInbox: React.FC = () => {
                           <div className="text-xs text-muted flex items-center gap-1.5 mt-0.5">
                             <Calendar className="w-3 h-3 text-muted" />
                             Period: <span className="font-bold text-gray-700">{req.targetMonth}/{req.targetYear}</span>
-                            {req.companyName && <span className="text-[10px] text-emerald-600 font-bold ml-1">({req.companyName})</span>}
+                            {req.companyName && <span className="text-[11px] text-emerald-600 font-bold ml-1">({req.companyName})</span>}
                           </div>
                         </td>
 
                         <td className="px-6 py-4.5 whitespace-nowrap">
                           <div className="flex flex-col gap-1 items-start">
-                            <span className="text-[10px] font-black uppercase text-indigo-700 bg-indigo-50 border border-indigo-100/50 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
+                            <span className="text-[11px] font-black uppercase text-indigo-700 bg-indigo-50 border border-indigo-100/50 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
                               {req.recordType === 'attendance' ? <Clock className="w-3 h-3" /> : <FileSpreadsheet className="w-3 h-3" />}
                               {req.recordType}
                             </span>
-                            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ${reqTypeBadge}`}>
+                            <span className={`text-[11px] font-black uppercase px-2 py-0.5 rounded-md border ${reqTypeBadge}`}>
                               {req.requestType}
                             </span>
                           </div>
@@ -995,7 +999,7 @@ const ApprovalsInbox: React.FC = () => {
                         </td>
 
                         <td className="px-6 py-4.5 whitespace-nowrap">
-                          <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border ${
+                          <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest border ${
                             req.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                             req.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' :
                             'bg-amber-50 text-amber-700 border-amber-200'
@@ -1003,7 +1007,7 @@ const ApprovalsInbox: React.FC = () => {
                             {req.status}
                           </span>
                           {req.reviewedByName && (
-                            <div className="text-[10px] text-muted mt-1">
+                            <div className="text-[11px] text-muted mt-1">
                               by {req.reviewedByName}
                             </div>
                           )}
@@ -1122,7 +1126,7 @@ const ApprovalsInbox: React.FC = () => {
 
                         {/* Module Column */}
                         <td className="px-6 py-4.5 whitespace-nowrap">
-                          <span className="text-[10px] font-black uppercase text-indigo-700 bg-indigo-50 border border-indigo-100/50 px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 shadow-sm">
+                          <span className="text-[11px] font-black uppercase text-indigo-700 bg-indigo-50 border border-indigo-100/50 px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 shadow-sm">
                             {getModuleIcon(req.moduleName)}
                             {req.moduleName}
                           </span>
@@ -1138,7 +1142,7 @@ const ApprovalsInbox: React.FC = () => {
                         {/* Raised On Column */}
                         <td className="px-6 py-4.5 whitespace-nowrap">
                           <span className="text-xs text-muted font-medium flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-gray-400" />
+                            <Clock className="w-3.5 h-3.5 text-gray-500" />
                             {new Date(req.createdAt).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
@@ -1152,7 +1156,7 @@ const ApprovalsInbox: React.FC = () => {
                         {/* Status Column with Passcode */}
                         <td className="px-6 py-4.5 whitespace-nowrap">
                           <div className="flex flex-col gap-2 items-start">
-                            <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border ${STATUS_COLORS[req.status]}`}>
+                            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest border ${STATUS_COLORS[req.status]}`}>
                               {req.status}
                             </span>
                             
@@ -1213,7 +1217,7 @@ const ApprovalsInbox: React.FC = () => {
                                 <button
                                   onClick={() => handleLock(req)}
                                   disabled={processingId === req.id}
-                                  className="flex items-center justify-center gap-1.5 w-fit px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 border border-rose-200/50 transition-all text-[10px] font-black uppercase tracking-wider shadow-sm hover:scale-105 active:scale-95"
+                                  className="flex items-center justify-center gap-1.5 w-fit px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 border border-rose-200/50 transition-all text-[11px] font-black uppercase tracking-wider shadow-sm hover:scale-105 active:scale-95"
                                   title="Lock Access Now"
                                 >
                                   {processingId === req.id ? (
@@ -1238,7 +1242,7 @@ const ApprovalsInbox: React.FC = () => {
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div ref={showRejectModalDialogRef} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-card w-full max-w-md rounded-2xl shadow-xl border border-border overflow-hidden animate-fade-in-up">
             <div className="p-5 border-b border-border bg-rose-50/50">
               <h3 className="text-base font-black text-rose-700 flex items-center gap-2 uppercase tracking-wide">
@@ -1289,7 +1293,7 @@ const ApprovalsInbox: React.FC = () => {
 
       {/* Site Change Request Diff Modal */}
       {selectedDiffRequest && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div ref={selectedDiffRequestDialogRef} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-fade-in-up">
             <div className="p-5 border-b border-gray-100 bg-[#006b3f]/5 flex items-center justify-between">
               <div>
@@ -1300,7 +1304,7 @@ const ApprovalsInbox: React.FC = () => {
                   {selectedDiffRequest.siteName} • Period: {selectedDiffRequest.targetMonth}/{selectedDiffRequest.targetYear}
                 </p>
               </div>
-              <button onClick={() => setSelectedDiffRequest(null)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
+              <button onClick={() => setSelectedDiffRequest(null)} className="p-1.5 text-gray-500 hover:text-gray-600 rounded-lg">
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
@@ -1353,7 +1357,7 @@ const ApprovalsInbox: React.FC = () => {
 
       {/* Reject Site Change Modal */}
       {showSiteRejectModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div ref={showSiteRejectModalDialogRef} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-border overflow-hidden animate-fade-in-up">
             <div className="p-5 border-b border-border bg-rose-50/50">
               <h3 className="text-base font-black text-rose-700 flex items-center gap-2 uppercase tracking-wide">

@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { getFullName } from '../utils/personName';
 import { createPortal } from 'react-dom';
@@ -122,6 +123,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
         extractedDataProp || (file as any)?.extractedData || null
     );
     const [showExtractedModal, setShowExtractedModal] = useState(false);
+    const extractedDialogRef = useDialog(showExtractedModal && !!extractedInfo, () => setShowExtractedModal(false));
     // Crop-on-upload state — holds pending image before user crops & confirms
     const [showUploadCropModal, setShowUploadCropModal] = useState(false);
     const [pendingUploadDataUrl, setPendingUploadDataUrl] = useState<string | null>(null);
@@ -869,7 +871,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                         {verificationStatus === true && <CheckCircle className="h-4 w-4 text-emerald-400" />}
                         {verificationStatus === false && <XCircle className="h-4 w-4 text-rose-400" />}
                     </label>
-                    {displayError && <span className="text-[10px] text-rose-400 font-bold max-w-[200px] text-center">{displayError}</span>}
+                    {displayError && <span className="text-[11px] text-rose-400 font-bold max-w-[200px] text-center">{displayError}</span>}
                 </div>
                 
                 {file && !imageLoadError ? (
@@ -911,7 +913,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                     <button 
                                         type="button" 
                                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsCameraOpen(true); }} 
-                                        className="bg-[#064e3b] hover:bg-[#047857] text-white text-[9px] font-bold px-2.5 py-1 rounded-full shadow-lg border border-emerald-400/40 flex items-center gap-1 uppercase tracking-wider active:scale-95 transition-all"
+                                        className="bg-[#064e3b] hover:bg-[#047857] text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg border border-emerald-400/40 flex items-center gap-1 uppercase tracking-wider active:scale-95 transition-all"
                                         title="Retake Photo"
                                     >
                                         <Camera className="h-2.5 w-2.5" /> Retake
@@ -919,7 +921,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                 )}
                                 <label 
                                     htmlFor={inputId} 
-                                    className="bg-slate-800 hover:bg-slate-700 text-white text-[9px] font-bold px-2.5 py-1 rounded-full shadow-lg border border-white/20 cursor-pointer uppercase tracking-wider active:scale-95 transition-all"
+                                    className="bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg border border-white/20 cursor-pointer uppercase tracking-wider active:scale-95 transition-all"
                                     title="Upload Different Photo"
                                 >
                                     Change
@@ -934,7 +936,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                             className={`w-[110px] h-[110px] md:w-[130px] md:h-[130px] rounded-[32px] md:rounded-[40px] border-[2px] border-dashed flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:scale-105 shadow-lg group relative ${displayError ? 'border-rose-400 bg-rose-500/10' : 'border-white/50 bg-white/5 hover:bg-white/10 md:border-gray-300 md:bg-gray-50'}`}
                         >
                             <Icon className={`h-8 w-8 mb-1.5 transition-colors ${displayError ? 'text-rose-400' : 'text-white/60 group-hover:text-white/90 md:text-gray-400 md:group-hover:text-accent'}`} />
-                            <span className={`text-[9px] font-bold uppercase tracking-widest text-center px-1 ${displayError ? 'text-rose-400' : 'text-white/60 md:text-gray-400'}`}>Upload</span>
+                            <span className={`text-[11px] font-bold uppercase tracking-widest text-center px-1 ${displayError ? 'text-rose-400' : 'text-white/60 md:text-gray-400'}`}>Upload</span>
                         </label>
                         
                         {allowCapture && (
@@ -1033,8 +1035,8 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                             title="Tap to skip analysis"
                                         >
                                             <Loader2 className="h-8 w-8 animate-spin text-accent" />
-                                            <span className="text-[10px] font-bold text-white mt-2 drop-shadow-md uppercase tracking-widest">Analyzing...</span>
-                                            <span className="text-[9px] text-white/70 mt-1 font-medium bg-black/50 px-2 py-0.5 rounded-full">Tap to skip</span>
+                                            <span className="text-[11px] font-bold text-white mt-2 drop-shadow-md uppercase tracking-widest">Analyzing...</span>
+                                            <span className="text-[11px] text-white/70 mt-1 font-medium bg-black/50 px-2 py-0.5 rounded-full">Tap to skip</span>
                                         </div>
                                     )}
                                 </div>
@@ -1045,7 +1047,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                     {isLoading && (
                                         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm rounded-xl">
                                             <Loader2 className="h-8 w-8 animate-spin text-accent" />
-                                            <p className="text-[10px] font-bold text-accent mt-2">ANALYZING...</p>
+                                            <p className="text-[11px] font-bold text-accent mt-2">ANALYZING...</p>
                                         </div>
                                     )}
                                     {file.type === 'application/pdf' && file.preview && (
@@ -1071,8 +1073,8 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                         </div>
                                     )}
                                     <div className="w-full px-4 py-2 border-t border-border/10 bg-black/5 flex justify-between items-center">
-                                        <p className="text-[10px] font-bold text-muted truncate max-w-[150px] uppercase tracking-wider">{file.name}</p>
-                                        <p className="text-[10px] font-bold text-accent">{file.size > 0 ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : 'SAVED'}</p>
+                                        <p className="text-[11px] font-bold text-muted truncate max-w-[150px] uppercase tracking-wider">{file.name}</p>
+                                        <p className="text-[11px] font-bold text-accent">{file.size > 0 ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : 'SAVED'}</p>
                                     </div>
                                 </div>
                             )}
@@ -1198,14 +1200,14 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                 <Icon className={`${variant === 'compact' ? 'h-6 w-6' : 'h-10 w-10'}`} />
                             </div>
                             <p className={`font-bold text-white md:text-primary-text transition-colors ${variant === 'compact' ? 'mt-1 text-sm' : 'mt-2'}`}>Click to upload</p>
-                            {variant !== 'compact' && <p className={`text-[10px] font-semibold mt-1 uppercase tracking-wider text-white/50 md:text-muted`}>or drag & drop</p>}
+                            {variant !== 'compact' && <p className={`text-[11px] font-semibold mt-1 uppercase tracking-wider text-white/50 md:text-muted`}>or drag & drop</p>}
                         </label>
                         
                         {allowCapture && (
                             <div className="w-full flex flex-col items-center mt-5">
                                 <div className="flex items-center w-full max-w-[140px] mb-4">
                                     <div className="h-px flex-1 bg-white/10 md:bg-gray-200"></div>
-                                    <span className="px-3 text-[10px] font-semibold text-white/40 md:text-muted">OR</span>
+                                    <span className="px-3 text-[11px] font-semibold text-white/40 md:text-muted">OR</span>
                                     <div className="h-px flex-1 bg-white/10 md:bg-gray-200"></div>
                                 </div>
                                 <button 
@@ -1243,7 +1245,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
 
             {/* User-Friendly Cross-Check Extracted Details Bottom Sheet */}
             {showExtractedModal && extractedInfo && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-[999] flex flex-col justify-end md:justify-center md:items-center bg-black/80 backdrop-blur-sm animate-fade-in p-0 m-0">
+                <div ref={extractedDialogRef} className="fixed inset-0 z-[999] flex flex-col justify-end md:justify-center md:items-center bg-black/80 backdrop-blur-sm animate-fade-in p-0 m-0">
                     {/* Backdrop tap to close */}
                     <div className="fixed inset-0" onClick={() => setShowExtractedModal(false)} />
 

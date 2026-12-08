@@ -217,7 +217,7 @@ const BreakAlertModal: React.FC = () => {
                                     border: '1px solid rgba(255,255,255,0.08)',
                                 }}
                             >
-                                <p className="text-[9px] font-black text-emerald-400 uppercase tracking-widest mb-3">
+                                <p className="text-[11px] font-black text-emerald-400 uppercase tracking-widest mb-3">
                                     Remind me again in
                                 </p>
                                 <div className="grid grid-cols-4 gap-1.5">
@@ -280,7 +280,7 @@ const BreakAlertModal: React.FC = () => {
                                 {isBreakingOut ? 'Breaking out…' : 'Break Out Now'}
                             </button>
 
-                            <p className="text-center text-[9px] text-slate-600 mt-4 font-medium">
+                            <p className="text-center text-[11px] text-slate-600 mt-4 font-medium">
                                 Alarm will keep playing until you make a choice.
                             </p>
                         </div>

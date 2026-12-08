@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { getFullName, cleanNameTokens } from '../../utils/personName';
 import { useForm, Controller, SubmitHandler, useFieldArray, Resolver } from 'react-hook-form';
@@ -42,7 +43,7 @@ interface MandatoryFieldState {
 }
 
 const FieldRequirementBadge: React.FC<{ isMandatory: boolean }> = ({ isMandatory }) => (
-    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider select-none shrink-0 ${
+    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider select-none shrink-0 ${
         isMandatory
             ? 'bg-rose-500/10 text-rose-500 border border-rose-500/25 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-800/40'
             : 'bg-slate-100 text-slate-500 border border-slate-200 dark:bg-white/5 dark:text-slate-400 dark:border-white/10'
@@ -228,6 +229,7 @@ const PreUpload = () => {
     }, [fetchRules]);
 
     const [isProcessing, setIsProcessing] = useState(false);
+    const isProcessingDialogRef = useDialog(!!isProcessing, () => setIsProcessing(false));
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'warning' | 'info' } | null>(null);
     const [mismatchModalState, setMismatchModalState] = useState({ isOpen: false, employeeName: '', bankName: '', reason: '' });
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -1700,7 +1702,7 @@ const PreUpload = () => {
     return (
         <>
             {isProcessing && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center animate-fade-in">
+                <div ref={isProcessingDialogRef} className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center animate-fade-in">
                     <div className="bg-[#0a2518] md:bg-white border border-white/10 md:border-border p-8 rounded-2xl shadow-xl">
                         <Loader2 className="h-12 w-12 animate-spin text-accent mx-auto" />
                         <p className="mt-4 text-lg font-semibold text-white md:text-primary-text">Processing Documents...</p>
@@ -1748,10 +1750,10 @@ const PreUpload = () => {
                                         <div className="flex items-center justify-between mb-2">
                                             <span className="font-bold text-yellow-300">{log.docName}</span>
                                             <div className="flex items-center gap-2">
-                                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${log.isOffline ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`}>
+                                                <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${log.isOffline ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`}>
                                                     {log.isOffline ? '📵 Local OCR (Offline)' : '⚡ Cloud OCR Engine'}
                                                 </span>
-                                                <span className="text-[10px] text-slate-400">{log.timestamp}</span>
+                                                <span className="text-[11px] text-slate-400">{log.timestamp}</span>
                                             </div>
                                         </div>
                                         <div className="text-emerald-400 bg-slate-950 p-2.5 rounded-lg mb-2 overflow-x-auto">

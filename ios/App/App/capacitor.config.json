@@ -7,13 +7,16 @@
 		"allowNavigation": [
 			"app.paradigmfms.com",
 			"*.supabase.co",
-			"https://api.qrserver.com/**"
+			"api.qrserver.com"
 		]
 	},
 	"android": {
-		"allowMixedContent": true
+		"allowMixedContent": false
 	},
 	"plugins": {
+		"CapacitorUpdater": {
+			"autoUpdate": false
+		},
 		"PushNotifications": {
 			"presentationOptions": [
 				"badge",
@@ -27,8 +30,8 @@
 		},
 		"SplashScreen": {
 			"launchAutoHide": true,
-			"launchShowDuration": 2000,
-			"launchFadeOutDuration": 500,
+			"launchShowDuration": 400,
+			"launchFadeOutDuration": 200,
 			"backgroundColor": "#041b0f",
 			"showSpinner": false
 		},
@@ -48,7 +51,6 @@
 	},
 	"packageClassList": [
 		"BluetoothLe",
-		"ContactsPlugin",
 		"CapacitorSQLitePlugin",
 		"TextToSpeechPlugin",
 		"AppPlugin",

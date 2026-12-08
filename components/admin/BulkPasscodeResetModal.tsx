@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { api } from '../../services/api';
 import type { User } from '../../types';
@@ -86,6 +87,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
     onClose();
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
@@ -122,14 +124,14 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
               {selectedUsers.map(user => (
                 <div key={user.id} className="py-1.5 px-2 flex items-center justify-between text-xs">
                   <span className="font-medium text-slate-800 truncate">{user.name}</span>
-                  <span className="text-[11px] text-slate-400 font-mono truncate">{user.email}</span>
+                  <span className="text-[11px] text-slate-500 font-mono truncate">{user.email}</span>
                 </div>
               ))}
             </div>
           </div>
         </Modal>
       ) : (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div ref={dialogRef} className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[85vh]">
             {/* Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/50">
@@ -162,7 +164,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-slate-800 truncate">{res.user.name}</p>
-                    <p className="text-[11px] text-slate-400 font-mono truncate">{res.user.email}</p>
+                    <p className="text-[11px] text-slate-500 font-mono truncate">{res.user.email}</p>
                   </div>
 
                   {res.success ? (
@@ -172,7 +174,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
                       </span>
                       <button
                         onClick={() => handleCopySingle(res.passcode, index)}
-                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition-all"
+                        className="p-1.5 text-slate-500 hover:text-slate-700 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition-all"
                         title="Copy passcode"
                       >
                         {copiedIndex === index ? (
@@ -183,7 +185,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <span className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded">
+                    <span className="text-[11px] font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded">
                       Failed
                     </span>
                   )}

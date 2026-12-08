@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Clock, Loader2, ArrowRight } from 'lucide-react';
@@ -21,18 +22,19 @@ const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({ isOpen, onC
         enabled: isOpen && !!recordId,
     });
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     // Helper to stringify values safely for display
     const renderValue = (val: any) => {
-        if (val === null || val === undefined || val === '') return <span className="text-gray-400 italic">Empty</span>;
+        if (val === null || val === undefined || val === '') return <span className="text-gray-500 italic">Empty</span>;
         if (typeof val === 'boolean') return val ? 'Yes' : 'No';
         if (typeof val === 'object') return JSON.stringify(val);
         return String(val);
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="bg-[#06251c] md:bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-white/10 md:border-gray-200 flex flex-col max-h-[90vh] overflow-hidden">
                 {/* Header */}
                 <div className="flex items-center justify-between p-5 md:p-6 border-b border-white/10 md:border-gray-100 bg-white/5 md:bg-gray-50/50">

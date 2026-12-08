@@ -52,7 +52,7 @@ const ForgotPassword = () => {
                     <MailCheck className={`h-10 w-10 ${isMobile ? 'text-emerald-400' : 'text-emerald-600'}`} />
                 </div>
                 <h3 className={`text-2xl font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Check email</h3>
-                <p className={`mt-4 text-sm leading-relaxed ${isMobile ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`mt-4 text-sm leading-relaxed ${isMobile ? 'text-gray-500' : 'text-gray-600'}`}>
                     We've sent password reset instructions if an account exists.
                 </p>
                 <div className="mt-8">

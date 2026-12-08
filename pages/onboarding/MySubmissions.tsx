@@ -26,7 +26,7 @@ type StatusFilter = 'all' | 'rejected' | 'draft' | 'pending' | 'verified';
 const SyncStatusBadge: React.FC<{ pending?: boolean; failed?: boolean; syncStatus?: string }> = ({ pending, failed, syncStatus }) => {
     if (syncStatus === 'syncing') {
         return (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
                 <RefreshCw size={10} className="animate-spin text-blue-600" />
                 Syncing…
             </span>
@@ -34,7 +34,7 @@ const SyncStatusBadge: React.FC<{ pending?: boolean; failed?: boolean; syncStatu
     }
     if (syncStatus === 'conflict') {
         return (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200 whitespace-nowrap">
                 <AlertTriangle size={10} className="text-purple-600" />
                 Conflict
             </span>
@@ -42,7 +42,7 @@ const SyncStatusBadge: React.FC<{ pending?: boolean; failed?: boolean; syncStatu
     }
     if (failed || syncStatus === 'failed') {
         return (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
                 Sync Failed
             </span>
@@ -50,14 +50,14 @@ const SyncStatusBadge: React.FC<{ pending?: boolean; failed?: boolean; syncStatu
     }
     if (pending || syncStatus === 'pending') {
         return (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                 Queued Offline
             </span>
         );
     }
     return (
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
             <CheckCircle2 size={10} className="text-emerald-600" />
             Synced
         </span>
@@ -533,7 +533,7 @@ export const MySubmissions: React.FC = () => {
                         </div>
                         <div className="mt-3 flex items-baseline justify-between">
                             <span className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">{counts.draft}</span>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${isMobile ? 'text-white/70 bg-[#041b0f] border border-[#134426]' : 'text-slate-500 bg-slate-100 dark:bg-slate-800'}`}>In Progress</span>
+                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${isMobile ? 'text-white/70 bg-[#041b0f] border border-[#134426]' : 'text-slate-500 bg-slate-100 dark:bg-slate-800'}`}>In Progress</span>
                         </div>
                     </div>
 
@@ -554,7 +554,7 @@ export const MySubmissions: React.FC = () => {
                         </div>
                         <div className="mt-3 flex items-baseline justify-between">
                             <span className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">{counts.pending}</span>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${isMobile ? 'text-[#ff7a00] bg-[#ff7a00]/10 border border-[#ff7a00]/30' : 'text-amber-700 bg-amber-50 border border-amber-200'}`}>Action Needed</span>
+                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${isMobile ? 'text-[#ff7a00] bg-[#ff7a00]/10 border border-[#ff7a00]/30' : 'text-amber-700 bg-amber-50 border border-amber-200'}`}>Action Needed</span>
                         </div>
                     </div>
 
@@ -596,7 +596,7 @@ export const MySubmissions: React.FC = () => {
                         <div className="mt-3 flex items-baseline justify-between">
                             <span className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">{counts.rejected}</span>
                             {counts.rejected > 0 && (
-                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${isMobile ? 'text-rose-300 bg-rose-950/60 border border-rose-800/60' : 'text-rose-700 bg-rose-50 border border-rose-200 animate-pulse'}`}>
+                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${isMobile ? 'text-rose-300 bg-rose-950/60 border border-rose-800/60' : 'text-rose-700 bg-rose-50 border border-rose-200 animate-pulse'}`}>
                                     Needs Fix
                                 </span>
                             )}
@@ -782,10 +782,10 @@ export const MySubmissions: React.FC = () => {
                                         <TableSkeleton rows={5} cols={colSpan} />
                                     ) : filteredSubmissions.length === 0 ? (
                                         <tr><td colSpan={colSpan} className="text-center py-16">
-                                            <div className="flex flex-col items-center justify-center text-slate-400">
+                                            <div className="flex flex-col items-center justify-center text-slate-500">
                                                 <Search className="h-10 w-10 mb-3 opacity-30 text-emerald-600" />
                                                 <p className="text-sm font-semibold text-slate-700 dark:text-white/80">No submissions found</p>
-                                                <p className="text-xs text-slate-400 mt-1">Try another status or search term.</p>
+                                                <p className="text-xs text-slate-500 mt-1">Try another status or search term.</p>
                                                 {(statusFilter !== 'all' || searchTerm) && (
                                                     <button
                                                         type="button"

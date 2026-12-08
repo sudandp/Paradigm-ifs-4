@@ -28,7 +28,7 @@ const METHOD_ICONS: Record<string, React.ReactNode> = {
 };
 
 const METHOD_COLORS: Record<string, string> = {
-  face: 'bg-slate-50 text-slate-400 border-slate-200', // Legacy fallback
+  face: 'bg-slate-50 text-slate-500 border-slate-200', // Legacy fallback
   qr: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   manual: 'bg-amber-50 text-amber-700 border-amber-200',
   passcode: 'bg-indigo-50 text-indigo-700 border-indigo-200',
@@ -256,7 +256,7 @@ const GateAttendanceLogs: React.FC = () => {
                       )}
                       {log.department || '—'} • {format(new Date(log.markedAt), 'hh:mm a')}
                     </p>
-                    <p className="text-[10px] text-accent/60 font-medium truncate">{log.deviceInfo?.deviceName || 'Web'}</p>
+                    <p className="text-[11px] text-accent/60 font-medium truncate">{log.deviceInfo?.deviceName || 'Web'}</p>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${METHOD_COLORS[log.method]}`}>
                     {log.method}

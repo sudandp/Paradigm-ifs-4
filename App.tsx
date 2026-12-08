@@ -15,10 +15,11 @@ import { usePermissionsStore } from './store/permissionsStore';
 import { useSettingsStore } from './store/settingsStore';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useDevice } from './hooks/useDevice';
+import { closeTopDialog } from './hooks/useDialog';
 import { supabase, reconnectSupabaseRealtime, initAuthStateMonitor, ensureSupabaseAuthSession } from './services/supabase';
 import type { Session } from '@supabase/supabase-js';
 import { authService } from './services/authService';
-import { GOOGLE_CONFIG } from './config/authConfig';
+import { GOOGLE_CONFIG, socialLoginGoogleOptions } from './config/authConfig';
 // Import the API client under an alias to avoid name collisions.  Renaming
 // to `apiService` prevents conflicts with other variables or globals named `api`.
 import { api as apiService } from './services/api';
@@ -269,6 +270,7 @@ const OnboardingReviewRedirect: React.FC = () => {
 
 // Components
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import ReportingManagerRoute from './components/auth/ReportingManagerRoute';
 import ScrollToTop from './components/ScrollToTop';
 import { App as CapacitorApp } from '@capacitor/app';
 import { VoipDialer } from './components/hr/VoipDialer';
@@ -344,9 +346,9 @@ class GlobalErrorBoundary extends React.Component<{ children: React.ReactNode },
             </p>
             
             <div className="mb-8 p-3 bg-gray-50 rounded-lg border border-gray-100 text-left">
-               <p className="text-[10px] uppercase font-bold text-gray-400 mb-1">Error Details</p>
+               <p className="text-[11px] uppercase font-bold text-gray-500 mb-1">Error Details</p>
                <p className="text-xs font-mono text-gray-600 break-words">{errorMsg}</p>
-               {isPostgrestError && <p className="text-[9px] text-emerald-600 mt-2 font-medium">Tip: Try clearing your session using the button below.</p>}
+               {isPostgrestError && <p className="text-[11px] text-emerald-600 mt-2 font-medium">Tip: Try clearing your session using the button below.</p>}
             </div>
 
             <div className="flex flex-col gap-3">
@@ -727,9 +729,11 @@ const App: React.FC = () => {
     const syncData = async () => {
       try {
         await withTimeout((async () => {
-          const { settings: rawSyncSettings, roles, holidays } = await apiService.getInitialAppData();
+          const [{ settings: rawSyncSettings, roles, holidays }, recurringHolidays] = await Promise.all([
+            apiService.getInitialAppData(),
+            apiService.getRecurringHolidays(),
+          ]);
           const settings = rawSyncSettings || {};
-          const recurringHolidays = await apiService.getRecurringHolidays();
           if (settings.enrollmentRules) initEnrollmentRules(settings.enrollmentRules);
           if (roles) initRoles(roles);
           if (settings.attendanceSettings && holidays) {
@@ -1159,6 +1163,8 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const handler = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      // An open popup/sheet takes the back press first, like a native dialog.
+      if (closeTopDialog()) return;
       if (canGoBack) {
         window.history.back();
       } else {
@@ -1355,9 +1361,7 @@ const App: React.FC = () => {
 
       if (webClientId && !webClientId.includes('your-web-id')) {
         SocialLogin.initialize({
-          google: {
-            webClientId: webClientId, 
-          }
+          google: socialLoginGoogleOptions(Capacitor.getPlatform()),
         }).catch(err => console.warn('SocialLogin failed to initialize:', err));
       } else {
         console.warn('Native Google Sign-In: Web Client ID is missing or using placeholder.');
@@ -2022,9 +2026,11 @@ const App: React.FC = () => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const { settings: rawSettings, roles, holidays } = await apiService.getInitialAppData();
+        const [{ settings: rawSettings, roles, holidays }, recurringHolidays] = await Promise.all([
+          apiService.getInitialAppData(),
+          apiService.getRecurringHolidays(),
+        ]);
         const settings = rawSettings || {};
-        const recurringHolidays = await apiService.getRecurringHolidays();
 
         if (settings.enrollmentRules) {
           initEnrollmentRules(settings.enrollmentRules);
@@ -2479,9 +2485,12 @@ const App: React.FC = () => {
             <Route path="admin/ht-master-data" element={<HTMasterDataAdmin />} />
           </Route>
           <Route element={<ProtectedRoute requiredPermission="view_my_team" />}>
-            <Route path="my-team" element={<MyTeam />} />
-            <Route path="my-team/reporting" element={<ReportingStructure />} />
-            <Route path="my-team/:id" element={<TeamMemberProfile />} />
+            {/* My Team is for admins and actual reporting managers only, not individuals */}
+            <Route element={<ReportingManagerRoute />}>
+              <Route path="my-team" element={<MyTeam />} />
+              <Route path="my-team/reporting" element={<ReportingStructure />} />
+              <Route path="my-team/:id" element={<TeamMemberProfile />} />
+            </Route>
           </Route>
           <Route element={<ProtectedRoute requiredPermission="view_field_reports" />}>
             <Route path="my-team/field-reports" element={<FieldReports />} />

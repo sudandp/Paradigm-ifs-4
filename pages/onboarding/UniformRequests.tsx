@@ -300,26 +300,26 @@ const GarmentCategorySelector: React.FC<{
                                         {category === 'Pants' ? (
                                             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
                                                 <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                    <span className="text-[10px] text-muted block">Length (L)</span>
+                                                    <span className="text-[11px] text-muted block">Length (L)</span>
                                                     <span className="font-extrabold text-primary-text">{matchedSize.length}"</span>
                                                 </div>
                                                 <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                    <span className="text-[10px] text-muted block">Waist (W)</span>
+                                                    <span className="text-[11px] text-muted block">Waist (W)</span>
                                                     <span className="font-extrabold text-primary-text">{(matchedSize as any).waist}"</span>
                                                 </div>
                                                 <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                    <span className="text-[10px] text-muted block">Hip (H)</span>
+                                                    <span className="text-[11px] text-muted block">Hip (H)</span>
                                                     <span className="font-extrabold text-primary-text">{(matchedSize as any).hip}"</span>
                                                 </div>
                                                 {'tilesLoose' in matchedSize && (
                                                     <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                        <span className="text-[10px] text-muted block">Tiles Loose</span>
+                                                        <span className="text-[11px] text-muted block">Tiles Loose</span>
                                                         <span className="font-extrabold text-primary-text">{(matchedSize as any).tilesLoose}"</span>
                                                     </div>
                                                 )}
                                                 {'bottomWaist' in matchedSize && (
                                                     <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                        <span className="text-[10px] text-muted block">Bottom Waist</span>
+                                                        <span className="text-[11px] text-muted block">Bottom Waist</span>
                                                         <span className="font-extrabold text-primary-text">{(matchedSize as any).bottomWaist}"</span>
                                                     </div>
                                                 )}
@@ -327,32 +327,32 @@ const GarmentCategorySelector: React.FC<{
                                         ) : (
                                             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
                                                 <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                    <span className="text-[10px] text-muted block">Length (L)</span>
+                                                    <span className="text-[11px] text-muted block">Length (L)</span>
                                                     <span className="font-extrabold text-primary-text">{matchedSize.length}"</span>
                                                 </div>
                                                 <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                    <span className="text-[10px] text-muted block">Sleeves (S)</span>
+                                                    <span className="text-[11px] text-muted block">Sleeves (S)</span>
                                                     <span className="font-extrabold text-primary-text">{(matchedSize as any).sleeves}"</span>
                                                 </div>
                                                 {'chest' in matchedSize && (
                                                     <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                        <span className="text-[10px] text-muted block">Chest (C)</span>
+                                                        <span className="text-[11px] text-muted block">Chest (C)</span>
                                                         <span className="font-extrabold text-primary-text">{(matchedSize as any).chest}"</span>
                                                     </div>
                                                 )}
                                                 {'bust' in matchedSize && (
                                                     <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                        <span className="text-[10px] text-muted block">Bust (B)</span>
+                                                        <span className="text-[11px] text-muted block">Bust (B)</span>
                                                         <span className="font-extrabold text-primary-text">{(matchedSize as any).bust}"</span>
                                                     </div>
                                                 )}
                                                 <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                    <span className="text-[10px] text-muted block">Shoulder (Sh)</span>
+                                                    <span className="text-[11px] text-muted block">Shoulder (Sh)</span>
                                                     <span className="font-extrabold text-primary-text">{(matchedSize as any).shoulder}"</span>
                                                 </div>
                                                 {'collar' in matchedSize && (
                                                     <div className="bg-card p-1.5 rounded-lg border border-border">
-                                                        <span className="text-[10px] text-muted block">Collar</span>
+                                                        <span className="text-[11px] text-muted block">Collar</span>
                                                         <span className="font-extrabold text-primary-text">{(matchedSize as any).collar}"</span>
                                                     </div>
                                                 )}
@@ -723,7 +723,7 @@ const UniformRequestForm: React.FC<{
                             <div className="flex items-center gap-2">
                                 <h3 className="text-base font-bold text-primary-text">Requisition Scope</h3>
                                 {feededGenderLabel && (
-                                    <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 px-2.5 py-0.5 rounded-md border border-emerald-500/20">
+                                    <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2.5 py-0.5 rounded-md border border-emerald-500/20">
                                         Auto-Selected Gender ({gender === 'Gents' ? 'Male' : 'Female'})
                                     </span>
                                 )}
@@ -744,7 +744,7 @@ const UniformRequestForm: React.FC<{
                             }`}
                         >
                             <span>Male</span>
-                            <span className="text-[10px] opacity-75 font-normal">(Gents)</span>
+                            <span className="text-[11px] opacity-75 font-normal">(Gents)</span>
                         </button>
                         <button
                             type="button"
@@ -756,7 +756,7 @@ const UniformRequestForm: React.FC<{
                             }`}
                         >
                             <span>Female</span>
-                            <span className="text-[10px] opacity-75 font-normal">(Ladies)</span>
+                            <span className="text-[11px] opacity-75 font-normal">(Ladies)</span>
                         </button>
                     </div>
                 </div>
@@ -768,7 +768,7 @@ const UniformRequestForm: React.FC<{
                                 Select Site <span className="text-rose-500">*</span>
                             </label>
                             {siteId && (
-                                <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                                <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
                                     Auto-Selected Site
                                 </span>
                             )}
@@ -791,17 +791,17 @@ const UniformRequestForm: React.FC<{
                     {/* Summary Counter Pill */}
                     <div className="p-3.5 rounded-xl bg-page/60 border border-border flex items-center justify-around">
                         <div className="text-center">
-                            <span className="text-[10px] font-bold text-muted uppercase">Pants</span>
+                            <span className="text-[11px] font-bold text-muted uppercase">Pants</span>
                             <p className="text-sm font-extrabold text-primary-text">{totalPants} pcs</p>
                         </div>
                         <div className="h-6 w-[1px] bg-border" />
                         <div className="text-center">
-                            <span className="text-[10px] font-bold text-muted uppercase">Shirts</span>
+                            <span className="text-[11px] font-bold text-muted uppercase">Shirts</span>
                             <p className="text-sm font-extrabold text-primary-text">{totalShirts} pcs</p>
                         </div>
                         <div className="h-6 w-[1px] bg-border" />
                         <div className="text-center">
-                            <span className="text-[10px] font-bold text-emerald-600 uppercase">Total Items</span>
+                            <span className="text-[11px] font-bold text-emerald-600 uppercase">Total Items</span>
                             <p className="text-sm font-black text-emerald-600">{grandTotal} pcs</p>
                         </div>
                     </div>
@@ -1021,7 +1021,7 @@ const UniformRequests: React.FC = () => {
                                     {editingRequest ? 'Edit Uniform Request' : 'New Uniform Request'}
                                 </h1>
                                 {cameFromOnboarding && (
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                                         Onboarding Linked
                                     </span>
                                 )}

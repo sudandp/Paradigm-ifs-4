@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState, useMemo } from 'react';
 import {
   Package, Plus, Search, Filter, AlertTriangle, ArrowUpRight,
@@ -24,6 +25,7 @@ export const InventoryManagement: React.FC = () => {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const isModalOpenDialogRef = useDialog(!!isModalOpen, () => setIsModalOpen(false));
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -187,7 +189,7 @@ export const InventoryManagement: React.FC = () => {
             <Boxes className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">Total SKUs</p>
+            <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Total SKUs</p>
             <h3 className="text-2xl font-bold text-gray-900">{stats.totalItems}</h3>
           </div>
         </div>
@@ -197,7 +199,7 @@ export const InventoryManagement: React.FC = () => {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">Low Stock Alerts</p>
+            <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Low Stock Alerts</p>
             <h3 className="text-2xl font-bold text-amber-600">{stats.lowStock}</h3>
           </div>
         </div>
@@ -207,7 +209,7 @@ export const InventoryManagement: React.FC = () => {
             <ArrowUpRight className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">Stock Valuation</p>
+            <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Stock Valuation</p>
             <h3 className="text-2xl font-bold text-gray-900">₹{stats.totalValuation.toLocaleString('en-IN')}</h3>
           </div>
         </div>
@@ -217,7 +219,7 @@ export const InventoryManagement: React.FC = () => {
       <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3.5 top-3 h-4 w-4 text-gray-500" />
             <input
               type="text"
               placeholder="Search by SKU, item name, or category..."
@@ -266,20 +268,20 @@ export const InventoryManagement: React.FC = () => {
       {/* Inventory Table */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {isLoading ? (
-          <div className="p-12 text-center text-gray-400">
+          <div className="p-12 text-center text-gray-500">
             <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-2 text-emerald-600" />
             Loading inventory items...
           </div>
         ) : filteredItems.length === 0 ? (
-          <div className="p-12 text-center text-gray-400">
+          <div className="p-12 text-center text-gray-500">
             <Package className="h-12 w-12 mx-auto mb-3 text-gray-300" />
             <p className="text-base font-semibold text-gray-700">No inventory items found</p>
-            <p className="text-sm text-gray-400 mt-1">Try adjusting your filters or add a new stock SKU.</p>
+            <p className="text-sm text-gray-500 mt-1">Try adjusting your filters or add a new stock SKU.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm text-gray-600">
-              <thead className="bg-gray-50/80 text-xs uppercase font-bold text-gray-400 border-b border-gray-100">
+              <thead className="bg-gray-50/80 text-xs uppercase font-bold text-gray-500 border-b border-gray-100">
                 <tr>
                   <th className="px-6 py-4">Item Details</th>
                   <th className="px-4 py-4">Category</th>
@@ -297,7 +299,7 @@ export const InventoryManagement: React.FC = () => {
                     <tr key={item.id} className="hover:bg-gray-50/50 transition">
                       <td className="px-6 py-4">
                         <div className="font-bold text-gray-900">{item.name}</div>
-                        <div className="text-xs text-gray-400 flex items-center gap-2 mt-0.5">
+                        <div className="text-xs text-gray-500 flex items-center gap-2 mt-0.5">
                           <span className="font-mono bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded text-[11px]">{item.itemCode}</span>
                           {item.entityName && <span>• {item.entityName}</span>}
                           {item.location && <span>• {item.location}</span>}
@@ -309,7 +311,7 @@ export const InventoryManagement: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-4 py-4 text-right font-bold text-gray-900">
-                        {item.currentStock} <span className="text-xs text-gray-400 font-normal">{item.unitOfMeasure}</span>
+                        {item.currentStock} <span className="text-xs text-gray-500 font-normal">{item.unitOfMeasure}</span>
                       </td>
                       <td className="px-4 py-4 text-right font-medium">
                         ₹{item.unitCost?.toLocaleString('en-IN')}
@@ -334,13 +336,13 @@ export const InventoryManagement: React.FC = () => {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => openEditModal(item)}
-                            className="p-2 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
+                            className="p-2 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
                           >
                             <Edit2 className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
-                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                            className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -357,7 +359,7 @@ export const InventoryManagement: React.FC = () => {
 
       {/* Modal Form */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div ref={isModalOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
               <h3 className="font-bold text-gray-900 text-lg">
@@ -365,7 +367,7 @@ export const InventoryManagement: React.FC = () => {
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-xl font-bold"
+                className="text-gray-500 hover:text-gray-600 text-xl font-bold"
               >
                 ×
               </button>

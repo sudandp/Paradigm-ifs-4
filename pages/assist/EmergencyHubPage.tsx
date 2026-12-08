@@ -183,10 +183,10 @@ export const EmergencyHubPage: React.FC = () => {
             >
               <div className="min-w-0 pr-3">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                  <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                     {c.priority}
                   </span>
-                  <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                     TAT: {c.tat}
                   </span>
                 </div>
@@ -270,10 +270,10 @@ export const EmergencyHubPage: React.FC = () => {
                 >
                   <div className="min-w-0 pr-3">
                     <div className="flex items-center gap-1.5 mb-1">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                         Level {c.level || '1'}
                       </span>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                      <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
                         TAT: {c.tat_minutes || '15'}m
                       </span>
                     </div>
@@ -283,7 +283,7 @@ export const EmergencyHubPage: React.FC = () => {
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                       {c.role_name}
                     </div>
-                    <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+                    <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
                       Scope: {c.service_type || 'Site Operations'}
                     </div>
                   </div>
@@ -346,7 +346,7 @@ export const EmergencyHubPage: React.FC = () => {
                     {React.createElement(protocols[selectedProtocol].icon, { className: 'w-6 h-6' })}
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                       {protocols[selectedProtocol].category}
                     </span>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1">

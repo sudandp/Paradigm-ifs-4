@@ -272,12 +272,12 @@ const PolicyMultiSelector: React.FC<PolicyMultiSelectorProps> = ({
               >
                 <span>{tagName}</span>
                 {shortCode && tagName !== shortCode && (
-                  <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 shrink-0">
+                  <span className="text-[11px] font-black px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 shrink-0">
                     {shortCode}
                   </span>
                 )}
                 {tagLoc && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300/40 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300/40 shrink-0">
                     <span className="h-1 w-1 rounded-full bg-emerald-500 shrink-0" />
                     {tagLoc}
                   </span>
@@ -392,7 +392,7 @@ const PolicyMultiSelector: React.FC<PolicyMultiSelectorProps> = ({
                         <div className="flex items-center gap-2 flex-wrap flex-1 min-w-0">
                           <span className="font-semibold text-primary-text">{displayName}</span>
                           {shortCode && displayName !== shortCode && (
-                            <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 shrink-0">
+                            <span className="text-[11px] font-black px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 shrink-0">
                               {shortCode}
                             </span>
                           )}
@@ -983,7 +983,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-bold text-primary-text">Client Management Structure Live Link</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
                 {availableEntities.length} Operating Companies & {availableLocations.length} Regional Hubs Discovered
               </span>
             </div>
@@ -1060,7 +1060,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                 <span>Role & Gender Direct Punch (Zero Approval)</span>
               </span>
-              <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                 Green = Direct Punch Allowed
               </span>
             </div>
@@ -1074,7 +1074,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                   </div>
                   <span className="font-bold text-xs text-primary-text">🏢 Office Staff (Head Office / HQ)</span>
                 </div>
-                <span className="text-[10px] text-muted font-medium">Accounts, HR, Ops, Back Office</span>
+                <span className="text-[11px] text-muted font-medium">Accounts, HR, Ops, Back Office</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {/* Office Female */}
@@ -1085,7 +1085,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👩 Female</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       !policy.genderRoleRules?.office.female ? 'bg-emerald-600 text-white' : 'bg-gray-400 text-white'
                     }`}>
                       {!policy.genderRoleRules?.office.female ? 'Allowed' : 'Blocked'}
@@ -1110,7 +1110,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👨 Male</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       !policy.genderRoleRules?.office.male ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
                     }`}>
                       {!policy.genderRoleRules?.office.male ? 'Allowed' : 'Needs Req'}
@@ -1138,7 +1138,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                   </div>
                   <span className="font-bold text-xs text-primary-text">🏃 Field Officers (PIFS Operations)</span>
                 </div>
-                <span className="text-[10px] text-muted font-medium">Field Operations, Site Incharges</span>
+                <span className="text-[11px] text-muted font-medium">Field Operations, Site Incharges</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {/* Field Female */}
@@ -1149,7 +1149,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👩 Female</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       !policy.genderRoleRules?.field.female ? 'bg-emerald-600 text-white' : 'bg-gray-400 text-white'
                     }`}>
                       {!policy.genderRoleRules?.field.female ? 'Allowed' : 'Blocked'}
@@ -1174,7 +1174,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👨 Male</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       !policy.genderRoleRules?.field.male ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
                     }`}>
                       {!policy.genderRoleRules?.field.male ? 'Allowed' : 'Needs Req'}
@@ -1202,7 +1202,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                   </div>
                   <span className="font-bold text-xs text-primary-text">🏗️ Site Staff (Client Societies)</span>
                 </div>
-                <span className="text-[10px] text-muted font-medium">Guards, Cleaners, Techs</span>
+                <span className="text-[11px] text-muted font-medium">Guards, Cleaners, Techs</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {/* Site Female */}
@@ -1213,7 +1213,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👩 Female</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       !policy.genderRoleRules?.site.female ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
                     }`}>
                       {!policy.genderRoleRules?.site.female ? 'Regular Shift' : 'Blocked'}
@@ -1238,7 +1238,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👨 Male</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       !policy.genderRoleRules?.site.male ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
                     }`}>
                       {!policy.genderRoleRules?.site.male ? 'Regular Shift' : 'Blocked'}
@@ -1311,7 +1311,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-wider text-primary-text flex items-center gap-1.5">
                 <span>Role & Gender Work Restriction (Approval Required)</span>
               </span>
-              <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
                 Amber = Manager Approval Required
               </span>
             </div>
@@ -1325,7 +1325,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                   </div>
                   <span className="font-bold text-xs text-primary-text">🏢 Office Staff (Head Office / HQ)</span>
                 </div>
-                <span className="text-[10px] text-muted font-medium">Accounts, HR, Ops, Back Office</span>
+                <span className="text-[11px] text-muted font-medium">Accounts, HR, Ops, Back Office</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {/* Office Male */}
@@ -1336,7 +1336,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👨 Male</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       policy.genderRoleRules?.office.male ? 'bg-amber-600 text-white' : 'bg-emerald-600 text-white'
                     }`}>
                       {policy.genderRoleRules?.office.male ? 'Needs Req' : 'Allowed'}
@@ -1361,7 +1361,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👩 Female</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       policy.genderRoleRules?.office.female ? 'bg-amber-600 text-white' : 'bg-emerald-600 text-white'
                     }`}>
                       {policy.genderRoleRules?.office.female ? 'Needs Req' : 'Exempt'}
@@ -1389,7 +1389,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                   </div>
                   <span className="font-bold text-xs text-primary-text">🏃 Field Officers (PIFS Operations)</span>
                 </div>
-                <span className="text-[10px] text-muted font-medium">Field Operations, Site Incharges</span>
+                <span className="text-[11px] text-muted font-medium">Field Operations, Site Incharges</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {/* Field Male */}
@@ -1400,7 +1400,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👨 Male</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       policy.genderRoleRules?.field.male ? 'bg-amber-600 text-white' : 'bg-emerald-600 text-white'
                     }`}>
                       {policy.genderRoleRules?.field.male ? 'Needs Req' : 'Allowed'}
@@ -1425,7 +1425,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👩 Female</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       policy.genderRoleRules?.field.female ? 'bg-amber-600 text-white' : 'bg-emerald-600 text-white'
                     }`}>
                       {policy.genderRoleRules?.field.female ? 'Needs Req' : 'Exempt'}
@@ -1453,7 +1453,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                   </div>
                   <span className="font-bold text-xs text-primary-text">🏗️ Site Staff (Client Societies)</span>
                 </div>
-                <span className="text-[10px] text-muted font-medium">Guards, Cleaners, Techs</span>
+                <span className="text-[11px] text-muted font-medium">Guards, Cleaners, Techs</span>
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {/* Site Male */}
@@ -1464,7 +1464,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👨 Male</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       policy.genderRoleRules?.site.male ? 'bg-amber-600 text-white' : 'bg-blue-600 text-white'
                     }`}>
                       {policy.genderRoleRules?.site.male ? 'Needs Req' : 'Regular Shift'}
@@ -1489,7 +1489,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 }`}>
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-xs font-bold text-primary-text truncate">👩 Female</span>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded shrink-0 ${
                       policy.genderRoleRules?.site.female ? 'bg-amber-600 text-white' : 'bg-blue-600 text-white'
                     }`}>
                       {policy.genderRoleRules?.site.female ? 'Needs Req' : 'Regular Shift'}
@@ -1596,7 +1596,7 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-primary-text">Staff Category (Image 2)</label>
-              <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">HQ vs Site</span>
+              <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">HQ vs Site</span>
             </div>
             <select
               value={simStaffCategory}
@@ -1745,19 +1745,19 @@ export const ThirdSaturdayPolicyPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs truncate text-primary-text">{emp.name || 'Unnamed'}</span>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${
+                    <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded ${
                       testIsRestricted ? 'bg-amber-500 text-white' : 'bg-emerald-500 text-white'
                     }`}>
                       {testIsRestricted ? 'Restricted' : 'Allowed'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 mt-1">
-                    <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${
+                    <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${
                       isEmpOffice ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300' : 'bg-gray-200 dark:bg-gray-800 text-muted'
                     }`}>
                       {isEmpOffice ? '🏢 Office (HQ)' : '🏗️ Site Staff'}
                     </span>
-                    <span className="text-[10px] text-muted truncate">
+                    <span className="text-[11px] text-muted truncate">
                       {(emp as any).company || emp.organizationName || 'No Company'}
                     </span>
                   </div>

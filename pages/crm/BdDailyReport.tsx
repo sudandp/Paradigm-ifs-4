@@ -441,7 +441,7 @@ const BdDailyReport: React.FC = () => {
                 { label: 'KMs Travelled', key: 'kmsTravelled', Icon: Car, ro: false, ph: 'e.g. 45' },
               ].map(({ label, key, Icon, ro, ph }) => (
                 <div key={key}>
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted mb-1.5 block">{label}</label>
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5 block">{label}</label>
                   <div className="relative">
                     <Icon className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted pointer-events-none" />
                     <input type="text" readOnly={ro}
@@ -460,7 +460,7 @@ const BdDailyReport: React.FC = () => {
         {/* Sites Visited */}
         <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
           {sectionHeader(2, <Building2 className="h-4 w-4 text-violet-600" />, 'Sites Visited',
-            <span className="text-[10px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">{form.sitesVisited.length}</span>
+            <span className="text-[11px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">{form.sitesVisited.length}</span>
           )}
           <div className="p-5 space-y-3">
             <div className="flex gap-2">
@@ -496,12 +496,12 @@ const BdDailyReport: React.FC = () => {
           {sectionHeader(3, <Phone className="h-4 w-4 text-emerald-600" />, 'Calls Made Today')}
           <div className="p-5 grid grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted mb-1.5 block">New Prospect Calls</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5 block">New Prospect Calls</label>
               <input type="number" min="0" className={inputCls} placeholder="0"
                 value={form.prospectCalls} onChange={e => setForm(p => ({ ...p, prospectCalls: e.target.value }))} />
             </div>
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted mb-1.5 block">Follow-up Calls</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5 block">Follow-up Calls</label>
               <input type="number" min="0" className={inputCls} placeholder="0"
                 value={form.followupCalls} onChange={e => setForm(p => ({ ...p, followupCalls: e.target.value }))} />
             </div>
@@ -511,7 +511,7 @@ const BdDailyReport: React.FC = () => {
         {/* New Leads */}
         <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
           {sectionHeader(4, <TrendingUp className="h-4 w-4 text-amber-600" />, 'New Leads Added Today',
-            <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">{todayNewLeads.length} auto-detected</span>
+            <span className="text-[11px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">{todayNewLeads.length} auto-detected</span>
           )}
           <div className="p-5">
             {todayNewLeads.length === 0
@@ -527,7 +527,7 @@ const BdDailyReport: React.FC = () => {
                       <p className="text-sm font-bold text-primary-text truncate">{l.clientName}</p>
                       <p className="text-[11px] text-muted">{l.city || 'No city'} · {l.propertyType || 'N/A'}</p>
                     </div>
-                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase tracking-wider whitespace-nowrap">{l.status}</span>
+                    <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase tracking-wider whitespace-nowrap">{l.status}</span>
                   </div>
                 ))}
               </div>
@@ -541,7 +541,7 @@ const BdDailyReport: React.FC = () => {
           <div className="p-5">
             <div className="grid grid-cols-12 gap-2 mb-2 px-1">
               {['Metric (4)', 'Target (2)', 'Actual (2)', '+/− (2)', 'Remarks (2)'].map((h, i) => (
-                <div key={i} className={`${i === 0 ? 'col-span-4' : 'col-span-2'} text-[10px] font-black uppercase tracking-wider text-muted ${i > 0 && i < 4 ? 'text-center' : ''}`}>
+                <div key={i} className={`${i === 0 ? 'col-span-4' : 'col-span-2'} text-[11px] font-black uppercase tracking-wider text-muted ${i > 0 && i < 4 ? 'text-center' : ''}`}>
                   {h.split(' (')[0]}
                 </div>
               ))}
@@ -592,7 +592,7 @@ const BdDailyReport: React.FC = () => {
           {sectionHeader(7, <Send className="h-4 w-4 text-emerald-600" />, 'Send Report To')}
           <div className="p-5 space-y-3">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted mb-1.5 block">Additional Recipient Email</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted mb-1.5 block">Additional Recipient Email</label>
               <input type="email" className={inputCls} placeholder="management@paradigmfms.com"
                 value={recipientEmail} onChange={e => setRecipientEmail(e.target.value)} />
             </div>

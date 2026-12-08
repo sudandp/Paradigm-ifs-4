@@ -215,7 +215,7 @@ const ContactsTab: React.FC<Props> = ({ sites }) => {
                   <tr key={c.id} className="hover:bg-page/60">
                     <td className="px-4 py-2">
                       <div className="font-semibold text-primary-text">{c.display_name || <span className="italic text-muted">Unnamed</span>}</div>
-                      <div className="font-mono text-xs text-muted">+{c.sender_id} <span className="text-[10px]">({c.channel})</span></div>
+                      <div className="font-mono text-xs text-muted">+{c.sender_id} <span className="text-[11px]">({c.channel})</span></div>
                     </td>
                     <td className="px-4 py-2">
                       <div className="flex flex-wrap gap-1">
@@ -282,7 +282,7 @@ const ContactsTab: React.FC<Props> = ({ sites }) => {
                       <span className="min-w-0 truncate">
                         {siteById.get(s.site_id)?.display_name || 'Unknown site'}
                         {s.unit_number && <span className="text-muted"> - unit {s.unit_number}</span>}
-                        <span className="ml-2 text-[10px] uppercase text-muted">via {s.added_via}</span>
+                        <span className="ml-2 text-[11px] uppercase text-muted">via {s.added_via}</span>
                       </span>
                       <button type="button" className="rounded p-1 text-red-600 hover:bg-red-50" onClick={() => handleUnlink(s.site_id)} title="Unlink">
                         <X className="h-4 w-4" />

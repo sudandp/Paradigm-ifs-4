@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { getFullName } from '../../utils/personName';
 import { 
@@ -92,6 +93,7 @@ export const RejectReasonModal: React.FC<RejectReasonModalProps> = ({
   const [selectedPresetId, setSelectedPresetId] = useState<string>('photo_mismatch');
   const [customNotes, setCustomNotes] = useState<string>('');
 
+  const dialogRef = useDialog(!(!isOpen || !submission), onClose);
   if (!isOpen || !submission) return null;
 
   const candidateName = `${getFullName(submission.personal)}`.trim() || 'Candidate';
@@ -114,7 +116,7 @@ export const RejectReasonModal: React.FC<RejectReasonModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
       <div 
         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
@@ -190,9 +192,9 @@ export const RejectReasonModal: React.FC<RejectReasonModalProps> = ({
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-bold leading-tight flex items-center justify-between">
                         <span>{preset.label}</span>
-                        {isSelected && <span className="text-[10px] font-black bg-rose-600 text-white px-1.5 py-0.2 rounded-full">Selected</span>}
+                        {isSelected && <span className="text-[11px] font-black bg-rose-600 text-white px-1.5 py-0.2 rounded-full">Selected</span>}
                       </div>
-                      <p className="text-[10.5px] opacity-80 mt-1 leading-snug line-clamp-2">
+                      <p className="text-[11px] opacity-80 mt-1 leading-snug line-clamp-2">
                         {preset.description}
                       </p>
                     </div>

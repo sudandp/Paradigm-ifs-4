@@ -1,3 +1,4 @@
+import { useDialog } from '../../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   CheckCircle2, 
@@ -129,6 +130,7 @@ export const MomActionTracker: React.FC<{
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'in_progress' | 'completed' | 'overdue'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const isAddModalOpenDialogRef = useDialog(!!isAddModalOpen, () => setIsAddModalOpen(false));
   const [currentTime, setCurrentTime] = useState(Date.now());
 
   // Update countdown clock every 30 seconds
@@ -286,11 +288,11 @@ export const MomActionTracker: React.FC<{
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
                 Minutes of Meeting (MOM) Action Items
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#006B3F]">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#006B3F]">
                 {filteredItems.length} Tasks
               </span>
               {stats.overdue > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 animate-pulse">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 animate-pulse">
                   {stats.overdue} Overdue
                 </span>
               )}
@@ -315,7 +317,7 @@ export const MomActionTracker: React.FC<{
       {/* Filter Toolbar */}
       <div className="p-3 sm:px-5 bg-slate-50/60 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-slate-400 font-medium mr-1 flex items-center gap-1">
+          <span className="text-slate-500 font-medium mr-1 flex items-center gap-1">
             <Filter className="w-3.5 h-3.5" /> Filter:
           </span>
           {(['all', 'pending', 'in_progress', 'overdue', 'completed'] as const).map(st => (
@@ -334,7 +336,7 @@ export const MomActionTracker: React.FC<{
         </div>
 
         <div className="relative w-full sm:w-56">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             placeholder="Search meeting, title, person..."
@@ -348,10 +350,10 @@ export const MomActionTracker: React.FC<{
       {/* Action Items List */}
       <div className="divide-y divide-slate-100 max-h-[460px] overflow-y-auto">
         {filteredItems.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">
+          <div className="p-8 text-center text-slate-500">
             <CheckCircle2 className="w-8 h-8 mx-auto mb-2 opacity-40 text-emerald-600" />
             <p className="text-sm font-medium text-slate-600">All caught up! No pending MOM action items found.</p>
-            <p className="text-xs text-slate-400 mt-1">Directives recorded during meetings will be tracked here with live countdowns.</p>
+            <p className="text-xs text-slate-500 mt-1">Directives recorded during meetings will be tracked here with live countdowns.</p>
           </div>
         ) : (
           filteredItems.map(item => {
@@ -392,18 +394,18 @@ export const MomActionTracker: React.FC<{
                         {item.siteName}
                       </span>
                       {item.priority === 'critical' && (
-                        <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200">
+                        <span className="text-[11px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200">
                           Critical
                         </span>
                       )}
                       {item.priority === 'high' && (
-                        <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                        <span className="text-[11px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
                           High
                         </span>
                       )}
                     </div>
 
-                    <h4 className={`text-sm font-semibold text-slate-900 tracking-tight ${isCompleted ? 'line-through text-slate-400' : ''}`}>
+                    <h4 className={`text-sm font-semibold text-slate-900 tracking-tight ${isCompleted ? 'line-through text-slate-500' : ''}`}>
                       {item.title}
                     </h4>
 
@@ -415,7 +417,7 @@ export const MomActionTracker: React.FC<{
 
                     <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-500">
                       <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                        <User className="w-3 h-3 text-slate-400" />
+                        <User className="w-3 h-3 text-slate-500" />
                         {item.assigneeName} ({item.assigneeRole})
                       </span>
                     </div>
@@ -426,7 +428,7 @@ export const MomActionTracker: React.FC<{
                 <div className="flex items-center justify-between md:justify-end gap-3 self-stretch md:self-auto border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
                   <div className="text-left md:text-right">
                     <div className="flex items-center md:justify-end gap-1.5">
-                      <Clock className={`w-3.5 h-3.5 ${isOverdue && !isCompleted ? 'text-rose-600' : 'text-slate-400'}`} />
+                      <Clock className={`w-3.5 h-3.5 ${isOverdue && !isCompleted ? 'text-rose-600' : 'text-slate-500'}`} />
                       <span className={`text-xs font-bold font-mono ${
                         isCompleted 
                           ? 'text-emerald-700' 
@@ -437,7 +439,7 @@ export const MomActionTracker: React.FC<{
                         {isCompleted ? 'Completed' : text}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">
+                    <span className="text-[11px] text-slate-500 block mt-0.5">
                       Due: {new Date(item.deadline).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -460,7 +462,7 @@ export const MomActionTracker: React.FC<{
 
       {/* Modal for adding MOM item */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+        <div ref={isAddModalOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
@@ -468,7 +470,7 @@ export const MomActionTracker: React.FC<{
               </h3>
               <button 
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-500 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
               </button>

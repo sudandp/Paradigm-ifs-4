@@ -169,7 +169,7 @@ const DeviceApprovals: React.FC = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="font-bold text-gray-800 truncate text-base">{request.deviceName}</p>
-                        <span className="text-[10px] font-bold text-accent px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20 uppercase tracking-wider">
+                        <span className="text-[11px] font-bold text-accent px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20 uppercase tracking-wider">
                           {request.deviceType}
                         </span>
                       </div>

@@ -553,7 +553,7 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
               </div>
               <div>
                 <h3 className="text-xs font-bold text-white tracking-tight leading-none">Aadi</h3>
-                <span className="text-[10px] text-emerald-400 font-medium leading-none">Your Paradigm AI Assistant</span>
+                <span className="text-[11px] text-emerald-400 font-medium leading-none">Your Paradigm AI Assistant</span>
               </div>
             </div>
             <button
@@ -628,7 +628,7 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
                 <Pin className="w-3.5 h-3.5 text-cyan-400" />
                 Dock Placement
               </span>
-              <span className="text-[10px] text-slate-400 font-normal">Drag or Click</span>
+              <span className="text-[11px] text-slate-400 font-normal">Drag or Click</span>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5">
@@ -689,7 +689,7 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
                 <MessageSquare className="w-3.5 h-3.5 text-cyan-400" />
                 Greeting Speech Bubble
               </span>
-              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${isGreetingEnabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700 text-slate-400'}`}>
+              <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${isGreetingEnabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700 text-slate-400'}`}>
                 {isGreetingEnabled ? 'ON' : 'OFF'}
               </span>
             </button>
@@ -703,7 +703,7 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
                 <Minus className="w-3.5 h-3.5 text-rose-400" />
                 Minimise Aadi
               </span>
-              <span className="text-[10px] text-slate-400">Hide to edge</span>
+              <span className="text-[11px] text-slate-400">Hide to edge</span>
             </button>
 
             {/* Reset Position (if moved) */}
@@ -716,7 +716,7 @@ export const FloatingChatbotWidget: React.FC<FloatingChatbotWidgetProps> = ({
                   <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
                   Reset to Bottom-Right Corner
                 </span>
-                <span className="text-[10px] text-slate-400">Reset</span>
+                <span className="text-[11px] text-slate-400">Reset</span>
               </button>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import React from 'react';
 import { Download, AlertCircle, Clock } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
@@ -11,6 +12,7 @@ interface UpdatePromptModalProps {
 }
 
 export const UpdatePromptModal: React.FC<UpdatePromptModalProps> = ({ updateInfo, onLater }) => {
+  const dialogRef = useDialog(!!updateInfo, updateInfo?.isMandatory ? undefined : onLater);
   if (!updateInfo) return null;
 
   const handleUpdate = async () => {
@@ -35,7 +37,7 @@ export const UpdatePromptModal: React.FC<UpdatePromptModalProps> = ({ updateInfo
   };
 
   return (
-    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-gray-900/80 backdrop-blur-sm p-4">
+    <div ref={dialogRef} className="fixed inset-0 z-[999999] flex items-center justify-center bg-gray-900/80 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden flex flex-col items-center p-6 text-center animate-in fade-in zoom-in duration-300">
 
         <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mb-6">

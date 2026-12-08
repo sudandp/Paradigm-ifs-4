@@ -1,5 +1,6 @@
 
 
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState } from 'react';
 import { useForm, SubmitHandler, Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -109,10 +110,11 @@ const UserForm: React.FC<UserFormProps> = ({ isOpen, onClose, onSave, initialDat
     onSave(data);
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-lg m-4 animate-fade-in-scale">
         <form onSubmit={handleSubmit(onSubmit)}>
           <h3 className="text-lg font-bold text-primary-text mb-4">{isEditing ? 'Edit' : 'Add'} User</h3>
@@ -168,7 +170,7 @@ const UserForm: React.FC<UserFormProps> = ({ isOpen, onClose, onSave, initialDat
                   );
                 })}
               </div>
-              <p className="text-[10px] text-muted">Leave empty to use the company/site default weekly off.</p>
+              <p className="text-[11px] text-muted">Leave empty to use the company/site default weekly off.</p>
             </div>
           </div>
           <div className="mt-6 flex justify-end space-x-3">

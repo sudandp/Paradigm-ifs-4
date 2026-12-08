@@ -541,7 +541,7 @@ const GateKiosk: React.FC = () => {
               {registeredUsers.length} personnel synced
             </span>
             <div className="absolute right-0 top-full mt-2 w-48 bg-black/90 backdrop-blur-xl border border-white/10 rounded-xl p-3 opacity-0 group-hover:opacity-100 transition-opacity z-50 pointer-events-none shadow-2xl">
-              <p className="text-[10px] text-white/40 font-bold uppercase tracking-wider mb-2">Synced Personnel</p>
+              <p className="text-[11px] text-white/40 font-bold uppercase tracking-wider mb-2">Synced Personnel</p>
               <div className="space-y-1.5 max-h-40 overflow-y-auto">
                 {registeredUsers.slice(0, 10).map(u => (
                   <div key={u.id} className="text-xs text-emerald-300 font-medium flex items-center gap-2">
@@ -550,7 +550,7 @@ const GateKiosk: React.FC = () => {
                   </div>
                 ))}
                 {registeredUsers.length > 10 && (
-                  <div className="text-[10px] text-emerald-300/40 pl-3.5 italic">
+                  <div className="text-[11px] text-emerald-300/40 pl-3.5 italic">
                     + {registeredUsers.length - 10} more...
                   </div>
                 )}
@@ -796,7 +796,7 @@ const GateKiosk: React.FC = () => {
                     <Copy className="w-4 h-4" />
                   </button>
                 </div>
-                <p className="text-emerald-300/40 text-[10px] mt-2 leading-relaxed">Share this ID with an Administrator to link this device to a gate location.</p>
+                <p className="text-emerald-300/40 text-[11px] mt-2 leading-relaxed">Share this ID with an Administrator to link this device to a gate location.</p>
               </div>
 
               <div className="bg-black/20 rounded-2xl p-4 border border-emerald-500/10">
@@ -805,7 +805,7 @@ const GateKiosk: React.FC = () => {
                   <MapPin className="w-4 h-4 text-emerald-400" />
                   <span className="text-white font-semibold">{locationName || 'Unassigned'}</span>
                 </div>
-                <p className="text-emerald-300/40 text-[10px] mt-2 leading-relaxed">Location is managed remotely via the Admin Dashboard. Real-time updates active.</p>
+                <p className="text-emerald-300/40 text-[11px] mt-2 leading-relaxed">Location is managed remotely via the Admin Dashboard. Real-time updates active.</p>
               </div>
             </div>
 

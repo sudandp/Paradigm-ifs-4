@@ -339,7 +339,7 @@ const MobileHome: React.FC = () => {
                         absolute -top-1 -right-1 z-20
                         min-w-[19px] h-[19px] px-1
                         flex items-center justify-center
-                        rounded-full text-[10px] font-black
+                        rounded-full text-[11px] font-black
                         bg-gradient-to-br from-[#ff7a00] to-[#ea580c] text-white shadow-[0_2px_8px_rgba(234,88,12,0.5)]
                         border-2 border-[#092c19]
                     ">
@@ -397,12 +397,12 @@ const MobileHome: React.FC = () => {
                     <div>
                         <div className="flex items-center gap-1.5 opacity-85 mb-0.5">
                             <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                            <span className="text-[9.5px] uppercase font-black tracking-[0.22em] text-emerald-200">Security Uplink Active</span>
+                            <span className="text-[11px] uppercase font-black tracking-[0.22em] text-emerald-200">Security Uplink Active</span>
                         </div>
                         <h1 className="text-[19px] font-black text-white tracking-tight leading-none">
                             Hi, {user.name}
                         </h1>
-                        <p className="text-[10.5px] text-emerald-200/85 font-extrabold uppercase tracking-[0.18em] mt-1">
+                        <p className="text-[11px] text-emerald-200/85 font-extrabold uppercase tracking-[0.18em] mt-1">
                             {user.role.replace(/_/g, ' ')}
                         </p>
                     </div>
@@ -450,7 +450,7 @@ const MobileHome: React.FC = () => {
                                                     {section}
                                                 </h3>
                                             </div>
-                                            <span className="text-[10.5px] font-extrabold text-emerald-300 bg-[#041b0f] px-2.5 py-0.5 rounded-full border border-emerald-800/60 shadow-sm">
+                                            <span className="text-[11px] font-extrabold text-emerald-300 bg-[#041b0f] px-2.5 py-0.5 rounded-full border border-emerald-800/60 shadow-sm">
                                                 {cats.length} {cats.length === 1 ? 'Module' : 'Modules'}
                                             </span>
                                         </div>
@@ -518,7 +518,7 @@ const MobileHome: React.FC = () => {
                                             {activeCategory} Features
                                         </h3>
                                     </div>
-                                    <span className="text-[10.5px] font-extrabold text-emerald-300 bg-[#041b0f] px-2.5 py-0.5 rounded-full border border-emerald-800/60 shadow-sm">
+                                    <span className="text-[11px] font-extrabold text-emerald-300 bg-[#041b0f] px-2.5 py-0.5 rounded-full border border-emerald-800/60 shadow-sm">
                                         {(groupedLinks[activeCategory] || []).length} Actions
                                     </span>
                                 </div>

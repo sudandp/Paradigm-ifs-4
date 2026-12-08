@@ -142,15 +142,15 @@ const KioskProvision: React.FC = () => {
           <div className="grid grid-cols-3 gap-2 w-full mb-6">
             <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-white/[0.04] border border-white/5">
               <Clock className="w-4 h-4 text-emerald-400 mb-1" />
-              <span className="text-[10px] text-white/80 font-medium">Clock-In</span>
+              <span className="text-[11px] text-white/80 font-medium">Clock-In</span>
             </div>
             <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-white/[0.04] border border-white/5">
               <Smartphone className="w-4 h-4 text-teal-400 mb-1" />
-              <span className="text-[10px] text-white/80 font-medium">Mobile App</span>
+              <span className="text-[11px] text-white/80 font-medium">Mobile App</span>
             </div>
             <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-white/[0.04] border border-white/5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 mb-1" />
-              <span className="text-[10px] text-white/80 font-medium">Self Service</span>
+              <span className="text-[11px] text-white/80 font-medium">Self Service</span>
             </div>
           </div>
 
@@ -182,7 +182,7 @@ const KioskProvision: React.FC = () => {
               <div>
                 <div className="text-xs sm:text-sm font-semibold text-white/90 flex items-center gap-2">
                   <span>Gate Kiosk Terminal Setup</span>
-                  <span className="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-white/10 text-emerald-300/80">Admin</span>
+                  <span className="text-[11px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-white/10 text-emerald-300/80">Admin</span>
                 </div>
                 <p className="text-[11px] text-emerald-300/50">
                   Lock device for unattended QR / biometric gate scanning
@@ -245,7 +245,7 @@ const KioskProvision: React.FC = () => {
       </div>
 
       {/* Footer info */}
-      <div className="text-center text-[10px] text-emerald-400/40 my-2 z-10">
+      <div className="text-center text-[11px] text-emerald-400/40 my-2 z-10">
         Paradigm Integrated Facility Services • v4.0
       </div>
     </div>

@@ -137,7 +137,7 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5 self-stretch lg:self-auto">
           {/* Site Selector */}
           <div className="relative flex-1 sm:flex-initial">
-            <Building2 className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <Building2 className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             <select
               value={selectedSiteId}
               onChange={e => setSelectedSiteId(e.target.value)}
@@ -177,7 +177,7 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
       {/* ── 2. DEPARTMENTAL NAVIGATION PILL BAR ── */}
       <div className="bg-white rounded-2xl border border-slate-200 p-2 shadow-xs">
         <div className="flex items-center justify-between px-2 pt-1 pb-2 border-b border-slate-100 text-xs">
-          <span className="font-bold text-slate-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+          <span className="font-bold text-slate-500 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5 text-[#006B3F]" /> Department Command View:
           </span>
           <span className="text-[11px] font-medium text-slate-500">
@@ -211,7 +211,7 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
                 <span className={`text-xs font-bold leading-tight ${isActive ? 'text-[#006B3F]' : 'text-slate-800'}`}>
                   {dept.shortLabel}
                 </span>
-                <span className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
+                <span className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
                   {dept.desc}
                 </span>
               </button>
@@ -237,7 +237,7 @@ export const EnterpriseProductivityDashboard: React.FC = () => {
               <h2 className="text-lg font-bold text-slate-900 tracking-tight">
                 Enterprise Productivity & Action Hub
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#006B3F] text-white">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#006B3F] text-white">
                 Live Engine
               </span>
             </div>

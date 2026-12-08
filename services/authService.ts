@@ -4,7 +4,7 @@
 import { supabase } from './supabase';
 import { Capacitor } from '@capacitor/core';
 import { SocialLogin } from '@capgo/capacitor-social-login';
-import { GOOGLE_CONFIG } from '../config/authConfig';
+import { GOOGLE_CONFIG, socialLoginGoogleOptions } from '../config/authConfig';
 import type { User as AppUser } from "../types";
 import type { Session, User as SupabaseUser, SignUpWithPasswordCredentials } from '@supabase/supabase-js';
 
@@ -28,7 +28,7 @@ const ensureSocialLoginInitialized = (): Promise<void> => {
     }
 
     _socialLoginInitPromise = SocialLogin.initialize({
-        google: { webClientId }
+        google: socialLoginGoogleOptions(Capacitor.getPlatform()),
     }).then(() => {
         _socialLoginInitialized = true;
         console.log('[NativeAuth] SocialLogin initialized successfully.');

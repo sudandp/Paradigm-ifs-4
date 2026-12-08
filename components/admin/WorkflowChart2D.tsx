@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import type { User, Role, Organization } from '../../types';
 import { 
@@ -379,6 +380,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
     // Reassignment Modal State
     const [reassignModalTarget, setReassignModalTarget] = useState<WorkflowNode | null>(null);
+    const reassignModalTargetDialogRef = useDialog(!!reassignModalTarget, () => setReassignModalTarget(null));
     const [selectedNewManagerId, setSelectedNewManagerId] = useState<string>('');
     const [reassignSlot, setReassignSlot] = useState<1 | 2 | 3>(1);
     const [selectedDirectReportIds, setSelectedDirectReportIds] = useState<Set<string>>(new Set());
@@ -401,6 +403,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
     // Delete Inactive User State
     const [userToDelete, setUserToDelete] = useState<WorkflowNode | null>(null);
+    const userToDeleteDialogRef = useDialog(!!userToDelete, () => setUserToDelete(null));
     const [isDeletingUser, setIsDeletingUser] = useState<boolean>(false);
     const [deletedUserIds, setDeletedUserIds] = useState<Set<string>>(new Set());
 
@@ -1323,7 +1326,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                         <span className="max-w-[150px] sm:max-w-[190px] truncate">
                                             {organizationOptions.find(o => o.id === selectedOrgId)?.name || 'Organization'}
                                         </span>
-                                        <span className="text-[10px] bg-emerald-900/70 text-emerald-100 px-1.5 py-0.2 rounded-full font-bold">
+                                        <span className="text-[11px] bg-emerald-900/70 text-emerald-100 px-1.5 py-0.2 rounded-full font-bold">
                                             {activeUsers.length}
                                         </span>
                                     </>
@@ -1331,7 +1334,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                     <>
                                         <span className="text-sm leading-none">🌐</span>
                                         <span>All Organization</span>
-                                        <span className="text-[10px] bg-slate-800 text-slate-200 px-1.5 py-0.2 rounded-full font-bold">
+                                        <span className="text-[11px] bg-slate-800 text-slate-200 px-1.5 py-0.2 rounded-full font-bold">
                                             {users.length}
                                         </span>
                                     </>
@@ -1405,7 +1408,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                 <span>🌐</span>
                                                 <span>All Organization</span>
                                             </span>
-                                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                                            <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold ${
                                                 selectedOrgId === 'all'
                                                     ? 'bg-slate-800 text-slate-100'
                                                     : 'bg-slate-100 text-slate-600'
@@ -1418,7 +1421,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                     {/* Organizations / Sites Group */}
                                     {filteredOrgOptions.length > 0 ? (
                                         <div className="pt-1.5 space-y-0.5">
-                                            <div className="px-2.5 py-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                                            <div className="px-2.5 py-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
                                                 <Building2 className="w-3 h-3 text-emerald-600" />
                                                 Organizations & Sites ({filteredOrgOptions.length})
                                             </div>
@@ -1441,7 +1444,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                         }`}
                                                     >
                                                         <span className="truncate pr-2">{org.name}</span>
-                                                        <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 ${
+                                                        <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 ${
                                                             isSelected
                                                                 ? 'bg-emerald-900/60 text-emerald-100'
                                                                 : 'bg-slate-100 text-slate-600'
@@ -1541,8 +1544,8 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                     >
                                         {isBranchLeft && <AlertTriangle className="w-3 h-3 text-rose-600 flex-shrink-0" />}
                                         <span>{branch.name}</span>
-                                        {isBranchLeft && <span className="text-[9px] uppercase font-black text-rose-700 bg-rose-200/80 px-1 py-0.2 rounded">Left</span>}
-                                        <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+                                        {isBranchLeft && <span className="text-[11px] uppercase font-black text-rose-700 bg-rose-200/80 px-1 py-0.2 rounded">Left</span>}
+                                        <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded-full ${
                                             selectedBranchRoot === branch.id ? 'bg-black/30 text-white' : 'bg-slate-100 text-slate-700'
                                         }`}>
                                             {branch.totalMembers}
@@ -1907,7 +1910,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                     {node.name}
                                                 </p>
                                                 {/* Cyber Level Chip */}
-                                                <span className={`text-[9px] font-mono font-bold tracking-tight px-1 py-0.2 rounded border flex-shrink-0 ${
+                                                <span className={`text-[11px] font-mono font-bold tracking-tight px-1 py-0.2 rounded border flex-shrink-0 ${
                                                     isFuturisticView
                                                         ? 'bg-slate-800/90 border-slate-700/80 text-cyan-300'
                                                         : 'bg-slate-100 border-slate-200 text-slate-600'
@@ -1916,13 +1919,13 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-1 mt-0.5 flex-wrap">
-                                                <span className={`inline-block px-1.5 py-0.2 rounded text-[10px] font-semibold border ${
+                                                <span className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-semibold border ${
                                                     isFuturisticView ? cyberTheme.badgeBg : classicTheme.badgeBg
                                                 }`}>
                                                     {getRoleDisplayName(node.role)}
                                                 </span>
                                                 {isInactive && (
-                                                    <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-300 uppercase tracking-tight" title={statusInfo.reason || statusInfo.label}>
+                                                    <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300 uppercase tracking-tight" title={statusInfo.reason || statusInfo.label}>
                                                         <AlertTriangle className="w-2.5 h-2.5 text-rose-600" />
                                                         {statusInfo.label}
                                                     </span>
@@ -1932,13 +1935,13 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                     </div>
 
                                     {/* Bottom Row: Location / Status & Actions */}
-                                    <div className={`flex items-center justify-between text-[10px] pt-1 border-t ${
-                                        isFuturisticView ? 'text-slate-400 border-slate-800' : 'text-slate-500 border-slate-100'
+                                    <div className={`flex items-center justify-between text-[11px] pt-1 border-t ${
+                                        isFuturisticView ? 'text-slate-500 border-slate-800' : 'text-slate-500 border-slate-100'
                                     }`}>
                                         <div className="flex items-center gap-1 min-w-0 truncate">
                                             {/* Explicit Active or Inactive Badge with Pulsing Beacon */}
                                             {statusInfo.isActive ? (
-                                                <span className={`inline-flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded flex-shrink-0 ${
+                                                <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded flex-shrink-0 ${
                                                     isFuturisticView
                                                         ? 'text-emerald-300 bg-emerald-950/70 border border-emerald-800/70'
                                                         : 'text-emerald-700 bg-emerald-50 border border-emerald-200'
@@ -1947,7 +1950,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                     Active
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 text-[9px] font-bold text-rose-400 bg-rose-950/70 border border-rose-800/70 px-1.5 py-0.5 rounded flex-shrink-0" title={statusInfo.reason || 'Inactive user'}>
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400 bg-rose-950/70 border border-rose-800/70 px-1.5 py-0.5 rounded flex-shrink-0" title={statusInfo.reason || 'Inactive user'}>
                                                     <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
                                                     Inactive
                                                 </span>
@@ -1955,7 +1958,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
                                             {userLoc ? (
                                                 <span className={`truncate max-w-[70px] font-medium ${
-                                                    isFuturisticView ? 'text-slate-400' : 'text-slate-500'
+                                                    isFuturisticView ? 'text-slate-500' : 'text-slate-500'
                                                 }`} title={userLoc}>
                                                     📍 {userLoc}
                                                 </span>
@@ -1976,7 +1979,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                         setSelectedNode(node);
                                                         setIsEditingL1Manager(true);
                                                     }}
-                                                    className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs flex items-center gap-0.5 cursor-pointer transition-colors"
+                                                    className="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs flex items-center gap-0.5 cursor-pointer transition-colors"
                                                     title="Assign reporting manager"
                                                 >
                                                     <ArrowRight className="w-2.5 h-2.5" />
@@ -1993,7 +1996,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                         setUserToDelete(node);
                                                     }}
                                                     title={`Delete inactive user "${node.name}"`}
-                                                    className="px-1.5 py-0.5 rounded font-bold text-[9px] bg-rose-600 hover:bg-rose-700 text-white shadow-xs flex items-center gap-0.5 cursor-pointer transition-colors"
+                                                    className="px-1.5 py-0.5 rounded font-bold text-[11px] bg-rose-600 hover:bg-rose-700 text-white shadow-xs flex items-center gap-0.5 cursor-pointer transition-colors"
                                                 >
                                                     <Trash2 className="w-2.5 h-2.5" />
                                                     Delete
@@ -2010,7 +2013,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                                 openReassignModal(node);
                                                             }}
                                                             title="Manager has left! Click to reassign direct reports to a new manager"
-                                                            className="px-1.5 py-0.5 rounded font-bold text-[9px] bg-amber-600 hover:bg-amber-700 text-white shadow-xs flex items-center gap-0.5 cursor-pointer transition-colors"
+                                                            className="px-1.5 py-0.5 rounded font-bold text-[11px] bg-amber-600 hover:bg-amber-700 text-white shadow-xs flex items-center gap-0.5 cursor-pointer transition-colors"
                                                         >
                                                             <ArrowRightLeft className="w-2.5 h-2.5" />
                                                             Reassign
@@ -2059,18 +2062,18 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                             <div>
                                 <h4 className="font-bold text-slate-900 text-sm">{selectedNode.name}</h4>
                                 <div className="flex items-center gap-1 mt-0.5 flex-wrap">
-                                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${getRoleTheme(selectedNode.role).badgeBg}`}>
+                                    <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold border ${getRoleTheme(selectedNode.role).badgeBg}`}>
                                         {getRoleDisplayName(selectedNode.role)}
                                     </span>
                                     {(() => {
                                         const sInfo = getUserActivityStatus(selectedNode);
                                         return sInfo.isActive ? (
-                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                                 Active
                                             </span>
                                         ) : (
-                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-300 uppercase tracking-tight">
+                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300 uppercase tracking-tight">
                                                 <AlertTriangle className="w-2.5 h-2.5 text-rose-600" />
                                                 {sInfo.label}
                                             </span>
@@ -2085,7 +2088,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                 setSelectedNode(null);
                                 setIsEditingL1Manager(false);
                             }}
-                            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
+                            className="text-slate-500 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 cursor-pointer"
                         >
                             <X className="w-4 h-4" />
                         </button>
@@ -2097,7 +2100,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                             <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl flex items-center justify-between gap-2">
                                 <div className="min-w-0">
                                     <p className="font-bold text-xs text-rose-900">User is Inactive</p>
-                                    <p className="text-[10px] text-rose-700 truncate">
+                                    <p className="text-[11px] text-rose-700 truncate">
                                         {getUserActivityStatus(selectedNode).reason || 'Can be permanently deleted'}
                                     </p>
                                 </div>
@@ -2152,19 +2155,19 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
                         {selectedNode.location && (
                             <div className="flex items-center gap-2">
-                                <Building2 className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                                <Building2 className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                 <span>Location: <strong>{selectedNode.location}</strong></span>
                             </div>
                         )}
                         {selectedNode.email && (
                             <div className="flex items-center gap-2 truncate">
-                                <Mail className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                                <Mail className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                 <span className="truncate">{selectedNode.email}</span>
                             </div>
                         )}
                         {selectedNode.phone && (
                             <div className="flex items-center gap-2">
-                                <Phone className="w-4 h-4 text-slate-400 flex-shrink-0" />
+                                <Phone className="w-4 h-4 text-slate-500 flex-shrink-0" />
                                 <span>{selectedNode.phone}</span>
                             </div>
                         )}
@@ -2245,7 +2248,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                         {selectedNode.children.map(child => (
                                             <div key={child.id} className="flex items-center justify-between p-1.5 px-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px]">
                                                 <span className="font-semibold text-slate-800 truncate">{child.name}</span>
-                                                <span className="text-[10px] text-slate-500 flex-shrink-0">{getRoleDisplayName(child.role)}</span>
+                                                <span className="text-[11px] text-slate-500 flex-shrink-0">{getRoleDisplayName(child.role)}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -2271,7 +2274,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
             {/* Reassign Direct Reports Modal */}
             {reassignModalTarget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+                <div ref={reassignModalTargetDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
                     <div 
                         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] animate-fade-in-scale"
                         onClick={e => e.stopPropagation()}
@@ -2294,7 +2297,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                             <button
                                 type="button"
                                 onClick={() => setReassignModalTarget(null)}
-                                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/60 cursor-pointer"
+                                className="p-1 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-200/60 cursor-pointer"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -2325,7 +2328,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                 
                                 {/* Search input */}
                                 <div className="relative">
-                                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
                                     <input
                                         type="text"
                                         placeholder="Search active employee by name or role..."
@@ -2338,7 +2341,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                 {/* Manager Selection Box */}
                                 <div className="border border-slate-200 rounded-xl max-h-40 overflow-y-auto divide-y divide-slate-100 bg-white">
                                     {eligibleNewManagers.length === 0 ? (
-                                        <p className="p-3 text-center text-slate-400 text-xs">
+                                        <p className="p-3 text-center text-slate-500 text-xs">
                                             No eligible active managers found matching "{managerSearchQuery}"
                                         </p>
                                     ) : (
@@ -2356,7 +2359,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                         <WorkflowUserAvatar user={mgr} theme={getRoleTheme(mgr.role)} size="w-7 h-7" textSize="text-xs" />
                                                         <div className="min-w-0">
                                                             <p className="text-xs font-bold text-slate-900 truncate">{mgr.name}</p>
-                                                            <p className="text-[10px] text-slate-500 truncate">{getRoleDisplayName(mgr.role)} {mgr.location ? `• ${mgr.location}` : ''}</p>
+                                                            <p className="text-[11px] text-slate-500 truncate">{getRoleDisplayName(mgr.role)} {mgr.location ? `• ${mgr.location}` : ''}</p>
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center gap-2">
@@ -2365,7 +2368,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                                 <Check className="w-3 h-3" />
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[10px] font-semibold text-slate-400">Select</span>
+                                                            <span className="text-[11px] font-semibold text-slate-500">Select</span>
                                                         )}
                                                     </div>
                                                 </div>
@@ -2427,10 +2430,10 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                                     />
                                                     <div className="min-w-0">
                                                         <p className="font-bold text-xs text-slate-900 truncate">{child.name}</p>
-                                                        <p className="text-[10px] text-slate-500 truncate">{getRoleDisplayName(child.role)} {child.location ? `• ${child.location}` : ''}</p>
+                                                        <p className="text-[11px] text-slate-500 truncate">{getRoleDisplayName(child.role)} {child.location ? `• ${child.location}` : ''}</p>
                                                     </div>
                                                 </div>
-                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                                <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                                                     {child.role ? child.role.replace(/_/g, ' ') : 'Staff'}
                                                 </span>
                                             </label>
@@ -2461,7 +2464,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                             }`}
                                         >
                                             <p className="font-bold text-xs">{item.title}</p>
-                                            <p className="text-[10px] text-slate-500">{item.desc}</p>
+                                            <p className="text-[11px] text-slate-500">{item.desc}</p>
                                         </button>
                                     ))}
                                 </div>
@@ -2507,7 +2510,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
             {/* Delete Inactive User Confirmation Modal */}
             {userToDelete && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+                <div ref={userToDeleteDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
                     <div 
                         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden flex flex-col animate-fade-in-scale"
                         onClick={e => e.stopPropagation()}
@@ -2531,7 +2534,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                 type="button"
                                 onClick={() => setUserToDelete(null)}
                                 disabled={isDeletingUser}
-                                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/60 cursor-pointer"
+                                className="p-1 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-200/60 cursor-pointer"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -2545,10 +2548,10 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
                                     <p className="font-bold text-slate-900 text-sm truncate">{userToDelete.name}</p>
                                     <p className="text-slate-500 text-[11px] truncate">{userToDelete.email || 'No email registered'}</p>
                                     <div className="flex items-center gap-1.5 mt-1">
-                                        <span className="text-[10px] font-semibold text-slate-600 bg-slate-200/80 px-1.5 py-0.5 rounded">
+                                        <span className="text-[11px] font-semibold text-slate-600 bg-slate-200/80 px-1.5 py-0.5 rounded">
                                             {getRoleDisplayName(userToDelete.role)}
                                         </span>
-                                        <span className="text-[10px] font-bold text-rose-700 bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded">
+                                        <span className="text-[11px] font-bold text-rose-700 bg-rose-100 border border-rose-200 px-1.5 py-0.5 rounded">
                                             {getUserActivityStatus(userToDelete).label}
                                         </span>
                                     </div>

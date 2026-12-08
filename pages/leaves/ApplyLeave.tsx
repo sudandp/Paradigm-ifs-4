@@ -1727,7 +1727,7 @@ const ApplyLeave: React.FC = () => {
                                 <h1 className="text-xl font-bold text-primary-text tracking-tight flex items-center gap-2">
                                     {pageTitle}
                                     {isOffline && (
-                                        <span className="bg-orange-500/10 border border-orange-500/20 text-orange-500 px-2 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1 shrink-0">
+                                        <span className="bg-orange-500/10 border border-orange-500/20 text-orange-500 px-2 py-0.5 rounded-full text-[11px] font-black flex items-center gap-1 shrink-0">
                                             <CloudOff className="w-3 h-3" />
                                             OFFLINE
                                         </span>
@@ -1776,7 +1776,7 @@ const ApplyLeave: React.FC = () => {
                             <h1 className="text-base font-black text-white tracking-tight uppercase flex items-center gap-2">
                                 {isEditMode ? 'Edit Request' : 'Apply Leave'}
                                 {isOffline && (
-                                    <span className="bg-orange-500/10 border border-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1 shrink-0">
+                                    <span className="bg-orange-500/10 border border-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full text-[11px] font-black flex items-center gap-1 shrink-0">
                                         <CloudOff className="w-3 h-3" />
                                         OFFLINE
                                     </span>
@@ -2069,7 +2069,7 @@ const ApplyLeave: React.FC = () => {
                                             <div className={`mb-3 rounded-lg border overflow-hidden ${
                                                 isMobile ? 'border-white/10' : 'border-amber-200'
                                             }`}>
-                                                <div className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-widest ${
+                                                <div className={`px-3 py-1.5 text-[11px] font-black uppercase tracking-widest ${
                                                     isMobile ? 'bg-white/5 text-white/50' : 'bg-amber-100 text-amber-700'
                                                 }`}>
                                                     Usage History This Month
@@ -2111,7 +2111,7 @@ const ApplyLeave: React.FC = () => {
                                                             </div>
                                                             <div className="flex flex-col items-end gap-0.5">
                                                                 <span className="font-black">{dH > 0 ? `${dH}h ` : ''}{dM}m</span>
-                                                                <span className={`text-[10px] font-semibold capitalize ${statusColor}`}>
+                                                                <span className={`text-[11px] font-semibold capitalize ${statusColor}`}>
                                                                     {statusText}
                                                                 </span>
                                                             </div>
@@ -2368,7 +2368,7 @@ const ApplyLeave: React.FC = () => {
                                                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-accent"></div>
                                                 </div>
                                             )}
-                                            <div className={`hidden md:grid grid-cols-[140px_1fr_24px_1fr] gap-4 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider border-b ${isMobile ? 'text-emerald-300/60 border-emerald-500/10' : 'text-gray-400 bg-gray-50 border-gray-100'}`}>
+                                            <div className={`hidden md:grid grid-cols-[140px_1fr_24px_1fr] gap-4 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider border-b ${isMobile ? 'text-emerald-300/60 border-emerald-500/10' : 'text-gray-500 bg-gray-50 border-gray-100'}`}>
                                                 <span>Punch</span>
                                                 <span>As logged</span>
                                                 <span />
@@ -2413,7 +2413,7 @@ const ApplyLeave: React.FC = () => {
                                                                 {err ? (
                                                                     <p className="mt-1.5 text-xs text-red-500 md:pl-[156px]">{err}</p>
                                                                 ) : !changed && r.logged ? (
-                                                                    <p className={`mt-1.5 text-xs md:pl-[156px] ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Same as logged. Enter the correct time.</p>
+                                                                    <p className={`mt-1.5 text-xs md:pl-[156px] ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>Same as logged. Enter the correct time.</p>
                                                                 ) : null}
                                                             </div>
                                                         );
@@ -2570,7 +2570,7 @@ const ApplyLeave: React.FC = () => {
                                                             <div className={`text-4xl font-black tracking-tight ${isMobile ? 'text-emerald-400' : 'text-emerald-600'}`}>
                                                                 {Math.floor(diff / 60)}h {diff % 60}m
                                                             </div>
-                                                            <p className={`text-xs font-medium uppercase tracking-widest ${isMobile ? 'text-muted/65' : 'text-gray-400'}`}>
+                                                            <p className={`text-xs font-medium uppercase tracking-widest ${isMobile ? 'text-muted/65' : 'text-gray-500'}`}>
                                                                 Requested Duration
                                                             </p>
                                                         </div>
@@ -2689,7 +2689,7 @@ const ApplyLeave: React.FC = () => {
                                                         { label: 'Shortfall', value: fmtH(shortfallMins), color: isShortfall ? (isMobile ? 'text-rose-400' : 'text-rose-600') : (isMobile ? 'text-green-400' : 'text-green-600') }
                                                     ].map(stat => (
                                                         <div key={stat.label} className="flex flex-col items-center gap-1 text-center">
-                                                            <span className={`text-[10px] font-semibold uppercase tracking-wider ${isMobile ? 'opacity-50 text-gray-400' : 'text-gray-400'}`}>{stat.label}</span>
+                                                            <span className={`text-[11px] font-semibold uppercase tracking-wider ${isMobile ? 'opacity-50 text-gray-500' : 'text-gray-500'}`}>{stat.label}</span>
                                                             <span className={`font-black text-lg ${stat.color}`}>{stat.value}</span>
                                                         </div>
                                                     ))}
@@ -2705,7 +2705,7 @@ const ApplyLeave: React.FC = () => {
                                                         ? <span key={i} className={`text-lg font-bold ${isMobile ? 'opacity-30' : 'text-gray-300'}`}>→</span>
                                                         : (
                                                             <div key={i} className="flex flex-col items-center gap-1">
-                                                                <span className={`text-[10px] font-semibold uppercase tracking-wider ${isMobile ? 'opacity-50' : 'text-gray-400'}`}>{item.label}</span>
+                                                                <span className={`text-[11px] font-semibold uppercase tracking-wider ${isMobile ? 'opacity-50' : 'text-gray-500'}`}>{item.label}</span>
                                                                 <span className={`font-bold text-sm px-3 py-1 rounded-lg border ${isMobile ? 'border-amber-500/20 bg-amber-500/10' : 'border-gray-200 bg-gray-50'} ${item.color}`}>{item.value}</span>
                                                             </div>
                                                         )
@@ -2904,7 +2904,7 @@ const ApplyLeave: React.FC = () => {
 
                             {watchLeaveType !== 'Pink Leave' && (
                                 <div className={isMobile ? 'space-y-3' : ''}>
-                                    <label htmlFor="leave-reason" className={isMobile ? 'block text-sm font-medium text-muted mb-2 tracking-wide uppercase text-[10px] font-black' : desktopLabel}>
+                                    <label htmlFor="leave-reason" className={isMobile ? 'block text-sm font-medium text-muted mb-2 tracking-wide uppercase text-[11px] font-black' : desktopLabel}>
                                         {watchLeaveType === 'Correction' ? 'Reason for requesting Correction' : isMobile ? `Reason for applying ${getLeaveTypeDisplay(watchLeaveType)}` : 'Reason'}
                                         {!isMobile && <span className="text-red-500 ml-1 font-bold">*</span>}
                                     </label>
@@ -2920,7 +2920,7 @@ const ApplyLeave: React.FC = () => {
                                     <div className="mt-1.5 flex items-start justify-between gap-3">
                                         {errors.reason ? <p className="text-xs text-red-500 font-bold">{errors.reason.message}</p> : <span />}
                                         {!isMobile && (
-                                            <span className={`shrink-0 text-xs ${reasonLength >= 10 ? 'text-accent' : 'text-gray-400'}`}>
+                                            <span className={`shrink-0 text-xs ${reasonLength >= 10 ? 'text-accent' : 'text-gray-500'}`}>
                                                 {reasonLength < 10 ? `${10 - reasonLength} more character${10 - reasonLength === 1 ? '' : 's'} needed` : `${reasonLength} characters`}
                                             </span>
                                         )}

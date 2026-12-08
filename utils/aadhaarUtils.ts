@@ -1,4 +1,5 @@
-import JSZip from 'jszip';
+// jszip is loaded inside parseAadhaarZip only: this file is imported at app start
+// (via UploadDocument), and a top-level import pulled ~1 MB into the first load.
 import { differenceInYears } from 'date-fns';
 
 export interface AadhaarAddress {
@@ -391,6 +392,7 @@ export const parseAadhaarSecureText = (secureText: string): AadhaarData | null =
 };
 
 export const parseAadhaarZip = async (file: File): Promise<AadhaarData | null> => {
+    const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
     try {
         const contents = await zip.loadAsync(file);

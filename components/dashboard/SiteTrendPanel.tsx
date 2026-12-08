@@ -28,7 +28,7 @@ const SiteTrendPanel: React.FC<SiteTrendPanelProps> = ({ data }) => {
                                 <td className="py-2.5 px-3 text-right text-slate-700 font-semibold">{site.count}</td>
                                 <td className="py-2.5 px-3 text-right">
                                     <span className={`inline-flex items-center gap-1 text-sm font-semibold ${
-                                        site.pctChange > 0 ? 'text-emerald-600' : site.pctChange < 0 ? 'text-rose-500' : 'text-slate-400'
+                                        site.pctChange > 0 ? 'text-emerald-600' : site.pctChange < 0 ? 'text-rose-500' : 'text-slate-500'
                                     }`}>
                                         {site.pctChange > 0 ? <TrendingUp className="h-3.5 w-3.5" /> : site.pctChange < 0 ? <TrendingDown className="h-3.5 w-3.5" /> : null}
                                         {site.pctChange > 0 ? '+' : ''}{site.pctChange}%

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef } from 'react';
 import ExcelJS from 'exceljs';
 import { saveAsHybrid as saveAs } from '../../utils/fileDownloader';
@@ -71,6 +72,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
   const [syncToEssl, setSyncToEssl] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   /**
@@ -621,7 +623,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[#134426] flex items-center justify-between bg-slate-50 dark:bg-[#041b0f]/80">
@@ -642,7 +644,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
             type="button"
             onClick={onClose}
             disabled={isApplying}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -679,7 +681,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
                 >
                   <FileSpreadsheet size={14} />
                   <span>Pre-filled Staff ({employees.length})</span>
-                  <span className="text-[9px] bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.5 rounded-full">⭐ Dropdowns</span>
+                  <span className="text-[11px] bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.5 rounded-full">⭐ Dropdowns</span>
                 </button>
                 <button
                   type="button"
@@ -764,7 +766,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
                 <h4 className="font-extrabold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
                   <CheckCircle2 size={14} className="text-[#44D62C]" />
                   <span>Parsed {parsedRows.length} Employees</span>
-                  <span className="text-slate-400 dark:text-emerald-400/60 font-normal">
+                  <span className="text-slate-500 dark:text-emerald-400/60 font-normal">
                     ({parsedRows.filter(r => r.isMatched).length} matched in current workforce)
                   </span>
                 </h4>
@@ -772,7 +774,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
 
               <div className="border border-slate-200 dark:border-[#134426] rounded-xl overflow-hidden max-h-52 overflow-y-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-50 dark:bg-[#041b0f] border-b border-slate-200 dark:border-[#134426] text-[10px] uppercase font-bold text-slate-500 dark:text-emerald-300/70 sticky top-0">
+                  <thead className="bg-slate-50 dark:bg-[#041b0f] border-b border-slate-200 dark:border-[#134426] text-[11px] uppercase font-bold text-slate-500 dark:text-emerald-300/70 sticky top-0">
                     <tr>
                       <th className="px-3 py-2">Code</th>
                       <th className="px-3 py-2">Name</th>

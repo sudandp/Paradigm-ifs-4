@@ -271,7 +271,7 @@ export const CctvActionZoneModal: React.FC<CctvActionZoneModalProps> = ({
                       <PresetMiniMap pts={p.pts} />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-primary-text leading-none">{p.label}</p>
-                        {p.recommended && <span className="text-[9.5px] font-bold text-rose-500 flex items-center gap-0.5 mt-0.5"><Sparkles className="h-2.5 w-2.5" /> Recommended</span>}
+                        {p.recommended && <span className="text-[11px] font-bold text-rose-500 flex items-center gap-0.5 mt-0.5"><Sparkles className="h-2.5 w-2.5" /> Recommended</span>}
                       </div>
                     </button>
                   ))}
@@ -385,17 +385,17 @@ export const CctvActionZoneModal: React.FC<CctvActionZoneModalProps> = ({
             {/* Top status bar */}
             <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-20">
               <div className="flex items-center gap-1.5">
-                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold text-white" style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.10)' }}>
+                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold text-white" style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.10)' }}>
                   <span className={`h-1.5 w-1.5 rounded-full ${isEnabled ? 'bg-rose-400 animate-pulse' : 'bg-neutral-500'}`} />
                   {isEnabled ? 'ZONE ACTIVE' : 'ZONE OFF'}
                 </span>
                 {isDragging && (
-                  <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold text-amber-300" style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)', border: '1px solid rgba(251,191,36,0.25)' }}>
+                  <span className="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold text-amber-300" style={{ background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)', border: '1px solid rgba(251,191,36,0.25)' }}>
                     <Move className="h-3 w-3" />Dragging P{draggingIdx! + 1}
                   </span>
                 )}
               </div>
-              <span className="text-[10px] font-mono text-neutral-300 px-2 py-1 rounded-full" style={{ background: 'rgba(0,0,0,0.6)' }}>20 PINS</span>
+              <span className="text-[11px] font-mono text-neutral-300 px-2 py-1 rounded-full" style={{ background: 'rgba(0,0,0,0.6)' }}>20 PINS</span>
             </div>
 
             {/* Bottom instruction hint */}
@@ -424,9 +424,9 @@ export const CctvActionZoneModal: React.FC<CctvActionZoneModalProps> = ({
             &nbsp;&nbsp;Y: <span className="text-primary-text font-bold">{Math.round(activePt.y * 100)}%</span>
           </div>
           <div className="hidden sm:flex items-center gap-1 text-[11px] text-muted">
-            <kbd className="px-1.5 py-0.5 rounded border border-border bg-white dark:bg-neutral-800 text-[10px] font-mono">Tab</kbd>
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-white dark:bg-neutral-800 text-[11px] font-mono">Tab</kbd>
             <span>step</span>
-            <kbd className="px-1.5 py-0.5 rounded border border-border bg-white dark:bg-neutral-800 text-[10px] font-mono">↑↓←→</kbd>
+            <kbd className="px-1.5 py-0.5 rounded border border-border bg-white dark:bg-neutral-800 text-[11px] font-mono">↑↓←→</kbd>
             <span>nudge</span>
           </div>
           <div className="flex items-center gap-1">

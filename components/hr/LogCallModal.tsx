@@ -85,7 +85,7 @@ const LogCallModal: React.FC<LogCallModalProps> = ({
   };
 
   const AiBadge = () => (
-    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-500/10 text-indigo-500 ml-2">
+    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold bg-indigo-500/10 text-indigo-500 ml-2">
       <Sparkles className="w-3 h-3" /> AI Suggested
     </span>
   );
@@ -109,7 +109,7 @@ const LogCallModal: React.FC<LogCallModalProps> = ({
         )}
 
         <div>
-          <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center">
+          <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center">
             Call Outcome
             {aiSummary?.callOutcome && outcome === aiSummary.callOutcome && <AiBadge />}
           </label>
@@ -128,7 +128,7 @@ const LogCallModal: React.FC<LogCallModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center">
+          <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center">
             Duration (Minutes)
             {aiSummary?.durationSeconds && durationMins === Math.ceil(aiSummary.durationSeconds / 60) && <AiBadge />}
           </label>
@@ -144,7 +144,7 @@ const LogCallModal: React.FC<LogCallModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center">
+          <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center">
             Follow-Up Date & Time (Optional)
             {aiSummary?.followUpDate && nextCallAt === aiSummary.followUpDate && <AiBadge />}
           </label>
@@ -158,21 +158,21 @@ const LogCallModal: React.FC<LogCallModalProps> = ({
             <button
               type="button"
               onClick={() => setNextCallAt(getPresetDateTime(1))}
-              className="px-2.5 py-1.5 rounded-xl text-[10px] font-bold border border-border bg-page text-slate-500 hover:border-accent hover:text-accent active:scale-95 transition-all"
+              className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-border bg-page text-slate-500 hover:border-accent hover:text-accent active:scale-95 transition-all"
             >
               Tomorrow
             </button>
             <button
               type="button"
               onClick={() => setNextCallAt(getPresetDateTime(3))}
-              className="px-2.5 py-1.5 rounded-xl text-[10px] font-bold border border-border bg-page text-slate-500 hover:border-accent hover:text-accent active:scale-95 transition-all"
+              className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-border bg-page text-slate-500 hover:border-accent hover:text-accent active:scale-95 transition-all"
             >
               In 3 Days
             </button>
             <button
               type="button"
               onClick={() => setNextCallAt(getPresetDateTime(7))}
-              className="px-2.5 py-1.5 rounded-xl text-[10px] font-bold border border-border bg-page text-slate-500 hover:border-accent hover:text-accent active:scale-95 transition-all"
+              className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-border bg-page text-slate-500 hover:border-accent hover:text-accent active:scale-95 transition-all"
             >
               In 1 Week
             </button>
@@ -180,7 +180,7 @@ const LogCallModal: React.FC<LogCallModalProps> = ({
               <button
                 type="button"
                 onClick={() => setNextCallAt('')}
-                className="px-2.5 py-1.5 rounded-xl text-[10px] font-bold border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 active:scale-95 transition-all"
+                className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 active:scale-95 transition-all"
               >
                 Clear
               </button>
@@ -189,7 +189,7 @@ const LogCallModal: React.FC<LogCallModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center">
+          <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-1 flex items-center">
             Call Notes / Comments
             {aiSummary?.summary && notes === aiSummary.summary && <AiBadge />}
           </label>

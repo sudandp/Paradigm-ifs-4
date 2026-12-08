@@ -786,7 +786,7 @@ export const LiveCoachOverlay: React.FC = () => {
               <span className="text-xs font-black text-white tracking-wide block">
                 {currentInfo.badge}
               </span>
-              <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">
+              <span className="text-[11px] text-emerald-400 font-bold uppercase tracking-wider">
                 {currentInfo.title}
               </span>
             </div>
@@ -862,11 +862,11 @@ export const LiveCoachOverlay: React.FC = () => {
             {currentInfo.subtitles}
           </p>
           {countdown !== null ? (
-            <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">
+            <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">
               {countdown}s
             </span>
           ) : isSpeaking ? (
-            <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0 animate-pulse">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0 animate-pulse">
               🔊 Playing...
             </span>
           ) : null}
@@ -1107,7 +1107,7 @@ export const LiveCoachOverlay: React.FC = () => {
                   <div className="w-6 h-2.5 rounded-b-full border-b-2 border-amber-300" />
 
                   {/* Star Badge on Forehead */}
-                  <span className="absolute top-1 text-[10px]">⭐</span>
+                  <span className="absolute top-1 text-[11px]">⭐</span>
                 </div>
 
                 {/* Left Arm: Animated Clapping Hand 👏 */}
@@ -1146,7 +1146,7 @@ export const LiveCoachOverlay: React.FC = () => {
               </div>
             </div>
 
-            <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-widest inline-block mb-1.5">
+            <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black uppercase tracking-widest inline-block mb-1.5">
               Official Paradigm Verification
             </span>
 
@@ -1206,7 +1206,7 @@ export const LiveCoachOverlay: React.FC = () => {
               <span className="text-xs font-black uppercase tracking-[0.25em] text-emerald-400 animate-pulse">
                 {scanType === 'in' ? 'Biometric Face Check-in' : 'Biometric Face Check-out'}
               </span>
-              <span className="text-[11px] text-slate-400 font-medium">
+              <span className="text-[11px] text-slate-500 font-medium">
                 Hold still • Scanning facial features & GPS location
               </span>
             </div>

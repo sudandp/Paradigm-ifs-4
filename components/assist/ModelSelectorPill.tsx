@@ -127,7 +127,7 @@ export const ModelSelectorPill: React.FC<ModelSelectorPillProps> = ({
               <Sliders className="w-3.5 h-3.5 text-emerald-500" />
               Select AI Engine
             </span>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[11px] text-slate-400">
               {isOfflineModelReady ? '✓ Local Cached' : 'Cloud Ready'}
             </span>
           </div>
@@ -161,7 +161,7 @@ export const ModelSelectorPill: React.FC<ModelSelectorPillProps> = ({
                       <span className="font-bold text-xs truncate">
                         {m.title}
                       </span>
-                      <span className={`px-1.5 py-0.2 rounded text-[9px] font-semibold border ${m.tagColor} flex-shrink-0`}>
+                      <span className={`px-1.5 py-0.2 rounded text-[11px] font-semibold border ${m.tagColor} flex-shrink-0`}>
                         {m.badge}
                       </span>
                     </div>

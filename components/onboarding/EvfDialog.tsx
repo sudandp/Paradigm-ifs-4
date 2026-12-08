@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import hotToast from 'react-hot-toast';
 import { Download, FileText, Loader2, Maximize2, Minus, Paperclip, Plus, Save, Trash2, X } from 'lucide-react';
@@ -43,6 +44,7 @@ const COMPANY = {
 };
 
 const EvfDialog: React.FC<{ data: OnboardingData; onClose: () => void; onSaved?: (evf: EvfData) => void }> = ({ data, onClose, onSaved }) => {
+  const dialogRef = useDialog(true, onClose);
   const user = useAuthStore(s => s.user);
   const [evf, setEvf] = useState<EvfData>(() => {
     const e = evfDefaults(data);
@@ -128,7 +130,7 @@ const EvfDialog: React.FC<{ data: OnboardingData; onClose: () => void; onSaved?:
   const missing = <span className="text-slate-300 italic">not in onboarding</span>;
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-3 print:hidden" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-3 print:hidden" onClick={onClose}>
       <div className="bg-slate-100 dark:bg-[#041b0f] rounded-2xl shadow-xl w-full max-w-[1000px] h-[94vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-[#134426] bg-white dark:bg-[#041b0f] rounded-t-2xl">
           <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><FileText className="w-4 h-4 text-emerald-600" /> Employment Verification Form — {app.fullName}</h3>
@@ -302,7 +304,7 @@ const EvfDialog: React.FC<{ data: OnboardingData; onClose: () => void; onSaved?:
                 {evf.references.map((r, i) => (
                   <React.Fragment key={i}>
                     <tr>
-                      <td className={`${td} text-center text-slate-400`}>{i + 1}</td>
+                      <td className={`${td} text-center text-slate-500`}>{i + 1}</td>
                       <td className={td}><In v={r.name} on={v => up('references', i, { name: v })} /></td>
                       <td className={td}><In v={r.company} on={v => up('references', i, { company: v })} /></td>
                       <td className={td}><In v={r.designation} on={v => up('references', i, { designation: v })} /></td>
@@ -360,7 +362,7 @@ const EvfDialog: React.FC<{ data: OnboardingData; onClose: () => void; onSaved?:
         <div className="flex flex-wrap items-center justify-end gap-2 px-5 py-3 border-t border-slate-200 dark:border-[#134426] bg-white dark:bg-[#041b0f] rounded-b-2xl">
           {progress && <span className="text-xs text-slate-500 mr-auto">{progress}</span>}
           {!canSave && <span className="text-xs text-amber-600 mr-auto">Draft not synced yet — details can be downloaded but not saved.</span>}
-          {evf.updatedAt && !progress && canSave && <span className="text-xs text-slate-400 mr-auto">Saved {new Date(evf.updatedAt).toLocaleString('en-IN')}{evf.updatedBy ? ` by ${evf.updatedBy}` : ''}</span>}
+          {evf.updatedAt && !progress && canSave && <span className="text-xs text-slate-500 mr-auto">Saved {new Date(evf.updatedAt).toLocaleString('en-IN')}{evf.updatedBy ? ` by ${evf.updatedBy}` : ''}</span>}
           <button onClick={() => run('save')} disabled={!!busy || !canSave} className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold flex items-center gap-1.5 disabled:opacity-50 dark:border-[#134426] dark:text-white">
             {busy === 'save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
           </button>

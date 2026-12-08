@@ -334,7 +334,7 @@ const NotificationsControl: React.FC = () => {
                                                 
                                                 <div className="grid grid-cols-4 gap-2 mt-4">
                                                     <div className="flex flex-col items-center justify-between gap-2 p-2 bg-[#041b0f] rounded-xl border border-[#134426]">
-                                                        <span className="text-[9px] text-gray-400 uppercase font-bold tracking-wider">Alert</span>
+                                                        <span className="text-[11px] text-gray-400 uppercase font-bold tracking-wider">Alert</span>
                                                         <Checkbox id={`m-alert-${rule.id}`} label="" checked={rule.sendAlert} onChange={async () => {
                                                             try {
                                                                 const updated = await api.saveNotificationRule({ ...rule, sendAlert: !rule.sendAlert });
@@ -343,7 +343,7 @@ const NotificationsControl: React.FC = () => {
                                                         }} />
                                                     </div>
                                                     <div className="flex flex-col items-center justify-between gap-2 p-2 bg-[#041b0f] rounded-xl border border-[#134426]">
-                                                        <span className="text-[9px] text-gray-400 uppercase font-bold tracking-wider">Push</span>
+                                                        <span className="text-[11px] text-gray-400 uppercase font-bold tracking-wider">Push</span>
                                                         <Checkbox id={`m-push-${rule.id}`} label="" checked={rule.sendPush} onChange={async () => {
                                                             try {
                                                                 const updated = await api.saveNotificationRule({ ...rule, sendPush: !rule.sendPush });
@@ -352,7 +352,7 @@ const NotificationsControl: React.FC = () => {
                                                         }} />
                                                     </div>
                                                     <div className="flex flex-col items-center justify-between gap-2 p-2 bg-[#041b0f] rounded-xl border border-[#134426]">
-                                                        <span className="text-[9px] text-gray-400 uppercase font-bold tracking-wider">Email</span>
+                                                        <span className="text-[11px] text-gray-400 uppercase font-bold tracking-wider">Email</span>
                                                         <Checkbox id={`m-email-${rule.id}`} label="" checked={rule.sendEmail} onChange={async () => {
                                                             try {
                                                                 const updated = await api.saveNotificationRule({ ...rule, sendEmail: !rule.sendEmail });
@@ -361,7 +361,7 @@ const NotificationsControl: React.FC = () => {
                                                         }} />
                                                     </div>
                                                     <div className="flex flex-col items-center justify-between gap-2 p-2 bg-[#041b0f] rounded-xl border border-[#134426]">
-                                                        <span className="text-[9px] text-gray-400 uppercase font-bold tracking-wider">On/Off</span>
+                                                        <span className="text-[11px] text-gray-400 uppercase font-bold tracking-wider">On/Off</span>
                                                         <Checkbox id={`m-rule-${rule.id}`} label="" checked={rule.isEnabled} onChange={() => handleToggleRule(rule)} />
                                                     </div>
                                                 </div>
@@ -629,7 +629,7 @@ const NotificationsControl: React.FC = () => {
                                                     <Pencil className="h-4 w-4" />
                                                 </Button>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[10px] text-muted uppercase font-bold tracking-wider">Alert</span>
+                                                    <span className="text-[11px] text-muted uppercase font-bold tracking-wider">Alert</span>
                                                     <Checkbox 
                                                         id={`alert-${rule.id}`} 
                                                         label=""
@@ -645,7 +645,7 @@ const NotificationsControl: React.FC = () => {
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[10px] text-muted uppercase font-bold tracking-wider">Push</span>
+                                                    <span className="text-[11px] text-muted uppercase font-bold tracking-wider">Push</span>
                                                     <Checkbox 
                                                         id={`push-${rule.id}`} 
                                                         label=""
@@ -661,7 +661,7 @@ const NotificationsControl: React.FC = () => {
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[10px] text-muted uppercase font-bold tracking-wider">Email</span>
+                                                    <span className="text-[11px] text-muted uppercase font-bold tracking-wider">Email</span>
                                                     <Checkbox 
                                                         id={`email-${rule.id}`} 
                                                         label=""
@@ -677,7 +677,7 @@ const NotificationsControl: React.FC = () => {
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[10px] text-muted uppercase font-bold tracking-wider">Active</span>
+                                                    <span className="text-[11px] text-muted uppercase font-bold tracking-wider">Active</span>
                                                     <Checkbox 
                                                         id={`rule-${rule.id}`} 
                                                         label=""
@@ -1080,7 +1080,7 @@ const ActivityGreetingConfig: React.FC<ActivityGreetingConfigProps> = ({ rules, 
                                     <h4 className="font-bold text-sm text-primary-text flex items-center gap-2">
                                         <Pencil className="h-3.5 w-3.5 text-accent" /> Edit: {event.label}
                                     </h4>
-                                    <button onClick={handleEditCancel} className="p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600">
+                                    <button onClick={handleEditCancel} className="p-1 rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-600">
                                         <CloseIcon className="h-4 w-4" />
                                     </button>
                                 </div>
@@ -1138,7 +1138,7 @@ const ActivityGreetingConfig: React.FC<ActivityGreetingConfigProps> = ({ rules, 
                                         <Trash2 className="h-3.5 w-3.5" />
                                     </button>
                                 )}
-                                <div className={`flex items-center gap-2 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'}`}>
+                                <div className={`flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                                     {isActive ? (<><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span> Live</>) : 'Off'}
                                 </div>
                             </div>

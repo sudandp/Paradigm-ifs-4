@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { getFullName } from '../../utils/personName';
 import { createPortal } from 'react-dom';
@@ -78,6 +79,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
         }
     }, [employeeData]);
 
+    const dialogRef = useDialog(!(!isOpen || !employeeData), onClose);
     if (!isOpen || !employeeData) return null;
 
     const d = employeeData;
@@ -181,7 +183,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-[1000] flex flex-col bg-slate-900/80 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true">
+        <div ref={dialogRef} className="fixed inset-0 z-[1000] flex flex-col bg-slate-900/80 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true">
             {/* Top Modal Navigation Bar */}
             <header className="flex-shrink-0 bg-white border-b border-slate-200 px-4 py-3 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-3 shadow-sm">
                 <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -243,7 +245,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                     <button 
                         type="button" 
                         onClick={onClose} 
-                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors ml-1"
+                        className="p-1.5 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors ml-1"
                         aria-label="Close modal"
                     >
                         <X className="h-5 w-5" />
@@ -284,7 +286,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 <span className={`inline-block ${isSW ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-emerald-50 border-emerald-200 text-emerald-800'} font-mono font-bold text-xs px-3 py-1 rounded-md`}>
                                     ID: {displayEmpId || d.personal.employeeId}
                                 </span>
-                                <p className="text-[10px] text-slate-400 mt-1">Date: {d.enrollmentDate || new Date().toISOString().split('T')[0]}</p>
+                                <p className="text-[10px] text-slate-500 mt-1">Date: {d.enrollmentDate || new Date().toISOString().split('T')[0]}</p>
                             </div>
                         </div>
 
@@ -294,34 +296,34 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 {photoUrl ? (
                                     <img src={getProxyUrl(photoUrl)} alt={fullName} className="w-full h-full object-cover" />
                                 ) : (
-                                    <User className="h-10 w-10 text-slate-400" />
+                                    <User className="h-10 w-10 text-slate-500" />
                                 )}
                             </div>
                             <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left w-full">
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase">Employee Full Name</p>
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase">Employee Full Name</p>
                                     <p className="font-extrabold text-slate-900 text-base">{fullName || '—'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase">Designation</p>
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase">Designation</p>
                                     <p className="font-bold text-emerald-700">{d.organization.designation || '—'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase">Date of Joining</p>
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase">Date of Joining</p>
                                     <p className="font-bold text-slate-900">
                                         {formatDisplayDate(d.organization?.joiningDate || (d as any)?.joining_date || (d as any)?.joiningDate || d.enrollmentDate)}
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase">Allocated Site / Client</p>
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase">Allocated Site / Client</p>
                                     <p className="font-semibold text-slate-800">{d.organization.organizationName || '—'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase">Department</p>
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase">Department</p>
                                     <p className="font-semibold text-slate-800">{d.organization.department || 'Operations'}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase">Work Type</p>
+                                    <p className="text-[10px] font-bold text-slate-500 uppercase">Work Type</p>
                                     <p className="font-semibold text-slate-800">{d.organization?.workType || 'Full-time'}</p>
                                 </div>
                             </div>
@@ -333,15 +335,15 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 <User className="h-3.5 w-3.5" /> 1. Personal Particulars & Identity
                             </h3>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-3 gap-x-4">
-                                <div><span className="text-slate-400 text-xs block">Father's Name:</span> <span className="font-semibold">{fatherName}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Mother's Name:</span> <span className="font-semibold">{motherName}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Spouse's Name:</span> <span className="font-semibold">{spouseName}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Date of Birth:</span> <span className="font-semibold">{formatDisplayDate(d.personal.dob)}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Gender:</span> <span className="font-semibold">{d.personal.gender || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Blood Group:</span> <span className="font-semibold">{d.personal.bloodGroup || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Marital Status:</span> <span className="font-semibold">{d.personal.maritalStatus || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Aadhaar Number:</span> <span className="font-mono font-semibold">{d.personal.aadhaarNumber || d.personal.idProofNumber || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">PAN Card Number:</span> <span className="font-mono font-semibold uppercase">{d.personal.panNumber || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Father's Name:</span> <span className="font-semibold">{fatherName}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Mother's Name:</span> <span className="font-semibold">{motherName}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Spouse's Name:</span> <span className="font-semibold">{spouseName}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Date of Birth:</span> <span className="font-semibold">{formatDisplayDate(d.personal.dob)}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Gender:</span> <span className="font-semibold">{d.personal.gender || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Blood Group:</span> <span className="font-semibold">{d.personal.bloodGroup || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Marital Status:</span> <span className="font-semibold">{d.personal.maritalStatus || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Aadhaar Number:</span> <span className="font-mono font-semibold">{d.personal.aadhaarNumber || d.personal.idProofNumber || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">PAN Card Number:</span> <span className="font-mono font-semibold uppercase">{d.personal.panNumber || '—'}</span></div>
                             </div>
                         </div>
 
@@ -376,10 +378,10 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 <ShieldCheck className="h-3.5 w-3.5" /> 3. Statutory Compliance (PF Form 11 & ESI)
                             </h3>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
-                                <div><span className="text-slate-400 text-xs block">UAN Number:</span> <span className="font-mono font-bold text-slate-800">{d.uan.uanNumber || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">PF Member ID:</span> <span className="font-mono font-bold text-slate-800">{d.uan.pfNumber || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">ESI Insurance No:</span> <span className="font-mono font-bold text-slate-800">{d.esi.esiNumber || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Monthly Gross Salary:</span> <span className="font-bold text-emerald-700">₹{d.personal.salary ? d.personal.salary.toLocaleString('en-IN') : '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">UAN Number:</span> <span className="font-mono font-bold text-slate-800">{d.uan.uanNumber || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">PF Member ID:</span> <span className="font-mono font-bold text-slate-800">{d.uan.pfNumber || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">ESI Insurance No:</span> <span className="font-mono font-bold text-slate-800">{d.esi.esiNumber || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Monthly Gross Salary:</span> <span className="font-bold text-emerald-700">₹{d.personal.salary ? d.personal.salary.toLocaleString('en-IN') : '—'}</span></div>
                             </div>
                         </div>
 
@@ -389,10 +391,10 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 <CreditCard className="h-3.5 w-3.5" /> 4. Bank Mandate & Salary Disbursal Account
                             </h3>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <div><span className="text-slate-400 text-xs block">Bank Name:</span> <span className="font-semibold">{d.bank.bankName || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Account Holder:</span> <span className="font-semibold">{d.bank.accountHolderName || fullName}</span></div>
-                                <div><span className="text-slate-400 text-xs block">Account Number:</span> <span className="font-mono font-bold text-slate-900">{d.bank.accountNumber || '—'}</span></div>
-                                <div><span className="text-slate-400 text-xs block">IFSC Code:</span> <span className="font-mono font-bold text-slate-800 uppercase">{d.bank.ifscCode || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Bank Name:</span> <span className="font-semibold">{d.bank.bankName || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Account Holder:</span> <span className="font-semibold">{d.bank.accountHolderName || fullName}</span></div>
+                                <div><span className="text-slate-500 text-xs block">Account Number:</span> <span className="font-mono font-bold text-slate-900">{d.bank.accountNumber || '—'}</span></div>
+                                <div><span className="text-slate-500 text-xs block">IFSC Code:</span> <span className="font-mono font-bold text-slate-800 uppercase">{d.bank.ifscCode || '—'}</span></div>
                             </div>
                         </div>
 
@@ -442,7 +444,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 <h4 className="text-xs font-bold uppercase text-slate-600 mb-2 flex items-center gap-1.5"><Shirt className="h-3.5 w-3.5 text-emerald-700" /> Uniform Allotment Docket</h4>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
                                     {validUniforms.map((uni, i) => (
-                                        <div key={i}><span className="text-slate-400 block">{uni.itemName}:</span> <span className="font-bold">{uni.quantity}x (Size {uni.sizeLabel} - {uni.fit})</span></div>
+                                        <div key={i}><span className="text-slate-500 block">{uni.itemName}:</span> <span className="font-bold">{uni.quantity}x (Size {uni.sizeLabel} - {uni.fit})</span></div>
                                     ))}
                                 </div>
                             </div>
@@ -471,11 +473,11 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                         {signatureUrl ? (
                                             <img src={getProxyUrl(signatureUrl)} alt="Candidate Signature" className="max-h-14 max-w-full object-contain" />
                                         ) : (
-                                            <span className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Digitally Signed</span>
+                                            <span className="text-[10px] text-slate-500 uppercase tracking-widest font-mono">Digitally Signed</span>
                                         )}
                                     </div>
                                     <p className="text-xs font-bold text-slate-800">Employee Signature</p>
-                                    <p className="text-[10px] text-slate-400">{fullName}</p>
+                                    <p className="text-[10px] text-slate-500">{fullName}</p>
                                 </div>
                                 {/* Right: Two-tier Attestation - Field Officer Above, Approved HR Below */}
                                 <div className="flex flex-col items-center sm:items-end gap-5">
@@ -499,7 +501,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                         </div>
                                         <p className="text-xs font-bold text-slate-800">Approved HR Attestation</p>
                                         <p className="text-[10px] text-sky-700 font-semibold">{hrApproverName} ({hrApproverRole})</p>
-                                        {verifiedDateStr && <p className="text-[9px] text-slate-400 mt-0.5">Approved on: {verifiedDateStr}</p>}
+                                        {verifiedDateStr && <p className="text-[9px] text-slate-500 mt-0.5">Approved on: {verifiedDateStr}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -536,7 +538,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 <span className={`inline-block ${isSW ? 'bg-sky-50 border-sky-300 text-sky-900' : 'bg-emerald-50 border-emerald-200 text-emerald-800'} font-mono font-bold text-xs px-3 py-1 rounded-md`}>
                                     PAGE 2 OF 2
                                 </span>
-                                <p className="text-[10px] text-slate-400 mt-1">Official Attachment Docket</p>
+                                <p className="text-[10px] text-slate-500 mt-1">Official Attachment Docket</p>
                             </div>
                         </div>
 
@@ -608,7 +610,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                             </div>
                                         </>
                                     ) : (
-                                        <div className="text-center p-6 text-slate-400">
+                                        <div className="text-center p-6 text-slate-500">
                                             <FileCheck className="h-10 w-10 mx-auto mb-2 opacity-40 text-slate-500" />
                                             <span className="text-xs font-semibold">No Front Image Uploaded</span>
                                         </div>
@@ -698,7 +700,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                             </div>
                                         </>
                                     ) : (
-                                        <div className="text-center p-6 text-slate-400">
+                                        <div className="text-center p-6 text-slate-500">
                                             <FileCheck className="h-10 w-10 mx-auto mb-2 opacity-40 text-slate-500" />
                                             <span className="text-xs font-semibold">No Back Image Uploaded</span>
                                         </div>
@@ -780,7 +782,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                             </div>
                                         </>
                                     ) : (
-                                        <div className="text-center p-4 text-slate-400">
+                                        <div className="text-center p-4 text-slate-500">
                                             <CreditCard className="h-10 w-10 mx-auto mb-2 opacity-40 text-slate-500" />
                                             <span className="text-xs font-semibold">No PAN Card Uploaded</span>
                                         </div>
@@ -872,7 +874,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                             </div>
                                         </>
                                     ) : (
-                                        <div className="text-center p-4 text-slate-400">
+                                        <div className="text-center p-4 text-slate-500">
                                             <Building className="h-10 w-10 mx-auto mb-2 opacity-40 text-slate-500" />
                                             <span className="text-xs font-semibold">No Bank Proof Uploaded</span>
                                         </div>

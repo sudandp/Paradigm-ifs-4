@@ -20,4 +20,19 @@ export const GOOGLE_CONFIG = {
    * The Android Package Name registered in the Google Cloud Console.
    */
   packageName: "com.paradigm.ifs",
+
+  /**
+   * iOS OAuth Client ID (Google Cloud Console > Credentials > OAuth client "iOS", bundle ID
+   * com.paradigm.ifs). Native Google sign-in on iOS needs it; Android and web do not.
+   * Set VITE_GOOGLE_IOS_CLIENT_ID or paste the value here. Its reversed form
+   * (com.googleusercontent.apps.<id>) must also be a URL scheme in ios/App/App/Info.plist.
+   */
+  iosClientId: (import.meta as any).env?.VITE_GOOGLE_IOS_CLIENT_ID || "",
 };
+
+/** Google options for SocialLogin.initialize, per platform. */
+export const socialLoginGoogleOptions = (platform: string) => (
+  platform === 'ios' && GOOGLE_CONFIG.iosClientId
+    ? { webClientId: GOOGLE_CONFIG.clientId, iOSClientId: GOOGLE_CONFIG.iosClientId, iOSServerClientId: GOOGLE_CONFIG.clientId }
+    : { webClientId: GOOGLE_CONFIG.clientId }
+);

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { api } from '../../services/api';
 import type { User } from '../../types';
@@ -26,6 +27,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,7 +65,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
   return (
     <>
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
-      <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" aria-modal="true" role="dialog">
+      <div ref={dialogRef} className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" aria-modal="true" role="dialog">
         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90vh]">
           {/* Header */}
           <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
@@ -79,7 +81,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
             <button
               onClick={onClose}
               disabled={isSaving}
-              className="text-slate-400 hover:text-slate-600 text-lg font-bold p-1 rounded-lg transition-colors"
+              className="text-slate-500 hover:text-slate-600 text-lg font-bold p-1 rounded-lg transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -96,7 +98,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
                 {selectedUsers.map(u => (
                   <div key={u.id} className="py-1 flex items-center justify-between">
                     <span className="font-semibold text-slate-800 truncate">{u.name}</span>
-                    <span className="font-mono text-slate-400 text-[11px] truncate">{u.email}</span>
+                    <span className="font-mono text-slate-500 text-[11px] truncate">{u.email}</span>
                   </div>
                 ))}
               </div>
@@ -115,7 +117,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
                   onChange={(e) => setExitDate(e.target.value)}
                   className="w-full pl-10 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                 />
-                <Calendar className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Calendar className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
