@@ -22,6 +22,10 @@ import { useEnrollmentRulesStore, getRulesForDesignation } from '../../store/enr
 import { formatDisplayDate } from '../../utils/date';
 import { getProxyUrl } from '../../utils/fileUrl';
 
+// Signatures are dark ink on a transparent PNG and print on white forms. Paint the image
+// itself white (inline, so the dark theme's `html.dark .bg-white` override can't change it).
+const SIGNATURE_IMG_STYLE: React.CSSProperties = { backgroundColor: '#ffffff', borderRadius: 6, padding: 4 };
+
 
 const DetailItem: React.FC<{ label: string; value?: string | number | null }> = ({ label, value }) => (
     <div>
@@ -462,7 +466,7 @@ const Review = () => {
                         {data.biometrics.signatureImage && (
                             <div className="mb-4">
                                 <h5 className="fo-section-title mb-2 text-base">Signature</h5>
-                                <img src={getProxyUrl(data.biometrics.signatureImage as any)} alt="Signature" className="h-24 bg-white border rounded-md mx-auto" />
+                                <img src={getProxyUrl(data.biometrics.signatureImage as any)} alt="Signature" style={SIGNATURE_IMG_STYLE} className="h-24 bg-white border rounded-md mx-auto" />
                             </div>
                         )}
                         {uploadedFingerprints.length > 0 && (
@@ -758,7 +762,7 @@ const Review = () => {
                              <div>
                                 <h5 className="font-semibold text-primary-text">Signature</h5>
                                 <div className="mt-2 p-2 border rounded-lg inline-block bg-page">
-                                    <img src={getProxyUrl(data.biometrics.signatureImage as any)} alt="Signature" className="h-24" />
+                                    <img src={getProxyUrl(data.biometrics.signatureImage as any)} alt="Signature" style={SIGNATURE_IMG_STYLE} className="h-24" />
                                 </div>
                             </div>
                             {uploadedFingerprints.length > 0 && (

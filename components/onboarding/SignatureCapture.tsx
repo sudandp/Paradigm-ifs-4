@@ -3,6 +3,10 @@ import { PenLine, Type as TypeIcon, Eraser, Check, RotateCcw, Upload, Camera, Im
 import type { UploadedFile } from '@/types';
 import { getProxyUrl } from '@/utils/fileUrl';
 
+// Signatures are dark ink on a transparent PNG and print on white forms. Paint the image
+// itself white (inline, so the dark theme's `html.dark .bg-white` override can't change it).
+const SIGNATURE_IMG_STYLE: React.CSSProperties = { backgroundColor: '#ffffff', borderRadius: 6, padding: 4 };
+
 type Mode = 'draw' | 'type' | 'upload';
 
 interface Props {
@@ -233,7 +237,7 @@ const SignatureCapture: React.FC<Props> = ({ value, candidateName, onSave, onCle
                     </span>
                 </div>
                 <div className="rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center h-28 max-w-xl">
-                    <img src={existing} alt="Candidate signature" className="max-h-24 max-w-full object-contain" />
+                    <img src={existing} alt="Candidate signature" style={SIGNATURE_IMG_STYLE} className="max-h-24 max-w-full object-contain" />
                 </div>
                 <div className="mt-3 flex items-center gap-3 text-xs font-semibold">
                     <button type="button" onClick={() => { setEditing(true); clearCanvas(); }} className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer">
