@@ -33,6 +33,7 @@ import { getObjectDiff } from '../utils/diff';
 import { buildTrackerOrgMatcher, normName, TRACKER_ONLY_PREFIX } from './invoiceTrackerMatch';
 import { getBillingMonthKey, getBillingMonthKeyFromRow, getCurrentBillingPeriod } from '../utils/billingPeriod';
 import { isLeaveApprovalLocked } from '../utils/date';
+import { LeaveApprovalLockedError, formatLockMonth, type LeaveApprovalUnlockRequest } from '../utils/leaveApprovalUnlock';
 
 /**
  * Alerts HR Recruitment about a candidate referral: every active hr_recruitment user
@@ -10239,15 +10240,115 @@ export const api = {
     const { error } = await supabase.from('settings').update({ approval_workflow_settings: toSnakeCase({ finalConfirmationRole: role }) }).eq('id', 'singleton');
     if (error) throw error;
   },
+  // ---- Leave approval month-lock unlocks (48h, approved by admin/director) ----
+  /** Months (YYYY-MM-01) the user currently has an active unlock for. */
+  getActiveLeaveApprovalUnlockMonths: async (userId: string): Promise<Set<string>> => {
+    const { data, error } = await supabase
+      .from('leave_approval_unlock_requests')
+      .select('lock_month')
+      .eq('requested_by', userId)
+      .eq('status', 'approved')
+      .gt('unlocked_until', new Date().toISOString());
+    if (error) {
+      console.warn('[LeaveUnlock] Failed to load active unlocks:', error.message);
+      return new Set();
+    }
+    return new Set((data || []).map((r: any) => String(r.lock_month).slice(0, 10)));
+  },
+  /** Latest unlock request of this user for a month (any status), or null. */
+  getMyLeaveApprovalUnlockRequest: async (userId: string, lockMonth: string): Promise<LeaveApprovalUnlockRequest | null> => {
+    const { data, error } = await supabase
+      .from('leave_approval_unlock_requests')
+      .select('*')
+      .eq('requested_by', userId)
+      .eq('lock_month', lockMonth)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? (toCamelCase(data) as LeaveApprovalUnlockRequest) : null;
+  },
+  requestLeaveApprovalUnlock: async (lockMonth: string, reason: string, leaveRequestId?: string | null): Promise<{ request: LeaveApprovalUnlockRequest; alreadyExists: boolean }> => {
+    const { data, error } = await supabase.rpc('request_leave_approval_unlock', {
+      p_lock_month: lockMonth,
+      p_reason: reason,
+      p_leave_request_id: leaveRequestId || null,
+    });
+    if (error) throw error;
+    const result = data as { request: any; notifyUserIds: string[]; alreadyExists: boolean };
+    const request = toCamelCase(result.request) as LeaveApprovalUnlockRequest;
+    if (!result.alreadyExists && result.notifyUserIds?.length) {
+      const { data: me } = await supabase.from('users').select('name').eq('id', request.requestedBy).maybeSingle();
+      supabase.functions.invoke('send-notification', {
+        body: {
+          userIds: result.notifyUserIds,
+          title: 'Leave approval unlock request',
+          message: `${me?.name || 'An approver'} asks to unlock leave approvals for ${formatLockMonth(lockMonth)} (48 hours). Reason: ${reason}`,
+          data: { link: '/hr/leave-management' },
+        },
+      }).catch(err => console.warn('[LeaveUnlock] Push failed:', err));
+    }
+    return { request, alreadyExists: !!result.alreadyExists };
+  },
+  /** Pending unlock requests (RLS returns them only to admins/directors and the requester). */
+  getPendingLeaveApprovalUnlockRequests: async (): Promise<LeaveApprovalUnlockRequest[]> => {
+    const { data, error } = await supabase
+      .from('leave_approval_unlock_requests')
+      .select('*')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    const rows = (data || []).map((r: any) => toCamelCase(r) as LeaveApprovalUnlockRequest);
+    const ids = Array.from(new Set(rows.map(r => r.requestedBy)));
+    if (ids.length) {
+      const { data: users } = await supabase.from('users').select('id, name, photo_url').in('id', ids);
+      const byId = new Map((users || []).map((u: any) => [u.id, u]));
+      rows.forEach(r => {
+        const u: any = byId.get(r.requestedBy);
+        r.requesterName = u?.name || 'Unknown';
+        r.requesterPhotoUrl = u?.photo_url || null;
+      });
+    }
+    return rows;
+  },
+  respondToLeaveApprovalUnlock: async (requestId: string, status: 'approved' | 'rejected', rejectionReason?: string): Promise<void> => {
+    const { data, error } = await supabase.rpc('respond_leave_approval_unlock', {
+      p_request_id: requestId,
+      p_status: status,
+      p_rejection_reason: rejectionReason || null,
+    });
+    if (error) throw error;
+    const result = data as { request: any; message: string };
+    const requesterId = result?.request?.requested_by;
+    if (requesterId) {
+      supabase.functions.invoke('send-notification', {
+        body: {
+          userIds: [requesterId],
+          title: status === 'approved' ? 'Leave approvals unlocked' : 'Unlock request rejected',
+          message: result.message,
+          data: { link: '/hr/leave-management' },
+        },
+      }).catch(err => console.warn('[LeaveUnlock] Push failed:', err));
+    }
+  },
+  /** Throws LeaveApprovalLockedError if the month is locked and this approver has no active unlock. */
+  assertLeaveApprovalNotLocked: async (leaveRequestId: string, startDate: string | null | undefined, approverId: string): Promise<void> => {
+    const lockStatus = isLeaveApprovalLocked(startDate);
+    if (!lockStatus.locked || !lockStatus.lockMonth) return;
+    const unlocked = await api.getActiveLeaveApprovalUnlockMonths(approverId);
+    if (unlocked.has(lockStatus.lockMonth)) return;
+    throw new LeaveApprovalLockedError(
+      lockStatus.reason || 'Leave approval is locked after the 30th of the month.',
+      lockStatus.lockMonth,
+      leaveRequestId,
+    );
+  },
   approveLeaveRequest: async (id: string, approverId: string): Promise<void> => {
     // Fetch request data including user_id, leave_type, dates and correction_details
     const { data: request, error: fetchError } = await supabase.from('leave_requests').select('approval_history, user_id, leave_type, start_date, end_date, day_option, correction_details').eq('id', id).single();
     if (fetchError) throw fetchError;
 
-    const lockStatus = isLeaveApprovalLocked(request.start_date);
-    if (lockStatus.locked) {
-      throw new Error(lockStatus.reason || 'Leave approval is locked after the 30th of the month.');
-    }
+    await api.assertLeaveApprovalNotLocked(id, request.start_date, approverId);
     
     // Check balance - skip for 'Loss of Pay', 'WFH', 'Holiday Work', 'Correction', 'Permission', and 'Blue Leave Work'
     if (!['Loss of Pay', 'WFH', 'Holiday Work', 'Correction', 'Permission', 'Blue Leave Work'].includes(request.leave_type as any)) {
@@ -10897,10 +10998,7 @@ export const api = {
   confirmLeaveByHR: async (id: string, hrId: string): Promise<void> => {
     const { data: request, error: fetchError } = await supabase.from('leave_requests').select('leave_type, user_id, start_date, approval_history').eq('id', id).single();
     if (fetchError) throw fetchError;
-    const lockStatus = isLeaveApprovalLocked(request.start_date);
-    if (lockStatus.locked) {
-      throw new Error(lockStatus.reason || 'Leave approval is locked after the 30th of the month.');
-    }
+    await api.assertLeaveApprovalNotLocked(id, request.start_date, hrId);
     const { data: approverData, error: nameError } = await supabase.from('users').select('name').eq('id', hrId).single();
     if (nameError) throw nameError;
     const newHistoryRecord = { approver_id: hrId, approver_name: approverData.name, status: 'approved', timestamp: new Date().toISOString(), comments: 'Final approval.' };

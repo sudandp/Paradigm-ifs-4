@@ -82,6 +82,9 @@ import { deviceHealthService } from '../../services/deviceHealthService';
 import { isAttendanceExemptRole } from '../../utils/attendanceCalculations';
 import { isHrOnboardingRole } from '../../utils/responsibilityAreas';
 import { getReportAccessLink } from '../../utils/reportAccess';
+import { useLeaveApprovalUnlockPrompt } from '../hr/LeaveApprovalUnlockModal';
+import { formatLockMonth, isLeaveUnlockApproverRole, type LeaveApprovalUnlockRequest } from '../../utils/leaveApprovalUnlock';
+import { Lock } from 'lucide-react';
 
 const NotificationIcon: React.FC<{ type: NotificationType; size?: string }> = ({ type, size = "h-5 w-5" }) => {
     const iconMap: Record<NotificationType, React.ElementType> = {
@@ -161,6 +164,9 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
     const [financeRequests, setFinanceRequests] = React.useState<SiteFinanceRecord[]>([]);
     const [invoiceAlerts, setInvoiceAlerts] = React.useState<SiteInvoiceRecord[]>([]);
     const [reportAccessRequests, setReportAccessRequests] = React.useState<any[]>([]);
+    // Month-lock unlock requests waiting for an admin/director
+    const [leaveUnlockRequests, setLeaveUnlockRequests] = React.useState<LeaveApprovalUnlockRequest[]>([]);
+    const { handleLockError, unlockModal } = useLeaveApprovalUnlockPrompt();
     const [onboardingApprovals, setOnboardingApprovals] = React.useState<OnboardingData[]>([]);
     // HR Onboarding: submissions of their company awaiting document verification
     const [onboardingQueue, setOnboardingQueue] = React.useState<OnboardingData[]>([]);
@@ -189,6 +195,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
         inactive: false,
         team: false,
         reportAccess: false,
+        leaveUnlocks: true,
         onboarding: false,
         onboardingQueue: true,
         birthdays: false,
@@ -315,7 +322,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
     const otRequests = useMemo(() => extraWorkClaims.filter(c => c.claimType === 'OT'), [extraWorkClaims]);
     const otherClaims = useMemo(() => extraWorkClaims.filter(c => c.claimType !== 'OT'), [extraWorkClaims]);
 
-    const toggleSection = (section: 'unlocks' | 'leaves' | 'otRequests' | 'claims' | 'finance' | 'invoices' | 'general' | 'violations' | 'inactive' | 'team' | 'reportAccess' | 'onboarding' | 'onboardingQueue' | 'birthdays' | 'referrals') => {
+    const toggleSection = (section: 'unlocks' | 'leaves' | 'otRequests' | 'claims' | 'finance' | 'invoices' | 'general' | 'violations' | 'inactive' | 'team' | 'reportAccess' | 'leaveUnlocks' | 'onboarding' | 'onboardingQueue' | 'birthdays' | 'referrals') => {
         setExpandedSections(prev => ({ ...prev, [section]: !prev[section] }));
     };
 
@@ -467,6 +474,13 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
             if (reportAccessResult.status === 'fulfilled') {
                 setReportAccessRequests(reportAccessResult.value as any[]);
             }
+            if (isLeaveUnlockApproverRole(user.role) || isLeaveUnlockApproverRole((user as any).roleId)) {
+                api.getPendingLeaveApprovalUnlockRequests()
+                    .then(rows => setLeaveUnlockRequests(rows.filter(r => r.requestedBy !== user.id)))
+                    .catch(() => setLeaveUnlockRequests([]));
+            } else {
+                setLeaveUnlockRequests([]);
+            }
             if (onboardingResult.status === 'fulfilled') {
                 setOnboardingApprovals(onboardingResult.value || []);
             } else {
@@ -599,6 +613,30 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
         }
     };
 
+    const handleRespondToLeaveUnlock = async (requestId: string, status: 'approved' | 'rejected') => {
+        let rejectionReason: string | undefined;
+        if (status === 'rejected') {
+            const r = window.prompt('Reason for rejecting this unlock request (optional):');
+            if (r === null) return;
+            rejectionReason = r.trim() || undefined;
+        }
+        setIsActionLoading(requestId);
+        try {
+            await api.respondToLeaveApprovalUnlock(requestId, status, rejectionReason);
+            setLeaveUnlockRequests(prev => prev.filter(r => r.id !== requestId));
+        } catch (err) {
+            console.error('Error responding to leave unlock request:', err);
+            alert(err instanceof Error && err.message ? err.message : 'Failed to update the unlock request.');
+            // Someone else may have handled it first: refresh the list
+            api.getPendingLeaveApprovalUnlockRequests()
+                .then(rows => setLeaveUnlockRequests(rows.filter(r => r.requestedBy !== user?.id)))
+                .catch(() => {});
+        } finally {
+            setIsActionLoading(null);
+            useNotificationStore.getState().fetchNotifications();
+        }
+    };
+
     const handleAcknowledgeOnboarding = async (submissionId: string) => {
         setIsActionLoading(submissionId);
         try {
@@ -620,6 +658,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
             else if (action === 'confirm') await api.confirmLeaveByHR(requestId, user!.id);
             setLeaveRequests(prev => prev.filter(r => r.id !== requestId));
         } catch (err) {
+            if (handleLockError(err)) return;
             console.error('Error responding to leave request:', err);
             alert(err instanceof Error && err.message ? err.message : 'Failed to update the request.');
         } finally {
@@ -1125,7 +1164,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
     const isUserAdmin = user && isAdmin(user.role);
     const pendingCount = (isManagerRole 
         ? (unlockRequests.length + leaveRequests.length + extraWorkClaims.length + financeRequests.length + onboardingApprovals.length + inactiveEmployees.length + invoiceAlerts.length + (isUserAdmin ? reportAccessRequests.length : 0) + birthdayCandidates.length) 
-        : invoiceAlerts.length) + onboardingQueue.length;
+        : invoiceAlerts.length) + onboardingQueue.length + leaveUnlockRequests.length;
 
     const visibleUnreadCount = useMemo(() => {
         if (isManagerRole) {
@@ -1586,6 +1625,75 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             disabled={isActionLoading === claim.id}
                                                             className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}
                                                             onClick={() => handleRespondToClaim(claim.id, 'reject')}
+                                                        >
+                                                            <XCircle className="w-3 h-3 mr-1" /> Reject
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Leave approval month-lock unlock requests (admins & directors) */}
+                            {leaveUnlockRequests.length > 0 && (
+                                <div className={`group rounded-2xl overflow-hidden transition-all duration-300 border ${isMobile ? 'border-white/10 bg-transparent' : 'border-amber-100 bg-white hover:shadow-md'}`}>
+                                    <button 
+                                        onClick={() => toggleSection('leaveUnlocks')}
+                                        className="w-full p-3 flex items-center justify-between bg-transparent"
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <div className={`p-2 rounded-xl flex items-center justify-center ${isMobile ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-100 text-amber-600'}`}>
+                                                <Lock className="w-4 h-4" />
+                                            </div>
+                                            <div className="text-left">
+                                                <p className={`text-xs font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Leave Approval Unlocks</p>
+                                                <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-gray-500'}`}>Unlock a locked month for 48 hours</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-amber-500 text-black' : 'bg-amber-100 text-amber-700'}`}>
+                                                {leaveUnlockRequests.length}
+                                            </span>
+                                            {expandedSections.leaveUnlocks ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
+                                        </div>
+                                    </button>
+
+                                    {expandedSections.leaveUnlocks && (
+                                        <div className={`p-3 space-y-3 border-t ${isMobile ? 'border-white/5' : 'border-amber-100/50'}`}>
+                                            {leaveUnlockRequests.map(req => (
+                                                <div key={req.id} className={`rounded-xl p-3 border ${isMobile ? 'bg-black/20 border-white/5' : 'bg-amber-50/30 border-amber-100'}`}>
+                                                    <div className="flex items-center gap-3 mb-3">
+                                                        <div className={`overflow-hidden rounded-lg flex-shrink-0 w-8 h-8 ${isMobile ? 'bg-white/10' : 'bg-gray-100'}`}>
+                                                            <ProfilePlaceholder className="w-8 h-8" photoUrl={req.requesterPhotoUrl || undefined} seed={req.requestedBy} />
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex items-center justify-between gap-2">
+                                                                <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{req.requesterName}</p>
+                                                                <span className="text-[11px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 border border-amber-500/20 whitespace-nowrap">{formatLockMonth(req.lockMonth)}</span>
+                                                            </div>
+                                                            <p className={`text-[11px] ${isMobile ? 'text-white/50' : 'text-amber-700/60'}`}>{formatDistanceToNow(parseISO(req.createdAt), { addSuffix: true })}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className={`rounded-lg p-2.5 border mb-3 ${isMobile ? 'bg-black/20 border-white/5' : 'bg-white border-amber-100/50'}`}>
+                                                        <p className={`text-[11px] italic leading-relaxed ${isMobile ? 'text-white/70' : 'text-gray-700'}`}>"{req.reason}"</p>
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <Button 
+                                                            size="sm" 
+                                                            disabled={isActionLoading === req.id}
+                                                            className="flex-1 bg-emerald-600 hover:bg-emerald-700 border-none text-[11px] uppercase font-bold h-8"
+                                                            onClick={() => handleRespondToLeaveUnlock(req.id, 'approved')}
+                                                        >
+                                                            <CheckCircle className="w-3 h-3 mr-1" /> Unlock 48h
+                                                        </Button>
+                                                        <Button 
+                                                            size="sm" 
+                                                            variant="outline"
+                                                            disabled={isActionLoading === req.id}
+                                                            className={`flex-1 text-[11px] uppercase font-bold h-8 ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : 'border-amber-200 text-amber-700 hover:bg-amber-50'}`}
+                                                            onClick={() => handleRespondToLeaveUnlock(req.id, 'rejected')}
                                                         >
                                                             <XCircle className="w-3 h-3 mr-1" /> Reject
                                                         </Button>
@@ -2955,6 +3063,9 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                 </div>
                 )
             )}
+
+            {/* Month-lock: request unlock from admins/directors */}
+            {unlockModal}
 
             {/* Device Health & Background Whitelist Modal */}
             <DeviceHealthModal 
