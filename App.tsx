@@ -53,6 +53,8 @@ import { useBreakAlertStore } from './store/breakAlertStore';
 import { AlertTriangle } from 'lucide-react';
 import { withTimeout } from './utils/async';
 import { lazyWithRetry } from './utils/lazyLoad';
+import { initFileAccessTokenAuthSync } from './utils/fileAccessToken';
+import { useFileAccessTokenVersion } from './utils/fileUrl';
 import { useAppUpdate } from './hooks/useAppUpdate';
 import { UpdatePromptModal } from './components/UpdatePromptModal';
 import UpdateRequiredBanner, { isVersionOutdated } from './components/UpdateRequiredBanner';
@@ -581,6 +583,12 @@ const MainLayoutWrapper: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  // Private files (onboarding-documents) load through /api/view-file?ft=<token>.
+  // Keep the signed-in user's file access token in step with the session, and re-render
+  // the tree when it arrives or rotates so every screen rebuilds its image/file URLs.
+  useEffect(() => initFileAccessTokenAuthSync(), []);
+  useFileAccessTokenVersion();
+
   const isImpersonating = useImpersonationStore(s => s.isImpersonating);
   const user = useAuthStore(state => state.user);
   const isInitialized = useAuthStore(state => state.isInitialized);
