@@ -10,6 +10,7 @@
  * - Smart Morning Briefing generation
  * - 15-minute LocalStorage caching for battery & data savings
  */
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
 export interface HourlyWeather {
   time: string; // ISO string
@@ -464,10 +465,13 @@ export async function getLiveWeatherBroadcast(
           if (!r.ok) return null;
           return r.json();
         }),
-        fetch(metarUrl, { signal: controller.signal }).then((r) => {
-          if (!r.ok) return null;
-          return r.json();
-        }),
+        // aviationweather.gov sends no CORS headers, so a browser fetch always fails (and
+        // logs an error). In the app, use native HTTP, which CORS doesn't apply to; on the
+        // website, skip METAR (the card already works without it).
+        Capacitor.isNativePlatform()
+          ? CapacitorHttp.get({ url: metarUrl, connectTimeout: 8000, readTimeout: 8000 })
+              .then((r) => (r.status >= 200 && r.status < 300 ? (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) : null))
+          : Promise.resolve(null),
       ]);
 
       clearTimeout(timeoutId);
