@@ -41,7 +41,9 @@ end
 
 target 'App' do
   capacitor_pods
-  # Add your Pods here
+  # Push: the backend (supabase/functions/send-notification) sends through FCM, which needs
+  # an FCM registration token, not the raw APNs token. AppDelegate swaps one for the other.
+  pod 'FirebaseMessaging'
 end
 
 post_install do |installer|

@@ -19,7 +19,7 @@ import { closeTopDialog } from './hooks/useDialog';
 import { supabase, reconnectSupabaseRealtime, initAuthStateMonitor, ensureSupabaseAuthSession } from './services/supabase';
 import type { Session } from '@supabase/supabase-js';
 import { authService } from './services/authService';
-import { GOOGLE_CONFIG } from './config/authConfig';
+import { GOOGLE_CONFIG, socialLoginGoogleOptions } from './config/authConfig';
 // Import the API client under an alias to avoid name collisions.  Renaming
 // to `apiService` prevents conflicts with other variables or globals named `api`.
 import { api as apiService } from './services/api';
