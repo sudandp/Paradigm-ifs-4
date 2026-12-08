@@ -367,7 +367,7 @@ export const OnboardingExportButton: React.FC<Props> = ({ onExport, rowCount, fi
                 </div>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
-                    <KeyRound className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                    <KeyRound className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                     <input
                       value={passcode}
                       onChange={(e) => { setPasscode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError(''); }}

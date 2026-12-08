@@ -79,7 +79,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
             <button
               onClick={onClose}
               disabled={isSaving}
-              className="text-slate-400 hover:text-slate-600 text-lg font-bold p-1 rounded-lg transition-colors"
+              className="text-slate-500 hover:text-slate-600 text-lg font-bold p-1 rounded-lg transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -96,7 +96,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
                 {selectedUsers.map(u => (
                   <div key={u.id} className="py-1 flex items-center justify-between">
                     <span className="font-semibold text-slate-800 truncate">{u.name}</span>
-                    <span className="font-mono text-slate-400 text-[11px] truncate">{u.email}</span>
+                    <span className="font-mono text-slate-500 text-[11px] truncate">{u.email}</span>
                   </div>
                 ))}
               </div>
@@ -115,7 +115,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
                   onChange={(e) => setExitDate(e.target.value)}
                   className="w-full pl-10 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white text-slate-800 focus:ring-2 focus:ring-amber-500 outline-none transition-all"
                 />
-                <Calendar className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Calendar className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 

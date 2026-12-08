@@ -500,13 +500,13 @@ const SelectOrganization = () => {
                                 <Building className="h-8 w-8 text-accent-dark" />
                             </div>
                             <h2 className="text-xl font-bold text-primary-text">Select Site</h2>
-                            <p className="text-sm text-gray-400">Choose the client and site for the new employee.</p>
+                            <p className="text-sm text-gray-500">Choose the client and site for the new employee.</p>
                         </div>
 
                         <div className="space-y-4">
                             {/* Company Group - Fixed to AP Group (No dropdown) */}
                             <div className="space-y-1.5">
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
                                     Company Group
                                 </label>
                                 <div className="w-full px-3.5 py-3 rounded-xl border border-border bg-card/60 flex items-center justify-between">
@@ -582,7 +582,7 @@ const SelectOrganization = () => {
                                 />
                             ) : (
                                 <div className="space-y-2">
-                                    <label className="block text-xs font-bold text-slate-400 dark:text-white/70 uppercase tracking-wider">
+                                    <label className="block text-xs font-bold text-slate-500 dark:text-white/70 uppercase tracking-wider">
                                         Client / Site (Manual Entry)
                                     </label>
                                     <div className="flex items-center gap-2">
@@ -600,7 +600,7 @@ const SelectOrganization = () => {
                                                 setIsManualSite(false);
                                                 setManualSiteName('');
                                             }}
-                                            className="text-gray-400 hover:text-red-400 p-2"
+                                            className="text-gray-500 hover:text-red-400 p-2"
                                         >
                                             <X className="h-4 w-4" />
                                         </button>
@@ -632,7 +632,7 @@ const SelectOrganization = () => {
                                 />
                             ) : (
                                 <div className="space-y-2">
-                                    <label className="block text-xs font-bold text-slate-400 dark:text-white/70 uppercase tracking-wider">
+                                    <label className="block text-xs font-bold text-slate-500 dark:text-white/70 uppercase tracking-wider">
                                         Designation (Manual Entry)
                                     </label>
                                     <div className="flex items-center gap-2">
@@ -654,7 +654,7 @@ const SelectOrganization = () => {
                                                 setManualDesignationName('');
                                                 setSelectedDesignation('');
                                             }}
-                                            className="text-gray-400 hover:text-red-400 p-2"
+                                            className="text-gray-500 hover:text-red-400 p-2"
                                         >
                                             <X className="h-4 w-4" />
                                         </button>

@@ -656,9 +656,9 @@ const AttendanceSettings: React.FC = () => {
 
                             {/* Impact Preview */}
                             <div className="bg-gray-50 rounded-xl border border-gray-200 p-3">
-                                <p className="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-2">Past 6 Months Impact</p>
+                                <p className="text-[11px] font-black uppercase tracking-widest text-gray-500 mb-2">Past 6 Months Impact</p>
                                 {ruleVersionModal.isLoadingImpact ? (
-                                    <p className="text-xs text-gray-400 animate-pulse">Checking locked months...</p>
+                                    <p className="text-xs text-gray-500 animate-pulse">Checking locked months...</p>
                                 ) : (
                                     <div className="space-y-1.5">
                                         {ruleVersionModal.affectedMonths.map(m => (
@@ -1812,7 +1812,7 @@ const AttendanceSettings: React.FC = () => {
                                     onChange={(date) => handleSettingChange('earnedLeavesExpiryDate', date)}
                                 />
                                 {(!currentRules.earnedLeavesValidFrom && !currentRules.earnedLeavesExpiryDate) ? (
-                                    <p className="text-xs text-gray-400 mt-1">No Validity Range</p>
+                                    <p className="text-xs text-gray-500 mt-1">No Validity Range</p>
                                 ) : (
                                     (() => {
                                         const now = new Date().toISOString().split('T')[0];
@@ -1850,7 +1850,7 @@ const AttendanceSettings: React.FC = () => {
                                     onChange={(date) => handleSettingChange('sickLeavesExpiryDate', date)}
                                 />
                                 {(!currentRules.sickLeavesValidFrom && !currentRules.sickLeavesExpiryDate) ? (
-                                    <p className="text-xs text-gray-400 mt-1">No Validity Range</p>
+                                    <p className="text-xs text-gray-500 mt-1">No Validity Range</p>
                                 ) : (
                                     (() => {
                                         const now = new Date().toISOString().split('T')[0];
@@ -2059,7 +2059,7 @@ const AttendanceSettings: React.FC = () => {
                             />
                             <div className="flex items-end pb-2">
                                 {(!currentRules.childCareLeavesValidFrom && !currentRules.childCareLeavesExpiryDate) ? (
-                                    <p className="text-xs text-gray-400">No Validity Range</p>
+                                    <p className="text-xs text-gray-500">No Validity Range</p>
                                 ) : (
                                     (() => {
                                         const now = new Date().toISOString().split('T')[0];
@@ -2099,7 +2099,7 @@ const AttendanceSettings: React.FC = () => {
                                     onChange={(date) => handleSettingChange('compOffLeavesExpiryDate', date)}
                                 />
                                 {(!currentRules.compOffLeavesValidFrom && !currentRules.compOffLeavesExpiryDate) ? (
-                                    <p className="text-xs text-gray-400 mt-1">No Validity Range</p>
+                                    <p className="text-xs text-gray-500 mt-1">No Validity Range</p>
                                 ) : (
                                     (() => {
                                         const now = new Date().toISOString().split('T')[0];

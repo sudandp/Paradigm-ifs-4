@@ -402,7 +402,7 @@ export const WeatherBroadcastPage: React.FC = () => {
                       {t.isDone ? (
                         <span className="text-emerald-700 font-black">✓ DONE</span>
                       ) : (
-                        <span className="text-slate-400">PENDING</span>
+                        <span className="text-slate-500">PENDING</span>
                       )}
                     </td>
                     <td className="p-2 border-r border-slate-300">
@@ -633,10 +633,10 @@ export const WeatherBroadcastPage: React.FC = () => {
                               }`}
                             >
                               <div className="flex items-start gap-2 min-w-0 pr-2">
-                                <MapPin className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${isSelected ? 'text-emerald-600' : 'text-slate-400'}`} />
+                                <MapPin className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${isSelected ? 'text-emerald-600' : 'text-slate-500'}`} />
                                 <div className="min-w-0">
                                   <div className="truncate font-semibold">{item.cleanName}</div>
-                                  <div className="text-[11px] text-slate-400 truncate">
+                                  <div className="text-[11px] text-slate-500 truncate">
                                     GPS: {item.lat.toFixed(4)}°N, {item.lon.toFixed(4)}°E
                                   </div>
                                 </div>

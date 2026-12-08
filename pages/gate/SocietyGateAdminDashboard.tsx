@@ -226,7 +226,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
           {/* Circular Collapse Toggle Button */}
           <button
             onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            className="w-6 h-6 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-400 hover:text-slate-700 shadow-2xs transition hover:bg-slate-50 cursor-pointer"
+            className="w-6 h-6 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:text-slate-700 shadow-2xs transition hover:bg-slate-50 cursor-pointer"
             title={isSidebarCollapsed ? 'Expand Menu' : 'Collapse Menu'}
           >
             <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-200 ${isSidebarCollapsed ? 'rotate-180' : ''}`} />
@@ -277,7 +277,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
 
                   {!isSidebarCollapsed && item.hasSub && (
                     <motion.div animate={{ rotate: isExpanded ? 90 : 0 }} transition={{ duration: 0.15 }}>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                     </motion.div>
                   )}
                 </button>
@@ -311,11 +311,11 @@ export const SocietyGateAdminDashboard: React.FC = () => {
                                 }`}
                               >
                                 <div className="flex items-center space-x-1.5 truncate">
-                                  {isFolderOpen ? <FolderOpen className="w-3 h-3 text-[#006B3F]" /> : <Folder className="w-3 h-3 text-slate-400" />}
+                                  {isFolderOpen ? <FolderOpen className="w-3 h-3 text-[#006B3F]" /> : <Folder className="w-3 h-3 text-slate-500" />}
                                   <span className="truncate">{sub.label}</span>
                                 </div>
                                 <motion.div animate={{ rotate: isFolderOpen ? 90 : 0 }} transition={{ duration: 0.15 }}>
-                                  <ChevronRight className="w-3 h-3 text-slate-400" />
+                                  <ChevronRight className="w-3 h-3 text-slate-500" />
                                 </motion.div>
                               </button>
 
@@ -386,17 +386,17 @@ export const SocietyGateAdminDashboard: React.FC = () => {
         <header className="h-16 px-8 flex items-center justify-between sticky top-0 z-10 bg-[#F4F5F7]">
           {/* Search Modules pill */}
           <div className="relative w-72">
-            <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-2.5 text-slate-500" />
             <input
               type="text"
               placeholder="Search Modules"
               className="w-full pl-9 pr-14 py-2 bg-white border border-slate-200 rounded-full text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-slate-400 shadow-2xs transition"
             />
             <div className="absolute right-3 top-2 flex items-center space-x-1 pointer-events-none">
-              <span className="px-1 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-slate-400 border border-slate-200">
+              <span className="px-1 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-slate-500 border border-slate-200">
                 CTRL
               </span>
-              <span className="px-1 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-slate-400 border border-slate-200">
+              <span className="px-1 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-slate-500 border border-slate-200">
                 K
               </span>
             </div>
@@ -406,12 +406,12 @@ export const SocietyGateAdminDashboard: React.FC = () => {
           <div className="flex items-center space-x-3">
             <div className="px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-semibold text-slate-800 shadow-2xs flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
               <span>{selectedOrgName}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
             </div>
 
             <div className="px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-semibold text-slate-700 shadow-2xs flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
               <span>{fiscalYear}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
             </div>
 
             <div className="flex items-center space-x-2.5 pl-2">
@@ -430,7 +430,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
                 <span className="font-bold text-slate-800 text-xs block">{realUserName}</span>
                 <span className="text-[11px] text-emerald-700 font-semibold block">{realUserRole}</span>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 cursor-pointer" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-500 cursor-pointer" />
             </div>
           </div>
         </header>
@@ -438,7 +438,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
         {/* Main Canvas Body */}
         <main className="px-8 pb-12 pt-2 max-w-7xl w-full mx-auto space-y-4">
           {/* Breadcrumb matching Screenshot: Society >> Buildings */}
-          <div className="flex items-center space-x-2 text-xs text-slate-400 font-medium">
+          <div className="flex items-center space-x-2 text-xs text-slate-500 font-medium">
             <span className="hover:underline cursor-pointer" onClick={() => { setActiveItem('society'); setActiveSubItem('buildings'); }}>
               Society
             </span>
@@ -507,7 +507,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
                       <th className="py-3 px-4 font-bold text-slate-800">Updated</th>
                       <th className="py-3 px-4 font-bold text-slate-800">Updated By</th>
                       <th className="py-3 px-4 text-right">
-                        <Sliders className="w-4 h-4 text-slate-400 inline cursor-pointer hover:text-slate-600" />
+                        <Sliders className="w-4 h-4 text-slate-500 inline cursor-pointer hover:text-slate-600" />
                       </th>
                     </tr>
                   </thead>
@@ -626,7 +626,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
               {/* Sub-Folder Metrics */}
               <div className="grid grid-cols-3 gap-4">
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Status</span>
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Status</span>
                   <div className="flex items-center space-x-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span className="text-sm font-bold text-slate-800">Operational & Live</span>
@@ -635,19 +635,19 @@ export const SocietyGateAdminDashboard: React.FC = () => {
                 </div>
 
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Records Logged</span>
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Records Logged</span>
                   <div className="flex items-baseline space-x-1">
                     <span className="text-xl font-black text-slate-900">1,248</span>
-                    <span className="text-xs text-slate-400">entries</span>
+                    <span className="text-xs text-slate-500">entries</span>
                   </div>
                   <p className="text-[11px] text-slate-500">Updated today at 4:15 PM across active checkpoints.</p>
                 </div>
 
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Security SLA</span>
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Security SLA</span>
                   <div className="flex items-baseline space-x-1">
                     <span className="text-xl font-black text-emerald-600">99.4%</span>
-                    <span className="text-xs text-slate-400">compliance</span>
+                    <span className="text-xs text-slate-500">compliance</span>
                   </div>
                   <p className="text-[11px] text-slate-500">Zero critical pending breaches logged for this cycle.</p>
                 </div>
@@ -677,7 +677,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
                         <td className="py-3 px-4 text-slate-800 font-semibold">{row.desc}</td>
                         <td className="py-3 px-4 text-slate-500 capitalize">{row.cat}</td>
                         <td className="py-3 px-4 text-slate-600">{row.staff}</td>
-                        <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">{row.time}</td>
+                        <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">{row.time}</td>
                         <td className="py-3 px-4 text-right">
                           <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                             row.status === 'Verified' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
@@ -702,7 +702,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
               <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xs font-extrabold text-slate-600 uppercase tracking-wider">SHORTCUTS</h2>
-                  <Sliders className="w-3.5 h-3.5 text-slate-400" />
+                  <Sliders className="w-3.5 h-3.5 text-slate-500" />
                 </div>
 
                 <div className="flex flex-wrap gap-2.5">
@@ -759,7 +759,7 @@ export const SocietyGateAdminDashboard: React.FC = () => {
                   <h3 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">DEFAULTERS</h3>
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="text-slate-400 text-[11px] border-b border-slate-100">
+                      <tr className="text-slate-500 text-[11px] border-b border-slate-100">
                         <th className="pb-2 font-medium">Name</th>
                         <th className="pb-2 font-medium">Flat</th>
                         <th className="pb-2 font-medium text-right">Amount</th>

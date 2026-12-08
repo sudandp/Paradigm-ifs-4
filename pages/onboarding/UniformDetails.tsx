@@ -195,7 +195,7 @@ const UniformDetails = () => {
                 {!isMobile && <FormHeader title="Uniform Details" subtitle="Provide uniform measurements for the employee." />}
                 <div className={`text-center p-8 rounded-lg ${isMobile ? '' : 'bg-page'}`}>
                     <Shirt className={`h-12 w-12 mx-auto ${isMobile ? 'text-gray-500' : 'text-muted'}`} />
-                    <p className={`mt-4 ${isMobile ? 'text-gray-400' : 'text-muted'}`}>{message}</p>
+                    <p className={`mt-4 ${isMobile ? 'text-gray-500' : 'text-muted'}`}>{message}</p>
                      {canCreateRequest && (
                         <div className="mt-6">
                             <p className={`text-sm mb-4 ${isMobile ? 'text-gray-500' : 'text-muted'}`}>You can proceed to the next step, or create a new site-level request if uniforms are needed.</p>
@@ -215,7 +215,7 @@ const UniformDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit)} id="uniform-form">
-                <p className="text-sm text-gray-400 mb-6">Provide uniform measurements for the employee.</p>
+                <p className="text-sm text-gray-500 mb-6">Provide uniform measurements for the employee.</p>
                 <div className="space-y-4">
                     {fields.map((field, index) => {
                         const sizeOptions = field.category === 'Pants' ? masterSizes?.pants : masterSizes?.shirts;

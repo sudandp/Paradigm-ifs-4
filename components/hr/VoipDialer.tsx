@@ -733,7 +733,7 @@ export const VoipDialer: React.FC = () => {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="text-xs font-bold truncate group-hover:text-emerald-400 transition-colors text-slate-200">{item.name}</div>
-                              <div className="text-[11px] text-slate-400 mt-0.5">{item.date} · {item.time}</div>
+                              <div className="text-[11px] text-slate-500 mt-0.5">{item.date} · {item.time}</div>
                             </div>
                             <div className="text-right shrink-0">
                               <div className="text-[11px] text-slate-500 font-mono">{item.duration || '—'}</div>
@@ -783,7 +783,7 @@ export const VoipDialer: React.FC = () => {
                             >
                               <div className="min-w-0 pr-2">
                                 <div className="text-xs font-bold text-slate-200 truncate">{cand.name}</div>
-                                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mt-0.5">
+                                <div className="text-[11px] uppercase tracking-wider text-slate-500 font-bold mt-0.5">
                                   {cand.requested_role} · {cand.current_stage}
                                 </div>
                                 <div className="text-[11px] text-slate-500 font-mono mt-0.5">{cand.phone_number}</div>

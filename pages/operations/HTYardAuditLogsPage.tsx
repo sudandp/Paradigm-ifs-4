@@ -298,7 +298,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
               {showSiteDropdown && (
                 <div className="absolute left-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-2 space-y-1">
                   <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Select Audit Session</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Select Audit Session</span>
                     <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                       {allAuditSites.length} Audits Total
                     </span>
@@ -318,7 +318,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
                     >
                       <div>
                         <p className="font-bold text-sm text-slate-900 dark:text-white">All Audits Combined</p>
-                        <p className="text-xs text-slate-400 font-mono mt-0.5">Aggregated log feed for all modules</p>
+                        <p className="text-xs text-slate-500 font-mono mt-0.5">Aggregated log feed for all modules</p>
                       </div>
                       {selectedSiteId === 'ALL' && <Check className="w-4 h-4 text-emerald-600" />}
                     </div>
@@ -338,7 +338,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
                       >
                         <div>
                           <p className="font-bold text-sm text-slate-900 dark:text-white">{item.siteName}</p>
-                          <p className="text-xs text-slate-400 font-mono mt-0.5">{item.module} • Ref: {item.ref}</p>
+                          <p className="text-xs text-slate-500 font-mono mt-0.5">{item.module} • Ref: {item.ref}</p>
                         </div>
                         {selectedSiteId === item.id && <Check className="w-4 h-4 text-emerald-600" />}
                       </div>
@@ -446,7 +446,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Total Logged Actions</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Total Logged Actions</span>
             <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">{allLogs.length} <span className="text-xs font-normal text-slate-500">entries</span></div>
             <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1 inline-block">Complete history</span>
           </div>
@@ -457,7 +457,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Edits & Updates</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Edits & Updates</span>
             <div className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">{totalEdits} <span className="text-xs font-normal text-slate-500">edits</span></div>
             <span className="text-[11px] text-blue-600 font-medium mt-1 inline-block">Field & value updates</span>
           </div>
@@ -468,7 +468,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Stage Duplications</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Stage Duplications</span>
             <div className="text-2xl font-black text-purple-600 dark:text-purple-400 mt-1">{totalDuplicates} <span className="text-xs font-normal text-slate-500">copies</span></div>
             <span className="text-[11px] text-purple-600 font-medium mt-1 inline-block">Duplicated stages</span>
           </div>
@@ -479,7 +479,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
 
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Creates / Deletes</span>
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Creates / Deletes</span>
             <div className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">{totalCreates + totalDeletes} <span className="text-xs font-normal text-slate-500">actions</span></div>
             <span className="text-[11px] text-rose-600 font-medium mt-1 inline-block">{totalCreates} creates • {totalDeletes} deletes</span>
           </div>
@@ -497,7 +497,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
           
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               placeholder="Search by user, role, site, target, or details..."
@@ -509,7 +509,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
 
           {/* Filter Badges */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-400 mr-1 flex items-center gap-1">
+            <span className="text-xs font-bold text-slate-500 mr-1 flex items-center gap-1">
               <Filter className="w-3.5 h-3.5" /> Action:
             </span>
             {['ALL', 'CREATE', 'EDIT', 'DELETE', 'DUPLICATE', 'SAVE'].map((type) => (
@@ -536,7 +536,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
               Filter by Date:
             </span>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-slate-400">From</span>
+              <span className="text-[11px] text-slate-500">From</span>
               <input
                 type="date"
                 value={fromDate}
@@ -545,7 +545,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-slate-400">To</span>
+              <span className="text-[11px] text-slate-500">To</span>
               <input
                 type="date"
                 value={toDate}
@@ -611,7 +611,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                 <th className="py-3.5 px-6">Timestamp & ID</th>
                 <th className="py-3.5 px-6">Module & Audit Site</th>
                 <th className="py-3.5 px-6">User & Role</th>
@@ -623,10 +623,10 @@ export const HTYardAuditLogsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
               {filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-16 text-center text-slate-400">
+                  <td colSpan={6} className="py-16 text-center text-slate-500">
                     <History className="w-12 h-12 mx-auto mb-3 text-slate-300 dark:text-slate-700" />
                     <p className="font-bold text-slate-700 dark:text-slate-300 text-base">No audit change logs found</p>
-                    <p className="text-xs text-slate-400 mt-1">Actions performed across audit forms will automatically record here.</p>
+                    <p className="text-xs text-slate-500 mt-1">Actions performed across audit forms will automatically record here.</p>
                   </td>
                 </tr>
               ) : (
@@ -636,7 +636,7 @@ export const HTYardAuditLogsPage: React.FC = () => {
                     {/* Timestamp & ID */}
                     <td className="py-4 px-6 whitespace-nowrap">
                       <div className="font-mono font-bold text-slate-800 dark:text-slate-200 text-xs">{log.timestamp}</div>
-                      <div className="text-[11px] text-slate-400 font-mono mt-0.5">{log.id}</div>
+                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">{log.id}</div>
                     </td>
 
                     {/* Module & Audit Site */}

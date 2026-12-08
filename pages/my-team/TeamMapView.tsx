@@ -1402,7 +1402,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                   )),
                 ])}
               </select>
-              <ChevronDown className="w-3 h-3 text-gray-400 absolute right-1.5 pointer-events-none" />
+              <ChevronDown className="w-3 h-3 text-gray-500 absolute right-1.5 pointer-events-none" />
             </div>
           </div>
         )}
@@ -1517,7 +1517,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
                 <Layers className="w-3.5 h-3.5" />
               </div>
               <div className="flex flex-col text-left">
-                <span className="text-[11px] uppercase font-bold text-gray-400 dark:text-gray-500 tracking-wider">Layers</span>
+                <span className="text-[11px] uppercase font-bold text-gray-500 dark:text-gray-500 tracking-wider">Layers</span>
                 <span className="text-xs font-bold capitalize">{MAP_STYLES[mapStyle]?.name || 'Default'}</span>
               </div>
             </button>
@@ -1533,7 +1533,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowLayersPanel(false)}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-gray-500 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1541,7 +1541,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
 
             {/* Shortcuts grid */}
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Map details</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-500">Map details</span>
               <div className="grid grid-cols-4 gap-2">
                 {/* Active-only toggle */}
                 <button
@@ -1607,7 +1607,7 @@ export const TeamMapView: React.FC<TeamMapViewProps> = ({
 
             {/* Map type thumbnails */}
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Map type</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-500">Map type</span>
               <div className="grid grid-cols-4 gap-2">
                 {(Object.keys(MAP_STYLES) as MapStyleKey[]).map(key => {
                   const item = MAP_STYLES[key];

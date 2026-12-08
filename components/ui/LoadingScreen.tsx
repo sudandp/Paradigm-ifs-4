@@ -115,7 +115,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...', f
 
     const textSub = isMobile
         ? (isSouthWall ? 'text-amber-300/90' : 'text-emerald-200/80')
-        : (isDark ? (isSouthWall ? 'text-amber-400' : 'text-slate-400') : (isSouthWall ? 'text-blue-800' : 'text-slate-500'));
+        : (isDark ? (isSouthWall ? 'text-amber-400' : 'text-slate-500') : (isSouthWall ? 'text-blue-800' : 'text-slate-500'));
 
     const statusText = isMobile
         ? (isSouthWall ? 'text-blue-300' : 'text-emerald-400')

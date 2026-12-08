@@ -369,7 +369,7 @@ const FieldReports: React.FC = () => {
             <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
                     <div className="md:col-span-6 relative">
-                        <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Search className="h-4 w-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                             type="text"
                             placeholder="Search by summary or job type..."
@@ -379,7 +379,7 @@ const FieldReports: React.FC = () => {
                         />
                     </div>
                     <div className="md:col-span-3 flex items-center h-9 px-3 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:bg-white focus-within:border-emerald-500 transition-colors">
-                        <UserIcon className="h-4 w-4 text-slate-400 shrink-0 mr-2" />
+                        <UserIcon className="h-4 w-4 text-slate-500 shrink-0 mr-2" />
                         <select
                             value={selectedUserId}
                             onChange={e => setSelectedUserId(e.target.value)}
@@ -392,7 +392,7 @@ const FieldReports: React.FC = () => {
                         </select>
                     </div>
                     <div className="md:col-span-3 flex items-center h-9 px-3 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:bg-white focus-within:border-emerald-500 transition-colors">
-                        <MapPin className="h-4 w-4 text-slate-400 shrink-0 mr-2" />
+                        <MapPin className="h-4 w-4 text-slate-500 shrink-0 mr-2" />
                         <select
                             value={selectedSiteName}
                             onChange={e => setSelectedSiteName(e.target.value)}
@@ -419,7 +419,7 @@ const FieldReports: React.FC = () => {
                                 onChange={e => setStartDate(e.target.value)}
                                 className="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-emerald-500 cursor-pointer"
                             />
-                            <span className="text-xs text-slate-400 font-medium">to</span>
+                            <span className="text-xs text-slate-500 font-medium">to</span>
                             <input
                                 type="date"
                                 value={endDate}

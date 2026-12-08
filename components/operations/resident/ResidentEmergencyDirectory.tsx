@@ -115,7 +115,7 @@ export const ResidentEmergencyDirectory: React.FC<ResidentEmergencyDirectoryProp
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
                     {contact.category}
                   </span>
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center border ${contact.color}`}>

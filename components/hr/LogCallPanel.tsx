@@ -182,7 +182,7 @@ const LogCallPanel: React.FC<LogCallPanelProps> = ({
             <label className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 mb-3">
               <CalendarClock className="w-3 h-3" />
               Follow-Up Date & Time
-              <span className="text-[11px] font-normal text-slate-400 ml-1">(Optional)</span>
+              <span className="text-[11px] font-normal text-slate-500 ml-1">(Optional)</span>
             </label>
             <input
               type="datetime-local"

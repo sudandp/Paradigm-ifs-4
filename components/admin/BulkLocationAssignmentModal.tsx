@@ -112,7 +112,7 @@ export const BulkLocationAssignmentModal: React.FC<BulkLocationAssignmentModalPr
 
           {/* Search box */}
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Search location or address..."
@@ -125,12 +125,12 @@ export const BulkLocationAssignmentModal: React.FC<BulkLocationAssignmentModalPr
           {/* Location picker */}
           <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1 divide-y divide-slate-100 border border-slate-100 rounded-xl p-2 bg-slate-50/50">
             {isLoading ? (
-              <div className="py-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+              <div className="py-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
                 Loading locations...
               </div>
             ) : filteredLocations.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-400">
+              <div className="py-6 text-center text-xs text-slate-500">
                 No locations match your search.
               </div>
             ) : (
@@ -152,11 +152,11 @@ export const BulkLocationAssignmentModal: React.FC<BulkLocationAssignmentModalPr
                         {loc.name}
                       </div>
                       {loc.address && (
-                        <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                        <div className="text-[11px] text-slate-500 truncate mt-0.5">
                           {loc.address}
                         </div>
                       )}
-                      <div className="text-[11px] text-slate-400 mt-0.5">
+                      <div className="text-[11px] text-slate-500 mt-0.5">
                         Radius: {loc.radius || 100}m
                       </div>
                     </div>

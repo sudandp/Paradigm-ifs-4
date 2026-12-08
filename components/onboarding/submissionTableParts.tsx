@@ -140,7 +140,7 @@ export const DocumentVerificationBadges: React.FC<DocumentVerificationBadgesProp
                     return (
                         <span 
                             key={doc.key} 
-                            className={`inline-flex items-center justify-center gap-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-[#041b0f] text-slate-400 dark:text-white/40 border border-slate-200 dark:border-[#134426] ${
+                            className={`inline-flex items-center justify-center gap-1 rounded-md text-[11px] font-bold bg-slate-100 dark:bg-[#041b0f] text-slate-500 dark:text-white/40 border border-slate-200 dark:border-[#134426] ${
                                 hideLabels ? 'w-6 h-6 p-0' : 'px-2 py-0.5'
                             }`}
                             title={`${doc.label}: Not Applicable`}

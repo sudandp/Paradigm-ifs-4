@@ -82,7 +82,7 @@ export const SiteHolidayFeedingModal: React.FC<SiteHolidayFeedingModalProps> = (
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#134426] transition-all cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-[#134426] transition-all cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -128,13 +128,13 @@ export const SiteHolidayFeedingModal: React.FC<SiteHolidayFeedingModalProps> = (
 
         {/* Existing Holidays List */}
         <div className="p-5 flex-1 overflow-y-auto space-y-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-emerald-400/60 mb-1 flex items-center justify-between">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-400/60 mb-1 flex items-center justify-between">
             <span>Configured Holidays ({currentSiteHolidays.length})</span>
             <span className="text-sky-600 dark:text-sky-400 font-semibold">{siteName}</span>
           </div>
 
           {currentSiteHolidays.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400 dark:text-emerald-400/50">
+            <div className="py-8 text-center text-xs text-slate-500 dark:text-emerald-400/50">
               No holidays added for this site yet. Add one above!
             </div>
           ) : (
@@ -165,7 +165,7 @@ export const SiteHolidayFeedingModal: React.FC<SiteHolidayFeedingModalProps> = (
 
         {/* Info Footer */}
         <div className="p-4 border-t border-slate-100 dark:border-[#134426] bg-slate-50/50 dark:bg-[#0a2f1c] flex items-center justify-between">
-          <p className="text-[11px] text-slate-400 dark:text-emerald-400/70">
+          <p className="text-[11px] text-slate-500 dark:text-emerald-400/70">
             Staff with no punches on these dates will show <strong>H</strong> (+1 Payable Day).
           </p>
           <button

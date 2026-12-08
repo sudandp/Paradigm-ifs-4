@@ -339,7 +339,7 @@ const NotificationPlanner: React.FC = () => {
                                     <Clock className="h-4 w-4 text-emerald-600" />
                                     Next 24-Hour Schedule
                                 </h3>
-                                <p className="text-[11px] text-slate-400">All planned jobs in chronological order</p>
+                                <p className="text-[11px] text-slate-500">All planned jobs in chronological order</p>
                             </div>
                             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
                                 <div className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></div>
@@ -368,7 +368,7 @@ const NotificationPlanner: React.FC = () => {
                                                 
                                                 {/* Instant Run Button */}
                                                 <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                                                    <span className="text-[11px] text-slate-400">Scheduled Trigger</span>
+                                                    <span className="text-[11px] text-slate-500">Scheduled Trigger</span>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleRunNow(event.jobType, event.rawId, event.title)}
@@ -391,7 +391,7 @@ const NotificationPlanner: React.FC = () => {
                                     );
                                 })
                             ) : (
-                                <div className="text-center py-16 text-slate-400">
+                                <div className="text-center py-16 text-slate-500">
                                     <Sparkles className="h-7 w-7 mx-auto mb-2 opacity-40 text-emerald-600" />
                                     <p className="text-xs font-bold uppercase tracking-wider">No Events Scheduled</p>
                                 </div>
@@ -534,7 +534,7 @@ const NotificationPlanner: React.FC = () => {
                                 <div className="flex items-center gap-2">
                                     {/* Search Input */}
                                     <div className="relative">
-                                        <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                                        <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
                                         <input
                                             type="text"
                                             placeholder="Search jobs..."
@@ -601,7 +601,7 @@ const NotificationPlanner: React.FC = () => {
                                                                     type="button"
                                                                     onClick={() => handleDelete(job.rawId as string)}
                                                                     title="Cancel Broadcast"
-                                                                    className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                                                                    className="p-1 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
                                                                 >
                                                                     <Trash2 className="h-3.5 w-3.5" />
                                                                 </button>
@@ -636,7 +636,7 @@ const NotificationPlanner: React.FC = () => {
                                                         <Clock className="h-3 w-3 text-emerald-600" />
                                                         {job.scheduleInfo}
                                                     </span>
-                                                    <span className={`font-bold ${job.isActive ? 'text-emerald-700' : 'text-slate-400'}`}>
+                                                    <span className={`font-bold ${job.isActive ? 'text-emerald-700' : 'text-slate-500'}`}>
                                                         {job.isActive ? 'Active' : 'Paused'}
                                                     </span>
                                                 </div>
@@ -650,7 +650,7 @@ const NotificationPlanner: React.FC = () => {
                                         <Sparkles className="h-6 w-6 text-emerald-600" />
                                     </div>
                                     <h4 className="text-sm font-bold text-slate-800 mb-1">No Jobs Matching Filter</h4>
-                                    <p className="text-xs text-slate-400 mb-4 max-w-xs">There are no planned triggers in this category matching your search criteria.</p>
+                                    <p className="text-xs text-slate-500 mb-4 max-w-xs">There are no planned triggers in this category matching your search criteria.</p>
                                     <Button 
                                         onClick={() => setShowForm(true)}
                                         size="sm"
@@ -675,10 +675,10 @@ const NotificationPlanner: React.FC = () => {
                                                     <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
                                                     <div>
                                                         <p className="text-xs font-bold text-slate-800 leading-tight">{item.title || 'Broadcast Announcement'}</p>
-                                                        <p className="text-[11px] text-slate-400">Sent to: {item.targetRole === 'all' ? 'All Staff' : item.targetRole}</p>
+                                                        <p className="text-[11px] text-slate-500">Sent to: {item.targetRole === 'all' ? 'All Staff' : item.targetRole}</p>
                                                     </div>
                                                 </div>
-                                                <span className="text-[11px] font-bold text-slate-400">
+                                                <span className="text-[11px] font-bold text-slate-500">
                                                     {format(parseISO(item.processedAt || item.scheduledAt), 'MMM d, h:mm a')}
                                                 </span>
                                             </div>

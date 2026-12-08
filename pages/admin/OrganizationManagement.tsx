@@ -694,7 +694,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.totalSites}</div>
-                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Active Sites</div>
+                        <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Active Sites</div>
                     </div>
                 </div>
 
@@ -704,7 +704,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.totalManpower.toLocaleString()}</div>
-                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Total Manpower</div>
+                        <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Total Manpower</div>
                     </div>
                 </div>
 
@@ -714,7 +714,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.sitesWithManpower}</div>
-                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Manned Sites</div>
+                        <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Manned Sites</div>
                     </div>
                 </div>
 
@@ -724,7 +724,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.opsCount}</div>
-                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Ops Leads (RM)</div>
+                        <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Ops Leads (RM)</div>
                     </div>
                 </div>
 
@@ -734,7 +734,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.smCount}</div>
-                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Site Managers (SM)</div>
+                        <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Site Managers (SM)</div>
                     </div>
                 </div>
 
@@ -744,7 +744,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                         <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{stats.locationsCount}</div>
-                        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Locations</div>
+                        <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Locations</div>
                     </div>
                 </div>
             </div>
@@ -754,7 +754,7 @@ export const SiteManagement: React.FC = () => {
                 <div className="flex flex-col lg:flex-row items-center gap-3">
                     {/* Search Box */}
                     <div className="relative flex-1 w-full">
-                        <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             placeholder="Search by Site Name, Location, Ops Lead (RM), Site Manager (SM), Field Staff, or Manpower..."
@@ -783,7 +783,7 @@ export const SiteManagement: React.FC = () => {
                 {/* Dropdown Filters: 8 Columns based on Image 1 Data */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 pt-2 border-t border-gray-100 dark:border-zinc-800">
                     <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site / Client</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Site / Client</label>
                         <select
                             value={filterSite}
                             onChange={(e) => { setFilterSite(e.target.value); setCurrentPage(1); }}
@@ -795,7 +795,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Location</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Location</label>
                         <select
                             value={filterLocation}
                             onChange={(e) => { setFilterLocation(e.target.value); setCurrentPage(1); }}
@@ -807,7 +807,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Manpower</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Manpower</label>
                         <select
                             value={filterManpower}
                             onChange={(e) => { setFilterManpower(e.target.value); setCurrentPage(1); }}
@@ -823,7 +823,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Ops Lead (RM)</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Ops Lead (RM)</label>
                         <select
                             value={filterOps}
                             onChange={(e) => { setFilterOps(e.target.value); setCurrentPage(1); }}
@@ -835,7 +835,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site Manager (SM)</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Site Manager (SM)</label>
                         <select
                             value={filterSiteManager}
                             onChange={(e) => { setFilterSiteManager(e.target.value); setCurrentPage(1); }}
@@ -847,7 +847,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Field Staff (FS)</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Field Staff (FS)</label>
                         <select
                             value={filterFieldStaff}
                             onChange={(e) => { setFilterFieldStaff(e.target.value); setCurrentPage(1); }}
@@ -859,7 +859,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Agreement Status</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Agreement Status</label>
                         <select
                             value={filterStatus}
                             onChange={(e) => { setFilterStatus(e.target.value); setCurrentPage(1); }}
@@ -872,7 +872,7 @@ export const SiteManagement: React.FC = () => {
                     </div>
 
                     <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Sort By</label>
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Sort By</label>
                         <select
                             value={sortBy}
                             onChange={(e) => { setSortBy(e.target.value); setCurrentPage(1); }}
@@ -916,7 +916,7 @@ export const SiteManagement: React.FC = () => {
                             <div className="p-12 text-center text-muted">
                                 <Search className="w-10 h-10 mx-auto mb-3 opacity-20" />
                                 <p className="font-semibold text-sm">No sites matching your filters</p>
-                                <p className="text-xs text-gray-400 mt-1">Try modifying or resetting your search and dropdown filters.</p>
+                                <p className="text-xs text-gray-500 mt-1">Try modifying or resetting your search and dropdown filters.</p>
                                 <Button variant="secondary" size="sm" onClick={handleResetFilters} className="mt-4">
                                     Reset All Filters
                                 </Button>
@@ -928,7 +928,7 @@ export const SiteManagement: React.FC = () => {
                                         <th scope="col" className="p-3 text-left w-[4%] border-b border-border">
                                             <button 
                                                 onClick={toggleSelectAll}
-                                                className={`transition-colors ${selectedSiteIds.length === paginatedOrganizations.length && paginatedOrganizations.length > 0 ? 'text-emerald-500' : 'text-slate-400 hover:text-slate-600'}`}
+                                                className={`transition-colors ${selectedSiteIds.length === paginatedOrganizations.length && paginatedOrganizations.length > 0 ? 'text-emerald-500' : 'text-slate-500 hover:text-slate-600'}`}
                                                 title="Select All Visible"
                                             >
                                                 {selectedSiteIds.length === paginatedOrganizations.length && paginatedOrganizations.length > 0 ? (
@@ -1028,7 +1028,7 @@ export const SiteManagement: React.FC = () => {
                                                             </div>
                                                         )}
                                                         {!displayRM && !displaySM && !displayFS && !org.backendFieldStaffName && (
-                                                            <span className="text-gray-400 italic text-xs">-</span>
+                                                            <span className="text-gray-500 italic text-xs">-</span>
                                                         )}
                                                     </div>
                                                 </td>

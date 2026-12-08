@@ -46,7 +46,7 @@ const SignUp: React.FC = () => {
                     <MailCheck className={`h-10 w-10 ${isMobile ? 'text-emerald-400' : 'text-emerald-600'}`} />
                 </div>
                 <h3 className={`text-2xl font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Check your email</h3>
-                <p className={`mt-4 text-sm leading-relaxed ${isMobile ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className={`mt-4 text-sm leading-relaxed ${isMobile ? 'text-gray-500' : 'text-gray-600'}`}>
                     We've sent a verification link to your email address. Please click the link to activate your account.
                 </p>
                 <div className="mt-8">
@@ -204,7 +204,7 @@ const SignUp: React.FC = () => {
                     </Link>
                 </p>
                 <div className="pt-4 border-t border-gray-100">
-                    <p className="text-[11px] uppercase tracking-widest font-medium leading-relaxed text-gray-400">
+                    <p className="text-[11px] uppercase tracking-widest font-medium leading-relaxed text-gray-500">
                         © Paradigm FMS Services. All rights reserved.
                     </p>
                 </div>

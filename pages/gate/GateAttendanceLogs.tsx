@@ -28,7 +28,7 @@ const METHOD_ICONS: Record<string, React.ReactNode> = {
 };
 
 const METHOD_COLORS: Record<string, string> = {
-  face: 'bg-slate-50 text-slate-400 border-slate-200', // Legacy fallback
+  face: 'bg-slate-50 text-slate-500 border-slate-200', // Legacy fallback
   qr: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   manual: 'bg-amber-50 text-amber-700 border-amber-200',
   passcode: 'bg-indigo-50 text-indigo-700 border-indigo-200',

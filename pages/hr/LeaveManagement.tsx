@@ -2241,7 +2241,7 @@ const LeaveManagement: React.FC = () => {
                                                             />
                                                         </div>
                                                         <span className={`text-xs font-bold tabular-nums ${
-                                                            isOver ? 'text-rose-600' : isComplete ? 'text-emerald-700' : isPartial ? 'text-amber-600' : 'text-gray-400'
+                                                            isOver ? 'text-rose-600' : isComplete ? 'text-emerald-700' : isPartial ? 'text-amber-600' : 'text-gray-500'
                                                         }`}>
                                                             {selections.length}<span className="font-normal text-muted">/{maxHolidays}</span>
                                                         </span>
@@ -2264,7 +2264,7 @@ const LeaveManagement: React.FC = () => {
                                                                 Not Eligible
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[11px] font-medium text-gray-400">
+                                                            <span className="text-[11px] font-medium text-gray-500">
                                                                 Pending Selection
                                                             </span>
                                                         )}
@@ -2282,7 +2282,7 @@ const LeaveManagement: React.FC = () => {
                                                         ))}
                                                     </div>
                                                 ) : (
-                                                    <span className="italic text-gray-400 text-xs">No holidays selected</span>
+                                                    <span className="italic text-gray-500 text-xs">No holidays selected</span>
                                                 )}
                                             </td>
 

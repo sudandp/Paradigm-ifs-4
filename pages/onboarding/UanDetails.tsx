@@ -221,7 +221,7 @@ const UanDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit)} id="uan-form">
-                <p className="text-sm text-gray-400 mb-6">Provide your Universal Account Number if you have one.</p>
+                <p className="text-sm text-gray-500 mb-6">Provide your Universal Account Number if you have one.</p>
                 <div className="space-y-4">
                     <label className="flex items-center gap-3 p-4 bg-[#243524] rounded-lg border border-[#374151]">
                         <input type="checkbox" {...register('hasPreviousPf')} className="h-5 w-5 rounded text-accent focus:ring-accent bg-transparent border-[#9ca89c]" />

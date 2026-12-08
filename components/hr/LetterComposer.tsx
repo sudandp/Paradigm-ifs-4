@@ -116,7 +116,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
     return (
       <div className="flex flex-col items-center justify-center py-20 space-y-4">
         <RefreshCw className="w-8 h-8 text-accent animate-spin" />
-        <p className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">Loading Letter Workspace...</p>
+        <p className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">Loading Letter Workspace...</p>
       </div>
     );
   }
@@ -148,7 +148,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
                 {letter?.status}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-mono font-bold uppercase mt-0.5">
+            <p className="text-[11px] text-slate-500 font-mono font-bold uppercase mt-0.5">
               Type: {letter?.letterType} | Candidate: {letter?.candidate?.candidateName || 'N/A'}
             </p>
           </div>
@@ -232,7 +232,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
             {/* Simulated A4 document page */}
             <div className="w-[210mm] min-h-[297mm] bg-white border border-border shadow-lg p-16 text-primary-text relative">
               {/* Ref stamp top right */}
-              <div className="absolute top-8 right-8 text-[11px] font-mono font-bold text-slate-400">
+              <div className="absolute top-8 right-8 text-[11px] font-mono font-bold text-slate-500">
                 REF: {letter?.refNumber || 'DRAFT'}
               </div>
 
@@ -270,7 +270,7 @@ const LetterComposer: React.FC<LetterComposerProps> = ({ letterId, onClose, onLe
                     <code className="text-xs font-mono font-black text-slate-800 group-hover:text-accent transition-colors">
                       {ph.token}
                     </code>
-                    <Copy className="w-3 h-3 text-slate-400 group-hover:text-accent opacity-0 group-hover:opacity-100 transition-all" />
+                    <Copy className="w-3 h-3 text-slate-500 group-hover:text-accent opacity-0 group-hover:opacity-100 transition-all" />
                   </div>
                   <p className="text-[11px] text-slate-500 font-medium leading-normal">
                     {ph.desc}

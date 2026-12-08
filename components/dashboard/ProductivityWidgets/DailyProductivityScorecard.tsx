@@ -235,7 +235,7 @@ export const DailyProductivityScorecard: React.FC<{
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   {task.category}
                 </span>
                 {task.timeHint && (
@@ -246,7 +246,7 @@ export const DailyProductivityScorecard: React.FC<{
               </div>
 
               <h4 className={`text-xs sm:text-sm font-semibold text-slate-900 mt-0.5 leading-snug ${
-                task.isCompleted ? 'line-through text-slate-400' : ''
+                task.isCompleted ? 'line-through text-slate-500' : ''
               }`}>
                 {task.task}
               </h4>

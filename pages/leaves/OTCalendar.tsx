@@ -151,7 +151,7 @@ const OTCalendar: React.FC<OTCalendarProps> = ({ viewingDate, onDateChange, even
                             ? 'bg-red-50 text-red-600 border-red-500 border shadow-sm'
                             : isSiteOt
                             ? 'bg-orange-600 text-white border-orange-700 border shadow-sm'
-                            : 'bg-gray-50 text-gray-400 border-gray-100 border';
+                            : 'bg-gray-50 text-gray-500 border-gray-100 border';
 
                         return (
                             <div key={date.toISOString()} className={`h-7 rounded flex flex-col items-center justify-center transition-colors ${bgClass}`}>

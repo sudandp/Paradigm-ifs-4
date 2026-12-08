@@ -642,7 +642,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
             type="button"
             onClick={onClose}
             disabled={isApplying}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -764,7 +764,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
                 <h4 className="font-extrabold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
                   <CheckCircle2 size={14} className="text-[#44D62C]" />
                   <span>Parsed {parsedRows.length} Employees</span>
-                  <span className="text-slate-400 dark:text-emerald-400/60 font-normal">
+                  <span className="text-slate-500 dark:text-emerald-400/60 font-normal">
                     ({parsedRows.filter(r => r.isMatched).length} matched in current workforce)
                   </span>
                 </h4>

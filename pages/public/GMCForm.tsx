@@ -633,7 +633,7 @@ const GMCForm: React.FC = () => {
                             <div className="space-y-8 animate-fade-in">
                                 <div>
                                     <h2 className={`text-2xl font-bold mb-2 ${isMobile ? 'text-white' : 'text-primary-text'}`}>Plan Recommendation</h2>
-                                    <p className={`${isMobile ? 'text-gray-400' : 'text-muted'} text-sm`}>Your customized insurance tier based on verified records.</p>
+                                    <p className={`${isMobile ? 'text-gray-500' : 'text-muted'} text-sm`}>Your customized insurance tier based on verified records.</p>
                                 </div>
 
                                 {premiumBreakdown.total > 0 ? (
@@ -695,7 +695,7 @@ const GMCForm: React.FC = () => {
                                         <h3 className={`font-bold ${isMobile ? 'text-white' : 'text-primary-text'}`}>Declarations & Consent</h3>
                                     </div>
                                     
-                                    <div className={`border rounded-2xl p-6 h-48 overflow-y-auto space-y-4 text-sm leading-relaxed thin-scrollbar ${isMobile ? 'bg-white/5 border-white/10 text-gray-400' : 'bg-page border-border text-muted'}`}>
+                                    <div className={`border rounded-2xl p-6 h-48 overflow-y-auto space-y-4 text-sm leading-relaxed thin-scrollbar ${isMobile ? 'bg-white/5 border-white/10 text-gray-500' : 'bg-page border-border text-muted'}`}>
                                         <div className="flex gap-3">
                                             <div className="w-5 h-5 rounded-full bg-accent-light text-accent flex items-center justify-center shrink-0 font-bold text-[10px]">1</div>
                                             <p>I authorize <strong>Paradigm Services</strong> to enroll me and my declared family members (Spouse/Children) in the Group Medical Cover (GMC) policy.</p>

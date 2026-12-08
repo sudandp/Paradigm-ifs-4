@@ -58,7 +58,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
           <button
             onClick={onClose}
             disabled={isSaving}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-lg font-bold p-1 rounded-lg transition-colors"
+            className="text-slate-500 hover:text-slate-600 dark:hover:text-white text-lg font-bold p-1 rounded-lg transition-colors"
           >
             ✕
           </button>
@@ -94,7 +94,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
                 onChange={(e) => setExitDate(e.target.value)}
                 className="w-full pl-10 pr-3 py-2.5 text-sm border border-slate-200 dark:border-white/10 rounded-xl bg-white dark:bg-black/20 text-slate-800 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none transition-all"
               />
-              <Calendar className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Calendar className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 

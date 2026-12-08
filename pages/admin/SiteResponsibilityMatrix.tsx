@@ -366,7 +366,7 @@ const MultiInchargeSelector: React.FC<{
         } cursor-pointer flex flex-wrap items-center gap-1.5 transition-all`}
       >
         {currentList.length === 0 ? (
-          <span className="text-gray-400 text-xs py-1">-- Select Lead --</span>
+          <span className="text-gray-500 text-xs py-1">-- Select Lead --</span>
         ) : (
           currentList.map(name => (
             <span
@@ -386,7 +386,7 @@ const MultiInchargeSelector: React.FC<{
             </span>
           ))
         )}
-        <span className="ml-auto text-gray-400 text-[11px] font-semibold pl-1">
+        <span className="ml-auto text-gray-500 text-[11px] font-semibold pl-1">
           {isOpen ? '▲' : '▼'}
         </span>
       </div>
@@ -396,7 +396,7 @@ const MultiInchargeSelector: React.FC<{
         <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-2xl max-h-72 overflow-hidden flex flex-col p-1.5 animate-scale-in">
           {/* Quick Search Input */}
           <div className="relative mb-1 px-1">
-            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={searchInputRef}
               type="text"
@@ -410,7 +410,7 @@ const MultiInchargeSelector: React.FC<{
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600 text-xs"
               >
                 ×
               </button>
@@ -418,7 +418,7 @@ const MultiInchargeSelector: React.FC<{
           </div>
 
           {/* Header Note */}
-          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 px-2 py-1 flex items-center justify-between">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 px-2 py-1 flex items-center justify-between">
             <span>Select 1 or multiple leads</span>
             <span>{filteredOptions.length} available</span>
           </div>
@@ -426,7 +426,7 @@ const MultiInchargeSelector: React.FC<{
           {/* Options List */}
           <div className="overflow-y-auto space-y-0.5 pr-0.5 flex-1 max-h-56">
             {filteredOptions.length === 0 ? (
-              <div className="p-3 text-center text-xs text-gray-400 space-y-2">
+              <div className="p-3 text-center text-xs text-gray-500 space-y-2">
                 <div>No lead found matching &quot;{searchQuery}&quot;</div>
                 {searchQuery.trim() && (
                   <button
@@ -1414,7 +1414,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{matrixData.length}</div>
-            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Active Sites</div>
+            <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Active Sites</div>
           </div>
         </div>
 
@@ -1424,7 +1424,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{opsUserOptions.length}</div>
-            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Ops Managers</div>
+            <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Ops Managers</div>
           </div>
         </div>
 
@@ -1434,7 +1434,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{siteManagerOptions.length}</div>
-            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Site Managers</div>
+            <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Site Managers</div>
           </div>
         </div>
 
@@ -1444,7 +1444,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{fieldOfficerOptions.length}</div>
-            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Field Officers</div>
+            <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Field Officers</div>
           </div>
         </div>
 
@@ -1454,7 +1454,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{hrUserOptions.length}</div>
-            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">HR Incharges</div>
+            <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">HR Incharges</div>
           </div>
         </div>
 
@@ -1464,7 +1464,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-xl font-black text-gray-900 dark:text-white leading-tight">{accountsUserOptions.length}</div>
-            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">Finance Leads</div>
+            <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider truncate">Finance Leads</div>
           </div>
         </div>
       </div>
@@ -1474,7 +1474,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
         <div className="flex flex-col lg:flex-row items-center gap-3">
           {/* Search Box */}
           <div className="relative flex-1 w-full">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by Site Name, GST Name, Ops Manager, Site Manager, HR, Accounts, or Field Officer..."
@@ -1515,7 +1515,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
         {/* Dropdown Filters: 8 Columns */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-3 pt-2 border-t border-gray-100 dark:border-zinc-800">
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Status</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Status</label>
             <select
               value={filterStatus}
               onChange={(e) => { setFilterStatus(e.target.value as 'ACTIVE' | 'INACTIVE' | 'ALL'); setCurrentPage(1); }}
@@ -1528,7 +1528,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site / Client</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Site / Client</label>
             <select
               value={filterSite}
               onChange={(e) => { setFilterSite(e.target.value); setCurrentPage(1); }}
@@ -1540,7 +1540,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Ops Lead</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Ops Lead</label>
             <select
               value={filterOps}
               onChange={(e) => { setFilterOps(e.target.value); setCurrentPage(1); }}
@@ -1552,7 +1552,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Site Manager</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Site Manager</label>
             <select
               value={filterSiteManager}
               onChange={(e) => { setFilterSiteManager(e.target.value); setCurrentPage(1); }}
@@ -1564,7 +1564,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Field Officer</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Field Officer</label>
             <select
               value={filterFieldOfficer}
               onChange={(e) => { setFilterFieldOfficer(e.target.value); setCurrentPage(1); }}
@@ -1576,7 +1576,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">HR Lead</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">HR Lead</label>
             <select
               value={filterHr}
               onChange={(e) => { setFilterHr(e.target.value); setCurrentPage(1); }}
@@ -1588,7 +1588,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Accounts Lead</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Accounts Lead</label>
             <select
               value={filterAccounts}
               onChange={(e) => { setFilterAccounts(e.target.value); setCurrentPage(1); }}
@@ -1600,7 +1600,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Company</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Company</label>
             <select
               value={filterCompany}
               onChange={(e) => { setFilterCompany(e.target.value); setCurrentPage(1); }}
@@ -1617,7 +1617,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">Billing Cycle</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">Billing Cycle</label>
             <select
               value={filterCycle}
               onChange={(e) => { setFilterCycle(e.target.value); setCurrentPage(1); }}
@@ -1645,7 +1645,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-400">Per page:</span>
+            <span className="text-xs text-gray-500">Per page:</span>
             <select
               value={pageSize}
               onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
@@ -1664,7 +1664,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
             <thead className="bg-gray-50/70 dark:bg-zinc-950/50 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-zinc-800">
               <tr>
                 <th className="py-3.5 px-4 w-10 text-center">
-                  <button onClick={handleSelectAll} className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-white">
+                  <button onClick={handleSelectAll} className="p-1 text-gray-500 hover:text-gray-600 dark:hover:text-white">
                     {selectedSites.length === paginatedData.length && paginatedData.length > 0 ? (
                       <CheckSquare className="w-4 h-4 text-emerald-600" />
                     ) : (
@@ -1686,7 +1686,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
             <tbody className="divide-y divide-gray-100 dark:divide-zinc-800/60">
               {paginatedData.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-gray-400">
+                  <td colSpan={10} className="py-12 text-center text-gray-500">
                     No sites found matching the current search / filter criteria.
                   </td>
                 </tr>
@@ -1709,7 +1709,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                       <td className="py-4 px-4 text-center">
                         <button 
                           onClick={() => handleToggleSelect(row.siteName)}
-                          className="p-1 text-gray-400 hover:text-emerald-600"
+                          className="p-1 text-gray-500 hover:text-emerald-600"
                         >
                           {isSelected ? (
                             <CheckSquare className="w-4 h-4 text-emerald-600" />
@@ -1736,7 +1736,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                           )}
                         </div>
                         {row.billingLegalName && row.billingLegalName !== row.siteName && (
-                          <div className="text-xs text-gray-400 truncate max-w-xs mt-0.5" title={row.billingLegalName}>
+                          <div className="text-xs text-gray-500 truncate max-w-xs mt-0.5" title={row.billingLegalName}>
                             {row.billingLegalName}
                           </div>
                         )}
@@ -1782,7 +1782,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                             })}
                           </div>
                         ) : (
-                          <span className="text-xs text-gray-400 dark:text-gray-500 italic">Unassigned</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-500 italic">Unassigned</span>
                         )}
                       </td>
 
@@ -1806,7 +1806,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                             })}
                           </div>
                         ) : (
-                          <span className="text-xs text-gray-400 dark:text-gray-500 italic">Unassigned</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-500 italic">Unassigned</span>
                         )}
                       </td>
 
@@ -1868,7 +1868,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                             )}
                           </div>
                         ) : (
-                          <span className="text-xs text-gray-400 dark:text-gray-500 italic">Unassigned</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-500 italic">Unassigned</span>
                         )}
                       </td>
 
@@ -1897,7 +1897,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                               <div className="text-[11px] text-gray-500 dark:text-gray-400 font-medium truncate max-w-[190px]" title={fullLegalName}>
                                 {fullLegalName}
                               </div>
-                              <div className="text-[11px] text-gray-400">
+                              <div className="text-[11px] text-gray-500">
                                 {row.billingCycle || '3rd Billing Cycle'}
                               </div>
                             </div>
@@ -1926,7 +1926,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                               setEditingSite({ ...row, effectiveFrom: row.effectiveFrom || '' });
                               setIsFormModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+                            className="p-1.5 rounded-lg text-gray-500 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
                             title="Edit Mapping"
                           >
                             <Edit2 className="w-4 h-4" />
@@ -1945,7 +1945,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
 
                           <button
                             onClick={() => setDeleteId(row.id)}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                            className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -2000,7 +2000,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
           <div className="space-y-3">
             <div>
               <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                New Operations Lead <span className="text-[11px] font-normal text-gray-400">(Operations Managers Only)</span>
+                New Operations Lead <span className="text-[11px] font-normal text-gray-500">(Operations Managers Only)</span>
               </label>
               <select
                 value={bulkOps}
@@ -2014,7 +2014,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
 
             <div>
               <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                New Site Manager <span className="text-[11px] font-normal text-gray-400">(Site Managers & Facility Managers Only)</span>
+                New Site Manager <span className="text-[11px] font-normal text-gray-500">(Site Managers & Facility Managers Only)</span>
               </label>
               <select
                 value={bulkSiteManager}
@@ -2028,7 +2028,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
 
             <div>
               <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                New Field Officer <span className="text-[11px] font-normal text-gray-400">(Field Officers & Staff Only)</span>
+                New Field Officer <span className="text-[11px] font-normal text-gray-500">(Field Officers & Staff Only)</span>
               </label>
               <select
                 value={bulkFieldOfficer}
@@ -2042,7 +2042,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
 
             <div>
               <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                New HR Incharge <span className="text-[11px] font-normal text-gray-400">(HR Leads Only)</span>
+                New HR Incharge <span className="text-[11px] font-normal text-gray-500">(HR Leads Only)</span>
               </label>
               <select
                 value={bulkHr}
@@ -2056,7 +2056,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
 
             <div>
               <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1">
-                New Accounts Lead <span className="text-[11px] font-normal text-gray-400">(Finance & Accounts Only)</span>
+                New Accounts Lead <span className="text-[11px] font-normal text-gray-500">(Finance & Accounts Only)</span>
               </label>
               <select
                 value={bulkAccounts}
@@ -2105,7 +2105,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                 <label className="text-xs font-bold text-gray-700 dark:text-gray-300">
                   Site / Client Name <span className="text-red-500">*</span>
                 </label>
-                <span className="text-[11px] font-medium text-gray-400">
+                <span className="text-[11px] font-medium text-gray-500">
                   {siteSelectOptions.length} registered sites available
                 </span>
               </div>
@@ -2291,7 +2291,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                     readOnly
                     className="w-full h-10 py-2 px-3 text-xs rounded-xl bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-gray-500 dark:text-gray-400 cursor-not-allowed font-medium"
                   />
-                  <p className="text-[11px] text-gray-400 mt-1">Auto-stamped (today)</p>
+                  <p className="text-[11px] text-gray-500 mt-1">Auto-stamped (today)</p>
                 </div>
 
                 {/* Effective From — user-specified */}
@@ -2318,7 +2318,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                     </p>
                   )}
                   {(editingSite.effectiveFrom || todayIST) === todayIST && (
-                    <p className="text-[11px] text-gray-400 mt-1">Takes effect immediately (today).</p>
+                    <p className="text-[11px] text-gray-500 mt-1">Takes effect immediately (today).</p>
                   )}
                 </div>
               </div>
@@ -2346,7 +2346,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
             {/* Legal Billing Name */}
             <div>
               <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block mb-1.5">
-                Legal / Billing Name <span className="text-[11px] font-normal text-gray-400">(As per GST / RWA Registration)</span>
+                Legal / Billing Name <span className="text-[11px] font-normal text-gray-500">(As per GST / RWA Registration)</span>
               </label>
               <Input
                 value={editingSite.billingLegalName || ''}
@@ -2390,7 +2390,7 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
         >
           <div className="space-y-3 text-sm">
             {(!historySite.changeLog || historySite.changeLog.length === 0) ? (
-              <p className="text-center text-gray-400 py-8">No change history recorded yet.</p>
+              <p className="text-center text-gray-500 py-8">No change history recorded yet.</p>
             ) : (
               <>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -2409,9 +2409,9 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                       }`}>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                            <Calendar className="w-3.5 h-3.5 text-gray-500" />
                             <span className="text-xs font-bold text-gray-700 dark:text-gray-300">Changed on {changedDate}</span>
-                            {entry.changedBy && <span className="text-[11px] text-gray-400">by {entry.changedBy}</span>}
+                            {entry.changedBy && <span className="text-[11px] text-gray-500">by {entry.changedBy}</span>}
                           </div>
                           <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
                             isPast
@@ -2432,13 +2432,13 @@ const SiteResponsibilityMatrixPage: React.FC = () => {
                             <div key={f.label} className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-semibold text-gray-500">{f.label}:</span>
                               <span className="text-red-600 dark:text-red-400 line-through">{f.prev || '—'}</span>
-                              <ArrowRight className="w-3 h-3 text-gray-400" />
+                              <ArrowRight className="w-3 h-3 text-gray-500" />
                               <span className="text-emerald-700 dark:text-emerald-300 font-bold">{f.next || '—'}</span>
                             </div>
                           ))}
                         </div>
                         {isPast && (
-                          <p className="text-[11px] text-gray-400">Effective from {effDate}</p>
+                          <p className="text-[11px] text-gray-500">Effective from {effDate}</p>
                         )}
                       </div>
                     );

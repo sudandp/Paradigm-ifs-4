@@ -821,7 +821,7 @@ const SupportDashboard: React.FC = () => {
                                     <NearbyUserItem key={u.id} user={u} onAction={handleCommunication} onPing={handlePing} />
                                 ))
                             ) : (
-                                <div className="text-center py-8 text-slate-400">
+                                <div className="text-center py-8 text-slate-500">
                                     <Users className="h-8 w-8 mx-auto mb-2 opacity-30" />
                                     <p className="text-sm">No support staff found nearby.</p>
                                 </div>

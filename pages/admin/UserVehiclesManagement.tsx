@@ -187,9 +187,9 @@ function StatCard({ label, value, sub, icon, trend, trendUp }: {
                     </span>
                 )}
             </div>
-            <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mb-0.5">{label}</p>
+            <p className="text-xs text-slate-500 font-medium uppercase tracking-wider mb-0.5">{label}</p>
             <p className="text-2xl font-bold text-slate-800">{value}</p>
-            {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
+            {sub && <p className="text-xs text-slate-500 mt-0.5">{sub}</p>}
         </div>
     );
 }
@@ -198,7 +198,7 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: st
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
             <h3 className="font-bold text-slate-800 mb-0.5">{title}</h3>
-            {subtitle && <p className="text-xs text-slate-400 mb-5">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-slate-500 mb-5">{subtitle}</p>}
             {!subtitle && <div className="mb-5" />}
             {children}
         </div>
@@ -555,7 +555,7 @@ export default function UserVehiclesManagement() {
                                         </Bar>
                                     </BarChart>
                                 </ResponsiveContainer>
-                            ) : <div className="h-[230px] flex items-center justify-center text-slate-400 text-sm">No data yet</div>}
+                            ) : <div className="h-[230px] flex items-center justify-center text-slate-500 text-sm">No data yet</div>}
                         </ChartCard>
 
                         {/* Vehicle type pie */}
@@ -571,7 +571,7 @@ export default function UserVehiclesManagement() {
                                         <Legend wrapperStyle={{ fontSize: 12 }} />
                                     </PieChart>
                                 </ResponsiveContainer>
-                            ) : <div className="h-[230px] flex items-center justify-center text-slate-400 text-sm">No data yet</div>}
+                            ) : <div className="h-[230px] flex items-center justify-center text-slate-500 text-sm">No data yet</div>}
                         </ChartCard>
                     </div>
 
@@ -589,7 +589,7 @@ export default function UserVehiclesManagement() {
                                     </Bar>
                                 </BarChart>
                             </ResponsiveContainer>
-                        ) : <div className="h-[220px] flex items-center justify-center text-slate-400 text-sm">No data yet</div>}
+                        ) : <div className="h-[220px] flex items-center justify-center text-slate-500 text-sm">No data yet</div>}
                     </ChartCard>
                 </div>
             )}
@@ -627,7 +627,7 @@ export default function UserVehiclesManagement() {
                             <div className="flex items-start justify-between mb-1">
                                 <div>
                                     <h3 className="font-bold text-slate-800">Petrol & Diesel Price Trend</h3>
-                                    <p className="text-xs text-slate-400">Delhi NCR — last 7 days (₹/litre)</p>
+                                    <p className="text-xs text-slate-500">Delhi NCR — last 7 days (₹/litre)</p>
                                 </div>
                                 {/* Toggle buttons */}
                                 <div className="flex gap-1 bg-slate-100 rounded-xl p-1">
@@ -672,7 +672,7 @@ export default function UserVehiclesManagement() {
                                         </Bar>
                                     </BarChart>
                                 </ResponsiveContainer>
-                            ) : <div className="h-[220px] flex items-center justify-center text-slate-400 text-sm">No data yet</div>}
+                            ) : <div className="h-[220px] flex items-center justify-center text-slate-500 text-sm">No data yet</div>}
                         </ChartCard>
                     </div>
 
@@ -690,14 +690,14 @@ export default function UserVehiclesManagement() {
                                     </Bar>
                                 </ComposedChart>
                             </ResponsiveContainer>
-                        ) : <div className="h-[220px] flex items-center justify-center text-slate-400 text-sm">No data yet</div>}
+                        ) : <div className="h-[220px] flex items-center justify-center text-slate-500 text-sm">No data yet</div>}
                     </ChartCard>
 
                     {/* Per-user breakdown table */}
                     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                         <div className="p-5 border-b border-slate-100 bg-slate-50/50">
                             <h3 className="font-bold text-slate-800">Employee Fuel Breakdown</h3>
-                            <p className="text-xs text-slate-400 mt-0.5">Daily expense estimate per employee based on odometer data</p>
+                            <p className="text-xs text-slate-500 mt-0.5">Daily expense estimate per employee based on odometer data</p>
                         </div>
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
@@ -741,13 +741,13 @@ export default function UserVehiclesManagement() {
                                                 <td className="p-4 font-mono font-semibold text-emerald-600">₹{cost.toFixed(2)}</td>
                                                 <td className="p-4 font-mono font-bold text-slate-800">
                                                     <div>₹{monthlyCost.toFixed(0)}</div>
-                                                    <div className="text-[11px] text-slate-400 font-normal">{monthlyKm} km this month</div>
+                                                    <div className="text-[11px] text-slate-500 font-normal">{monthlyKm} km this month</div>
                                                 </td>
                                             </tr>
                                         );
                                     })}
                                     {vehicles.filter(v => v.odometer_reading).length === 0 && (
-                                        <tr><td colSpan={7} className="p-8 text-center text-slate-400 text-sm">No odometer data available</td></tr>
+                                        <tr><td colSpan={7} className="p-8 text-center text-slate-500 text-sm">No odometer data available</td></tr>
                                     )}
                                 </tbody>
                             </table>
@@ -764,7 +764,7 @@ export default function UserVehiclesManagement() {
                             <input type="text" placeholder="Search by user or make..." value={searchTerm}
                                 onChange={e => setSearchTerm(e.target.value)}
                                 className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white text-sm" />
-                            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <Search className="h-4 w-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                         </div>
                         <div className="flex flex-wrap gap-2 items-center">
                             <div className="relative">
@@ -776,7 +776,7 @@ export default function UserVehiclesManagement() {
                                     <option value="four_wheeler_diesel">Four Wheeler (Diesel)</option>
                                     <option value="three_wheeler">Three Wheeler</option>
                                 </select>
-                                <ChevronDown className="h-4 w-4 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <ChevronDown className="h-4 w-4 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                             </div>
                             <div className="relative">
                                 <select value={filterUser} onChange={e => setFilterUser(e.target.value)}
@@ -784,7 +784,7 @@ export default function UserVehiclesManagement() {
                                     <option value="all">All Employees</option>
                                     {uniqueUsers.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                                 </select>
-                                <ChevronDown className="h-4 w-4 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <ChevronDown className="h-4 w-4 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                             </div>
                             {(filterType !== 'all' || filterUser !== 'all' || searchTerm) && (
                                 <button onClick={() => { setFilterType('all'); setFilterUser('all'); setSearchTerm(''); }}
@@ -797,7 +797,7 @@ export default function UserVehiclesManagement() {
                             </Button>
                         </div>
                     </div>
-                    <div className="px-6 py-2 bg-white border-b border-slate-50 text-xs text-slate-400">
+                    <div className="px-6 py-2 bg-white border-b border-slate-50 text-xs text-slate-500">
                         Showing <span className="font-semibold text-slate-600">{filteredVehicles.length}</span> of {vehicles.length} records
                     </div>
                     <div className="overflow-x-auto">
@@ -821,17 +821,17 @@ export default function UserVehiclesManagement() {
                                             <div className="flex items-center gap-3">
                                                 {vehicle.users?.photo_url
                                                     ? <img src={vehicle.users.photo_url} alt="u" className="w-8 h-8 rounded-full border border-slate-200 object-cover" />
-                                                    : <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-xs">{vehicle.users?.name?.[0]}</div>}
+                                                    : <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 font-bold text-xs">{vehicle.users?.name?.[0]}</div>}
                                                 <div>
                                                     <div className="font-semibold text-slate-800">{vehicle.users?.name}</div>
-                                                    {vehicle.users?.department && <div className="text-xs text-slate-400">{vehicle.users.department}</div>}
+                                                    {vehicle.users?.department && <div className="text-xs text-slate-500">{vehicle.users.department}</div>}
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="p-4 font-medium text-slate-700">{vehicle.brand_name || '-'}</td>
                                         <td className="p-4">
                                             <div className="capitalize text-sm">{VEHICLE_TYPE_LABELS[vehicle.vehicle_type] || vehicle.vehicle_type || '-'}</div>
-                                            <div className="text-xs text-slate-400 flex gap-1">
+                                            <div className="text-xs text-slate-500 flex gap-1">
                                                 {vehicle.engine_cc ? `${vehicle.engine_cc}cc` : ''}
                                                 {vehicle.engine_cc && <span className="text-emerald-500 font-semibold">{getEfficiencyLabel(vehicle)}</span>}
                                             </div>
@@ -841,7 +841,7 @@ export default function UserVehiclesManagement() {
                                             {vehicle.odometer_reading ? (
                                                 <div>
                                                     <div>{getLatestDailyKm(vehicle.user_id, travelLogs)} km</div>
-                                                    <div className="text-[11px] text-slate-400 font-normal">latest active day</div>
+                                                    <div className="text-[11px] text-slate-500 font-normal">latest active day</div>
                                                 </div>
                                             ) : '-'}
                                         </td>
@@ -849,7 +849,7 @@ export default function UserVehiclesManagement() {
                                             <div className="font-mono font-semibold text-amber-600 text-sm">
                                                 {vehicle.odometer_reading ? `${getDailyLitres(vehicle, travelLogs).toFixed(2)} L` : '-'}
                                             </div>
-                                            <div className="text-xs text-slate-400">
+                                            <div className="text-xs text-slate-500">
                                                 {vehicle.odometer_reading ? `₹${getDailyFuelCostGps(vehicle, travelLogs).toFixed(0)}/day (avg)` : ''}
                                             </div>
                                         </td>
@@ -875,7 +875,7 @@ export default function UserVehiclesManagement() {
                                 ))}
                             </tbody>
                         </table>
-                        {filteredVehicles.length === 0 && <div className="p-8 text-center text-slate-400 text-sm">No vehicles found.</div>}
+                        {filteredVehicles.length === 0 && <div className="p-8 text-center text-slate-500 text-sm">No vehicles found.</div>}
                     </div>
                 </div>
             )}
@@ -887,7 +887,7 @@ export default function UserVehiclesManagement() {
                         <div className="flex items-center justify-between mb-4">
                             <div>
                                 <h3 className="text-lg font-bold text-slate-800">Odometer vs GPS Cross-Verification</h3>
-                                <p className="text-xs text-slate-400">Comparing manual odometer updates vs automatic GPS travel engine calculations to identify discrepancies.</p>
+                                <p className="text-xs text-slate-500">Comparing manual odometer updates vs automatic GPS travel engine calculations to identify discrepancies.</p>
                             </div>
                             <Button onClick={fetchVehicles} variant="outline" className="gap-2">
                                 <RotateCw className="h-4 w-4" /> Re-Sync
@@ -914,10 +914,10 @@ export default function UserVehiclesManagement() {
                                                     <div className="flex items-center gap-3">
                                                         {data.userPhoto
                                                             ? <img src={data.userPhoto} alt="u" className="w-9 h-9 rounded-full border border-slate-200 object-cover" />
-                                                            : <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-sm">{data.userName[0]}</div>}
+                                                            : <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 font-bold text-sm">{data.userName[0]}</div>}
                                                         <div>
                                                             <div className="font-semibold text-slate-800">{data.userName}</div>
-                                                            <div className="text-xs text-slate-400 capitalize">{data.vehicleBrand} ({VEHICLE_TYPE_LABELS[data.vehicleType] || data.vehicleType})</div>
+                                                            <div className="text-xs text-slate-500 capitalize">{data.vehicleBrand} ({VEHICLE_TYPE_LABELS[data.vehicleType] || data.vehicleType})</div>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -925,20 +925,20 @@ export default function UserVehiclesManagement() {
                                                     {data.submissionsCount > 1 ? (
                                                         <div>
                                                             <span className="font-mono font-bold text-slate-700">{data.claimedKm.toLocaleString()} km</span>
-                                                            <div className="text-[11px] text-slate-400">
+                                                            <div className="text-[11px] text-slate-500">
                                                                 {data.odoStart} → {data.odoEnd} km
                                                             </div>
                                                         </div>
                                                     ) : (
                                                         <div>
                                                             <span className="text-slate-500 font-medium">Single Reading</span>
-                                                            <div className="text-[11px] text-slate-400">Initial: {data.odoStart} km</div>
+                                                            <div className="text-[11px] text-slate-500">Initial: {data.odoStart} km</div>
                                                         </div>
                                                     )}
                                                 </td>
                                                 <td className="p-4">
                                                     <span className="font-mono font-bold text-blue-600">{data.gpsKm.toLocaleString()} km</span>
-                                                    <div className="text-[11px] text-slate-400">
+                                                    <div className="text-[11px] text-slate-500">
                                                         {data.submissionsCount > 1 ? `${data.earliestDate} - ${data.latestDate}` : `Since ${data.earliestDate}`}
                                                     </div>
                                                 </td>
@@ -948,14 +948,14 @@ export default function UserVehiclesManagement() {
                                                             <span className={`font-mono font-bold ${data.diff > 0 ? 'text-amber-600' : 'text-slate-600'}`}>
                                                                 {data.diff > 0 ? `+${data.diff.toLocaleString()}` : data.diff.toLocaleString()} km
                                                             </span>
-                                                            <div className="text-[11px] text-slate-400">
+                                                            <div className="text-[11px] text-slate-500">
                                                                 {data.variancePct}% variance
                                                             </div>
                                                         </div>
                                                     ) : (
                                                         <div>
-                                                            <span className="text-slate-400 text-xs">—</span>
-                                                            <div className="text-[11px] text-slate-400">All-time GPS: {data.totalGpsAllTime} km</div>
+                                                            <span className="text-slate-500 text-xs">—</span>
+                                                            <div className="text-[11px] text-slate-500">All-time GPS: {data.totalGpsAllTime} km</div>
                                                         </div>
                                                     )}
                                                 </td>
@@ -971,7 +971,7 @@ export default function UserVehiclesManagement() {
                                                         {data.status === 'error' && 'High Discrepancy'}
                                                         {data.status === 'pending' && 'Awaiting Update'}
                                                     </span>
-                                                    <div className="text-[11px] text-slate-400 mt-0.5">{data.message}</div>
+                                                    <div className="text-[11px] text-slate-500 mt-0.5">{data.message}</div>
                                                 </td>
                                                 <td className="p-4">
                                                     <div className="text-xs font-medium text-slate-600">
@@ -982,12 +982,12 @@ export default function UserVehiclesManagement() {
                                             {/* Submissions Detail Rollout */}
                                             <tr className="bg-slate-50/20">
                                                 <td colSpan={6} className="px-6 py-4 border-b border-slate-100">
-                                                    <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Submission Audit Trail</div>
+                                                    <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Submission Audit Trail</div>
                                                     <div className="flex gap-4 overflow-x-auto pb-2">
                                                         {data.submissions.map((sub, idx) => (
                                                             <div key={sub.id} className="flex-shrink-0 bg-white border border-slate-100 rounded-xl p-3 shadow-sm min-w-[200px]">
                                                                 <div className="flex items-center justify-between mb-2">
-                                                                    <span className="text-[11px] font-bold text-slate-400">
+                                                                    <span className="text-[11px] font-bold text-slate-500">
                                                                         #{idx + 1} · {format(new Date(sub.created_at), 'dd/MM/yyyy')}
                                                                     </span>
                                                                     <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-semibold ${sub.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
@@ -996,7 +996,7 @@ export default function UserVehiclesManagement() {
                                                                 </div>
                                                                 <div className="flex items-center justify-between gap-3 mb-2">
                                                                     <div>
-                                                                        <div className="text-xs text-slate-400">Odometer</div>
+                                                                        <div className="text-xs text-slate-500">Odometer</div>
                                                                         <div className="text-sm font-bold text-slate-800 font-mono">{sub.odometer_reading.toLocaleString()} km</div>
                                                                     </div>
                                                                     {sub.odometer_picture_url && (
@@ -1015,7 +1015,7 @@ export default function UserVehiclesManagement() {
                                     ))}
                                     {verificationData.length === 0 && (
                                         <tr>
-                                            <td colSpan={6} className="p-8 text-center text-slate-400 text-sm">No vehicles or odometer data submitted yet.</td>
+                                            <td colSpan={6} className="p-8 text-center text-slate-500 text-sm">No vehicles or odometer data submitted yet.</td>
                                         </tr>
                                     )}
                                 </tbody>

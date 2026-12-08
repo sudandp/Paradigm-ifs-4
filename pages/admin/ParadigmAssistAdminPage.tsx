@@ -389,7 +389,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
                   <Users className="w-4 h-4 text-emerald-500" />
                   Official Site Staff Directories & Roster
                 </h3>
-                <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                <p className="text-xs text-slate-500 leading-relaxed mb-4">
                   Manage on-duty facility managers, technical supervisors, electricians, plumbers, and DG operators. Employees query rosters dynamically in Paradigm Assist.
                 </p>
                 <button
@@ -409,7 +409,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-bold text-white">Unanswered Question Queue</h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Questions that fell below the confidence threshold. Resolve once to answer and notify all asking staff.
                 </p>
               </div>
@@ -482,7 +482,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="relative flex-1 min-w-[240px]">
-                <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                 <input
                   type="text"
                   placeholder="Filter published SOPs, checklists, policies..."
@@ -538,7 +538,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-white">Site Staff Duty Directory ({staffList.length} staff)</h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Import roster via Excel/CSV or export official PDF documents.
                 </p>
               </div>
@@ -606,7 +606,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <h2 className="text-sm font-bold text-white">Incident Escalation Matrix ({escalationList.length} levels)</h2>
-                  <p className="text-xs text-slate-400">Emergency hierarchy configured across sites.</p>
+                  <p className="text-xs text-slate-500">Emergency hierarchy configured across sites.</p>
                 </div>
                 <button
                   onClick={() => exportEscalationMatrixPDF({

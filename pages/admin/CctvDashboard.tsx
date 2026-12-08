@@ -619,7 +619,7 @@ const RegisteredUsersTab: React.FC<{
                                   />
                                 ) : (
                                   <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0">
-                                    <Camera className="h-3 w-3 text-slate-400" />
+                                    <Camera className="h-3 w-3 text-slate-500" />
                                   </div>
                                 )}
                                 <span className="font-mono text-primary-text font-semibold">{fmt(log.detectedAt)}</span>
@@ -1706,7 +1706,7 @@ const CctvDashboard: React.FC = () => {
                   }`}
                   title={showStreamZoneOverlay ? 'Hide Zone Outline Box' : 'Show Zone Outline Box'}
                 >
-                  {showStreamZoneOverlay ? <Eye className="h-3 w-3 text-rose-500" /> : <EyeOff className="h-3 w-3 text-slate-400" />}
+                  {showStreamZoneOverlay ? <Eye className="h-3 w-3 text-rose-500" /> : <EyeOff className="h-3 w-3 text-slate-500" />}
                   <span>{showStreamZoneOverlay ? 'Zone ON' : 'Zone OFF'}</span>
                 </button>
                 <button
@@ -2084,7 +2084,7 @@ const CctvDashboard: React.FC = () => {
                             className="h-8 w-8 rounded-lg object-cover border border-border group-hover:ring-2 group-hover:ring-emerald-500 group-hover:scale-105 transition-all"
                           />
                         ) : (
-                          <div className={`h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold border ${log.userId ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-400'}`}>
+                          <div className={`h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold border ${log.userId ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-500'}`}>
                             {log.userName ? log.userName.charAt(0).toUpperCase() : '?'}
                           </div>
                         )}

@@ -686,7 +686,7 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
               </div>
             </div>
 
-            <div className="text-[11px] text-gray-400 text-center py-1.5 bg-gray-900/80 border-t border-gray-800 flex items-center justify-center gap-2">
+            <div className="text-[11px] text-gray-500 text-center py-1.5 bg-gray-900/80 border-t border-gray-800 flex items-center justify-center gap-2">
               <ScanLine className="w-3.5 h-3.5 text-emerald-400" />
               <span>Edges auto-detected! Drag on the image to snip a specific region (e.g. Account Number, PAN, or Name).</span>
             </div>
@@ -696,9 +696,9 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
             onClick={() => fileInputRef.current?.click()}
             className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-700 hover:border-emerald-500 rounded-lg cursor-pointer bg-gray-900/30 transition-colors"
           >
-            <Camera className="w-10 h-10 text-gray-400 mb-2" />
+            <Camera className="w-10 h-10 text-gray-500 mb-2" />
             <p className="text-sm font-semibold text-gray-200">Take Photo or Upload Image</p>
-            <p className="text-xs text-gray-400 mt-1">Supports PAN, Aadhaar, Salary Slips, Passbooks, Cheques & Indian Languages</p>
+            <p className="text-xs text-gray-500 mt-1">Supports PAN, Aadhaar, Salary Slips, Passbooks, Cheques & Indian Languages</p>
           </div>
         )}
 
@@ -816,7 +816,7 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="text-xs text-gray-400 border-gray-700 hover:bg-gray-800"
+            className="text-xs text-gray-500 border-gray-700 hover:bg-gray-800"
           >
             Close
           </Button>

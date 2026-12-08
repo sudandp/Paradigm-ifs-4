@@ -327,7 +327,7 @@ export const CommunityGateKiosk: React.FC = () => {
                       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#006B3F]' : 'text-slate-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#006B3F]' : 'text-slate-500'}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -340,7 +340,7 @@ export const CommunityGateKiosk: React.FC = () => {
               <span>Duty Roster:</span>
               <span className="text-[#006B3F]">DAY-12 (07:00-19:00)</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500">
               <span>Station ID:</span>
               <span className="font-mono">KIOSK-GATE-01</span>
             </div>
@@ -442,7 +442,7 @@ export const CommunityGateKiosk: React.FC = () => {
                   2. Select Destination Flat / Unit
                 </label>
                 <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-500" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -615,7 +615,7 @@ export const CommunityGateKiosk: React.FC = () => {
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-200">
                     {checkpoints.length === 0 ? (
-                      <div className="col-span-3 text-center py-4 text-xs text-slate-400">
+                      <div className="col-span-3 text-center py-4 text-xs text-slate-500">
                         No checkpoints configured yet. Checkpoints are cached automatically on prefetch.
                       </div>
                     ) : (

@@ -215,7 +215,7 @@ const SignatureCapture: React.FC<Props> = ({ value, candidateName, onSave, onCle
     };
 
     const surface = dark ? 'bg-slate-800/80 border-slate-700' : 'bg-white dark:bg-slate-900/50 border-slate-200 dark:border-slate-800';
-    const muted = dark ? 'text-slate-400' : 'text-slate-500 dark:text-slate-400';
+    const muted = dark ? 'text-slate-500' : 'text-slate-500 dark:text-slate-400';
     const strong = dark ? 'text-white' : 'text-slate-900 dark:text-white';
 
     // ── Saved state ──
@@ -346,7 +346,7 @@ const SignatureCapture: React.FC<Props> = ({ value, candidateName, onSave, onCle
                     role="img"
                 />
                 {!hasInk && mode !== 'type' && (
-                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-slate-400 text-center px-4">
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-slate-500 text-center px-4">
                         {mode === 'draw' ? 'Sign here with finger, stylus or mouse' : 'Preview of the uploaded signature appears here'}
                     </span>
                 )}

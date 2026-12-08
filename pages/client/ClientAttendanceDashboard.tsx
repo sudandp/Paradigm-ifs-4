@@ -552,7 +552,7 @@ const StatusBadge: React.FC<{
   if (status === 'Not Joined Yet') {
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide bg-slate-100 text-slate-500 border border-slate-200 dark:bg-[#072415] dark:text-emerald-300/70 dark:border-[#134426]">
-        <UserPlus size={11} className="text-slate-400 shrink-0" />
+        <UserPlus size={11} className="text-slate-500 shrink-0" />
         Not Joined Yet
       </span>
     );
@@ -705,7 +705,7 @@ const StatusBadge: React.FC<{
 };
 
 const ShiftBadge: React.FC<{ shiftName?: string; shiftTiming?: string }> = ({ shiftName, shiftTiming }) => {
-  if (!shiftName) return <span className="text-slate-400 dark:text-emerald-300/40">—</span>;
+  if (!shiftName) return <span className="text-slate-500 dark:text-emerald-300/40">—</span>;
 
   // Normalized matching & styles with high-contrast text and dark mode backgrounds
   const getBadgeStyle = (name: string): string => {
@@ -809,7 +809,7 @@ const KpiCard: React.FC<KpiCardProps> = ({ label, value, icon, color, bgColor, s
           <p className={`text-2xl sm:text-3xl font-black ${color} leading-none truncate`}>{value}</p>
         )}
         {subLabel && (
-          <p className="text-[11px] sm:text-[11px] text-slate-400 dark:text-emerald-400/80 mt-1 sm:mt-1.5 font-medium line-clamp-1">{subLabel}</p>
+          <p className="text-[11px] sm:text-[11px] text-slate-500 dark:text-emerald-400/80 mt-1 sm:mt-1.5 font-medium line-clamp-1">{subLabel}</p>
         )}
       </div>
       <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl ${bgColor} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform border border-transparent dark:border-[#1a5532]/50`}>
@@ -9088,7 +9088,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
               <span>Reset ({DEPARTMENT_METAS[selectedDeptCard]?.shortLabel})</span>
             </button>
           )}
-          <span className="text-[11px] font-semibold text-slate-400 dark:text-emerald-400/60 hidden sm:inline">
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-emerald-400/60 hidden sm:inline">
             6 Core Departments
           </span>
         </div>
@@ -9193,11 +9193,11 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     <span className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-none">
                       {presentCount}
                     </span>
-                    <span className="text-[11px] font-bold text-slate-400 dark:text-emerald-300/60">
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-emerald-300/60">
                       / {deploymentCount}
                     </span>
                   </div>
-                  <span className="text-[11px] font-extrabold text-slate-400 dark:text-emerald-400/70 uppercase">
+                  <span className="text-[11px] font-extrabold text-slate-500 dark:text-emerald-400/70 uppercase">
                     Present / Deployed
                   </span>
                 </div>
@@ -9557,7 +9557,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 Last updated: {new Date(data.lastUpdated).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
               </span>
             )}
-            <span className="text-slate-400 dark:text-emerald-400/50">Auto-refresh every 5 min</span>
+            <span className="text-slate-500 dark:text-emerald-400/50">Auto-refresh every 5 min</span>
           </div>
         </div>
 
@@ -9628,7 +9628,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     Advanced Filters & Report Generator
                   </h2>
                 </div>
-                <span className="text-[11px] font-semibold text-slate-400">Select options and click Apply Filters</span>
+                <span className="text-[11px] font-semibold text-slate-500">Select options and click Apply Filters</span>
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2">
@@ -10051,7 +10051,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   <p className="text-xs font-medium text-slate-500 mt-0.5">
                     Period: <strong className="text-slate-800 dark:text-emerald-100">{reportDateLabel}</strong>
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-slate-500 mt-0.5">
                     Generated: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} by {currentUserEmail}
                   </p>
                 </div>
@@ -10060,7 +10060,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
               {/* Summary KPI Row */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] text-center">
-                  <p className="text-[11px] font-bold text-slate-400 uppercase">Total Active</p>
+                  <p className="text-[11px] font-bold text-slate-500 uppercase">Total Active</p>
                   <p className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">
                     {isDateRangeActive ? multiDaySummaryTotals.totalActive : (s?.activeTotal ?? filteredEmployees.length)}
                   </p>
@@ -10147,7 +10147,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 if (status === 'P' || status === 'Present') return 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold';
                 if (status === 'Late' || status === 'L') return 'bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 font-bold';
                 if (status === 'A' || status === 'Absent') return 'bg-red-100 dark:bg-red-950/50 text-red-700 dark:text-red-400 font-bold';
-                if (status === 'Pending' || status === '–' || status === '-') return 'bg-slate-100/60 dark:bg-[#0d3820]/30 text-slate-400 dark:text-slate-500 font-medium';
+                if (status === 'Pending' || status === '–' || status === '-') return 'bg-slate-100/60 dark:bg-[#0d3820]/30 text-slate-500 dark:text-slate-500 font-medium';
                 if (status === 'S/L' || status === 'SL') return 'bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 font-semibold';
                 return 'bg-white dark:bg-[#072415] text-slate-600 dark:text-emerald-300';
               };
@@ -10196,7 +10196,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         <p className="text-xs text-slate-500 dark:text-emerald-300/70 font-semibold mt-0.5">
                           Billing Cycle: <span className="text-slate-800 dark:text-emerald-100 font-black">{reportDateLabel}</span>
                         </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-slate-500 mt-0.5">
                           Generated: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}<br/>
                           By: {authUser?.name || currentUserEmail}
                         </p>
@@ -10206,15 +10206,15 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     {/* KPI Summary Cards */}
                     <div className="grid grid-cols-3 divide-x divide-slate-100 dark:divide-[#134426]">
                       <div className="p-5 text-center">
-                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Monthly Presence</p>
+                        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Monthly Presence</p>
                         <p className="text-4xl font-black text-slate-900 dark:text-white">{presencePct}%</p>
                       </div>
                       <div className="p-5 text-center">
-                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Total Punches</p>
+                        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Total Punches</p>
                         <p className="text-4xl font-black text-slate-900 dark:text-white">{totalPunches}</p>
                       </div>
                       <div className="p-5 text-center">
-                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Active Staff</p>
+                        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Active Staff</p>
                         <p className="text-4xl font-black text-slate-900 dark:text-white">{totalActive}</p>
                       </div>
                     </div>
@@ -10232,9 +10232,9 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             const dayN = day.getDate();
                             const dayAbbr = ['Su','Mo','Tu','We','Th','Fr','Sa'][day.getDay()];
                             return (
-                              <th key={dayN} className={`px-1.5 py-1 text-center font-bold w-8 min-w-[28px] ${isWO ? 'bg-slate-200/60 dark:bg-[#1a3a24] text-slate-400 dark:text-slate-500' : 'text-slate-600 dark:text-emerald-300'}`}>
+                              <th key={dayN} className={`px-1.5 py-1 text-center font-bold w-8 min-w-[28px] ${isWO ? 'bg-slate-200/60 dark:bg-[#1a3a24] text-slate-500 dark:text-slate-500' : 'text-slate-600 dark:text-emerald-300'}`}>
                                 <div className="leading-tight">{dayN}</div>
-                                <div className={`text-[11px] font-semibold ${isWO ? 'text-red-400' : 'text-slate-400 dark:text-emerald-400/60'}`}>{dayAbbr}</div>
+                                <div className={`text-[11px] font-semibold ${isWO ? 'text-red-400' : 'text-slate-500 dark:text-emerald-400/60'}`}>{dayAbbr}</div>
                               </th>
                             );
                           })}
@@ -10267,7 +10267,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             </tr>
                           ))
                         ) : reportEmps.length === 0 ? (
-                          <tr><td colSpan={gridDays.length + 7} className="py-8 text-center text-slate-400 font-medium">No records match the selected filter.</td></tr>
+                          <tr><td colSpan={gridDays.length + 7} className="py-8 text-center text-slate-500 font-medium">No records match the selected filter.</td></tr>
                         ) : reportEmps.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((row, rIdx) => {
                           const punchesByDay: Record<number, any> = {};
                           (row.dailyPunches || []).forEach((dp: any) => { punchesByDay[dp.dayNum] = dp; });
@@ -10277,7 +10277,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                                 <div className="flex items-center justify-between gap-1.5">
                                   <div className="min-w-0 flex-1">
                                     <p className="font-bold text-slate-900 dark:text-white leading-tight truncate max-w-[100px]">{row.empName}</p>
-                                    <p className="text-[11px] text-slate-400 dark:text-emerald-400/60 font-mono">{row.empCode} · {row.shiftCode || row.designation?.slice(0, 8) || 'GEN'}</p>
+                                    <p className="text-[11px] text-slate-500 dark:text-emerald-400/60 font-mono">{row.empCode} · {row.shiftCode || row.designation?.slice(0, 8) || 'GEN'}</p>
                                   </div>
                                   <button
                                     type="button"
@@ -10355,7 +10355,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         </div>
                       ))}
                     </div>
-                    <p className="text-[11px] text-slate-400 dark:text-emerald-300/40 mt-2 border-t border-slate-200 dark:border-[#134426] pt-2">
+                    <p className="text-[11px] text-slate-500 dark:text-emerald-300/40 mt-2 border-t border-slate-200 dark:border-[#134426] pt-2">
                       PARADIGM SERVICES — MONTHLY STATUS REPORT · Generated automatically from biometric attendance data & fed roster.
                     </p>
                   </div>
@@ -10404,11 +10404,11 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {workHoursReportData.length === 0 ? (
-                      <tr><td colSpan={11} className="py-8 text-center text-slate-400 font-medium">No records match the selected filter.</td></tr>
+                      <tr><td colSpan={11} className="py-8 text-center text-slate-500 font-medium">No records match the selected filter.</td></tr>
                     ) : (
                       workHoursReportData.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(r => (
                         <tr key={r.empCode} className="hover:bg-slate-50 dark:hover:bg-[#0d3820]/50 transition-colors">
-                          <td className="px-3.5 py-2.5 font-mono text-slate-400">{r.sno}</td>
+                          <td className="px-3.5 py-2.5 font-mono text-slate-500">{r.sno}</td>
                           <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{r.empCode}</td>
                           <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{r.empName}</td>
                           <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{r.department}</td>
@@ -10446,11 +10446,11 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {siteOtReportData.length === 0 ? (
-                      <tr><td colSpan={9} className="py-8 text-center text-slate-400 font-medium">No OT records found for this filter. Try a broader date range or status.</td></tr>
+                      <tr><td colSpan={9} className="py-8 text-center text-slate-500 font-medium">No OT records found for this filter. Try a broader date range or status.</td></tr>
                     ) : (
                       siteOtReportData.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((r, idx) => (
                         <tr key={`${r.empCode}-${r.date}-${r.sno || idx}`} className="hover:bg-amber-50/30 dark:hover:bg-amber-950/20 transition-colors">
-                          <td className="px-3.5 py-2.5 font-mono text-slate-400">{r.sno}</td>
+                          <td className="px-3.5 py-2.5 font-mono text-slate-500">{r.sno}</td>
                           <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{r.empCode}</td>
                           <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{r.empName}</td>
                           <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{r.department}</td>
@@ -10485,11 +10485,11 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {attendanceLogData.length === 0 ? (
-                      <tr><td colSpan={8} className="py-8 text-center text-slate-400 font-medium">No punch events found for this date.</td></tr>
+                      <tr><td colSpan={8} className="py-8 text-center text-slate-500 font-medium">No punch events found for this date.</td></tr>
                     ) : (
                       attendanceLogData.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(r => (
                         <tr key={`${r.empCode}-${r.dateTime}`} className="hover:bg-slate-50 dark:hover:bg-[#0d3820]/50 transition-colors">
-                          <td className="px-3.5 py-2.5 font-mono text-slate-400">{r.sno}</td>
+                          <td className="px-3.5 py-2.5 font-mono text-slate-500">{r.sno}</td>
                           <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{r.empCode}</td>
                           <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{r.empName}</td>
                           <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{r.department}</td>
@@ -10526,11 +10526,11 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {leaveBalanceReportData.length === 0 ? (
-                      <tr><td colSpan={9} className="py-8 text-center text-slate-400 font-medium">No leave balance records found for this filter.</td></tr>
+                      <tr><td colSpan={9} className="py-8 text-center text-slate-500 font-medium">No leave balance records found for this filter.</td></tr>
                     ) : (
                       leaveBalanceReportData.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(r => (
                         <tr key={r.empCode} className="hover:bg-slate-50 dark:hover:bg-[#0d3820]/50 transition-colors">
-                          <td className="px-3.5 py-2.5 font-mono text-slate-400">{r.sno}</td>
+                          <td className="px-3.5 py-2.5 font-mono text-slate-500">{r.sno}</td>
                           <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{r.empCode}</td>
                           <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{r.empName}</td>
                           <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{r.department}</td>
@@ -10571,14 +10571,14 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {paginatedMultiDayEmployees.length === 0 ? (
                         <tr>
-                          <td colSpan={11} className="py-8 text-center text-slate-400 font-medium">
+                          <td colSpan={11} className="py-8 text-center text-slate-500 font-medium">
                             No records match the selected report filter.
                           </td>
                         </tr>
                       ) : (
                         paginatedMultiDayEmployees.map((emp, index) => (
                           <tr key={`${emp.empCode}-${index}`} className="hover:bg-slate-50 dark:hover:bg-[#0d3820]/50 transition-colors">
-                            <td className="px-3.5 py-2.5 font-mono text-slate-400">{(currentPage - 1) * pageSize + index + 1}</td>
+                            <td className="px-3.5 py-2.5 font-mono text-slate-500">{(currentPage - 1) * pageSize + index + 1}</td>
                             <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{emp.empCode}</td>
                             <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{emp.empName}</td>
                             <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{emp.department}</td>
@@ -10621,14 +10621,14 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {filteredEmployees.length === 0 ? (
                         <tr>
-                          <td colSpan={11} className="py-8 text-center text-slate-400 font-medium">
+                          <td colSpan={11} className="py-8 text-center text-slate-500 font-medium">
                             No records match the selected report filter.
                           </td>
                         </tr>
                       ) : (
                         paginatedEmployees.map((emp, index) => (
                           <tr key={`${emp.empCode}-${index}`} className="hover:bg-slate-50 dark:hover:bg-[#0d3820]/50 transition-colors">
-                            <td className="px-3.5 py-2.5 font-mono text-slate-400">{(currentPage - 1) * pageSize + index + 1}</td>
+                            <td className="px-3.5 py-2.5 font-mono text-slate-500">{(currentPage - 1) * pageSize + index + 1}</td>
                             <td className="px-3.5 py-2.5 font-mono text-slate-600 dark:text-emerald-200 font-semibold">{emp.empCode}</td>
                             <td className="px-3.5 py-2.5 font-bold text-slate-900 dark:text-white">{emp.empName}</td>
                             <td className="px-3.5 py-2.5 text-slate-600 dark:text-emerald-300/70">{emp.department}</td>
@@ -10709,7 +10709,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
             <div className="mt-6 space-y-4">
               {screenshotLogs.length === 0 ? (
                 <div className="text-center py-12 bg-slate-50 dark:bg-[#072415]/40 rounded-2xl border border-dashed border-slate-200 dark:border-[#134426]">
-                  <FileText size={32} className="mx-auto text-slate-400 dark:text-emerald-400/60 mb-2" />
+                  <FileText size={32} className="mx-auto text-slate-500 dark:text-emerald-400/60 mb-2" />
                   <p className="text-xs font-bold text-slate-600 dark:text-emerald-300/80">No screenshot security events recorded yet.</p>
                 </div>
               ) : (
@@ -10771,7 +10771,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                               Mark as Viewed & Audited
                             </button>
                           ) : (
-                            <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1">
+                            <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
                               <CheckCircle2 size={14} className="text-emerald-500" />
                               Viewed by {log.viewedBy || 'Admin'}
                             </span>
@@ -10863,7 +10863,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         ? '➕ Create New Custom User Account'
                         : (dbUsersList.find(u => u.email.toLowerCase() === selectedUserDropdown.toLowerCase())?.name || selectedUserDropdown)}
                     </span>
-                    <ChevronDown size={14} className={`text-slate-400 transition-transform ${isUserDropdownOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={14} className={`text-slate-500 transition-transform ${isUserDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   {/* Downward Popover Card */}
@@ -10872,7 +10872,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                       {/* Search Filter Input */}
                       <div className="p-2 border-b border-slate-100 dark:border-[#134426] bg-slate-50 dark:bg-[#072415]/50">
                         <div className="flex items-center gap-2 px-2 py-1 bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] rounded-xl">
-                          <Search size={14} className="text-slate-400 shrink-0" />
+                          <Search size={14} className="text-slate-500 shrink-0" />
                           <input
                             type="text"
                             placeholder="Search user by name..."
@@ -10915,7 +10915,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             >
                               <div className="truncate">
                                 <span className="font-semibold block truncate">{u.name}</span>
-                                <span className="text-[11px] text-slate-400 font-mono block truncate">{u.email}</span>
+                                <span className="text-[11px] text-slate-500 font-mono block truncate">{u.email}</span>
                               </div>
                               {isSelected && <CheckCircle2 size={14} className="text-blue-600 dark:text-blue-400 shrink-0 ml-2" />}
                             </button>
@@ -11057,7 +11057,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           {isChecked ? (
                             <CheckSquare size={16} className="text-blue-600 dark:text-blue-400 shrink-0" />
                           ) : (
-                            <Square size={16} className="text-slate-400 shrink-0" />
+                            <Square size={16} className="text-slate-500 shrink-0" />
                           )}
                           <span className="truncate">{site}</span>
                         </label>
@@ -11116,7 +11116,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         {isChecked ? (
                           <CheckSquare size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                         ) : (
-                          <Square size={16} className="text-slate-400 shrink-0 mt-0.5" />
+                          <Square size={16} className="text-slate-500 shrink-0 mt-0.5" />
                         )}
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-slate-900 dark:text-white">{tabItem.label}</span>
@@ -11200,21 +11200,21 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         <h4 className="font-bold text-slate-900 dark:text-white text-sm mt-1.5">{perm.userName || perm.userEmail}</h4>
                         <p className="text-xs text-slate-500 font-mono mt-0.5">{perm.userEmail}</p>
                         {perm.password && (
-                          <p className="text-[11px] text-slate-400 font-mono mt-0.5">Password: ••••••••</p>
+                          <p className="text-[11px] text-slate-500 font-mono mt-0.5">Password: ••••••••</p>
                         )}
                       </div>
 
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => handleEditPermission(perm)}
-                          className="p-1.5 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                           title="Edit Access"
                         >
                           <Edit3 size={14} />
                         </button>
                         <button
                           onClick={() => handleDeletePermission(perm.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                           title="Delete Access Rule"
                         >
                           <Trash2 size={14} />
@@ -11451,7 +11451,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     onChange={e => setStartTimeSlotsInput(e.target.value)}
                     className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#072415] text-slate-900 dark:text-white font-mono focus:ring-2 focus:ring-emerald-500/20"
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     If employee punches in at any of these slots (e.g. 6:30, 7:00, 7:30, 8:00), they are automatically grouped under this Shift!
                   </p>
                 </div>
@@ -11499,7 +11499,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     <option value="Administration / Management">Administration / Management</option>
                     <option value="General Site Staffs">General Site Staffs</option>
                   </select>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     For which site staff role or department this shift is applicable.
                   </p>
                 </div>
@@ -11515,7 +11515,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                     onChange={e => setCodePrefixInput(e.target.value)}
                     className="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#072415] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500/20"
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     Auto-assigns employees whose biometric code starts with this series (e.g. 32001 or 31001).
                   </p>
                 </div>
@@ -11579,21 +11579,21 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => handleDuplicateRule(rule)}
-                          className="p-1.5 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                           title="Duplicate / Clone Shift Rule"
                         >
                           <Copy size={14} />
                         </button>
                         <button
                           onClick={() => handleEditRule(rule)}
-                          className="p-1.5 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                           title="Edit Rule"
                         >
                           <Edit3 size={14} />
                         </button>
                         <button
                           onClick={() => handleDeleteRule(rule.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                           title="Delete Rule"
                         >
                           <Trash2 size={14} />
@@ -11750,7 +11750,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs font-bold text-slate-500 shrink-0">hours</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">
+                      <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">
                         Standard &ge; 14.0h. Under 14h is treated as 1.0 Duty + OT.
                       </p>
                     </div>
@@ -11771,7 +11771,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs font-bold text-slate-500 shrink-0">days</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">
+                      <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">
                         Default 2.00x (awards 2 payable duty credits).
                       </p>
                     </div>
@@ -11824,7 +11824,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         <option value="current_day">Current Day (IN date on same day)</option>
                         <option value="day_1_in_date">Day 1 (Anchored to IN date across midnight)</option>
                       </select>
-                      <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">
+                      <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">
                         For B+C and A+C, morning exit belongs to Day 1.
                       </p>
                     </div>
@@ -11924,7 +11924,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                                 combo.isActive !== false
                                   ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-[#0d3820]'
-                                  : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-[#0d3820]'
+                                  : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-[#0d3820]'
                               }`}
                               title={combo.isActive !== false ? 'Active (Click to disable)' : 'Disabled (Click to enable)'}
                             >
@@ -11933,7 +11933,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             <button
                               type="button"
                               onClick={() => handleDuplicateCombo(combo)}
-                              className="p-1.5 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                              className="p-1.5 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                               title="Duplicate Combination"
                             >
                               <Copy size={14} />
@@ -11941,7 +11941,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             <button
                               type="button"
                               onClick={() => handleEditCombo(combo)}
-                              className="p-1.5 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                              className="p-1.5 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                               title="Edit Combination"
                             >
                               <Edit3 size={14} />
@@ -11949,7 +11949,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             <button
                               type="button"
                               onClick={() => handleDeleteCombo(combo.id)}
-                              className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                              className="p-1.5 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                               title="Delete Combination"
                             >
                               <Trash2 size={14} />
@@ -12062,7 +12062,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (double pay credit for working on weekly off)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 2.00 (double pay credit for working on weekly off)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12081,7 +12081,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (double pay credit for working on festival/holiday)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 2.00 (double pay credit for working on festival/holiday)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12100,7 +12100,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 2.00 (two full duty shifts completed in 24h)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 2.00 (two full duty shifts completed in 24h)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12119,7 +12119,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 3.00 (three shifts completed in 24h)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 3.00 (three shifts completed in 24h)</p>
                       </div>
                     </div>
                   </div>
@@ -12146,7 +12146,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (full day standard attendance credit)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 1.00 (full day standard attendance credit)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12165,7 +12165,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (earned paid weekly off day)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 1.00 (earned paid weekly off day)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12184,7 +12184,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (gazetted / site paid holiday)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 1.00 (gazetted / site paid holiday)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12203,7 +12203,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 1.00 (first punch enrollment credit)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 1.00 (first punch enrollment credit)</p>
                       </div>
                     </div>
                   </div>
@@ -12230,7 +12230,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.50 (half shift credit)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 0.50 (half shift credit)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12249,7 +12249,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.75 (6 hours of 8h duty)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 0.75 (6 hours of 8h duty)</p>
                       </div>
 
                       <div className="bg-white dark:bg-[#072415] p-3.5 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12268,7 +12268,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs font-bold text-slate-500">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 dark:text-emerald-300/60 mt-1">Default 0.25 (short partial attendance)</p>
+                        <p className="text-[11px] text-slate-500 dark:text-emerald-300/60 mt-1">Default 0.25 (short partial attendance)</p>
                       </div>
                     </div>
                   </div>
@@ -12349,7 +12349,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             />
                             <span className="text-xs text-slate-500 font-bold">duties</span>
                           </div>
-                          <p className="text-[11px] text-slate-400 mt-1">Default 6 duties (6 days on, 1 day off)</p>
+                          <p className="text-[11px] text-slate-500 mt-1">Default 6 duties (6 days on, 1 day off)</p>
                         </div>
 
                         <div>
@@ -12367,7 +12367,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             />
                             <span className="text-xs text-slate-500 font-bold">absents</span>
                           </div>
-                          <p className="text-[11px] text-slate-400 mt-1">Max absents in cycle before losing earned W/O (default 2)</p>
+                          <p className="text-[11px] text-slate-500 mt-1">Max absents in cycle before losing earned W/O (default 2)</p>
                         </div>
 
                         <div className="sm:col-span-2 pt-2 border-t border-slate-100 dark:border-[#134426]">
@@ -12385,7 +12385,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             />
                             <span className="text-xs text-slate-500 font-bold">W/O cap</span>
                           </div>
-                          <p className="text-[11px] text-slate-400 mt-1">Strict company cap: maximum 1 Weekly Off per calendar week; extra unworked days are marked Absent (A).</p>
+                          <p className="text-[11px] text-slate-500 mt-1">Strict company cap: maximum 1 Weekly Off per calendar week; extra unworked days are marked Absent (A).</p>
                         </div>
                       </div>
                     </div>
@@ -12442,7 +12442,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                             />
                             <span className="text-xs text-slate-500 font-bold">days</span>
                           </div>
-                          <p className="text-[11px] text-slate-400 mt-1">Default 2 days (e.g. 2 consecutive absents preceding or following a W/O forfeits the W/O)</p>
+                          <p className="text-[11px] text-slate-500 mt-1">Default 2 days (e.g. 2 consecutive absents preceding or following a W/O forfeits the W/O)</p>
                         </div>
                       </div>
                     </div>
@@ -12502,7 +12502,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs text-slate-500 font-bold">hours</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1">Default 8.0 hours per regular shift</p>
+                      <p className="text-[11px] text-slate-500 mt-1">Default 8.0 hours per regular shift</p>
                     </div>
 
                     <div className="bg-white dark:bg-[#072415] p-4 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12521,7 +12521,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs text-slate-500 font-bold">mins</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1">Default 30 mins deducted from gross time</p>
+                      <p className="text-[11px] text-slate-500 mt-1">Default 30 mins deducted from gross time</p>
                     </div>
 
                     <div className="bg-white dark:bg-[#072415] p-4 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12540,7 +12540,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs text-slate-500 font-bold">hours</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1">Default 12.0 gross hours qualifies as 2D</p>
+                      <p className="text-[11px] text-slate-500 mt-1">Default 12.0 gross hours qualifies as 2D</p>
                     </div>
 
                     <div className="bg-white dark:bg-[#072415] p-4 rounded-xl border border-slate-200 dark:border-[#134426]">
@@ -12559,7 +12559,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         />
                         <span className="text-xs text-slate-500 font-bold">mins</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1">Default 15 mins grace before penalty/OT</p>
+                      <p className="text-[11px] text-slate-500 mt-1">Default 15 mins grace before penalty/OT</p>
                     </div>
                   </div>
 
@@ -12605,7 +12605,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs text-slate-500 font-bold">days</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1">
+                        <p className="text-[11px] text-slate-500 mt-1">
                           Zero prior logs across these days classifies employee as "New Enrolled" (default 2 days).
                         </p>
                       </div>
@@ -12621,7 +12621,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           onChange={e => setPolicyForm(prev => ({ ...prev, missedPunchInCutoffHour: e.target.value }))}
                           className="w-full text-xs font-bold px-3 py-2 rounded-lg border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#0d3820] text-slate-900 dark:text-white"
                         />
-                        <p className="text-[11px] text-slate-400 mt-1">
+                        <p className="text-[11px] text-slate-500 mt-1">
                           Single punches after this hour (24h e.g. 14:00 / 2:00 PM) are recognized as exit punches with morning arrival missed.
                         </p>
                       </div>
@@ -12641,7 +12641,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                           />
                           <span className="text-xs text-slate-500 font-bold">mins</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1">
+                        <p className="text-[11px] text-slate-500 mt-1">
                           Rapid sensor bounces within this window are debounced (earliest IN, latest OUT).
                         </p>
                       </div>
@@ -12717,7 +12717,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         onChange={e => setPolicyForm(prev => ({ ...prev, customNoWORoles: e.target.value }))}
                         className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#0d3820] text-slate-900 dark:text-white"
                       />
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-slate-500 mt-1">
                         Employees whose designation or role matches any of these keywords will be treated as continuous roster workers with no automatic weekly offs.
                       </p>
                     </div>
@@ -12733,7 +12733,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                         onChange={e => setPolicyForm(prev => ({ ...prev, disallowedDoubleDutyRoles: e.target.value }))}
                         className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 dark:border-[#134426] bg-slate-50 dark:bg-[#0d3820] text-slate-900 dark:text-white"
                       />
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-slate-500 mt-1">
                         Staff matching these departments or roles will strictly receive 1.0 Duty + OT hours (never 2.0x Double Duty), even if on-site for 14+ hours.
                       </p>
                     </div>
@@ -12780,7 +12780,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
             </div>
             <button
               onClick={() => setShowMonthDetailsPanel(false)}
-              className="text-slate-400 dark:text-emerald-300 hover:text-slate-600 dark:hover:text-white text-xs px-3 py-1 rounded-xl border border-slate-200 dark:border-[#1a5532] hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer w-fit"
+              className="text-slate-500 dark:text-emerald-300 hover:text-slate-600 dark:hover:text-white text-xs px-3 py-1 rounded-xl border border-slate-200 dark:border-[#1a5532] hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer w-fit"
             >
               × Close Month Details
             </button>
@@ -12839,13 +12839,13 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
               </select>
               <button
                 onClick={() => setShowDevicePanel(false)}
-                className="text-slate-400 dark:text-emerald-300 hover:text-slate-600 dark:hover:text-white text-xs px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors"
+                className="text-slate-500 dark:text-emerald-300 hover:text-slate-600 dark:hover:text-white text-xs px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors"
               >× Close</button>
             </div>
           </div>
 
           {!deviceData || deviceData.total === 0 ? (
-            <div className="py-12 text-center text-slate-400 dark:text-emerald-400/60">
+            <div className="py-12 text-center text-slate-500 dark:text-emerald-400/60">
               <Radio size={32} className="mx-auto mb-2 opacity-40" />
               <p className="text-sm font-medium">{deviceData?.note || 'No device data available'}</p>
             </div>
@@ -13024,7 +13024,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   <div>
                     <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Edit Employee &amp; Attendance Details</h3>
                     <p className="text-[11px] text-slate-500 dark:text-emerald-300/80 mt-0.5 font-medium">
-                      {editingEmp.empName} <span className="font-mono text-slate-400 dark:text-emerald-400/60">({editingEmp.empCode})</span>
+                      {editingEmp.empName} <span className="font-mono text-slate-500 dark:text-emerald-400/60">({editingEmp.empCode})</span>
                     </p>
                     {!isAdminUser && (
                       <p className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
@@ -13040,7 +13040,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                 </div>
                 <button
                   onClick={() => setEditingEmpCode(null)}
-                  className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                  className="text-slate-500 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -13177,7 +13177,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-emerald-300">
                     🏛️ Core Department / Category
                   </label>
-                  <span className="text-[11px] text-slate-400">Instant Category Assignment</span>
+                  <span className="text-[11px] text-slate-500">Instant Category Assignment</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {(['mep', 'housekeeping', 'garden', 'security', 'administration', 'other'] as DepartmentKey[]).map(k => {
@@ -13415,7 +13415,7 @@ MSSQL_PORT=1433`}
               </div>
               <button
                 onClick={() => setShowScreenshotModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                className="text-slate-500 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
                 aria-label="Close modal"
               >
                 <X size={18} />
@@ -13451,7 +13451,7 @@ MSSQL_PORT=1433`}
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-emerald-300 mb-1.5">
-                  Additional Context / Remarks <span className="text-slate-400 font-normal lowercase">(optional)</span>
+                  Additional Context / Remarks <span className="text-slate-500 font-normal lowercase">(optional)</span>
                 </label>
                 <textarea
                   rows={3}
@@ -13497,7 +13497,7 @@ MSSQL_PORT=1433`}
               </h3>
               <button
                 onClick={() => setShowSqlSchemaModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                className="text-slate-500 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -13768,7 +13768,7 @@ MSSQL_PORT=1433`}
               <button
                 type="button"
                 onClick={() => setShowDevicePanel(false)}
-                className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+                className="p-2 text-slate-500 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -13783,7 +13783,7 @@ MSSQL_PORT=1433`}
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-900 dark:text-white truncate flex items-center gap-1.5">
-                      <span className="text-[11px] text-slate-400 font-mono">#{index + 1}</span>
+                      <span className="text-[11px] text-slate-500 font-mono">#{index + 1}</span>
                       {site.siteName}
                     </p>
                     <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 flex items-center gap-1">
@@ -13791,7 +13791,7 @@ MSSQL_PORT=1433`}
                       {site.deviceCount} {site.deviceCount === 1 ? 'Hardware Device' : 'Hardware Devices'}
                     </p>
                     {site.deviceNames.length > 0 && (
-                      <p className="text-[11px] text-slate-400 dark:text-emerald-300/50 truncate font-mono mt-0.5">
+                      <p className="text-[11px] text-slate-500 dark:text-emerald-300/50 truncate font-mono mt-0.5">
                         {site.deviceNames.join(', ')}
                       </p>
                     )}

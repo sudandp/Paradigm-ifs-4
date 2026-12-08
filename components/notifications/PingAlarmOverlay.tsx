@@ -77,7 +77,7 @@ export const PingAlarmOverlay: React.FC = () => {
                                 <User className="w-6 h-6 text-emerald-600" />
                             </div>
                             <div>
-                                <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">Requested By</p>
+                                <p className="text-[11px] text-gray-500 font-bold uppercase tracking-wider">Requested By</p>
                                 <p className="text-lg font-bold text-gray-900 leading-tight">{senderName}</p>
                             </div>
                         </div>
@@ -87,13 +87,13 @@ export const PingAlarmOverlay: React.FC = () => {
                                 <MapPin className="w-6 h-6 text-blue-600" />
                             </div>
                             <div>
-                                <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">Location</p>
+                                <p className="text-[11px] text-gray-500 font-bold uppercase tracking-wider">Location</p>
                                 <p className="text-sm font-bold text-gray-700 leading-tight">{locationName}</p>
                             </div>
                         </div>
                         
                         <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] font-bold">
-                            <span className="text-gray-400 flex items-center gap-1.5">
+                            <span className="text-gray-500 flex items-center gap-1.5">
                                 <Clock className="w-3.5 h-3.5" /> Received {formatDistanceToNow(parseISO(activePing.createdAt), { addSuffix: true })}
                             </span>
                             <span className="text-amber-600 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-100">
@@ -110,7 +110,7 @@ export const PingAlarmOverlay: React.FC = () => {
                             <CheckCircle className="w-6 h-6 mr-3 group-hover:scale-125 transition-transform" /> 
                             Acknowledge Request
                         </Button>
-                        <p className="text-[11px] text-gray-400 font-medium">Acknowledging will stop the alarm for all nearby support staff.</p>
+                        <p className="text-[11px] text-gray-500 font-medium">Acknowledging will stop the alarm for all nearby support staff.</p>
                     </div>
                 </div>
             </div>

@@ -350,7 +350,7 @@ const AddSiteFinanceRecord: React.FC = () => {
       <MobileTopBar title="ADD FINANCE RECORD" parentPath="/finance/site-tracker" />
             <button 
                 onClick={() => navigate('/finance?tab=site')}
-                className="flex items-center text-xs font-bold text-gray-400 hover:text-primary transition-all group"
+                className="flex items-center text-xs font-bold text-gray-500 hover:text-primary transition-all group"
             >
                 <ArrowLeft className="h-4 w-4 mr-1.5" />
                 Back to Tracker
@@ -560,18 +560,18 @@ const AddSiteFinanceRecord: React.FC = () => {
                     {/* Metadata Section (Only for Edits) */}
                     {isEditing && recordMetadata && (
                         <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
-                             <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-4">Record History</h3>
+                             <h3 className="text-xs font-black text-gray-500 uppercase tracking-widest mb-4">Record History</h3>
                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                                 <div>
                                     <span className="block font-bold text-gray-500 mb-0.5">Created By</span>
                                     <span className="text-gray-900 font-medium">{recordMetadata.createdByName || 'Unknown'}</span>
-                                    <span className="text-gray-400 ml-2">{recordMetadata.createdAt ? format(new Date(recordMetadata.createdAt), 'dd MMM yyyy, hh:mm a') : '-'}</span>
+                                    <span className="text-gray-500 ml-2">{recordMetadata.createdAt ? format(new Date(recordMetadata.createdAt), 'dd MMM yyyy, hh:mm a') : '-'}</span>
                                 </div>
                                 {recordMetadata.updatedAt && (
                                     <div>
                                         <span className="block font-bold text-gray-500 mb-0.5">Last Updated</span>
                                         <span className="text-gray-900 font-medium">{currentUser?.name} (You)</span> 
-                                        <span className="text-gray-400 ml-2">{format(new Date(), 'dd MMM yyyy')}</span>
+                                        <span className="text-gray-500 ml-2">{format(new Date(), 'dd MMM yyyy')}</span>
                                     </div>
                                 )}
                              </div>
@@ -581,14 +581,14 @@ const AddSiteFinanceRecord: React.FC = () => {
                     {/* Bottom Summary Bar */}
                     <div className="bg-white rounded-3xl border border-gray-300 p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
                         <div className="space-y-1">
-                            <span className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em]">CALCULATED VARIATION</span>
+                            <span className="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em]">CALCULATED VARIATION</span>
                             <div className={`text-4xl font-black flex items-center ${totalDiff >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                                 {totalDiff >= 0 ? '+' : '-'}₹{Math.abs(totalDiff).toLocaleString('en-IN')}
                             </div>
                         </div>
 
                         <div className="flex flex-col items-end gap-1.5">
-                            <span className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] w-full text-right">VARIATION STATUS</span>
+                            <span className="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] w-full text-right">VARIATION STATUS</span>
                             <div className={`flex items-center gap-2 px-6 py-2 rounded-full text-xs font-black uppercase transition-all ${
                                 isProfit 
                                     ? 'bg-emerald-100 text-emerald-800' 

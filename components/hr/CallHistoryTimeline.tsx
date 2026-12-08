@@ -64,7 +64,7 @@ const CallHistoryTimeline: React.FC<CallHistoryTimelineProps> = ({ candidateId, 
       <div className="text-center py-8 border border-dashed border-border rounded-[2px] bg-slate-50/50">
         <Phone className="w-8 h-8 mx-auto text-slate-300 mb-2" />
         <p className="text-sm font-bold text-slate-500">No calls logged yet</p>
-        <p className="text-[11px] text-slate-400 font-mono mt-1 uppercase">Click "Log Call" to register a candidate call</p>
+        <p className="text-[11px] text-slate-500 font-mono mt-1 uppercase">Click "Log Call" to register a candidate call</p>
       </div>
     );
   }
@@ -100,12 +100,12 @@ const CallHistoryTimeline: React.FC<CallHistoryTimelineProps> = ({ candidateId, 
                   <span className="px-2 py-0.5 rounded-[2px] text-[11px] font-mono font-bold uppercase tracking-wider bg-slate-100 border border-slate-200">
                     {call.outcome.replace('_', ' ')}
                   </span>
-                  <span className="flex items-center gap-1 text-[11px] text-slate-400 font-mono font-bold uppercase">
+                  <span className="flex items-center gap-1 text-[11px] text-slate-500 font-mono font-bold uppercase">
                     <Clock className="w-3 h-3" />
                     {call.durationMins} mins
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-mono font-bold uppercase">
+                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-mono font-bold uppercase">
                   <Calendar className="w-3 h-3" />
                   {calledDate}
                 </div>

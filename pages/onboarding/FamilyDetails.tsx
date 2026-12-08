@@ -333,7 +333,7 @@ const FamilyDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="family-form">
-                <p className="text-sm text-gray-400 mb-6">List your immediate family members.</p>
+                <p className="text-sm text-gray-500 mb-6">List your immediate family members.</p>
                 <div className="space-y-4">
                     {fields.map((field, index) => {
                         const rel = watch(`family.${index}.relation`);

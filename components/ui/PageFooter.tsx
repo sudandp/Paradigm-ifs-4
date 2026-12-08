@@ -133,7 +133,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({
                   <span className="text-sm font-black text-[#0066b2] tracking-wider leading-none">
                     27001
                   </span>
-                  <span className="text-[11px] font-medium text-gray-400">
+                  <span className="text-[11px] font-medium text-gray-500">
                     InfoSec Verified
                   </span>
                 </div>
@@ -194,7 +194,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({
             </div>
 
             {/* Legal & Privacy Links */}
-            <div className="flex items-center gap-3 text-[11px] text-gray-400 dark:text-gray-500 pt-0.5">
+            <div className="flex items-center gap-3 text-[11px] text-gray-500 dark:text-gray-500 pt-0.5">
               <a 
                 href="https://sudhan-ops.github.io/paradigm-privacy-policy/" 
                 target="_blank" 
@@ -213,7 +213,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({
                 Terms of Service
               </a>
               <span>•</span>
-              <span className="text-gray-400">Data Stored in India 🇮🇳</span>
+              <span className="text-gray-500">Data Stored in India 🇮🇳</span>
             </div>
 
           </div>

@@ -62,7 +62,7 @@ const AttendanceAuditReport: React.FC<AttendanceAuditReportProps> = ({
     if (logs.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center p-12 text-gray-500 bg-gray-50 rounded-xl border border-dashed border-gray-300">
-                <ShieldAlert className="w-10 h-10 mb-3 text-gray-400" />
+                <ShieldAlert className="w-10 h-10 mb-3 text-gray-500" />
                 <p>No audit logs found.</p>
             </div>
         );
@@ -77,14 +77,14 @@ const AttendanceAuditReport: React.FC<AttendanceAuditReportProps> = ({
                         <div className="mt-2 flex flex-col">
                             <span className="text-[12px] text-gray-900 font-bold leading-none">{targetUserName}</span>
                             {targetUserRole && (
-                                <span className="text-[11px] text-gray-400 font-bold uppercase tracking-wider mt-1">{targetUserRole.replace(/_/g, ' ')}</span>
+                                <span className="text-[11px] text-gray-500 font-bold uppercase tracking-wider mt-1">{targetUserRole.replace(/_/g, ' ')}</span>
                             )}
                         </div>
                     )}
                 </div>
                 {filters && (filters.company || filters.location || filters.site || filters.role) ? (
                     <div className="flex-grow flex flex-col items-center justify-center text-center px-4 py-2 mx-4 max-w-xl self-center">
-                        <div className="text-[12px] text-gray-400 space-y-0.5 font-medium">
+                        <div className="text-[12px] text-gray-500 space-y-0.5 font-medium">
                             {filters.company && (
                                 <p className="font-bold text-gray-800 uppercase tracking-wide">
                                     {filters.company}
@@ -112,7 +112,7 @@ const AttendanceAuditReport: React.FC<AttendanceAuditReportProps> = ({
                 )}
                 <div className="text-right min-w-[200px]">
                     <h1 className="text-[24px] font-black tracking-tight text-gray-900 mb-1 leading-none">Audit Log Report</h1>
-                    <div className="text-[12px] text-gray-400 space-y-0.5 font-medium">
+                    <div className="text-[12px] text-gray-500 space-y-0.5 font-medium">
                         <p>Generated: {format(new Date(), 'dd MMM yyyy HH:mm')}</p>
                         {generatedBy && (
                             <>

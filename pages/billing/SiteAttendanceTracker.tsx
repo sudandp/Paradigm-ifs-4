@@ -361,7 +361,7 @@ const SiteAttendanceTracker: React.FC = () => {
     };
 
     const getDelayColor = (delay: number | null) => {
-        if (delay === null) return 'text-gray-400';
+        if (delay === null) return 'text-gray-500';
         if (delay > 5) return 'text-rose-600 bg-rose-50 px-2 py-0.5 rounded font-bold';
         if (delay > 0) return 'text-amber-600 bg-amber-50 px-2 py-0.5 rounded font-semibold';
         return 'text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded font-medium';

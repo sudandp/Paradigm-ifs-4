@@ -456,7 +456,7 @@ const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             case 'holiday-present': return 'bg-sky-400 text-white border-sky-500 shadow-sm'; // Holiday color, will be overlaid with gradient
             case 'weekend-present': return 'bg-rose-300 text-gray-800 border-rose-400 shadow-sm'; // Sunday color, will be overlaid with gradient
             case 'leave': return 'bg-blue-600 text-white border-blue-700 shadow-sm'; // Blue for Leave
-            default: return 'bg-gray-50 text-gray-400 border-gray-100'; // Neutral
+            default: return 'bg-gray-50 text-gray-500 border-gray-100'; // Neutral
         }
     };
 

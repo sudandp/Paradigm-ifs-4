@@ -258,7 +258,7 @@ const DesignationBreakdownChart: React.FC<{ data: { labels: string[], values: nu
             {/* Right Legend */}
             <div className="flex-1 min-w-0 space-y-2.5">
                 {isEmpty ? (
-                    <p className={`text-xs italic ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>No present staff today</p>
+                    <p className={`text-xs italic ${isMobile ? 'text-white/40' : 'text-slate-500'}`}>No present staff today</p>
                 ) : (
                     displayEntries.map((entry) => (
                         <div key={entry.label} className="flex items-center gap-2">
@@ -912,7 +912,7 @@ const ClientDashboard: React.FC = () => {
                                                         <tr key={u.id} className={isMobile ? 'hover:bg-[#041b0f]/50' : 'hover:bg-slate-50/50'}>
                                                             <td className="p-3">
                                                                 <p className={`font-semibold ${isMobile ? 'text-white' : 'text-slate-800'}`}>{u.name}</p>
-                                                                <p className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>{u.designation || 'Staff'}</p>
+                                                                <p className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-slate-500'}`}>{u.designation || 'Staff'}</p>
                                                             </td>
                                                             <td className={`p-3 text-right font-medium ${isMobile ? 'text-white/80' : 'text-slate-600'}`}>
                                                                 ₹{perDayRate.toLocaleString('en-IN', { maximumFractionDigits: 2 })}

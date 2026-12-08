@@ -943,7 +943,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-[#134426] cursor-pointer transition-all">
+          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-[#134426] cursor-pointer transition-all">
             <X size={18} />
           </button>
         </div>
@@ -991,10 +991,10 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
               const done = step > num;
               return (
                 <div key={label} className="flex items-center gap-1.5">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${done ? "bg-emerald-500 text-white" : active ? "bg-[#006B3F] text-white" : "bg-slate-100 dark:bg-[#134426] text-slate-400"}`}>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${done ? "bg-emerald-500 text-white" : active ? "bg-[#006B3F] text-white" : "bg-slate-100 dark:bg-[#134426] text-slate-500"}`}>
                     {done ? <Check size={10} /> : num}
                   </div>
-                  <span className={`text-[11px] font-bold ${active ? "text-slate-800 dark:text-white" : "text-slate-400 dark:text-emerald-400/50"}`}>{label}</span>
+                  <span className={`text-[11px] font-bold ${active ? "text-slate-800 dark:text-white" : "text-slate-500 dark:text-emerald-400/50"}`}>{label}</span>
                   {i < 2 && <ChevronRight size={10} className="text-slate-300" />}
                 </div>
               );
@@ -1039,7 +1039,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                               <span className="text-base">{cat.emoji}</span>
                               <span className={`text-[11px] font-bold ${isSel ? "" : cat.color}`}>{cat.label}</span>
                             </div>
-                            <p className={`text-[11px] mt-1 font-semibold ${isSel ? "text-white/80" : "text-slate-400"}`}>{count} employees</p>
+                            <p className={`text-[11px] mt-1 font-semibold ${isSel ? "text-white/80" : "text-slate-500"}`}>{count} employees</p>
                           </button>
                         );
                       })}
@@ -1092,7 +1092,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                     <button onClick={() => setCurrentMonth(p => subMonths(p, 1))} className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] text-slate-700 dark:text-emerald-200 hover:bg-slate-100 cursor-pointer">← Prev</button>
                     <div className="text-center">
                       <p className="text-sm font-black text-slate-800 dark:text-white">{format(currentMonth, "MMMM yyyy")}</p>
-                      <p className="text-[11px] text-slate-400">{monthDays.length} days in cycle</p>
+                      <p className="text-[11px] text-slate-500">{monthDays.length} days in cycle</p>
                     </div>
                     <button onClick={() => setCurrentMonth(p => addMonths(p, 1))} className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] text-slate-700 dark:text-emerald-200 hover:bg-slate-100 cursor-pointer">Next →</button>
                   </div>
@@ -1104,7 +1104,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                         <Clock size={16} className="text-emerald-600 dark:text-emerald-400" />
                         <h4 className="text-xs font-bold text-slate-900 dark:text-white">Shift Assignment</h4>
                       </div>
-                      <span className="text-[11px] text-slate-400">Applies to all {scopedEmployees.length} staff</span>
+                      <span className="text-[11px] text-slate-500">Applies to all {scopedEmployees.length} staff</span>
                     </div>
 
                     <select
@@ -1154,7 +1154,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                         {/* Calendar visualizer */}
                         <div className="grid grid-cols-7 gap-1 text-center bg-white dark:bg-[#072415] p-2 rounded-xl border border-amber-200/60 dark:border-amber-900/30">
                           {WEEKDAY_SHORT.map((d, i) => (
-                            <div key={d} className={`text-[11px] font-bold py-1 ${i === 0 ? "text-amber-500" : "text-slate-400"}`}>{d}</div>
+                            <div key={d} className={`text-[11px] font-bold py-1 ${i === 0 ? "text-amber-500" : "text-slate-500"}`}>{d}</div>
                           ))}
                           {padDays.map((_, i) => <div key={"p"+i} className="h-6" />)}
                           {monthDays.map(d => {
@@ -1340,7 +1340,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     {excelFile ? excelFile.name : "Click to select or drag and drop completed Excel file"}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     Supports Microsoft Excel (.xlsx, .xls) and CSV files
                   </p>
                 </div>
@@ -1371,7 +1371,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                     <button
                       type="button"
                       onClick={() => { setExcelFile(null); setExcelRows([]); }}
-                      className="text-slate-400 hover:text-red-600 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                      className="text-slate-500 hover:text-red-600 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw size={11} /> Clear
                     </button>

@@ -74,7 +74,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
 
         <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-emerald-100 shadow-2xs">
           <div className="text-right">
-            <span className="text-[11px] text-gray-400 block font-bold uppercase">Grid Uptime</span>
+            <span className="text-[11px] text-gray-500 block font-bold uppercase">Grid Uptime</span>
             <span className="text-sm font-black text-emerald-700">99.8% Healthy</span>
           </div>
           <ShieldCheck className="w-8 h-8 text-emerald-600" />
@@ -96,7 +96,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
 
           <div>
             <h4 className="text-sm font-bold text-gray-900">Passenger Elevators</h4>
-            <span className="text-[11px] text-gray-400">All Towers (A, B, C)</span>
+            <span className="text-[11px] text-gray-500">All Towers (A, B, C)</span>
           </div>
 
           <div className="p-2.5 bg-gray-50 rounded-xl space-y-1 text-xs">
@@ -110,8 +110,8 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             </div>
           </div>
 
-          <div className="text-[11px] text-gray-400 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-gray-400" />
+          <div className="text-[11px] text-gray-500 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-gray-500" />
             <span>OEM Inspection: Certified</span>
           </div>
         </div>
@@ -129,7 +129,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
 
           <div>
             <h4 className="text-sm font-bold text-gray-900">Diesel Generator Backup</h4>
-            <span className="text-[11px] text-gray-400">Cummins 500 kVA Auto-AMF</span>
+            <span className="text-[11px] text-gray-500">Cummins 500 kVA Auto-AMF</span>
           </div>
 
           <div className="p-2.5 bg-gray-50 rounded-xl space-y-1 text-xs">
@@ -143,8 +143,8 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             </div>
           </div>
 
-          <div className="text-[11px] text-gray-400 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-gray-400" />
+          <div className="text-[11px] text-gray-500 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-gray-500" />
             <span>Next Load Run: Friday 4:30 PM</span>
           </div>
         </div>
@@ -162,7 +162,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
 
           <div>
             <h4 className="text-sm font-bold text-gray-900">STP Treated Water</h4>
-            <span className="text-[11px] text-gray-400">Flushing & Landscape Reuse</span>
+            <span className="text-[11px] text-gray-500">Flushing & Landscape Reuse</span>
           </div>
 
           <div className="p-2.5 bg-gray-50 rounded-xl space-y-1 text-xs">
@@ -176,8 +176,8 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             </div>
           </div>
 
-          <div className="text-[11px] text-gray-400 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-gray-400" />
+          <div className="text-[11px] text-gray-500 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-gray-500" />
             <span>Tested Today: 08:30 AM</span>
           </div>
         </div>
@@ -195,7 +195,7 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
 
           <div>
             <h4 className="text-sm font-bold text-gray-900">Domestic Water Supply</h4>
-            <span className="text-[11px] text-gray-400">Hydro-Pneumatic Booster</span>
+            <span className="text-[11px] text-gray-500">Hydro-Pneumatic Booster</span>
           </div>
 
           <div className="p-2.5 bg-gray-50 rounded-xl space-y-1 text-xs">
@@ -209,8 +209,8 @@ export const ResidentFacilityHealthBoard: React.FC<ResidentFacilityHealthBoardPr
             </div>
           </div>
 
-          <div className="text-[11px] text-gray-400 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-gray-400" />
+          <div className="text-[11px] text-gray-500 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-gray-500" />
             <span>Telemetry: Continuous</span>
           </div>
         </div>

@@ -751,7 +751,7 @@ const HelpdeskTickets: React.FC = () => {
                   Ticket: <span className="font-mono font-bold text-gray-700">{activeMaterialTicket.ticketNumber}</span> • {activeMaterialTicket.title}
                 </p>
               </div>
-              <button onClick={() => setActiveMaterialTicket(null)} className="text-gray-400 hover:text-gray-600 text-xl font-bold">×</button>
+              <button onClick={() => setActiveMaterialTicket(null)} className="text-gray-500 hover:text-gray-600 text-xl font-bold">×</button>
             </div>
 
             <div className="p-6 space-y-5">
@@ -815,14 +815,14 @@ const HelpdeskTickets: React.FC = () => {
               {/* Logged Materials Table */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <h4 className="text-xs font-bold uppercase text-gray-400 tracking-wider">Logged Materials ({ticketMaterials.length})</h4>
+                  <h4 className="text-xs font-bold uppercase text-gray-500 tracking-wider">Logged Materials ({ticketMaterials.length})</h4>
                   <span className="text-xs font-bold text-emerald-700">
                     Total Material Cost: ₹{ticketMaterials.reduce((sum, m) => sum + (m.totalPrice || 0), 0).toLocaleString('en-IN')}
                   </span>
                 </div>
 
                 {ticketMaterials.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-gray-400 bg-gray-50 rounded-xl">
+                  <div className="p-6 text-center text-xs text-gray-500 bg-gray-50 rounded-xl">
                     No materials logged for this work order yet.
                   </div>
                 ) : (
@@ -831,7 +831,7 @@ const HelpdeskTickets: React.FC = () => {
                       <div key={m.id} className="p-3 flex items-center justify-between text-xs hover:bg-gray-50/50">
                         <div>
                           <p className="font-bold text-gray-900">{m.itemName || 'Spare Part'}</p>
-                          <p className="text-[11px] text-gray-400">
+                          <p className="text-[11px] text-gray-500">
                             {m.quantityUsed} units @ ₹{m.unitPrice} {m.remarks && `• ${m.remarks}`}
                           </p>
                         </div>
@@ -839,7 +839,7 @@ const HelpdeskTickets: React.FC = () => {
                           <span className="font-bold text-gray-900">₹{m.totalPrice?.toLocaleString('en-IN')}</span>
                           <button
                             onClick={() => handleDeleteMaterial(m.id)}
-                            className="text-gray-400 hover:text-red-600 transition"
+                            className="text-gray-500 hover:text-red-600 transition"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

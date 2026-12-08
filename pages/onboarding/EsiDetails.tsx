@@ -361,7 +361,7 @@ const EsiDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit)} id="esi-form">
-                <p className="text-sm text-gray-400 mb-6">Provide your Employee's State Insurance number if applicable.</p>
+                <p className="text-sm text-gray-500 mb-6">Provide your Employee's State Insurance number if applicable.</p>
                 <div className="space-y-4">
                      <div className="grid grid-cols-2 gap-3">
                         <label className={`flex items-center gap-2 p-3 rounded-lg border cursor-pointer ${hasEsi === true ? 'border-[#32cd32] bg-[#243524]' : 'border-[#374151]'}`}>

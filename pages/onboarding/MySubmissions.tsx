@@ -772,10 +772,10 @@ export const MySubmissions: React.FC = () => {
                                         <TableSkeleton rows={5} cols={colSpan} />
                                     ) : filteredSubmissions.length === 0 ? (
                                         <tr><td colSpan={colSpan} className="text-center py-16">
-                                            <div className="flex flex-col items-center justify-center text-slate-400">
+                                            <div className="flex flex-col items-center justify-center text-slate-500">
                                                 <Search className="h-10 w-10 mb-3 opacity-30 text-emerald-600" />
                                                 <p className="text-sm font-semibold text-slate-700 dark:text-white/80">No submissions found</p>
-                                                <p className="text-xs text-slate-400 mt-1">Try another status or search term.</p>
+                                                <p className="text-xs text-slate-500 mt-1">Try another status or search term.</p>
                                                 {(statusFilter !== 'all' || searchTerm) && (
                                                     <button
                                                         type="button"

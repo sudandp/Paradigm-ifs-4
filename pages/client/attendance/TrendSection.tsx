@@ -35,12 +35,12 @@ export const TrendSection: React.FC<TrendSectionProps> = React.memo(({
             <h2 className="font-bold text-slate-900 dark:text-white text-sm">7-Day Attendance Trend</h2>
             <p className="text-xs text-slate-500 dark:text-emerald-300/70">Present vs Absent daily</p>
           </div>
-          <BarChart3 size={18} className="text-slate-400 dark:text-emerald-400" />
+          <BarChart3 size={18} className="text-slate-500 dark:text-emerald-400" />
         </div>
 
         {(loading || (isFetchingMssqlReport && (!rangeMssqlReportMap || Object.keys(rangeMssqlReportMap).length === 0))) ? (
           <div className="h-44 sm:h-52 bg-slate-100 dark:bg-[#0d3820] rounded-xl animate-pulse flex items-center justify-center">
-            <span className="text-xs font-semibold text-slate-400 dark:text-emerald-400/70">Syncing 7-day attendance trend...</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-emerald-400/70">Syncing 7-day attendance trend...</span>
           </div>
         ) : accessibleTrend && accessibleTrend.length > 0 ? (
           <ResponsiveContainer width="100%" height={200}>
@@ -54,7 +54,7 @@ export const TrendSection: React.FC<TrendSectionProps> = React.memo(({
             </BarChart>
           </ResponsiveContainer>
         ) : (
-          <div className="h-44 sm:h-52 flex flex-col items-center justify-center text-slate-400 dark:text-emerald-400/60 gap-2">
+          <div className="h-44 sm:h-52 flex flex-col items-center justify-center text-slate-500 dark:text-emerald-400/60 gap-2">
             <Database size={32} />
             <p className="text-xs font-medium">No trend data available</p>
           </div>
@@ -78,7 +78,7 @@ export const TrendSection: React.FC<TrendSectionProps> = React.memo(({
             </div>
             <p className="text-xs text-slate-500 dark:text-emerald-300/70">Click any site to view users</p>
           </div>
-          <Building2 size={18} className="text-slate-400 dark:text-emerald-400" />
+          <Building2 size={18} className="text-slate-500 dark:text-emerald-400" />
         </div>
 
         {loading && (!accessibleDepartments || accessibleDepartments.length === 0) ? (
@@ -132,7 +132,7 @@ export const TrendSection: React.FC<TrendSectionProps> = React.memo(({
             })}
           </div>
         ) : (
-          <div className="h-52 flex flex-col items-center justify-center text-slate-400 dark:text-emerald-400/60 gap-2">
+          <div className="h-52 flex flex-col items-center justify-center text-slate-500 dark:text-emerald-400/60 gap-2">
             <Building2 size={32} />
             <p className="text-xs font-medium">No site data</p>
           </div>

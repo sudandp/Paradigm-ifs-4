@@ -54,7 +54,7 @@ const QuickAddSitePage: React.FC = () => {
                                 <Zap className="h-8 w-8 text-accent-dark" />
                             </div>
                             <h2 className="text-xl font-bold text-primary-text">Quick Add Provisional Site</h2>
-                            <p className="text-sm text-gray-400">Create a new site with a 90-day grace period.</p>
+                            <p className="text-sm text-gray-500">Create a new site with a 90-day grace period.</p>
                         </div>
 
                         <form onSubmit={handleSubmit} className="space-y-4">

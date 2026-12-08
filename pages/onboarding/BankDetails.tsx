@@ -471,7 +471,7 @@ const BankDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit)} id="bank-form">
-                <p className="text-sm text-gray-400 mb-6">Your salary will be credited to this account.</p>
+                <p className="text-sm text-gray-500 mb-6">Your salary will be credited to this account.</p>
                 <div className="space-y-4">
                     <div>
                         <input placeholder="Account Holder Name" {...register('accountHolderName')} onBlur={handleNameBlur} className="form-input w-full"/>

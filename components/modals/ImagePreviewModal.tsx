@@ -276,7 +276,7 @@ const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({ isOpen, onClose, 
         {isLoading && !hasError && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 pointer-events-none">
             <Loader2 className="w-10 h-10 text-sky-400 animate-spin" />
-            <span className="text-xs text-slate-400 font-medium">Loading preview...</span>
+            <span className="text-xs text-slate-500 font-medium">Loading preview...</span>
           </div>
         )}
 
@@ -284,7 +284,7 @@ const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({ isOpen, onClose, 
           <div className="flex flex-col items-center justify-center p-6 text-center bg-slate-900/60 rounded-2xl border border-white/10 max-w-sm">
             <FileText className="w-12 h-12 text-slate-500 mb-2" />
             <p className="text-sm font-semibold text-slate-200">Document preview unavailable</p>
-            <p className="text-xs text-slate-400 mt-1">You can still view it in the full document viewer.</p>
+            <p className="text-xs text-slate-500 mt-1">You can still view it in the full document viewer.</p>
             <button 
               type="button" 
               onClick={handleOpenViewer} 

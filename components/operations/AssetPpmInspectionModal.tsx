@@ -253,7 +253,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
                 <p className="text-[11px] text-amber-200/80">Asset PPM Abnormality Protocol</p>
               </div>
             </div>
-            <button onClick={() => { onClose(); onSuccess(); }} className="text-slate-400 hover:text-white transition p-1">
+            <button onClick={() => { onClose(); onSuccess(); }} className="text-slate-500 hover:text-white transition p-1">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -445,7 +445,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
           {/* Checklist Parameters Grid */}
           <div className="space-y-3.5">
             <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4 text-gray-400" />
+              <Layers className="w-4 h-4 text-gray-500" />
               Operating Parameters & Readings ({activeParams.length} checkpoints)
             </h4>
 

@@ -262,19 +262,19 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
           {/* Top Quick Compliance Stats */}
           <div className="grid grid-cols-4 gap-2.5">
             <div className="bg-slate-50 border border-gray-200 rounded-xl p-3 text-center">
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Inspections</span>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Inspections</span>
               <span className="text-base font-extrabold text-slate-900">{totalInspections}</span>
               <span className="text-[11px] text-gray-500 block">Past 30 Days</span>
             </div>
 
             <div className="bg-slate-50 border border-gray-200 rounded-xl p-3 text-center">
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Compliance</span>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Compliance</span>
               <span className="text-base font-extrabold text-emerald-600">{complianceRate}%</span>
               <span className="text-[11px] text-gray-500 block">OEM Standards</span>
             </div>
 
             <div className="bg-slate-50 border border-gray-200 rounded-xl p-3 text-center">
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Deviations</span>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Deviations</span>
               <span className={`text-base font-extrabold ${abnormalCount > 0 ? 'text-red-600' : 'text-slate-900'}`}>
                 {abnormalCount}
               </span>
@@ -282,7 +282,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
             </div>
 
             <div className="bg-slate-50 border border-gray-200 rounded-xl p-3 text-center">
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">QR Scanned</span>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">QR Scanned</span>
               <span className="text-base font-extrabold text-blue-600">100%</span>
               <span className="text-[11px] text-gray-500 block">Presence Verified</span>
             </div>
@@ -310,7 +310,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
 
                   {/* Visual Bar representation */}
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[11px] font-bold text-gray-400">
+                    <div className="flex justify-between text-[11px] font-bold text-gray-500">
                       <span>30 Days Ago</span>
                       <span>Target: 7.0 - 7.5 pH</span>
                       <span>Latest Check</span>
@@ -356,7 +356,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[11px] font-bold text-gray-400">
+                    <div className="flex justify-between text-[11px] font-bold text-gray-500">
                       <span>Historical Logs</span>
                       <span>Target: 12.8V Lead-Acid Charge</span>
                       <span>Current</span>
@@ -401,7 +401,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[11px] font-bold text-gray-400">
+                    <div className="flex justify-between text-[11px] font-bold text-gray-500">
                       <span>30 Days Ago</span>
                       <span>Optimal: 4.5 bar</span>
                       <span>Latest Check</span>
@@ -543,19 +543,19 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                 
                 <div className="grid grid-cols-2 gap-3 text-gray-600">
                   <div>
-                    <span className="text-gray-400 block text-[11px] uppercase font-bold">OEM Vendor Name</span>
+                    <span className="text-gray-500 block text-[11px] uppercase font-bold">OEM Vendor Name</span>
                     <span className="font-bold text-gray-900">{asset.amcVendorName || 'In-House Maintenance'}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block text-[11px] uppercase font-bold">Contract Expiry Date</span>
+                    <span className="text-gray-500 block text-[11px] uppercase font-bold">Contract Expiry Date</span>
                     <span className="font-bold text-gray-900">{asset.amcExpiryDate || 'Not Configured'}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block text-[11px] uppercase font-bold">Equipment Capacity</span>
+                    <span className="text-gray-500 block text-[11px] uppercase font-bold">Equipment Capacity</span>
                     <span className="font-bold text-gray-900">{asset.capacity || 'Standard Operational'}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block text-[11px] uppercase font-bold">Make & Model</span>
+                    <span className="text-gray-500 block text-[11px] uppercase font-bold">Make & Model</span>
                     <span className="font-bold text-gray-900">{asset.makeModel || 'N/A'}</span>
                   </div>
                 </div>

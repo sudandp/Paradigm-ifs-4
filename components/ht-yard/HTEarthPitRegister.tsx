@@ -333,7 +333,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
         </div>
 
         {allEarthPitRows.length === 0 ? (
-          <div className="text-center py-10 px-4 text-slate-400 space-y-2">
+          <div className="text-center py-10 px-4 text-slate-500 space-y-2">
             <AlertCircle className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-600" />
             <p className="text-xs font-medium">No earth pit questions currently active.</p>
             <button
@@ -367,7 +367,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
                 <div className="col-span-5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="font-bold text-slate-900 dark:text-white flex items-start gap-2">
-                      <span className="text-slate-400 dark:text-slate-500 font-semibold shrink-0 mt-0.5">
+                      <span className="text-slate-500 dark:text-slate-500 font-semibold shrink-0 mt-0.5">
                         {idx + 1}.
                       </span>
                       <div>
@@ -403,7 +403,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteRow(row.key, row.isCustom)}
-                        className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded transition-colors"
+                        className="p-1 text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded transition-colors"
                         title="Remove question"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -484,7 +484,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
               </h3>
               <button
                 onClick={() => setEditingRow(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="text-slate-500 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -524,7 +524,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
                       <button
                         type="button"
                         onClick={() => setEditOptions(editOptions.filter((_, i) => i !== idx))}
-                        className="p-1 text-slate-400 hover:text-red-600"
+                        className="p-1 text-slate-500 hover:text-red-600"
                         title="Delete option"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -596,7 +596,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
               </h3>
               <button
                 onClick={() => setIsAddingModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="text-slate-500 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -637,7 +637,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
                       <button
                         type="button"
                         onClick={() => setNewRowOptions(newRowOptions.filter((_, i) => i !== idx))}
-                        className="p-1 text-slate-400 hover:text-red-600"
+                        className="p-1 text-slate-500 hover:text-red-600"
                         title="Delete option"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

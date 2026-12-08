@@ -186,7 +186,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
 
         <div className="p-5 overflow-y-auto flex-1 space-y-3">
           {items.length === 0 ? (
-            <div className="text-center py-10 text-gray-400">
+            <div className="text-center py-10 text-gray-500">
               <CheckCircle2 size={40} className="mx-auto mb-2 text-emerald-500" />
               <p className="font-medium text-gray-600">Outbox is completely clear!</p>
               <p className="text-xs mt-1">All offline records have been synced to the database.</p>
@@ -211,7 +211,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
                     <span className="text-xs font-mono font-semibold text-gray-700">
                       {item.tableName}
                     </span>
-                    <span className="text-xs text-gray-400">ID: {item.id}</span>
+                    <span className="text-xs text-gray-500">ID: {item.id}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -398,7 +398,7 @@ const AuditDraftsModal: React.FC<AuditDraftsModalProps> = ({
         {/* Toolbar & Search */}
         <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 min-w-[240px]">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               placeholder="Search by Site Name, Auditor, Division, or Reference #..."
@@ -440,7 +440,7 @@ const AuditDraftsModal: React.FC<AuditDraftsModalProps> = ({
               Date Range:
             </span>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-slate-400">From</span>
+              <span className="text-[11px] text-slate-500">From</span>
               <input
                 type="date"
                 value={fromDate}
@@ -449,7 +449,7 @@ const AuditDraftsModal: React.FC<AuditDraftsModalProps> = ({
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-slate-400">To</span>
+              <span className="text-[11px] text-slate-500">To</span>
               <input
                 type="date"
                 value={toDate}
@@ -610,7 +610,7 @@ const AuditDraftsModal: React.FC<AuditDraftsModalProps> = ({
                         <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">{audit.referenceNumber}</span>
                         <span>•</span>
                         <span className="flex items-center gap-1">
-                          <User size={12} className="text-slate-400" />
+                          <User size={12} className="text-slate-500" />
                           <strong className={isOtherUser ? 'text-blue-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}>
                             {audit.auditorName || 'Field Engineer'}
                           </strong>
@@ -619,7 +619,7 @@ const AuditDraftsModal: React.FC<AuditDraftsModalProps> = ({
                         <span>{audit.clientDivision || 'BESCOM Division'}</span>
                         <span>•</span>
                         <span className="flex items-center gap-1">
-                          <Calendar size={12} className="text-slate-400" />
+                          <Calendar size={12} className="text-slate-500" />
                           {audit.auditDate}
                         </span>
                       </div>
@@ -639,7 +639,7 @@ const AuditDraftsModal: React.FC<AuditDraftsModalProps> = ({
                             ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900/50'
                             : 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200/50 dark:border-slate-700/50'
                         }`}>
-                          <AlertTriangle size={12} className={snagsList.length > 0 ? 'text-amber-500' : 'text-slate-400'} />
+                          <AlertTriangle size={12} className={snagsList.length > 0 ? 'text-amber-500' : 'text-slate-500'} />
                           <strong>{snagsList.length}</strong> Snags Logged
                         </span>
                       </div>
@@ -694,11 +694,11 @@ const AuditDraftsModal: React.FC<AuditDraftsModalProps> = ({
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Equipment Fleet List */}
                         <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
                             Configured Equipment Fleet ({equipmentList.length})
                           </span>
                           {equipmentList.length === 0 ? (
-                            <p className="text-xs text-slate-400 italic">No equipment units added yet.</p>
+                            <p className="text-xs text-slate-500 italic">No equipment units added yet.</p>
                           ) : (
                             <div className="flex flex-wrap gap-1.5">
                               {equipmentList.map((inst: any) => (
@@ -716,7 +716,7 @@ const AuditDraftsModal: React.FC<AuditDraftsModalProps> = ({
 
                         {/* Snags / Defects Logged */}
                         <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
                             Recorded Snags ({snagsList.length})
                           </span>
                           {snagsList.length === 0 ? (
@@ -1631,7 +1631,7 @@ export const HTYardAuditDashboard: React.FC = () => {
           {allAudits.length > 0 ? (
             <div className="pt-5 border-t border-slate-100 dark:border-slate-800 text-left space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Recent Saved Audits & Drafts
                 </span>
                 <button
@@ -1662,7 +1662,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                         <span>{item.activeAudit?.referenceNumber}</span>
                         <span>•</span>
                         <span className="flex items-center gap-1">
-                          <User size={11} className="text-slate-400" />
+                          <User size={11} className="text-slate-500" />
                           {item.activeAudit?.auditorName || 'Field Engineer'}
                         </span>
                         <span>•</span>
@@ -1819,7 +1819,7 @@ export const HTYardAuditDashboard: React.FC = () => {
             {showSiteDropdown && (
               <div className="absolute left-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-2 space-y-1">
                 <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Select Site Audit</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Select Site Audit</span>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                     {allAudits.length} Audits
                   </span>
@@ -1866,7 +1866,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                           {isSelected && <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mr-1" />}
                           <button
                             onClick={(e) => handleDeleteAuditClick(item.activeAudit?.id, item.activeAudit?.siteName, e)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors"
+                            className="p-1.5 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors"
                             title="Delete Audit"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2043,7 +2043,7 @@ export const HTYardAuditDashboard: React.FC = () => {
             {/* Card 1: Equipment Fleet */}
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Equipment Units</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-500 uppercase tracking-wider block">Equipment Units</span>
                 <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalEquipmentCount} <span className="text-xs font-normal text-slate-500">instances</span></div>
                 <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1 inline-block">RMU, Transformer, Kiosk</span>
               </div>
@@ -2055,7 +2055,7 @@ export const HTYardAuditDashboard: React.FC = () => {
             {/* Card 2: Field Checklist Inputs */}
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Checked Items</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-500 uppercase tracking-wider block">Checked Items</span>
                 <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalResponses} <span className="text-xs font-normal text-slate-500">recorded</span></div>
                 <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1 inline-block">Field observations logged</span>
               </div>
@@ -2067,7 +2067,7 @@ export const HTYardAuditDashboard: React.FC = () => {
             {/* Card 3: Open Snag Defects */}
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Open Snags</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-500 uppercase tracking-wider block">Open Snags</span>
                 <div className="text-2xl font-black text-slate-900 dark:text-white mt-1">{openSnagsCount} <span className="text-xs font-normal text-slate-500">defects</span></div>
                 <span className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1 inline-block">Requires action plan</span>
               </div>
@@ -2079,7 +2079,7 @@ export const HTYardAuditDashboard: React.FC = () => {
             {/* Card 4: Audit Status */}
             <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Audit State</span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-500 uppercase tracking-wider block">Audit State</span>
                 <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{activeAudit?.status || 'Draft'}</div>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-1 inline-block">Ready for review</span>
               </div>
@@ -2171,7 +2171,7 @@ export const HTYardAuditDashboard: React.FC = () => {
             {/* Quick Search Input */}
             {equipmentInstances.length > 3 && (
               <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
                   type="text"
                   placeholder="Filter units..."
@@ -2182,7 +2182,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                 {equipmentSearchQuery && (
                   <button
                     onClick={() => setEquipmentSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -2222,7 +2222,7 @@ export const HTYardAuditDashboard: React.FC = () => {
 
               {isAddMenuOpen && (
                 <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl z-50 p-2 space-y-1 max-h-80 overflow-y-auto scrollbar-thin animate-in fade-in-0 zoom-in-95 duration-150">
-                  <div className="px-2.5 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Select Equipment Type</div>
+                  <div className="px-2.5 py-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Select Equipment Type</div>
                   {(
                     [
                       { type: 'RMU', label: 'RMU (Ring Main Unit)', icon: '🔄' },
@@ -2248,7 +2248,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                         <span className="text-sm">{item.icon}</span>
                         <span className="group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{item.label}</span>
                       </span>
-                      <span className="text-[11px] text-slate-400 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Unit</span>
+                      <span className="text-[11px] text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Unit</span>
                     </button>
                   ))}
 
@@ -2268,7 +2268,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                           return (
                             <>
                               <div className="border-t border-slate-100 dark:border-slate-800 my-1"></div>
-                              <div className="px-2.5 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Custom Master Categories</div>
+                              <div className="px-2.5 py-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Custom Master Categories</div>
                               {customs.map(cat => (
                                 <button
                                   key={cat}
@@ -2319,7 +2319,7 @@ export const HTYardAuditDashboard: React.FC = () => {
               className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 px-0.5 w-full scroll-smooth"
             >
               {filteredEquipmentInstances.length === 0 ? (
-                <div className="text-xs text-slate-400 dark:text-slate-500 py-1.5 px-3 italic flex items-center gap-2">
+                <div className="text-xs text-slate-500 dark:text-slate-500 py-1.5 px-3 italic flex items-center gap-2">
                   <span>No equipment units matching filter &quot;{equipmentSearchQuery}&quot;</span>
                   <button
                     onClick={() => {
@@ -2362,7 +2362,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                         className={`p-0.5 rounded-md transition-all cursor-pointer ${
                           isActive
                             ? 'text-emerald-200 hover:text-white hover:bg-emerald-700/80'
-                            : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+                            : 'text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40'
                         }`}
                       >
                         <X className="w-3.5 h-3.5" />
@@ -2420,7 +2420,7 @@ export const HTYardAuditDashboard: React.FC = () => {
             <div className="p-4 bg-slate-50 dark:bg-slate-950/40 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-1 min-w-[240px]">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                   <input
                     type="text"
                     placeholder="Search across all 1000+ units by name, category, or make..."
@@ -2431,7 +2431,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                   {equipmentSearchQuery && (
                     <button
                       onClick={() => setEquipmentSearchQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -2472,7 +2472,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                 <div className="py-16 text-center">
                   <Cpu className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-700 mb-3" />
                   <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No equipment units found</p>
-                  <p className="text-xs text-slate-400 mt-1">Try refining your search keyword or selecting a different category filter.</p>
+                  <p className="text-xs text-slate-500 mt-1">Try refining your search keyword or selecting a different category filter.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
@@ -2510,7 +2510,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                               <h4 className="text-xs font-black text-slate-800 dark:text-slate-200 truncate max-w-[140px]">
                                 {inst.instanceName}
                               </h4>
-                              <span className="text-[11px] text-slate-400 font-mono">
+                              <span className="text-[11px] text-slate-500 font-mono">
                                 {inst.moduleType.replace(/_/g, ' ')}
                               </span>
                             </div>
@@ -2520,7 +2520,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                             type="button"
                             title={`Remove ${inst.instanceName}`}
                             onClick={(e) => handleRemoveEquipmentInstance(inst.id, inst.instanceName, e)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="p-1 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 opacity-0 group-hover:opacity-100 transition-opacity"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -2805,7 +2805,7 @@ export const HTYardAuditDashboard: React.FC = () => {
             {/* Modal Filters */}
             <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div className="relative flex-1 min-w-[200px]">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
                   type="text"
                   placeholder="Filter by user, target or action..."
@@ -2848,7 +2848,7 @@ export const HTYardAuditDashboard: React.FC = () => {
 
                 if (filtered.length === 0) {
                   return (
-                    <div className="text-center py-12 text-slate-400">
+                    <div className="text-center py-12 text-slate-500">
                       <History size={40} className="mx-auto mb-2 text-slate-300 dark:text-slate-700" />
                       <p className="font-bold text-slate-600 dark:text-slate-400 text-sm">No activity logs found</p>
                       <p className="text-xs mt-1">Actions performed (add, edit, delete, duplicate) will automatically record here.</p>
@@ -2876,7 +2876,7 @@ export const HTYardAuditDashboard: React.FC = () => {
                           {log.target}
                         </span>
                       </div>
-                      <span className="text-[11px] font-mono font-medium text-slate-400">
+                      <span className="text-[11px] font-mono font-medium text-slate-500">
                         {log.timestamp}
                       </span>
                     </div>
@@ -2887,7 +2887,7 @@ export const HTYardAuditDashboard: React.FC = () => {
 
                     <div className="pt-1 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                       <div className="flex items-center gap-1.5">
-                        <User size={12} className="text-slate-400" />
+                        <User size={12} className="text-slate-500" />
                         <span className="font-bold text-slate-800 dark:text-slate-200">{log.userName}</span>
                         <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-extrabold uppercase text-emerald-700 dark:text-emerald-400">
                           {log.userRole}

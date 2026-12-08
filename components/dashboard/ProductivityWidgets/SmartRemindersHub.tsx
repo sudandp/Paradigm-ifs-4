@@ -213,7 +213,7 @@ export const SmartRemindersHub: React.FC<{
       {/* Reminders List */}
       <div className="divide-y divide-slate-100 overflow-y-auto max-h-[420px] flex-1">
         {filtered.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">
+          <div className="p-8 text-center text-slate-500">
             <CheckCircle className="w-8 h-8 mx-auto mb-2 opacity-40 text-emerald-600" />
             <p className="text-sm font-medium text-slate-600">No reminders in this queue.</p>
           </div>
@@ -255,20 +255,20 @@ export const SmartRemindersHub: React.FC<{
                   )}
                 </div>
 
-                <h4 className={`text-sm font-semibold text-slate-900 leading-snug ${rem.isCompleted ? 'line-through text-slate-400' : ''}`}>
+                <h4 className={`text-sm font-semibold text-slate-900 leading-snug ${rem.isCompleted ? 'line-through text-slate-500' : ''}`}>
                   {rem.title}
                 </h4>
 
                 <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500">
                   <span className="inline-flex items-center gap-1 font-mono text-slate-600 font-medium text-[11px]">
-                    <Clock className="w-3 h-3 text-slate-400" />
+                    <Clock className="w-3 h-3 text-slate-500" />
                     Due: {rem.dueTime}
                   </span>
 
                   {!rem.isCompleted && (
                     <button
                       onClick={() => handleSnooze(rem.id)}
-                      className="text-[11px] font-medium text-slate-400 hover:text-slate-700 underline"
+                      className="text-[11px] font-medium text-slate-500 hover:text-slate-700 underline"
                     >
                       Snooze 1d
                     </button>
@@ -290,7 +290,7 @@ export const SmartRemindersHub: React.FC<{
               </h3>
               <button 
                 onClick={() => setIsAddOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-500 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
               </button>

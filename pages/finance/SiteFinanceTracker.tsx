@@ -2234,7 +2234,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                 </p>
                             </div>
                             <button onClick={closeImportPreview} aria-label="Close preview" className="p-2 hover:bg-gray-100 rounded-xl transition-colors shrink-0">
-                                <X className="h-5 w-5 text-gray-400" />
+                                <X className="h-5 w-5 text-gray-500" />
                             </button>
                         </div>
 
@@ -2327,7 +2327,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
                                                                                 <span className="font-bold text-gray-500">{formatFieldLabel(field)}</span>
                                                                                 <span className="min-w-0 break-words font-mono">
                                                                                     <span className="text-rose-600 line-through opacity-80">{show(change.old)}</span>
-                                                                                    <span className="mx-2 text-gray-400">→</span>
+                                                                                    <span className="mx-2 text-gray-500">→</span>
                                                                                     <span className="text-emerald-700 font-bold">{show(change.new)}</span>
                                                                                 </span>
                                                                             </div>

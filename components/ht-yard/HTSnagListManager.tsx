@@ -85,7 +85,7 @@ export const HTSnagListManager: React.FC<HTSnagListManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => removeItem(idx)}
-                    className="text-slate-400 hover:text-red-500 p-1 transition-colors"
+                    className="text-slate-500 hover:text-red-500 p-1 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

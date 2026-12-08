@@ -96,7 +96,7 @@ const HTDatePickerInput: React.FC<{
         type="button"
         disabled={disabled}
         onClick={openPicker}
-        className="absolute right-2 p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+        className="absolute right-2 p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
         title="Open Calendar Picker (DD/MM/YYYY)"
       >
         <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -153,7 +153,7 @@ const HTTimePickerInput: React.FC<{
         type="button"
         disabled={disabled}
         onClick={openPicker}
-        className="absolute right-2 p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+        className="absolute right-2 p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
         title="Open Clock / Time Picker"
       >
         <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -244,7 +244,7 @@ const HTDateTimePickerInput: React.FC<{
         type="button"
         disabled={disabled}
         onClick={openPicker}
-        className="absolute right-2 p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+        className="absolute right-2 p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
         title="Open Date & Time Picker (DD/MM/YYYY HH:MM)"
       >
         <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -1311,7 +1311,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                           : isDone
                             ? 'bg-emerald-50 border-emerald-500 text-emerald-600 dark:bg-emerald-900/40 dark:border-emerald-500'
                             : stage.isDuplicate
-                              ? 'bg-slate-100 border-dashed border-slate-400 text-slate-400 dark:bg-slate-800 dark:border-slate-600'
+                              ? 'bg-slate-100 border-dashed border-slate-400 text-slate-500 dark:bg-slate-800 dark:border-slate-600'
                               : 'bg-white border-slate-300 text-slate-500 dark:bg-slate-800 dark:border-slate-600'
                       }`}>
                         {isDone && !isActive ? <Check className="w-3.5 h-3.5" /> : <span className="text-xs font-bold">{idx + 1}</span>}
@@ -1326,7 +1326,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                             <span className="ml-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-500 dark:text-emerald-400">copy</span>
                           )}
                         </span>
-                        <span className="text-[11px] text-slate-400 font-medium">
+                        <span className="text-[11px] text-slate-500 font-medium">
                           {stage.subtitle}
                         </span>
                       </div>
@@ -1580,7 +1580,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                             });
                             setShowAddSubQuestionModal(true);
                           }}
-                          className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950 text-slate-400 hover:text-emerald-600 transition-colors border border-slate-200/60 dark:border-slate-700/60 cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950 text-slate-500 hover:text-emerald-600 transition-colors border border-slate-200/60 dark:border-slate-700/60 cursor-pointer"
                           title={`+ Add Follow-up Question inside "${field.label}"`}
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -1600,7 +1600,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                               newLabel: defaultLabel
                             });
                           }}
-                          className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950 text-slate-400 hover:text-emerald-600 transition-colors border border-slate-200/60 dark:border-slate-700/60 cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950 text-slate-500 hover:text-emerald-600 transition-colors border border-slate-200/60 dark:border-slate-700/60 cursor-pointer"
                           title={`Duplicate "${field.label}" to add multiple units (e.g. Unit 2, Unit 3)`}
                         >
                           <Copy className="w-3.5 h-3.5" />
@@ -1623,7 +1623,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                               isCustom: field.isCustom
                             });
                           }}
-                          className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950 text-slate-400 hover:text-emerald-600 transition-colors border border-slate-200/60 dark:border-slate-700/60 cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950 text-slate-500 hover:text-emerald-600 transition-colors border border-slate-200/60 dark:border-slate-700/60 cursor-pointer"
                           title={`Edit Question "${field.label}"`}
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -1633,7 +1633,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteFieldFromSection(field.key, field.label)}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950 text-slate-400 hover:text-rose-600 transition-colors border border-slate-200/60 dark:border-slate-700/60 cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950 text-slate-500 hover:text-rose-600 transition-colors border border-slate-200/60 dark:border-slate-700/60 cursor-pointer"
                           title={`Delete Question "${field.label}"`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1662,7 +1662,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                         {/* Input Selector */}
                         <div>
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                            <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider">
                               Observation / Value {field.unit ? `(${field.unit})` : ''}
                             </span>
                             {field.isCustom && (
@@ -1739,11 +1739,11 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
                                   <div className="grid grid-cols-2 gap-2 text-center">
                                     <div className="p-2 bg-white dark:bg-slate-800 rounded-lg border border-amber-100 dark:border-slate-700">
-                                      <span className="text-[11px] text-slate-400 font-bold block uppercase">Asset Age</span>
+                                      <span className="text-[11px] text-slate-500 font-bold block uppercase">Asset Age</span>
                                       <span className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{age} Years Old</span>
                                     </div>
                                     <div className="p-2 bg-white dark:bg-slate-800 rounded-lg border border-amber-100 dark:border-slate-700">
-                                      <span className="text-[11px] text-slate-400 font-bold block uppercase">Remaining Useful Life</span>
+                                      <span className="text-[11px] text-slate-500 font-bold block uppercase">Remaining Useful Life</span>
                                       <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">{rul} Years Left</span>
                                     </div>
                                   </div>
@@ -1928,7 +1928,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                                 className="w-full pl-3.5 pr-12 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-900 dark:text-white rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
                               />
                               {field.unit && (
-                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">
+                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">
                                   {field.unit}
                                 </span>
                               )}
@@ -1985,7 +1985,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                           return (
                             <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
                               <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                                   <Layers className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                   Follow-up Questions & Details ({uniqueSubFields.length})
                                 </span>
@@ -2066,7 +2066,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                                    return (
                                      <div key={subField.key} id={`ht-audit-sub-field-${subField.key}`} className="space-y-1">
                                        <div className="flex items-center justify-between">
-                                         <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                                         <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider">
                                            {subField.label}
                                          </span>
                                          <div className="flex items-center gap-1">
@@ -2148,7 +2148,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                                              className="w-full pl-3.5 pr-12 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-900 dark:text-white rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all"
                                            />
                                            {subField.unit && (
-                                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">
+                                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded">
                                                {subField.unit}
                                              </span>
                                            )}
@@ -2227,7 +2227,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
                         {/* Remarks */}
                         <div>
-                          <span className="block text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1.5">Remarks</span>
+                          <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-500 uppercase tracking-wider mb-1.5">Remarks</span>
                           <input
                             type="text"
                             placeholder="Add specific remarks..."
@@ -2257,7 +2257,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                       </div>
                     ) : (
                       <div className="p-3 mt-2 bg-slate-100/60 dark:bg-slate-800/40 rounded-xl text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-2">
-                        <HelpCircle className="w-4 h-4 text-slate-400" />
+                        <HelpCircle className="w-4 h-4 text-slate-500" />
                         <span>Item marked Not Applicable for this equipment instance.</span>
                       </div>
                     )}
@@ -2276,7 +2276,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                     <h4 className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
                       Need another question or checklist point in {activeStage.title}?
                     </h4>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-slate-500">
                       Add custom questions, breaker details, ratings, or dropdown lists directly to this section.
                     </p>
                   </div>
@@ -2301,12 +2301,12 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                 {activeStage.content}
               </div>
             ) : (
-              <div className="p-12 text-center text-slate-400 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="p-12 text-center text-slate-500 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
                 <AlertTriangle className="w-8 h-8 text-amber-500 mx-auto" />
                 <p className="font-bold text-sm text-slate-700 dark:text-slate-300">
                   No questions found for this stage.
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Click "+ Add Question to Section" below to start configuring items.
                 </p>
               </div>
@@ -2325,7 +2325,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
             )}
           </div>
         ) : (
-          <div className="p-8 flex items-center justify-center flex-1 text-slate-400">
+          <div className="p-8 flex items-center justify-center flex-1 text-slate-500">
             Select a section to begin
           </div>
         )}
@@ -2344,14 +2344,14 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                   <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                     Master Equipment Specification Catalog
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Select any OEM model to auto-populate all engineering ratings in 1-click
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setShowCatalogModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg"
+                className="text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2368,7 +2368,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                   className="w-full pl-3.5 pr-8 py-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl text-xs focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
                 />
                 {catalogSearch && (
-                  <button onClick={() => setCatalogSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <button onClick={() => setCatalogSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -2442,7 +2442,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                   <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                     {editingField.parentFieldKey ? 'Edit Follow-up Question' : 'Edit Question Specification'}
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     {editingField.parentFieldKey
                       ? 'Customize this follow-up question title, answer format, unit, or choices'
                       : 'Customize the question title, answer format, unit, or choices'}
@@ -2452,7 +2452,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
               <button
                 type="button"
                 onClick={() => setEditingField(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg cursor-pointer"
+                className="text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2531,13 +2531,13 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                       <Tag className="w-3.5 h-3.5 text-emerald-600" />
                       Dropdown Choices ({fieldModalChoices.length})
                     </span>
-                    <span className="text-[11px] text-slate-400">Manage selectable choices</span>
+                    <span className="text-[11px] text-slate-500">Manage selectable choices</span>
                   </div>
 
                   {/* List of choices */}
                   <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
                     {fieldModalChoices.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic py-1">No choices added yet. Add below.</p>
+                      <p className="text-xs text-slate-500 italic py-1">No choices added yet. Add below.</p>
                     ) : (
                       fieldModalChoices.map((opt) => (
                         <div
@@ -2552,7 +2552,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                               e.stopPropagation();
                               handleDeleteChoiceOption(opt.id, opt.optionValue);
                             }}
-                            className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
+                            className="text-slate-500 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
                             title={`Delete choice "${opt.optionValue}"`}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -2616,7 +2616,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
                   <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                     Add New Question to Section
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Add a new checkpoint directly into <span className="font-bold text-slate-600 dark:text-slate-200">{activeStage.title}</span>
                   </p>
                 </div>
@@ -2624,7 +2624,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddFieldModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg cursor-pointer"
+                className="text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2748,7 +2748,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddSubQuestionModal(false)}
-                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2870,7 +2870,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddSectionModal(false)}
-                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2929,7 +2929,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
               <button
                 type="button"
                 onClick={() => setDuplicatingField(null)}
-                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2953,7 +2953,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
               {duplicatingField.field.subFields && duplicatingField.field.subFields.length > 0 && (
                 <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                  <span className="font-bold text-[11px] text-slate-400 uppercase tracking-wider block">
+                  <span className="font-bold text-[11px] text-slate-500 uppercase tracking-wider block">
                     Will auto-clone {duplicatingField.field.subFields.length} follow-up questions:
                   </span>
                   <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-1">

@@ -1206,7 +1206,7 @@ export const LiveCoachOverlay: React.FC = () => {
               <span className="text-xs font-black uppercase tracking-[0.25em] text-emerald-400 animate-pulse">
                 {scanType === 'in' ? 'Biometric Face Check-in' : 'Biometric Face Check-out'}
               </span>
-              <span className="text-[11px] text-slate-400 font-medium">
+              <span className="text-[11px] text-slate-500 font-medium">
                 Hold still • Scanning facial features & GPS location
               </span>
             </div>

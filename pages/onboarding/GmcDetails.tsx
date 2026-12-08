@@ -147,7 +147,7 @@ const GmcDetails = () => {
     if (isMobile) {
         return (
              <form onSubmit={handleSubmit(onSubmit)} id="gmc-form">
-                <p className="text-sm text-gray-400 mb-6">Please choose whether to enroll in the company's insurance plan.</p>
+                <p className="text-sm text-gray-500 mb-6">Please choose whether to enroll in the company's insurance plan.</p>
                 <div className="space-y-4">
                     {isSalaryAboveThreshold && (
                         <div className="p-3 bg-emerald-900/40 border border-emerald-500/50 rounded-lg text-emerald-300 text-xs flex items-start gap-2">
@@ -189,7 +189,7 @@ const GmcDetails = () => {
 
                     {isOptedIn === true && (
                         <div className="pt-4 space-y-4 animate-fade-in-down">
-                            <label className="text-sm font-medium text-gray-400">Select Dependents</label>
+                            <label className="text-sm font-medium text-gray-500">Select Dependents</label>
                             {dependents.map(dep => {
                                 const isChecked = dep.relation === 'Spouse' ? selectedSpouseId === dep.id : selectedChildIds.includes(dep.id);
                                 return (

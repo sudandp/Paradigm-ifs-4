@@ -658,7 +658,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                     </div>
                     <button 
                         onClick={onClose}
-                        className="text-gray-400 hover:text-gray-600 transition-colors p-1.5 hover:bg-gray-200/60 rounded-full"
+                        className="text-gray-500 hover:text-gray-600 transition-colors p-1.5 hover:bg-gray-200/60 rounded-full"
                     >
                         <X size={20} />
                     </button>

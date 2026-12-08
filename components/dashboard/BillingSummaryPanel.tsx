@@ -42,7 +42,7 @@ const BillingSummaryPanel: React.FC<BillingSummaryPanelProps> = ({ billing, site
                     <p className="text-xs text-slate-500 uppercase tracking-wider font-medium">Configured Staff</p>
                     <p className="text-2xl font-bold text-slate-800 mt-1">
                         {billing.configuredUsersCount}
-                        <span className="text-sm font-normal text-slate-400 ml-1">/ {siteUsersCount}</span>
+                        <span className="text-sm font-normal text-slate-500 ml-1">/ {siteUsersCount}</span>
                     </p>
                 </div>
             </div>

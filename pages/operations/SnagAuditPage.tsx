@@ -346,7 +346,7 @@ const SnagForm: React.FC<SnagFormProps> = ({ initialData, onSave, onCancel }) =>
               <p className="text-xs text-gray-500 mt-2">{form.snagPictureName}</p>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-2 text-gray-400">
+            <div className="flex flex-col items-center gap-2 text-gray-500">
               <Camera size={28} />
               <p className="text-sm font-medium">Click to add file</p>
               <p className="text-xs">JPG, PNG, PDF supported</p>
@@ -595,7 +595,7 @@ const InfoRow: React.FC<{ icon: React.ReactNode; label: string; value: string }>
   <div className="flex items-start gap-2">
     <div className="text-teal-500 mt-0.5">{icon}</div>
     <div>
-      <p className="text-xs text-gray-400">{label}</p>
+      <p className="text-xs text-gray-500">{label}</p>
       <p className="text-sm text-gray-800 font-medium">{value || '—'}</p>
     </div>
   </div>
@@ -761,7 +761,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
         {/* Content list */}
         <div className="p-5 overflow-y-auto flex-1 space-y-3">
           {items.length === 0 ? (
-            <div className="text-center py-10 text-gray-400">
+            <div className="text-center py-10 text-gray-500">
               <CheckCircle2 size={40} className="mx-auto mb-2 text-emerald-500" />
               <p className="font-medium text-gray-600">Outbox is completely clear!</p>
               <p className="text-xs mt-1">All offline records have been synced to the database.</p>
@@ -786,7 +786,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
                     <span className="text-xs font-mono font-semibold text-gray-700">
                       {item.tableName}
                     </span>
-                    <span className="text-xs text-gray-400">ID: {item.id}</span>
+                    <span className="text-xs text-gray-500">ID: {item.id}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -1316,7 +1316,7 @@ const SnagAuditPage: React.FC = () => {
               <p className="text-sm font-medium">Loading snag entries from database...</p>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+            <div className="flex flex-col items-center justify-center py-16 text-gray-500">
               <ClipboardCheck size={40} className="mb-3 opacity-30" />
               <p className="font-medium">No snag entries found</p>
               <p className="text-sm mt-1">Add a new snag or import from Excel</p>
@@ -1341,7 +1341,7 @@ const SnagAuditPage: React.FC = () => {
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-gray-800">{entry.nameOfSite}</div>
-                        <div className="text-xs text-gray-400">{entry.purposeOfVisit[0] || ''}</div>
+                        <div className="text-xs text-gray-500">{entry.purposeOfVisit[0] || ''}</div>
                       </td>
                       <td className="px-4 py-3 text-gray-600 text-xs">{entry.department.join(', ')}</td>
                       <td className="px-4 py-3">
@@ -1368,7 +1368,7 @@ const SnagAuditPage: React.FC = () => {
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => setSelectedEntry(entry)}
-                            className="p-1.5 hover:bg-teal-50 text-gray-400 hover:text-teal-600 rounded-lg transition-colors"
+                            className="p-1.5 hover:bg-teal-50 text-gray-500 hover:text-teal-600 rounded-lg transition-colors"
                             title="View details"
                           >
                             <Eye size={14} />
@@ -1379,7 +1379,7 @@ const SnagAuditPage: React.FC = () => {
                                 setEditingEntry(entry);
                                 setShowForm(true);
                               }}
-                              className="p-1.5 hover:bg-amber-50 text-gray-400 hover:text-amber-600 rounded-lg transition-colors"
+                              className="p-1.5 hover:bg-amber-50 text-gray-500 hover:text-amber-600 rounded-lg transition-colors"
                               title="Edit snag"
                             >
                               <Pencil size={14} />
@@ -1388,7 +1388,7 @@ const SnagAuditPage: React.FC = () => {
                           {canDelete(entry) && (
                             <button
                               onClick={() => handleDelete(entry.id)}
-                              className="p-1.5 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-lg transition-colors"
+                              className="p-1.5 hover:bg-red-50 text-gray-500 hover:text-red-500 rounded-lg transition-colors"
                               title="Delete"
                             >
                               <Trash2 size={14} />

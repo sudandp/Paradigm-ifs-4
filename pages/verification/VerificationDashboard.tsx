@@ -208,7 +208,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
 
         <div className="p-5 overflow-y-auto flex-1 space-y-3">
           {items.length === 0 ? (
-            <div className="text-center py-10 text-gray-400">
+            <div className="text-center py-10 text-gray-500">
               <CheckCircle2 size={40} className="mx-auto mb-2 text-emerald-500" />
               <p className="font-medium text-gray-600">Outbox is completely clear!</p>
               <p className="text-xs mt-1">All offline records have been synced to the database.</p>
@@ -233,7 +233,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
                     <span className="text-xs font-mono font-semibold text-gray-700">
                       {item.tableName}
                     </span>
-                    <span className="text-xs text-gray-400">ID: {item.id}</span>
+                    <span className="text-xs text-gray-500">ID: {item.id}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -361,7 +361,7 @@ const VerificationChecks: React.FC<{ submission: OnboardingData; isSyncing: bool
     }
 
     if (isSyncing) {
-        return <div className="flex items-center gap-2 text-sm text-gray-400 md:text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Syncing...</div>;
+        return <div className="flex items-center gap-2 text-sm text-gray-500 md:text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Syncing...</div>;
     }
 
     const isUanApplicable = submission.uan?.hasPreviousPf;
@@ -1447,7 +1447,7 @@ const VerificationDashboard: React.FC = () => {
                         </div>
 
                         <div className="relative">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <MapPin className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <select
                                 value={siteFilter}
                                 onChange={(e) => setSiteFilter(e.target.value)}
@@ -1460,7 +1460,7 @@ const VerificationDashboard: React.FC = () => {
                         </div>
 
                         <div className="relative">
-                            <Briefcase className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <Briefcase className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <select
                                 value={designationFilter}
                                 onChange={(e) => setDesignationFilter(e.target.value)}
@@ -1485,8 +1485,8 @@ const VerificationDashboard: React.FC = () => {
 
                 {departmentStats.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 bg-slate-50/70 dark:bg-[#041b0f]/40 border-t border-slate-100 dark:border-[#134426]">
-                        <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 dark:text-white/50 uppercase tracking-wider mr-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-[#44D62C]" /> Dept
+                        <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-white/50 uppercase tracking-wider mr-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-slate-500 dark:text-[#44D62C]" /> Dept
                         </span>
                         {[allDepartmentsCard, ...departmentStats].map(d => {
                             const selected = departmentFilter === d.key;
@@ -1628,7 +1628,7 @@ const VerificationDashboard: React.FC = () => {
                         </div>
                         <div className="relative w-full lg:max-w-md">
                             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                                <Search className="h-4 w-4 text-slate-400 dark:text-white/40" />
+                                <Search className="h-4 w-4 text-slate-500 dark:text-white/40" />
                             </div>
                             <input
                                 id="onboarding-search"
@@ -1653,7 +1653,7 @@ const VerificationDashboard: React.FC = () => {
                             ))
                         ) : filteredSubmissions.length === 0 ? (
                             <div className="text-center py-16 bg-slate-50/50 dark:bg-[#092c19] rounded-2xl border border-slate-200/80 dark:border-[#134426]">
-                                <div className="flex flex-col items-center justify-center text-slate-400 dark:text-white/40">
+                                <div className="flex flex-col items-center justify-center text-slate-500 dark:text-white/40">
                                     <Search className="h-10 w-10 mb-3 opacity-30 text-emerald-600 dark:text-[#44D62C]" />
                                     <p className="text-sm font-semibold text-slate-700 dark:text-white">
                                         {companyFilter === 'southwall' 
@@ -1662,7 +1662,7 @@ const VerificationDashboard: React.FC = () => {
                                                 ? 'No Paradigm onboarding submissions found' 
                                                 : 'No submissions found'}
                                     </p>
-                                    <p className="text-xs text-slate-400 dark:text-white/50 mt-1">
+                                    <p className="text-xs text-slate-500 dark:text-white/50 mt-1">
                                         {scopedSubmissions.length > 0 && companyFilter !== 'all'
                                             ? `There are ${scopedSubmissions.length} submission(s) in other company views.`
                                             : 'Try adjusting your search or filters'}
@@ -2012,10 +2012,10 @@ const VerificationDashboard: React.FC = () => {
                                 <TableSkeleton rows={6} cols={colSpan} />
                             ) : filteredSubmissions.length === 0 ? (
                                 <tr><td colSpan={colSpan} className="text-center py-16">
-                                    <div className="flex flex-col items-center justify-center text-slate-400">
+                                    <div className="flex flex-col items-center justify-center text-slate-500">
                                         <Search className="h-10 w-10 mb-3 opacity-30 text-emerald-600" />
                                         <p className="text-sm font-semibold text-slate-700 dark:text-white/80">No onboarding submissions match these filters</p>
-                                        <p className="text-xs text-slate-400 mt-1">Try another month, company, department or status.</p>
+                                        <p className="text-xs text-slate-500 mt-1">Try another month, company, department or status.</p>
                                         {(hasActiveDataFilters || companyFilter !== 'all' || departmentFilter !== 'all' || statusFilter !== 'all' || searchTerm) && (
                                             <button
                                                 type="button"

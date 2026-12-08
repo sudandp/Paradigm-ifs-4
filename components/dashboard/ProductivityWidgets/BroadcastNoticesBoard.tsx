@@ -221,8 +221,8 @@ export const BroadcastNoticesBoard: React.FC<{
       {/* Notices Stream */}
       <div className="divide-y divide-slate-100 overflow-y-auto max-h-[420px] flex-1">
         {filteredNotices.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">
-            <Bell className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
+          <div className="p-8 text-center text-slate-500">
+            <Bell className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-500" />
             <p className="text-sm font-medium text-slate-600">No active circulars in this category.</p>
           </div>
         ) : (
@@ -261,7 +261,7 @@ export const BroadcastNoticesBoard: React.FC<{
                         </span>
                       )}
 
-                      <span className="text-[11px] font-medium text-slate-400">
+                      <span className="text-[11px] font-medium text-slate-500">
                         {new Date(notice.publishedAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                       </span>
                     </div>
@@ -274,13 +274,13 @@ export const BroadcastNoticesBoard: React.FC<{
                       {notice.content}
                     </p>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-slate-500">
                       <span className="text-slate-500 font-medium">
                         By {notice.publishedBy}
                       </span>
 
                       <div className="flex items-center gap-3">
-                        <span className="text-slate-400 text-[11px]">
+                        <span className="text-slate-500 text-[11px]">
                           Audience: <strong className="text-slate-600 capitalize">{notice.targetAudience}</strong>
                         </span>
 
@@ -316,7 +316,7 @@ export const BroadcastNoticesBoard: React.FC<{
               </h3>
               <button 
                 onClick={() => setIsPublishModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-500 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
               </button>

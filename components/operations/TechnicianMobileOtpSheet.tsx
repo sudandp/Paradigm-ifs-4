@@ -165,16 +165,16 @@ export const TechnicianMobileOtpSheet: React.FC<TechnicianMobileOtpSheetProps> =
                   <h4 className="font-bold text-gray-900 text-xs">{currentTicket.title}</h4>
                   <div className="flex items-center gap-3 text-gray-500 text-[11px] pt-1">
                     <span className="flex items-center gap-1 font-semibold text-gray-700">
-                      <Home className="w-3.5 h-3.5 text-gray-400" />
+                      <Home className="w-3.5 h-3.5 text-gray-500" />
                       {currentTicket.unitNumber || 'Common Area'}
                     </span>
                     <span className="flex items-center gap-1">
-                      <User className="w-3.5 h-3.5 text-gray-400" />
+                      <User className="w-3.5 h-3.5 text-gray-500" />
                       {currentTicket.residentName || 'Resident'}
                     </span>
                     {currentTicket.residentPhone && (
                       <span className="flex items-center gap-1">
-                        <Phone className="w-3.5 h-3.5 text-gray-400" />
+                        <Phone className="w-3.5 h-3.5 text-gray-500" />
                         {currentTicket.residentPhone}
                       </span>
                     )}

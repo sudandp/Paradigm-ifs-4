@@ -44,7 +44,7 @@ export const AutoCallTranscriptionModal: React.FC<AutoCallTranscriptionModalProp
           {[1, 2, 3].map((num) => (
             <div key={num} className="flex items-center">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
-                step >= num ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'
+                step >= num ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'
               }`}>
                 {num}
               </div>

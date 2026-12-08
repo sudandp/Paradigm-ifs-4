@@ -347,7 +347,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
             default: return {
                 bg: isMobile ? 'bg-gray-900/40' : 'bg-gray-50',
                 border: isMobile ? 'border-gray-500/40' : 'border-gray-100',
-                text: isMobile ? 'text-gray-400' : 'text-gray-700',
+                text: isMobile ? 'text-gray-500' : 'text-gray-700',
                 badge: isMobile ? 'bg-gray-500 text-white' : 'bg-gray-100 text-gray-700'
             };
         }
@@ -1536,7 +1536,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-indigo-500 text-white shadow-[0_0_10px_rgba(99,102,241,0.4)]' : 'bg-indigo-100 text-indigo-700'}`}>
                                                 {otRequests.length}
                                             </span>
-                                            {expandedSections.otRequests ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.otRequests ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
                                     
@@ -1617,7 +1617,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-emerald-500 text-black shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-emerald-100 text-emerald-700'}`}>
                                                 {unlockRequests.length}
                                             </span>
-                                            {expandedSections.unlocks ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.unlocks ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
                                     
@@ -1692,7 +1692,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-blue-500 text-black shadow-[0_0_10px_rgba(59,130,246,0.4)]' : 'bg-blue-100 text-blue-700'}`}>
                                                 {otherClaims.length}
                                             </span>
-                                            {expandedSections.claims ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.claims ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
                                     
@@ -1771,7 +1771,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-rose-500 text-black shadow-[0_0_10px_rgba(244,63,94,0.4)]' : 'bg-rose-100 text-rose-700'}`}>
                                                 {financeRequests.length}
                                             </span>
-                                            {expandedSections.finance ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.finance ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
                                     
@@ -1860,7 +1860,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-emerald-500 text-black shadow-[0_0_10px_rgba(16,185,129,0.4)]' : 'bg-emerald-100 text-emerald-700'}`}>
                                                 {reportAccessRequests.filter(r => r.status === 'Pending').length}
                                             </span>
-                                            {expandedSections.reportAccess ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.reportAccess ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
                                     
@@ -1966,7 +1966,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-indigo-500 text-white' : 'bg-indigo-100 text-indigo-700'}`}>
                                                 {onboardingQueue.length}
                                             </span>
-                                            {expandedSections.onboardingQueue ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.onboardingQueue ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
 
@@ -1994,7 +1994,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                             )}
                                                         </div>
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <span className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
+                                                            <span className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>
                                                                 {submittedAt ? `Submitted ${formatDistanceToNow(parseISO(submittedAt), { addSuffix: true })}` : ''}
                                                             </span>
                                                             <Button
@@ -2036,7 +2036,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-teal-500 text-white shadow-[0_0_10px_rgba(20,184,166,0.4)]' : 'bg-teal-100 text-teal-700'}`}>
                                                 {onboardingApprovals.length}
                                             </span>
-                                            {expandedSections.onboarding ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.onboarding ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
                                     
@@ -2076,13 +2076,13 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                         </div>
                                                         <div className={`grid grid-cols-2 gap-2 mb-3`}>
                                                             <div className={`rounded-lg p-2 ${isMobile ? 'bg-black/20' : 'bg-white/50 border border-teal-100/50'}`}>
-                                                                <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Verified By</p>
+                                                                <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>Verified By</p>
                                                                 <p className={`text-[11px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
                                                                     {verifiedBy === 'Paradigm AI Agent' ? '🤖 AI Agent' : verifiedBy}
                                                                 </p>
                                                             </div>
                                                             <div className={`rounded-lg p-2 ${isMobile ? 'bg-black/20' : 'bg-white/50 border border-teal-100/50'}`}>
-                                                                <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Verified On</p>
+                                                                <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>Verified On</p>
                                                                 <p className={`text-[11px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
                                                                     {verifiedAt ? format(parseISO(verifiedAt), 'dd MMM yyyy, hh:mm a') : '—'}
                                                                 </p>
@@ -2137,7 +2137,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-amber-500 text-black shadow-[0_0_10px_rgba(245,158,11,0.4)]' : 'bg-amber-100 text-amber-700'}`}>
                                                 {invoiceAlerts.length}
                                             </span>
-                                            {expandedSections.invoices ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.invoices ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
                                     
@@ -2203,7 +2203,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-red-500 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]' : 'bg-red-100 text-red-700'}`}>
                                                 {inactiveEmployees.length}
                                             </span>
-                                            {expandedSections.inactive ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.inactive ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
 
@@ -2439,7 +2439,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-red-500 text-white shadow-[0_0_10px_rgba(239,68,68,0.4)]' : 'bg-red-100 text-red-700'}`}>
                                                 {securityViolations.length}
                                             </span>
-                                            {expandedSections.violations ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.violations ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
 
@@ -2510,13 +2510,13 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                     
                                                                     <div className="grid grid-cols-2 gap-2 mb-3">
                                                                         <div className={`rounded-lg p-2 ${isMobile ? 'bg-black/20' : 'bg-white/50 border border-white/20'}`}>
-                                                                            <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Violation Date</p>
+                                                                            <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>Violation Date</p>
                                                                             <p className={`text-[11px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
                                                                                 {metadata.date ? format(parseISO(metadata.date), 'dd MMM yyyy') : format(parseISO(notif.createdAt), 'dd MMM yyyy')}
                                                                             </p>
                                                                         </div>
                                                                         <div className={`rounded-lg p-2 ${isMobile ? 'bg-black/20' : 'bg-white/50 border border-white/20'}`}>
-                                                                            <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>Escalated To</p>
+                                                                            <p className={`text-[11px] uppercase font-bold mb-0.5 ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>Escalated To</p>
                                                                             <p className={`text-[11px] font-bold ${isMobile ? 'text-white/80' : 'text-gray-700'}`}>
                                                                                 HR Operation & Admin
                                                                             </p>
@@ -2555,7 +2555,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                     )}
 
                                                                     <div className="flex items-center justify-between mt-1 pt-2 border-t border-white/5">
-                                                                        <span className={`text-[11px] flex items-center gap-1 ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
+                                                                        <span className={`text-[11px] flex items-center gap-1 ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>
                                                                             <Clock className="h-2.5 w-2.5" />
                                                                             {formatDistanceToNow(parseISO(notif.createdAt), { addSuffix: true })}
                                                                         </span>
@@ -2598,7 +2598,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                             <span className={`flex h-5 min-w-[20px] px-1.5 items-center justify-center rounded-full text-[11px] font-bold ${isMobile ? 'bg-sky-500 text-white shadow-[0_0_10px_rgba(14,165,233,0.4)]' : 'bg-sky-100 text-sky-700'}`}>
                                                 {teamActivityNotifications.length}
                                             </span>
-                                            {expandedSections.team ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                                            {expandedSections.team ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                                         </div>
                                     </button>
 
@@ -2656,7 +2656,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                     <p className={`text-xs font-bold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>
                                                                         {displayName}
                                                                     </p>
-                                                                    <span className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>
+                                                                    <span className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>
                                                                         {formatDistanceToNow(parseISO(notif.createdAt), { addSuffix: true })}
                                                                     </span>
                                                                 </div>
@@ -2733,7 +2733,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                         <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${isMobile ? 'bg-white/10 text-white' : 'bg-gray-100 text-gray-700 border border-gray-200'}`}>
                             {filteredNotifCount}
                         </span>
-                        {expandedSections.general ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-400'}`} />}
+                        {expandedSections.general ? <ChevronUp className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} /> : <ChevronDown className={`w-4 h-4 ${isMobile ? 'text-white/50' : 'text-gray-500'}`} />}
                     </div>
                 </div>
 
@@ -2822,7 +2822,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                     </div>
                                 </div>
                                 <h5 className={`font-bold text-lg mb-2 ${isMobile ? 'text-white' : 'text-gray-900'}`}>No notifications</h5>
-                                <p className={`text-sm ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>You're all caught up!</p>
+                                <p className={`text-sm ${isMobile ? 'text-white/40' : 'text-gray-500'}`}>You're all caught up!</p>
                             </div>
                         )}
                     </>

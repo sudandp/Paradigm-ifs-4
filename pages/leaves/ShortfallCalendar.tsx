@@ -110,7 +110,7 @@ const ShortfallCalendar: React.FC<ShortfallCalendarProps> = ({ viewingDate, onDa
 
                         const bgClass = hasShortfall 
                             ? 'bg-red-50 text-red-600 border-red-100'
-                            : 'bg-gray-50 text-gray-400 border-gray-100';
+                            : 'bg-gray-50 text-gray-500 border-gray-100';
 
                         return (
                             <div key={date.toISOString()} className={`h-7 rounded flex flex-col items-center justify-center transition-colors ${bgClass}`}>

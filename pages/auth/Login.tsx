@@ -310,7 +310,7 @@ const Login: React.FC = () => {
                         </label>
                         <Link
                             to="/auth/forgot-password"
-                            className="text-[12px] font-semibold text-gray-400 hover:text-emerald-600 transition-colors"
+                            className="text-[12px] font-semibold text-gray-500 hover:text-emerald-600 transition-colors"
                         >
                             Forgot password?
                         </Link>

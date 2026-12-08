@@ -242,7 +242,7 @@ export const BulkEmployeeEditModal: React.FC<BulkEmployeeEditModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#0d3820] transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>

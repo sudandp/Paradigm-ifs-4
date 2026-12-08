@@ -204,7 +204,7 @@ const CompOffCalendar: React.FC<CompOffCalendarProps> = ({
             case 'earned': return 'bg-emerald-500 text-white border-emerald-600 shadow-sm'; // Green for Earned
             case 'earned-half': return 'bg-emerald-300 text-emerald-900 border-emerald-400 shadow-sm'; // Lighter green for Half
             case 'taken': return 'bg-red-500 text-white border-red-600 shadow-sm'; // Red for Taken
-            default: return 'bg-gray-50 text-gray-400 border-gray-100'; // Neutral
+            default: return 'bg-gray-50 text-gray-500 border-gray-100'; // Neutral
         }
     };
 

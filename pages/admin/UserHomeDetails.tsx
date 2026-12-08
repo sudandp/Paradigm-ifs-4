@@ -209,7 +209,7 @@ const FilterMultiSelect: React.FC<FilterMultiSelectProps> = ({
               <X className="w-3 h-3" />
             </span>
           )}
-          <span className={`transform transition-transform text-slate-400 ${isOpen ? 'rotate-180' : ''}`}>▾</span>
+          <span className={`transform transition-transform text-slate-500 ${isOpen ? 'rotate-180' : ''}`}>▾</span>
         </div>
       </button>
 
@@ -255,7 +255,7 @@ const FilterMultiSelect: React.FC<FilterMultiSelectProps> = ({
           {/* Options Checklist */}
           <div className="max-h-56 overflow-y-auto space-y-0.5 divide-y divide-slate-100 dark:divide-slate-800/60 pr-1">
             {filteredOptions.length === 0 ? (
-              <div className="py-3 text-center text-slate-400 italic">No matching options</div>
+              <div className="py-3 text-center text-slate-500 italic">No matching options</div>
             ) : (
               filteredOptions.map(opt => {
                 const isSelected = selected.includes(opt.id);
@@ -1002,7 +1002,7 @@ export default function UserHomeDetails() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1243,7 +1243,7 @@ export default function UserHomeDetails() {
       {/* No Results Found */}
       {filteredRecords.length === 0 && (
         <div className="bg-card border border-border rounded-2xl p-12 text-center space-y-3">
-          <div className="p-3.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 inline-block">
+          <div className="p-3.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 inline-block">
             <Search className="w-8 h-8" />
           </div>
           <h3 className="text-base font-bold text-primary-text">No Employee Address Records Found</h3>
@@ -1311,7 +1311,7 @@ export default function UserHomeDetails() {
                                 {item.roleDisplayName}
                               </span>
                               {item.user.biometricId && (
-                                <span className="text-[11px] font-mono text-slate-400">ID: {item.user.biometricId}</span>
+                                <span className="text-[11px] font-mono text-slate-500">ID: {item.user.biometricId}</span>
                               )}
                             </div>
                           </div>
@@ -1353,10 +1353,10 @@ export default function UserHomeDetails() {
                               </a>
                             </div>
                           ) : (
-                            <span className="text-slate-400 italic">No phone</span>
+                            <span className="text-slate-500 italic">No phone</span>
                           )}
                           {item.email && (
-                            <div className="text-[11px] text-slate-400 truncate max-w-[140px]" title={item.email}>
+                            <div className="text-[11px] text-slate-500 truncate max-w-[140px]" title={item.email}>
                               {item.email}
                             </div>
                           )}
@@ -1382,7 +1382,7 @@ export default function UserHomeDetails() {
                             {item.pincode}
                           </span>
                         ) : (
-                          <span className="text-slate-400 font-mono text-xs">N/A</span>
+                          <span className="text-slate-500 font-mono text-xs">N/A</span>
                         )}
                       </td>
 
@@ -1404,7 +1404,7 @@ export default function UserHomeDetails() {
                             )}
                           </div>
                         ) : (
-                          <span className="text-slate-400 italic">Not Assigned</span>
+                          <span className="text-slate-500 italic">Not Assigned</span>
                         )}
                       </td>
 
@@ -1419,7 +1419,7 @@ export default function UserHomeDetails() {
                               <button
                                 type="button"
                                 onClick={() => handleCopyAddress(item.user.id, item.fullAddress)}
-                                className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                                className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
                                 title="Copy Address"
                               >
                                 {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1523,7 +1523,7 @@ export default function UserHomeDetails() {
                           </span>
                         )}
                         {item.user.biometricId && (
-                          <span className="text-[11px] font-mono text-slate-400">ID: {item.user.biometricId}</span>
+                          <span className="text-[11px] font-mono text-slate-500">ID: {item.user.biometricId}</span>
                         )}
                       </div>
                     </div>
@@ -1532,7 +1532,7 @@ export default function UserHomeDetails() {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(item)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                     title="Edit Address & Company"
                   >
                     <Edit3 className="w-4 h-4" />
@@ -1573,7 +1573,7 @@ export default function UserHomeDetails() {
                           {item.phone}
                         </a>
                       ) : (
-                        <span className="text-slate-400 font-normal italic">N/A</span>
+                        <span className="text-slate-500 font-normal italic">N/A</span>
                       )}
                     </div>
                   </div>
@@ -1599,7 +1599,7 @@ export default function UserHomeDetails() {
                         <span>{item.reportingManagerName}</span>
                       </>
                     ) : (
-                      <span className="text-slate-400 italic">None</span>
+                      <span className="text-slate-500 italic">None</span>
                     )}
                   </span>
                 </div>
@@ -1614,7 +1614,7 @@ export default function UserHomeDetails() {
                           <button
                             type="button"
                             onClick={() => handleCopyAddress(item.user.id, item.fullAddress)}
-                            className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 transition-colors"
+                            className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-700 transition-colors"
                             title="Copy Address"
                           >
                             {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1846,7 +1846,7 @@ export default function UserHomeDetails() {
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-slate-100">{previewUser.name}</div>
                 <div className="text-muted">{previewUser.roleDisplayName} • {previewUser.company}</div>
-                <div className="font-mono text-slate-400 text-[11px] mt-0.5">ID: {previewUser.user.id}</div>
+                <div className="font-mono text-slate-500 text-[11px] mt-0.5">ID: {previewUser.user.id}</div>
               </div>
             </div>
 

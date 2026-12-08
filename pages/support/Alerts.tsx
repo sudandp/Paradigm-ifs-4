@@ -290,9 +290,9 @@ const Alerts: React.FC = () => {
                                                             : isMobile ? 'bg-white/5 border-white/5 hover:bg-white/10' : 'border-gray-100 bg-gray-50/50 hover:bg-gray-100 hover:border-gray-300'
                                                     } ${isSending ? 'opacity-50 cursor-not-allowed' : ''}`}
                                                 >
-                                                    {l === 'critical' && <AlertCircle className={`h-5 w-5 ${isSelected ? (isMobile ? 'text-white' : 'text-red-600') : 'text-gray-400'}`} />}
-                                                    {l === 'warning' && <AlertTriangle className={`h-5 w-5 ${isSelected ? (isMobile ? 'text-white' : 'text-amber-600') : 'text-gray-400'}`} />}
-                                                    {l === 'info' && <Info className={`h-5 w-5 ${isSelected ? (isMobile ? 'text-white' : 'text-blue-600') : 'text-gray-400'}`} />}
+                                                    {l === 'critical' && <AlertCircle className={`h-5 w-5 ${isSelected ? (isMobile ? 'text-white' : 'text-red-600') : 'text-gray-500'}`} />}
+                                                    {l === 'warning' && <AlertTriangle className={`h-5 w-5 ${isSelected ? (isMobile ? 'text-white' : 'text-amber-600') : 'text-gray-500'}`} />}
+                                                    {l === 'info' && <Info className={`h-5 w-5 ${isSelected ? (isMobile ? 'text-white' : 'text-blue-600') : 'text-gray-500'}`} />}
                                                     <span className={`font-bold capitalize ${
                                                         isSelected 
                                                             ? (isMobile ? 'text-white' : 'text-gray-900') 
@@ -322,7 +322,7 @@ const Alerts: React.FC = () => {
                                             <><Send className="h-6 w-6 mr-3" /> {selectedUserId && selectedUserId !== 'all' ? 'Send to User' : selectedRole !== 'all' ? 'Send to Role' : 'Send to All'}</>
                                         )}
                                     </Button>
-                                    <p className="text-[11px] text-gray-400 text-center mt-3 uppercase tracking-widest font-bold">
+                                    <p className="text-[11px] text-gray-500 text-center mt-3 uppercase tracking-widest font-bold">
                                         Secured Broadcast Channel
                                     </p>
                                 </div>

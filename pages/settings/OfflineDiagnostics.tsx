@@ -574,7 +574,7 @@ export const OfflineDiagnostics: React.FC = () => {
 
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">Last Prefetch Completed:</span>
+                <span className="text-slate-500">Last Prefetch Completed:</span>
                 <span className="font-mono text-slate-200">
                   {prefetchMeta?.timestamp
                     ? new Date(prefetchMeta.timestamp).toLocaleString()
@@ -582,19 +582,19 @@ export const OfflineDiagnostics: React.FC = () => {
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">Cached Sites / Orgs:</span>
+                <span className="text-slate-500">Cached Sites / Orgs:</span>
                 <span className="font-mono text-emerald-400">
                   {prefetchMeta?.sitesCount ?? 0} sites ready in cache
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">Fetch Execution Time:</span>
+                <span className="text-slate-500">Fetch Execution Time:</span>
                 <span className="font-mono text-slate-200">
                   {prefetchMeta?.durationMs ? `${prefetchMeta.durationMs} ms` : 'N/A'}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">Offline Module Readiness:</span>
+                <span className="text-slate-500">Offline Module Readiness:</span>
                 <span className="text-emerald-400 font-medium">
                   {prefetchMeta && prefetchMeta.sitesCount > 0 ? 'Ready for offline creation' : 'Pending download'}
                 </span>
@@ -620,24 +620,24 @@ export const OfflineDiagnostics: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
-                <div className="text-slate-400">Pending Sync</div>
+                <div className="text-slate-500">Pending Sync</div>
                 <div className="text-lg font-bold text-amber-300 mt-1">{summary.pending}</div>
               </div>
               <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
-                <div className="text-slate-400">In Flight (Syncing)</div>
+                <div className="text-slate-500">In Flight (Syncing)</div>
                 <div className="text-lg font-bold text-blue-300 mt-1">{summary.syncing}</div>
               </div>
               <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
-                <div className="text-slate-400">Permanent Failure</div>
+                <div className="text-slate-500">Permanent Failure</div>
                 <div className="text-lg font-bold text-rose-400 mt-1">{summary.failed}</div>
               </div>
               <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800">
-                <div className="text-slate-400">Version Conflicts</div>
+                <div className="text-slate-500">Version Conflicts</div>
                 <div className="text-lg font-bold text-orange-400 mt-1">{summary.conflict}</div>
               </div>
               <div className="p-3 bg-slate-900/60 rounded-lg border border-slate-800 col-span-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400">Auth Paused (Needs Re-login):</span>
+                  <span className="text-slate-500">Auth Paused (Needs Re-login):</span>
                   <span className="font-bold text-yellow-400">{summary.authPaused}</span>
                 </div>
               </div>
@@ -655,31 +655,31 @@ export const OfflineDiagnostics: React.FC = () => {
 
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">App Version / Build:</span>
+                <span className="text-slate-500">App Version / Build:</span>
                 <span className="font-mono text-slate-200">
                   v{APP_VERSION} (Build {APP_BUILD_NUMBER})
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">Runtime Platform:</span>
+                <span className="text-slate-500">Runtime Platform:</span>
                 <span className="font-mono text-slate-200">
                   {Capacitor.getPlatform().toUpperCase()} {Capacitor.isNativePlatform() ? '(Native Shell)' : '(PWA/Web)'}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">Active User ID:</span>
+                <span className="text-slate-500">Active User ID:</span>
                 <span className="font-mono text-slate-200 truncate max-w-[200px]" title={sessionInfo?.userId}>
                   {sessionInfo?.userId || 'Not signed in'}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">User Email:</span>
+                <span className="text-slate-500">User Email:</span>
                 <span className="font-mono text-slate-200 truncate max-w-[200px]">
                   {sessionInfo?.email || 'N/A'}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-800/50">
-                <span className="text-slate-400">Auth Token Expiry:</span>
+                <span className="text-slate-500">Auth Token Expiry:</span>
                 <span className="font-mono text-slate-200">
                   {sessionInfo?.minutesRemaining != null ? `${sessionInfo.minutesRemaining} min remaining` : 'N/A'}
                 </span>
@@ -689,14 +689,14 @@ export const OfflineDiagnostics: React.FC = () => {
         </div>
 
         {/* Support Instructions footer */}
-        <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-400 flex items-center justify-between">
+        <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-4 text-xs text-slate-500 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
             <span>
               Field Support: Read this screen to IT or tap <strong>Copy Report</strong> to paste diagnostic specs in ticket.
             </span>
           </div>
-          <span className="text-[11px] font-mono text-slate-400">Paradigm FMS Offline v2</span>
+          <span className="text-[11px] font-mono text-slate-500">Paradigm FMS Offline v2</span>
         </div>
       </div>
     </div>

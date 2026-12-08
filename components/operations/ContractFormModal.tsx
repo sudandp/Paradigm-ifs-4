@@ -155,7 +155,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
           </div>
           <button 
             onClick={onClose} 
-            className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition"
+            className="p-1 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -171,7 +171,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
           {/* Section 1: General Details */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5 text-primary" /> General Particulars
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -224,7 +224,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
 
           {/* Section 2: Vendor Contact Info */}
           <div className="space-y-3 pt-2 border-t border-gray-100">
-            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-primary" /> Vendor & Support Desk
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -276,7 +276,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
 
           {/* Section 3: Commercials & Dates */}
           <div className="space-y-3 pt-2 border-t border-gray-100">
-            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-primary" /> Commercials & Timeline
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -358,7 +358,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
 
           {/* Section 4: SLA & Covered Equipment */}
           <div className="space-y-3 pt-2 border-t border-gray-100">
-            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-primary" /> SLA & Covered Equipment Linkage
             </h4>
             
@@ -389,7 +389,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
                 Link Physical Site Assets Protected Under This AMC
               </label>
               {assets.length === 0 ? (
-                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-xs text-gray-400 text-center">
+                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-xs text-gray-500 text-center">
                   No site assets found in register. You can link assets after adding equipment.
                 </div>
               ) : (
@@ -421,7 +421,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
                   })}
                 </div>
               )}
-              <span className="text-[11px] text-gray-400 mt-1 block">
+              <span className="text-[11px] text-gray-500 mt-1 block">
                 Saving will automatically synchronize the AMC Vendor Name and Expiry Date on each selected asset in the Equipment Register.
               </span>
             </div>

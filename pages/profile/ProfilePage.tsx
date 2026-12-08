@@ -1618,7 +1618,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="col-span-2 bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-2xl backdrop-blur-md">
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <Footprints className="h-3.5 w-3.5 text-emerald-400" />
-                                                        <span className="text-[11px] font-bold text-gray-400 uppercase">Daily Steps</span>
+                                                        <span className="text-[11px] font-bold text-gray-500 uppercase">Daily Steps</span>
                                                     </div>
                                                     <p className="text-xl font-bold text-white tabular-nums flex items-baseline">
                                                         {isMetricsLoading && displayedTotalSteps === 0 && liveSteps === 0 ? '—' : displayedTotalSteps.toLocaleString()}
@@ -1636,7 +1636,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="bg-white/5 border border-white/5 p-4 rounded-2xl backdrop-blur-md">
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <Clock className="h-3.5 w-3.5 text-blue-400" />
-                                                        <span className="text-[11px] font-bold text-gray-400 uppercase">Hours Worked</span>
+                                                        <span className="text-[11px] font-bold text-gray-500 uppercase">Hours Worked</span>
                                                     </div>
                                                     <p className="text-xl font-bold text-white tabular-nums">
                                                         {totalWorkingDurationToday > 0
@@ -1648,7 +1648,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="bg-white/5 border border-white/5 p-4 rounded-2xl backdrop-blur-md">
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <Coffee className="h-3.5 w-3.5 text-amber-400" />
-                                                        <span className="text-[11px] font-bold text-gray-400 uppercase">Break Time</span>
+                                                        <span className="text-[11px] font-bold text-gray-500 uppercase">Break Time</span>
                                                     </div>
                                                     <p className="text-xl font-bold text-white tabular-nums">
                                                         {totalBreakDurationToday > 0
@@ -1660,7 +1660,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="bg-white/5 border border-white/5 p-4 rounded-2xl backdrop-blur-md">
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <Footprints className="h-3.5 w-3.5 text-emerald-400" />
-                                                        <span className="text-[11px] font-bold text-gray-400 uppercase">Daily Steps</span>
+                                                        <span className="text-[11px] font-bold text-gray-500 uppercase">Daily Steps</span>
                                                     </div>
                                                     <p className="text-xl font-bold text-white tabular-nums flex items-baseline">
                                                         {isMetricsLoading && displayedTotalSteps === 0 && liveSteps === 0 ? '—' : displayedTotalSteps.toLocaleString()}
@@ -1674,7 +1674,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="bg-white/5 border border-white/5 p-4 rounded-2xl backdrop-blur-md">
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <Navigation className="h-3.5 w-3.5 text-blue-400" />
-                                                        <span className="text-[11px] font-bold text-gray-400 uppercase">Travel Dist.</span>
+                                                        <span className="text-[11px] font-bold text-gray-500 uppercase">Travel Dist.</span>
                                                     </div>
                                                     <p className="text-xl font-bold text-white tabular-nums">
                                                         {isMetricsLoading ? '—' : formatDistance(parseFloat(todayMetrics.totalDistance))}
@@ -1683,7 +1683,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="col-span-2 bg-white/5 border border-white/5 p-4 rounded-2xl backdrop-blur-md">
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <MapPin className="h-3.5 w-3.5 text-amber-400" />
-                                                        <span className="text-[11px] font-bold text-gray-400 uppercase">Travel Time</span>
+                                                        <span className="text-[11px] font-bold text-gray-500 uppercase">Travel Time</span>
                                                     </div>
                                                     <p className="text-xl font-bold text-white tabular-nums">
                                                         {isMetricsLoading ? '—' : todayMetrics.travelTime}
@@ -1702,7 +1702,7 @@ const ProfilePage: React.FC = () => {
                                                 </div>
                                                 <div className="min-w-0">
                                                     <div className="flex items-center gap-1.5">
-                                                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Work Laptop Tracking</span>
+                                                        <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Work Laptop Tracking</span>
                                                         <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">1:1 Locked</span>
                                                     </div>
                                                     <p className="text-xs font-semibold text-white truncate">
@@ -2079,7 +2079,7 @@ const ProfilePage: React.FC = () => {
                                                     }
                                                     setSiteWorkMode('duty');
                                                 }}
-                                                className={`flex-1 py-2.5 text-[11px] font-black uppercase tracking-[0.2em] rounded-xl transition-all duration-300 ${effectiveSiteWorkMode === 'duty' ? 'bg-emerald-500 text-white shadow-lg' : 'text-slate-400'}`}
+                                                className={`flex-1 py-2.5 text-[11px] font-black uppercase tracking-[0.2em] rounded-xl transition-all duration-300 ${effectiveSiteWorkMode === 'duty' ? 'bg-emerald-500 text-white shadow-lg' : 'text-slate-500'}`}
                                             >
                                                 Regular Duty
                                             </button>
@@ -2092,7 +2092,7 @@ const ProfilePage: React.FC = () => {
                                                     }
                                                     setSiteWorkMode('ot');
                                                 }}
-                                                className={`flex-1 py-2.5 text-[11px] font-black uppercase tracking-[0.2em] rounded-xl transition-all duration-300 ${effectiveSiteWorkMode === 'ot' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-400'}`}
+                                                className={`flex-1 py-2.5 text-[11px] font-black uppercase tracking-[0.2em] rounded-xl transition-all duration-300 ${effectiveSiteWorkMode === 'ot' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-500'}`}
                                             >
                                                 Site Duty
                                             </button>
@@ -2316,17 +2316,17 @@ const ProfilePage: React.FC = () => {
                                             className="space-y-5"
                                         >
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Location Name</label>
+                                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Location Name</label>
                                                 <input
                                                     type="text"
                                                     value={homeLocationName}
                                                     disabled
-                                                    className="form-input bg-white/5 border-white/10 text-sm h-[48px] rounded-2xl w-full text-gray-400 cursor-not-allowed px-4"
+                                                    className="form-input bg-white/5 border-white/10 text-sm h-[48px] rounded-2xl w-full text-gray-500 cursor-not-allowed px-4"
                                                 />
                                             </div>
                                             <div className="grid grid-cols-2 gap-3">
                                                 <div>
-                                                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Latitude</label>
+                                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Latitude</label>
                                                     <input
                                                         type="text"
                                                         value={homeLatitude}
@@ -2336,7 +2336,7 @@ const ProfilePage: React.FC = () => {
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Longitude</label>
+                                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Longitude</label>
                                                     <input
                                                         type="text"
                                                         value={homeLongitude}
@@ -2347,7 +2347,7 @@ const ProfilePage: React.FC = () => {
                                                 </div>
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Home Address</label>
+                                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Home Address</label>
                                                 <textarea
                                                     value={homeAddress}
                                                     onChange={e => setHomeAddress(e.target.value)}
@@ -2452,14 +2452,14 @@ const ProfilePage: React.FC = () => {
                                 <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
                                     {/* Vehicles List */}
                                     {isLoadingVehicles ? (
-                                        <div className="py-4 text-center text-xs text-gray-400">Loading vehicles...</div>
+                                        <div className="py-4 text-center text-xs text-gray-500">Loading vehicles...</div>
                                     ) : vehiclesList.length === 0 ? (
-                                        <div className="py-6 text-center text-xs text-gray-400 border border-dashed border-white/10 rounded-2xl bg-white/5">
+                                        <div className="py-6 text-center text-xs text-gray-500 border border-dashed border-white/10 rounded-2xl bg-white/5">
                                             No vehicles registered. Please add one below.
                                         </div>
                                     ) : (
                                         <div className="space-y-3">
-                                            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400">Registered Vehicles</h3>
+                                            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">Registered Vehicles</h3>
                                             {vehiclesList.map((v) => (
                                                 <div key={v.id} className="p-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-between">
                                                     <div className="flex items-center gap-3">
@@ -2468,7 +2468,7 @@ const ProfilePage: React.FC = () => {
                                                         </div>
                                                         <div>
                                                             <p className="text-sm font-bold text-white">{v.brand_name}</p>
-                                                            <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider mt-0.5">
+                                                            <p className="text-[11px] text-gray-500 font-semibold uppercase tracking-wider mt-0.5">
                                                                 {v.vehicle_type.replace('_', ' ')} {v.engine_cc ? `• ${v.engine_cc}cc` : ''}
                                                             </p>
                                                         </div>
@@ -2499,7 +2499,7 @@ const ProfilePage: React.FC = () => {
                                             </h3>
 
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Vehicle Type</label>
+                                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Vehicle Type</label>
                                                 <select
                                                     value={vehicleType}
                                                     onChange={e => setVehicleType(e.target.value)}
@@ -2514,7 +2514,7 @@ const ProfilePage: React.FC = () => {
                                             </div>
 
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Brand Name</label>
+                                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Brand Name</label>
                                                 <input
                                                     type="text"
                                                     value={vehicleBrand}
@@ -2528,7 +2528,7 @@ const ProfilePage: React.FC = () => {
                                             <div className="grid grid-cols-2 gap-3">
                                                 {vehicleType === 'two_wheeler' && (
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Engine CC</label>
+                                                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Engine CC</label>
                                                         <input
                                                             type="number"
                                                             value={vehicleCC}
@@ -2539,7 +2539,7 @@ const ProfilePage: React.FC = () => {
                                                     </div>
                                                 )}
                                                 <div className={vehicleType !== 'two_wheeler' ? 'col-span-2' : ''}>
-                                                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Odometer Reading (KM)</label>
+                                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Odometer Reading (KM)</label>
                                                     <input
                                                         type="number"
                                                         value={vehicleOdo}
@@ -2552,7 +2552,7 @@ const ProfilePage: React.FC = () => {
                                             </div>
 
                                             <div>
-                                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Odometer Picture</label>
+                                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Odometer Picture</label>
                                                 <input 
                                                     id="odometer-file-input" 
                                                     type="file" 
@@ -3234,7 +3234,7 @@ const ProfilePage: React.FC = () => {
                                 </div>
 
                                 {isAttendanceLoading ? (
-                                    <div className="flex items-center justify-center h-[56px] md:h-[40px] bg-gray-50 rounded-xl"><Loader2 className="h-6 w-6 md:h-4 md:w-4 animate-spin text-gray-400" /></div>
+                                    <div className="flex items-center justify-center h-[56px] md:h-[40px] bg-gray-50 rounded-xl"><Loader2 className="h-6 w-6 md:h-4 md:w-4 animate-spin text-gray-500" /></div>
                                 ) : (
                                     <div className="space-y-6 md:space-y-3">
                                             {/* Desktop: Previous Day Open Session Warning */}
@@ -3366,7 +3366,7 @@ const ProfilePage: React.FC = () => {
                                                         variant="danger"
                                                         className={`w-full !h-12 !rounded-2xl transition-all font-black uppercase tracking-widest text-sm shadow-xl ${
                                                             isOnBreak || isActionInProgress
-                                                                ? 'shadow-none !bg-gray-100 !text-gray-400 !border-gray-200 pointer-events-none'
+                                                                ? 'shadow-none !bg-gray-100 !text-gray-500 !border-gray-200 pointer-events-none'
                                                                 : (hasPreviousDayOpenSession && isCheckedIn)
                                                                     ? 'shadow-amber-900/10 !bg-amber-500 hover:!bg-amber-600'
                                                                     : (isFieldCheckedIn || isSiteOtCheckedIn)
@@ -3396,14 +3396,14 @@ const ProfilePage: React.FC = () => {
                                                             <div className="flex bg-gray-50 p-1.5 rounded-2xl border border-gray-200/50 shadow-inner">
                                                                 <button 
                                                                     onClick={() => setSiteWorkMode('duty')}
-                                                                    className={`flex-1 py-2 text-[11px] font-black uppercase tracking-[0.1em] rounded-xl transition-all ${siteWorkMode === 'duty' ? 'bg-white text-emerald-600 shadow-md border border-emerald-100' : 'text-slate-400 hover:text-slate-600'}`}
+                                                                    className={`flex-1 py-2 text-[11px] font-black uppercase tracking-[0.1em] rounded-xl transition-all ${siteWorkMode === 'duty' ? 'bg-white text-emerald-600 shadow-md border border-emerald-100' : 'text-slate-500 hover:text-slate-600'}`}
                                                                 >
                                                                     Regular Duty
                                                                 </button>
                                                                 {(isSiteStaffRole || isFieldStaffRole) && (
                                                                     <button 
                                                                         onClick={() => setSiteWorkMode('ot')}
-                                                                        className={`flex-1 py-2 text-[11px] font-black uppercase tracking-[0.1em] rounded-xl transition-all ${siteWorkMode === 'ot' ? 'bg-white text-indigo-600 shadow-md border border-indigo-100' : 'text-slate-400 hover:text-slate-600'}`}
+                                                                        className={`flex-1 py-2 text-[11px] font-black uppercase tracking-[0.1em] rounded-xl transition-all ${siteWorkMode === 'ot' ? 'bg-white text-indigo-600 shadow-md border border-indigo-100' : 'text-slate-500 hover:text-slate-600'}`}
                                                                     >
                                                                         Site Duty
                                                                     </button>
@@ -3517,7 +3517,7 @@ const ProfilePage: React.FC = () => {
                             </div>
                             <div className="flex justify-between items-center pt-4 border-t border-gray-50">
                                 <div className="flex flex-col gap-1">
-                                    <div className="flex items-center gap-1.5 text-[11px] text-gray-400 font-medium leading-none">
+                                    <div className="flex items-center gap-1.5 text-[11px] text-gray-500 font-medium leading-none">
                                         <CheckCircle className="h-3 w-3 text-emerald-500" />
                                         <span>Must be exactly 4 numeric digits.</span>
                                     </div>
@@ -3546,11 +3546,11 @@ const ProfilePage: React.FC = () => {
                                     <Baby className="h-5 w-5 text-pink-600" />
                                 </div>
                                 <h3 className="text-sm font-bold text-gray-900">Family Details</h3>
-                                <span className="text-xs text-gray-400">({children.length}/2 children)</span>
+                                <span className="text-xs text-gray-500">({children.length}/2 children)</span>
                             </div>
 
                             {isChildrenLoading ? (
-                                <div className="flex items-center justify-center h-20"><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></div>
+                                <div className="flex items-center justify-center h-20"><Loader2 className="h-5 w-5 animate-spin text-gray-500" /></div>
                             ) : (
                                 <div className="space-y-4">
                                     {/* Existing children */}
@@ -3581,7 +3581,7 @@ const ProfilePage: React.FC = () => {
                                                         <FileX className="h-3 w-3" /> Rejected
                                                     </span>
                                                 )}
-                                                <button onClick={() => handleDeleteChild(child.id)} className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Remove child">
+                                                <button onClick={() => handleDeleteChild(child.id)} className="p-1.5 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Remove child">
                                                     <Trash2 className="h-4 w-4" />
                                                 </button>
                                             </div>
@@ -3626,7 +3626,7 @@ const ProfilePage: React.FC = () => {
                                     )}
 
                                     {children.length === 0 && (
-                                        <p className="text-xs text-gray-400 italic">Add your children's details to become eligible for Child Care Leave.</p>
+                                        <p className="text-xs text-gray-500 italic">Add your children's details to become eligible for Child Care Leave.</p>
                                     )}
                                 </div>
                             )}
@@ -3790,7 +3790,7 @@ const ProfilePage: React.FC = () => {
                                     <div className="space-y-3 pt-1">
                                         <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                                             <div>
-                                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Jurisdiction & Standing</div>
+                                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Jurisdiction & Standing</div>
                                                 <div className="text-xs font-black text-slate-800 mt-0.5">Board Member / Director</div>
                                             </div>
                                             <span className="px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">
@@ -3800,14 +3800,14 @@ const ProfilePage: React.FC = () => {
 
                                         <div className="grid grid-cols-2 gap-2.5">
                                             <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Biometric Geofencing</div>
+                                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Biometric Geofencing</div>
                                                 <div className="text-xs font-extrabold text-slate-800 mt-1 flex items-center gap-1">
                                                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                                                     Fully Exempt
                                                 </div>
                                             </div>
                                             <div className="p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-                                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Security Clearance</div>
+                                                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Security Clearance</div>
                                                 <div className="text-xs font-extrabold text-slate-800 mt-1 flex items-center gap-1">
                                                     <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
                                                     Enterprise Admin
@@ -3821,7 +3821,7 @@ const ProfilePage: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <div className="pt-4 border-t border-gray-100 mt-4 flex items-center justify-between text-xs text-gray-400 font-medium">
+                                <div className="pt-4 border-t border-gray-100 mt-4 flex items-center justify-between text-xs text-gray-500 font-medium">
                                     <span>Corporate ID: {(user as any)?.employeeId || user?.id || 'DIR-001'}</span>
                                     <span className="text-emerald-600 font-bold flex items-center gap-1">
                                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -3843,7 +3843,7 @@ const ProfilePage: React.FC = () => {
                                                 <p className="text-[11px] text-gray-500 font-medium">Rapid Director Navigation & Directives</p>
                                             </div>
                                         </div>
-                                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Quick Actions</span>
+                                        <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Quick Actions</span>
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-3 pt-1">
@@ -3856,7 +3856,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700 group-hover:bg-slate-900 group-hover:text-white transition-colors">
                                                     <BarChart3 className="w-4 h-4" />
                                                 </div>
-                                                <ArrowUpRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                                <ArrowUpRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                                             </div>
                                             <div className="text-xs font-black text-slate-900">Operations Dashboard</div>
                                             <div className="text-[11px] text-gray-500 font-medium mt-0.5">Live enterprise performance</div>
@@ -3871,7 +3871,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="p-2 rounded-lg bg-amber-50 text-amber-700 group-hover:bg-slate-900 group-hover:text-white transition-colors">
                                                     <CheckCircle2 className="w-4 h-4" />
                                                 </div>
-                                                <ArrowUpRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                                <ArrowUpRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                                             </div>
                                             <div className="text-xs font-black text-slate-900">Approvals & Inbox</div>
                                             <div className="text-[11px] text-gray-500 font-medium mt-0.5">Review pending authorizations</div>
@@ -3887,7 +3887,7 @@ const ProfilePage: React.FC = () => {
                                                     <div className="p-2 rounded-lg bg-blue-50 text-blue-700 group-hover:bg-slate-900 group-hover:text-white transition-colors">
                                                         <IndianRupee className="w-4 h-4" />
                                                     </div>
-                                                    <ArrowUpRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                                    <ArrowUpRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                                                 </div>
                                                 <div className="text-xs font-black text-slate-900">Finance & Invoicing</div>
                                                 <div className="text-[11px] text-gray-500 font-medium mt-0.5">Revenue and billing matrix</div>
@@ -3902,7 +3902,7 @@ const ProfilePage: React.FC = () => {
                                                     <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700 group-hover:bg-slate-900 group-hover:text-white transition-colors">
                                                         <ClipboardList className="w-4 h-4" />
                                                     </div>
-                                                    <ArrowUpRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                                    <ArrowUpRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                                                 </div>
                                                 <div className="text-xs font-black text-slate-900">Attendance Tracker</div>
                                                 <div className="text-[11px] text-gray-500 font-medium mt-0.5">Authorized team & site logs</div>
@@ -3918,7 +3918,7 @@ const ProfilePage: React.FC = () => {
                                                 <div className="p-2 rounded-lg bg-slate-100 text-slate-800 group-hover:bg-slate-900 group-hover:text-white transition-colors">
                                                     <Users className="w-4 h-4" />
                                                 </div>
-                                                <ArrowUpRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                                                <ArrowUpRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                                             </div>
                                             <div className="text-xs font-black text-slate-900">Workforce & Team</div>
                                             <div className="text-[11px] text-gray-500 font-medium mt-0.5">Organization roster & sites</div>
@@ -3926,7 +3926,7 @@ const ProfilePage: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <div className="pt-4 border-t border-gray-100 mt-4 flex items-center justify-between text-[11px] text-gray-400">
+                                <div className="pt-4 border-t border-gray-100 mt-4 flex items-center justify-between text-[11px] text-gray-500">
                                     <span>Paradigm Office ERP 4.0</span>
                                     <span className="font-semibold text-slate-700">Executive Tier</span>
                                 </div>
@@ -4057,16 +4057,16 @@ const ProfilePage: React.FC = () => {
                                             </div>
                                             <div>
                                                 <h3 className="text-sm font-bold text-gray-900">My Vehicles</h3>
-                                                <p className="text-[11px] text-gray-400 font-medium">Reimbursement details</p>
+                                                <p className="text-[11px] text-gray-500 font-medium">Reimbursement details</p>
                                             </div>
                                         </div>
                                     </div>
 
                                     {/* Vehicles List */}
                                     {isLoadingVehicles ? (
-                                        <div className="py-4 text-center text-xs text-gray-400">Loading vehicles...</div>
+                                        <div className="py-4 text-center text-xs text-gray-500">Loading vehicles...</div>
                                     ) : vehiclesList.length === 0 ? (
-                                        <div className="py-4 text-center text-xs text-gray-400 border border-dashed border-gray-200 rounded-xl mb-4 bg-gray-50/40">
+                                        <div className="py-4 text-center text-xs text-gray-500 border border-dashed border-gray-200 rounded-xl mb-4 bg-gray-50/40">
                                             No vehicles registered. Please add one below.
                                         </div>
                                     ) : (
@@ -4079,7 +4079,7 @@ const ProfilePage: React.FC = () => {
                                                         </div>
                                                         <div>
                                                             <p className="text-xs font-bold text-gray-800">{v.brand_name}</p>
-                                                            <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider">
+                                                            <p className="text-[11px] text-gray-500 font-semibold uppercase tracking-wider">
                                                                 {v.vehicle_type.replace('_', ' ')} {v.engine_cc ? `• ${v.engine_cc}cc` : ''}
                                                             </p>
                                                         </div>
@@ -4198,7 +4198,7 @@ const ProfilePage: React.FC = () => {
                                                                 </button>
                                                             </div>
                                                         </div>
-                                                        <div className="w-full mt-1.5 flex justify-between items-center px-0.5 text-[11px] font-bold text-gray-400">
+                                                        <div className="w-full mt-1.5 flex justify-between items-center px-0.5 text-[11px] font-bold text-gray-500">
                                                             <span className="truncate max-w-[150px]">{vehicleOdoImage?.name || 'odometer.jpg'}</span>
                                                             <span>{vehicleOdoImage ? `${(vehicleOdoImage.size / (1024 * 1024)).toFixed(2)} MB` : 'Captured'}</span>
                                                         </div>
@@ -4234,7 +4234,7 @@ const ProfilePage: React.FC = () => {
                                                             <Camera className="h-4 w-4" />
                                                         </div>
                                                         <p className="text-[11px] font-bold text-gray-700">Drop odometer photo here, or browse</p>
-                                                        <p className="text-[11px] text-gray-400 mt-0.5 mb-2.5">JPG, PNG up to 10MB</p>
+                                                        <p className="text-[11px] text-gray-500 mt-0.5 mb-2.5">JPG, PNG up to 10MB</p>
                                                         <button 
                                                             type="button" 
                                                             onClick={(e) => { 
@@ -4337,7 +4337,7 @@ const ProfilePage: React.FC = () => {
                                 </div>
                                 <button 
                                     onClick={() => setIsSettingsOpen(false)}
-                                    className="p-2 rounded-lg text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1a3d2c] transition-all"
+                                    className="p-2 rounded-lg text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-[#1a3d2c] transition-all"
                                 >
                                     <FileText className="w-6 h-6 rotate-45" /> {/* Close Icon alternative if X not handy, but ArrowLeft is standard here */}
                                     <ArrowLeft className="w-6 h-6" />

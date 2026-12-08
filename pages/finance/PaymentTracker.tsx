@@ -267,7 +267,7 @@ const PaymentTracker: React.FC = () => {
                         <div className="text-[11px] opacity-70 mt-0.5">{receipt.tdsSection}</div>
                       </td>
                       <td className="p-4 text-right">
-                        <span className={`font-bold ${outstanding > 0 ? 'text-orange-500' : 'text-gray-400'}`}>
+                        <span className={`font-bold ${outstanding > 0 ? 'text-orange-500' : 'text-gray-500'}`}>
                           ₹ {outstanding.toLocaleString('en-IN')}
                         </span>
                       </td>

@@ -656,7 +656,7 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
                         className={`flex-[2] py-4 px-8 rounded-2xl font-bold text-white transition-all transform active:scale-[0.98] shadow-lg flex items-center justify-center gap-3 ${
                             isStepValid 
                                 ? 'bg-accent hover:bg-accent-dark shadow-accent/20' 
-                                : 'bg-gray-200 text-gray-400 cursor-not-allowed border border-gray-100'
+                                : 'bg-gray-200 text-gray-500 cursor-not-allowed border border-gray-100'
                         }`}
                     >
                         {(isLoading || isSubmitting) ? (

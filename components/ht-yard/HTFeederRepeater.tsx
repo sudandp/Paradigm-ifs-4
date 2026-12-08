@@ -304,7 +304,7 @@ export const HTFeederRepeater: React.FC<HTFeederRepeaterProps> = ({
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-300/40">
                   Way {feederIdx}
                 </span>
-                <span className="text-[11px] font-bold text-slate-400">O/G Unit</span>
+                <span className="text-[11px] font-bold text-slate-500">O/G Unit</span>
               </div>
 
               {editingTitleIdx === feederIdx ? (
@@ -370,14 +370,14 @@ export const HTFeederRepeater: React.FC<HTFeederRepeaterProps> = ({
                       setEditingTitleIdx(feederIdx);
                       setEditingTitleVal(customTitle || `Outgoing ${feederIdx}`);
                     }}
-                    className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors cursor-pointer"
+                    className="p-1 rounded text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 transition-colors cursor-pointer"
                     title="Rename Heading"
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                 </div>
               )}
-              <p className="text-[11px] text-slate-400 leading-tight">
+              <p className="text-[11px] text-slate-500 leading-tight">
                 Standard feeder parameters & observation measurements.
               </p>
             </div>
@@ -415,7 +415,7 @@ export const HTFeederRepeater: React.FC<HTFeederRepeaterProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveFeeder(feederIdx)}
-                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg transition-colors cursor-pointer"
                     title={`Delete Outgoing ${feederIdx}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -778,7 +778,7 @@ export const HTFeederRepeater: React.FC<HTFeederRepeaterProps> = ({
             <h4 className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
               Need another outgoing circuit or feeder section?
             </h4>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-500">
               Add individual outgoing ways or click "Duplicate Outgoing" on any sample above to copy MCCB Make, Capacity, and Cable specs.
             </p>
           </div>

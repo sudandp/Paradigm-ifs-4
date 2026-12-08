@@ -140,7 +140,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
         <div className="text-center py-10 border border-dashed border-border rounded-[2px] bg-slate-50/50">
           <Mail className="w-8 h-8 mx-auto text-slate-300 mb-2" />
           <p className="text-sm font-bold text-slate-500">No letters generated yet</p>
-          <p className="text-[11px] text-slate-400 font-mono mt-1 uppercase">Create a draft to get started</p>
+          <p className="text-[11px] text-slate-500 font-mono mt-1 uppercase">Create a draft to get started</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -172,7 +172,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
                       {letter.status}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono font-bold uppercase">
+                  <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono font-bold uppercase">
                     <span>REF: {letter.refNumber}</span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
@@ -222,7 +222,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
           <div className="bg-white border border-border w-full max-w-sm p-6 rounded-[2px] shadow-2xl animate-fade-in-scale">
             <h4 className="text-sm font-bold text-primary-text uppercase tracking-tight mb-4 pb-2 border-b border-slate-50 flex items-center gap-1.5">
-              <Mail className="w-4 h-4 text-slate-400" />
+              <Mail className="w-4 h-4 text-slate-500" />
               Generate Letter Draft
             </h4>
             <form onSubmit={handleCreateDraft} className="space-y-4">

@@ -62,7 +62,7 @@ const KpiCardItem: React.FC<KpiCardItemProps> = ({
             </p>
           )}
           {subLabel && (
-            <p className="text-[11px] sm:text-[11px] text-slate-400 dark:text-emerald-300/60 font-medium mt-1 truncate">
+            <p className="text-[11px] sm:text-[11px] text-slate-500 dark:text-emerald-300/60 font-medium mt-1 truncate">
               {subLabel}
             </p>
           )}
@@ -222,7 +222,7 @@ export const AttendanceKPICards: React.FC<AttendanceKPICardsProps> = React.memo(
             <p className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-[#44D62C] leading-none truncate">
               {ds ? ds.online : 45}
               {ds && ds.total > 0 && (
-                <span className="text-xs sm:text-sm font-semibold text-slate-400 dark:text-emerald-300/60">
+                <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-emerald-300/60">
                   {' '}/ {ds.total}
                 </span>
               )}
@@ -238,7 +238,7 @@ export const AttendanceKPICards: React.FC<AttendanceKPICardsProps> = React.memo(
               </p>
             )}
             {(!ds || ds.total === 0) && (
-              <p className="text-[11px] sm:text-[11px] text-slate-400 dark:text-emerald-400/60 font-medium mt-1">
+              <p className="text-[11px] sm:text-[11px] text-slate-500 dark:text-emerald-400/60 font-medium mt-1">
                 Click to view
               </p>
             )}

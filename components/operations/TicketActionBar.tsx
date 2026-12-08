@@ -120,7 +120,7 @@ const SheetShell: React.FC<{
           <h3 className="font-bold text-gray-900 text-base">{title}</h3>
           {subtitle && <p className="text-xs text-gray-500 mt-0.5 truncate">{subtitle}</p>}
         </div>
-        <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100" title="Close">
+        <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100" title="Close">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -411,7 +411,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
   if (isFinal) return null;
   if (!permLoaded) {
     return (
-      <div className="px-4 sm:px-6 py-3 border-t border-gray-100 bg-white flex items-center gap-2 text-xs text-gray-400">
+      <div className="px-4 sm:px-6 py-3 border-t border-gray-100 bg-white flex items-center gap-2 text-xs text-gray-500">
         <Loader2 className="w-4 h-4 animate-spin" /> Checking permissions…
       </div>
     );
@@ -579,7 +579,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
           }
         >
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
             <input
               type="text"
               className="form-input w-full pl-9 text-sm"
@@ -598,7 +598,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 mb-1.5">On site now</p>
                 {filteredPresent.length === 0 ? (
-                  <p className="text-xs text-gray-400">Nobody is punched in at this site.</p>
+                  <p className="text-xs text-gray-500">Nobody is punched in at this site.</p>
                 ) : (
                   <ul className="border border-gray-100 rounded-xl divide-y divide-gray-100 overflow-hidden">
                     {filteredPresent.map(p => (
@@ -613,7 +613,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
                           <span className="min-w-0">
                             <span className="block text-sm font-semibold text-gray-800 truncate">
                               {p.name}
-                              {p.userId === ticket.assignedTo && <span className="ml-1 text-[11px] text-gray-400">(current)</span>}
+                              {p.userId === ticket.assignedTo && <span className="ml-1 text-[11px] text-gray-500">(current)</span>}
                             </span>
                             <span className="block text-[11px] text-gray-500">
                               {[p.tier ? p.tier.charAt(0).toUpperCase() + p.tier.slice(1) : p.roleId, p.lastInAt && `on site since ${fmtTime(p.lastInAt)}`]
@@ -638,7 +638,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1.5">Not on site</p>
                 {otherUsers.length === 0 ? (
-                  <p className="text-xs text-gray-400">No matching users.</p>
+                  <p className="text-xs text-gray-500">No matching users.</p>
                 ) : (
                   <ul className="border border-gray-100 rounded-xl divide-y divide-gray-100 overflow-hidden max-h-60 overflow-y-auto">
                     {otherUsers.map(u => (
@@ -652,16 +652,16 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
                         >
                           <span className="text-sm text-gray-800 truncate">
                             {u.name}
-                            {u.id === ticket.assignedTo && <span className="ml-1 text-[11px] text-gray-400">(current)</span>}
+                            {u.id === ticket.assignedTo && <span className="ml-1 text-[11px] text-gray-500">(current)</span>}
                           </span>
-                          {u.roleId && <span className="shrink-0 text-[11px] text-gray-400">{u.roleId.replace(/_/g, ' ')}</span>}
+                          {u.roleId && <span className="shrink-0 text-[11px] text-gray-500">{u.roleId.replace(/_/g, ' ')}</span>}
                         </button>
                       </li>
                     ))}
                   </ul>
                 )}
                 {!userSearch && allUsers.length > 50 && (
-                  <p className="text-[11px] text-gray-400 mt-1">Showing 50 — search to find others.</p>
+                  <p className="text-[11px] text-gray-500 mt-1">Showing 50 — search to find others.</p>
                 )}
               </div>
             </>

@@ -847,7 +847,7 @@ const AddUserPage: React.FC = () => {
 
         <div className="border border-gray-200 rounded-xl p-2 bg-white max-h-56 overflow-y-auto space-y-1 shadow-inner transition-all focus-within:ring-2 focus-within:ring-emerald-500/20 focus-within:border-emerald-500">
           {filteredOptions.length === 0 ? (
-            <div className="py-4 text-center text-xs text-gray-400 italic">
+            <div className="py-4 text-center text-xs text-gray-500 italic">
               No sites matching "{siteSearchTerm}"
             </div>
           ) : (
@@ -1470,7 +1470,7 @@ const AddUserPage: React.FC = () => {
                 <p className="text-sm text-gray-500 mt-1">
                   The role <span className="font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded">{pendingSubmitData.role}</span> isn't categorized yet.
                 </p>
-                <p className="text-xs text-gray-400 mt-1">Which staff group does this role belong to?</p>
+                <p className="text-xs text-gray-500 mt-1">Which staff group does this role belong to?</p>
               </div>
               <div className="space-y-2">
                 <button onClick={() => saveUserWithCategory(pendingSubmitData, 'site')}
@@ -1499,7 +1499,7 @@ const AddUserPage: React.FC = () => {
                 </button>
               </div>
               <button onClick={() => { setShowCategoryModal(false); setPendingSubmitData(null); }}
-                className="w-full text-xs text-gray-400 hover:text-gray-600 py-1">Cancel</button>
+                className="w-full text-xs text-gray-500 hover:text-gray-600 py-1">Cancel</button>
             </div>
           </div>
         )}
@@ -1955,7 +1955,7 @@ const AddUserPage: React.FC = () => {
               <p className="text-sm text-gray-500 mt-2">
                 The role <span className="font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded-md">{pendingSubmitData.role}</span> isn't in any staff category yet.
               </p>
-              <p className="text-xs text-gray-400 mt-1">Select a category to auto-add it to Attendance Settings and save the user in one step.</p>
+              <p className="text-xs text-gray-500 mt-1">Select a category to auto-add it to Attendance Settings and save the user in one step.</p>
             </div>
             <div className="space-y-3">
               <button onClick={() => saveUserWithCategory(pendingSubmitData, 'site')}
@@ -1987,7 +1987,7 @@ const AddUserPage: React.FC = () => {
               </button>
             </div>
             <button onClick={() => { setShowCategoryModal(false); setPendingSubmitData(null); }}
-              className="w-full text-sm text-gray-400 hover:text-gray-600 py-1 transition-colors">Cancel — categorize later</button>
+              className="w-full text-sm text-gray-500 hover:text-gray-600 py-1 transition-colors">Cancel — categorize later</button>
           </div>
         </div>
       )}

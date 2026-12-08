@@ -160,7 +160,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
                     </option>
                   ))}
                 </select>
-                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                   </svg>
@@ -181,7 +181,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
                     <option value="full">Full Day</option>
                     <option value="half">Half Day</option>
                   </select>
-                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                     <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -256,7 +256,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
                     <option value="Site Visit">Site Visit (Field)</option>
                     <option value="W/H">Work From Home</option>
                   </select>
-                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                  <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                     <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                     </svg>
@@ -276,7 +276,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
                       placeholder={correctionStatus === 'Site Visit' ? 'e.g. Client Site' : 'e.g. Head Office'}
                       className="w-full h-11 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 text-sm font-medium pl-10 pr-4 outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
                     />
-                    <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                   </div>
                 </div>
               )}
@@ -285,7 +285,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
             {/* Check-In / Check-Out Times */}
             <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Punch In
                 </label>
                 <input
@@ -296,7 +296,7 @@ const EditLeaveTypeModal: React.FC<EditLeaveTypeModalProps> = ({
                 />
               </div>
               <div className="space-y-1">
-                <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-500" /> Punch Out
                 </label>
                 <input

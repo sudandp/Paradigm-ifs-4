@@ -1009,7 +1009,7 @@ const SnagReportPage: React.FC = () => {
                   />
                 </div>
                 <div className="w-8 text-xs font-bold text-gray-700">{item.value}</div>
-                <div className="w-10 text-xs text-gray-400">
+                <div className="w-10 text-xs text-gray-500">
                   {item.total ? `${Math.round((item.value / item.total) * 100)}%` : '0%'}
                 </div>
               </div>
@@ -1153,7 +1153,7 @@ const SnagReportPage: React.FC = () => {
           {/* Table */}
           <div className="overflow-x-auto">
             {filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+              <div className="flex flex-col items-center justify-center py-16 text-gray-500">
                 <ClipboardCheck size={40} className="mb-3 opacity-30" />
                 <p className="font-medium">No report data</p>
                 <p className="text-sm mt-1">Adjust filters or import data</p>

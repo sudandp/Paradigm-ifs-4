@@ -391,7 +391,7 @@ const AddSiteAttendanceRecord: React.FC = () => {
         </div>
     );
 
-    const labelClass = isMobile ? "text-xs font-bold text-gray-400 uppercase tracking-tight ml-1" : "text-xs font-bold text-muted uppercase tracking-tight ml-1";
+    const labelClass = isMobile ? "text-xs font-bold text-gray-500 uppercase tracking-tight ml-1" : "text-xs font-bold text-muted uppercase tracking-tight ml-1";
     const inputClass = isMobile ? "rounded-xl bg-[#0c2e1f] border-[#1f3d2b] text-white placeholder:text-gray-500" : "rounded-xl";
 
     const selectClass = isMobile 

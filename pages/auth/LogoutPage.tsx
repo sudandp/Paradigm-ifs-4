@@ -143,7 +143,7 @@ const LogoutPage: React.FC = () => {
                         {user.name && (
                             <span className="text-[13px] text-gray-700 font-bold truncate leading-tight">{user.name}</span>
                         )}
-                        <span className="text-[11px] text-gray-400 font-medium truncate leading-tight">{user.email}</span>
+                        <span className="text-[11px] text-gray-500 font-medium truncate leading-tight">{user.email}</span>
                     </div>
                     {/* Active session badge */}
                     <div className="flex items-center gap-1.5 ml-3 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 flex-shrink-0">
@@ -154,7 +154,7 @@ const LogoutPage: React.FC = () => {
             )}
 
             {/* ═══════ REASSURING MESSAGE ═══════ */}
-            <p className="text-gray-400 text-[13px] text-center leading-relaxed mb-8 max-w-[360px] font-medium">
+            <p className="text-gray-500 text-[13px] text-center leading-relaxed mb-8 max-w-[360px] font-medium">
                 Your preferences and data will be safely preserved. You can sign back in anytime to pick up where you left off.
             </p>
 
@@ -174,7 +174,7 @@ const LogoutPage: React.FC = () => {
                 {/* Secondary — Sign Out */}
                 <button
                     onClick={handleConfirmLogout}
-                    className="group flex-1 h-[52px] rounded-2xl border-2 border-gray-200 hover:border-red-200 bg-white hover:bg-red-50/40 text-gray-400 hover:text-red-500 text-[13px] font-bold tracking-wide transition-all duration-300 active:scale-[0.97] flex items-center justify-center gap-2.5 px-2"
+                    className="group flex-1 h-[52px] rounded-2xl border-2 border-gray-200 hover:border-red-200 bg-white hover:bg-red-50/40 text-gray-500 hover:text-red-500 text-[13px] font-bold tracking-wide transition-all duration-300 active:scale-[0.97] flex items-center justify-center gap-2.5 px-2"
                 >
                     <LogOut className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                     <span>Sign Out</span>

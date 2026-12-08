@@ -243,10 +243,10 @@ const EpfoImportDialog: React.FC<{ onClose: () => void; onDone: () => void }> = 
                     {results.map(r => (
                       <tr key={r.rowNo} className="border-t border-slate-100 dark:border-[#134426]">
                         <td className="px-3 py-1.5 text-slate-800 dark:text-white">{r.csvName}</td>
-                        <td className="px-3 py-1.5">{r.employeeName || <span className="text-slate-400">—</span>}</td>
+                        <td className="px-3 py-1.5">{r.employeeName || <span className="text-slate-500">—</span>}</td>
                         <td className="px-3 py-1.5 text-slate-500" title={r.matchedBy?.includes('records') ? 'Same person has more than one onboarding record — all of them get this Emp ID' : undefined}>{r.matchedBy || '—'}</td>
                         <td className="px-3 py-1.5">
-                          {r.currentEmpNo && r.currentEmpNo !== r.empNo ? <span className="text-slate-400 line-through mr-1">{r.currentEmpNo}</span> : null}
+                          {r.currentEmpNo && r.currentEmpNo !== r.empNo ? <span className="text-slate-500 line-through mr-1">{r.currentEmpNo}</span> : null}
                           <b>{r.empNo}</b>
                         </td>
                         <td className={`px-3 py-1.5 ${!r.submissionId ? 'text-amber-600' : r.result === 'Updated' ? 'text-emerald-700' : 'text-slate-600'}`}

@@ -253,7 +253,7 @@ const LeaveBalanceCard: React.FC<{
                             e.stopPropagation();
                             setShowInfo(true);
                         }}
-                        className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:text-white/50 dark:hover:text-[#44D62C] transition-colors"
+                        className="p-1 rounded-full text-slate-500 hover:text-slate-600 dark:text-white/50 dark:hover:text-[#44D62C] transition-colors"
                         title={`${title} Info`}
                     >
                         <Info className="w-3.5 h-3.5" />
@@ -4011,7 +4011,7 @@ const LeaveDashboard: React.FC = () => {
                                                 <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                                     {earnedLeaveBreakup.monthly.map((m, idx) => (
                                                         <tr key={m.monthKey} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                            <td className="py-2 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                            <td className="py-2 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                             <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{m.monthName}</td>
                                                             <td className="py-2 px-3 text-center text-slate-600 dark:text-white/70">{m.workedDays}d</td>
                                                             <td className="py-2 px-3 text-center text-slate-600 dark:text-white/70">{m.holidays}d</td>
@@ -4180,7 +4180,7 @@ const LeaveDashboard: React.FC = () => {
 
                                                         return (
                                                             <tr key={l.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                                <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                                <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                                 <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{dateDisplay}</td>
                                                                 <td className="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">-{days}d</td>
                                                                 <td className="py-2.5 px-3 text-center font-bold text-slate-700 dark:text-white/80 whitespace-nowrap">{cumDays}d</td>
@@ -4341,7 +4341,7 @@ const LeaveDashboard: React.FC = () => {
                                             <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                                 {earnedLeaveLedger.map((entry, idx) => (
                                                     <tr key={entry.id} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                        <td className="py-2 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                        <td className="py-2 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                         <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                             {format(new Date(entry.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                         </td>
@@ -4643,10 +4643,10 @@ const LeaveDashboard: React.FC = () => {
                                                 <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                                     {compOffEarnedBreakup.map((item, idx) => (
                                                         <tr key={item.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                            <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                            <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                             <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                                 <div>{format(new Date(item.date.replace(/-/g, '/')), 'dd MMM yyyy')}</div>
-                                                                <span className="text-[11px] text-slate-400 dark:text-white/50 font-normal">
+                                                                <span className="text-[11px] text-slate-500 dark:text-white/50 font-normal">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'EEEE')}
                                                                 </span>
                                                             </td>
@@ -4694,7 +4694,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 <span className="text-xs font-bold text-slate-900 dark:text-white block">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                                 </span>
-                                                                <span className="text-[11px] text-slate-400 dark:text-white/50">
+                                                                <span className="text-[11px] text-slate-500 dark:text-white/50">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'EEEE')}
                                                                 </span>
                                                             </div>
@@ -4814,7 +4814,7 @@ const LeaveDashboard: React.FC = () => {
 
                                                         return (
                                                             <tr key={l.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                                <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                                <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                                 <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{dateDisplay}</td>
                                                                 <td className="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">-{days}d</td>
                                                                 <td className="py-2.5 px-3 text-center font-bold text-slate-700 dark:text-white/80 whitespace-nowrap">{cumDays}d</td>
@@ -4983,7 +4983,7 @@ const LeaveDashboard: React.FC = () => {
                                             <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                                 {compOffLedger.map((entry, idx) => (
                                                     <tr key={entry.id} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                        <td className="py-2 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                        <td className="py-2 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                         <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                             {format(new Date(entry.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                         </td>
@@ -5237,7 +5237,7 @@ const LeaveDashboard: React.FC = () => {
 
                                                     return (
                                                         <tr key={r.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                            <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                            <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                             <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                                 {format(new Date(r.startDate.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                             </td>
@@ -5398,7 +5398,7 @@ const LeaveDashboard: React.FC = () => {
                                         <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                             {earlyDepartureDeductionsList.map((ed, idx) => (
                                                 <tr key={ed.dateStr || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                    <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                    <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                     <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                         {format(new Date(ed.dateStr.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                     </td>
@@ -5811,7 +5811,7 @@ const LeaveDashboard: React.FC = () => {
                                                                         : 'hover:bg-slate-50/80 dark:hover:bg-[#062615]/50'
                                                                 }`}
                                                             >
-                                                                <td className="py-2.5 px-3 text-center font-mono text-[11px] text-slate-400">
+                                                                <td className="py-2.5 px-3 text-center font-mono text-[11px] text-slate-500">
                                                                     {idx + 1}
                                                                 </td>
                                                                 <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">
@@ -5838,7 +5838,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             +{m.companyProvided.toFixed(1)}d
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px] font-semibold">
+                                                                        <span className="text-slate-500 dark:text-slate-500 font-mono text-[11px] font-semibold">
                                                                             0.0d (Not Allocated)
                                                                         </span>
                                                                     )}
@@ -5859,7 +5859,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                     Regularized Attendance
                                                                                 </div>
                                                                             ) : (
-                                                                                <div className="text-[11px] text-slate-400 dark:text-slate-500">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-slate-500">
                                                                                     {m.thirdSatPassed ? 'Absent / No punches' : `Scheduled on ${m.thirdSat ? format(m.thirdSat, 'dd MMM') : '-'}`}
                                                                                 </div>
                                                                             )}
@@ -5908,7 +5908,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             -{m.appliedUsed.toFixed(1)}d
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px]">
+                                                                        <span className="text-slate-500 dark:text-slate-500 font-mono text-[11px]">
                                                                             0.0d
                                                                         </span>
                                                                     )}
@@ -5919,7 +5919,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             {m.consumed.toFixed(1)}d {m.workedOn3rdSat ? '(Used)' : '(Holiday)'}
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px]">
+                                                                        <span className="text-slate-500 dark:text-slate-500 font-mono text-[11px]">
                                                                             0.0d
                                                                         </span>
                                                                     )}
@@ -5991,7 +5991,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 <span className="text-slate-500 dark:text-white/60 block text-[11px]">Attendance:</span>
                                                                 {!m.isAllocated ? (
                                                                     <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                                                                        <Briefcase className="w-3 h-3 text-slate-400" /> Normal Working Day
+                                                                        <Briefcase className="w-3 h-3 text-slate-500" /> Normal Working Day
                                                                     </span>
                                                                 ) : m.workedOn3rdSat ? (
                                                                     <span className="font-bold text-emerald-600 dark:text-[#44D62C] flex items-center gap-1">
@@ -6218,7 +6218,7 @@ const LeaveDashboard: React.FC = () => {
                                                             {viewingMonthData.isAllocated ? (
                                                                 <span className="text-emerald-600 dark:text-emerald-400">+{viewingMonthData.companyProvided.toFixed(1)}d</span>
                                                             ) : (
-                                                                <span className="text-slate-400 dark:text-slate-500 font-mono">0.0d</span>
+                                                                <span className="text-slate-500 dark:text-slate-500 font-mono">0.0d</span>
                                                             )}
                                                         </td>
                                                         <td className="py-2.5 px-3 text-slate-600 dark:text-white/70 text-[11px]">
@@ -6362,7 +6362,7 @@ const LeaveDashboard: React.FC = () => {
 
                                                                 return (
                                                                     <tr key={req.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                                        <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                                        <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                                         <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                                             {format(new Date(req.startDate.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                                         </td>

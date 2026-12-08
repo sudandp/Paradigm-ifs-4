@@ -197,7 +197,7 @@ export const AssetQRCenterPage: React.FC = () => {
       {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div className="relative flex-1 w-full sm:w-auto">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
             placeholder="Search by Asset ID, Model No, Manufacturer, or Site Location..."
@@ -226,7 +226,7 @@ export const AssetQRCenterPage: React.FC = () => {
 
       {/* Asset QR Cards Grid / Empty State */}
       {isLoading ? (
-        <div className="py-16 text-center text-slate-400 space-y-2">
+        <div className="py-16 text-center text-slate-500 space-y-2">
           <div className="w-8 h-8 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-xs font-bold">Loading equipment assets from Supabase...</p>
         </div>
@@ -235,7 +235,7 @@ export const AssetQRCenterPage: React.FC = () => {
           <FolderOpen className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto" />
           <div>
             <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-200">No Audited Equipment Found</h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+            <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
               Create an electrical site audit under <strong>Site Audit</strong> to generate physical equipment QR tags and passports.
             </p>
           </div>
@@ -278,19 +278,19 @@ export const AssetQRCenterPage: React.FC = () => {
 
                     <div className="flex-1 space-y-1 text-xs">
                       <div>
-                        <span className="text-[11px] uppercase font-bold text-slate-400 block leading-none">Asset Tag ID</span>
+                        <span className="text-[11px] uppercase font-bold text-slate-500 block leading-none">Asset Tag ID</span>
                         <span className="font-mono font-extrabold text-slate-900 dark:text-white">{asset.assetId}</span>
                       </div>
                       <div>
-                        <span className="text-[11px] uppercase font-bold text-slate-400 block leading-none">MFR / OEM Model</span>
+                        <span className="text-[11px] uppercase font-bold text-slate-500 block leading-none">MFR / OEM Model</span>
                         <span className="font-semibold text-slate-700 dark:text-slate-300 truncate block">{asset.manufacturer}</span>
                       </div>
                       <div>
-                        <span className="text-[11px] uppercase font-bold text-slate-400 block leading-none">Rating / Capacity</span>
+                        <span className="text-[11px] uppercase font-bold text-slate-500 block leading-none">Rating / Capacity</span>
                         <span className="font-bold text-emerald-600 dark:text-emerald-400">{asset.ratingCapacity}</span>
                       </div>
                       <div>
-                        <span className="text-[11px] uppercase font-bold text-slate-400 block leading-none">Location</span>
+                        <span className="text-[11px] uppercase font-bold text-slate-500 block leading-none">Location</span>
                         <span className="font-medium text-slate-500 truncate block">{asset.locationName}</span>
                       </div>
                     </div>

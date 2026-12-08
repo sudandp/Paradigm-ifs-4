@@ -1026,7 +1026,7 @@ const EmailConfigPanel: React.FC = () => {
                                     <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
                                 </div>
                                 <div className="ml-4 flex-1 flex justify-center">
-                                    <div className="bg-white px-4 py-1 rounded-md text-[11px] font-bold text-slate-400 tracking-widest uppercase shadow-sm border border-slate-200/50">Inbox - Paradigm FMS</div>
+                                    <div className="bg-white px-4 py-1 rounded-md text-[11px] font-bold text-slate-500 tracking-widest uppercase shadow-sm border border-slate-200/50">Inbox - Paradigm FMS</div>
                                 </div>
                                 <div className="w-12"></div> {/* Spacer for centering */}
                             </div>
@@ -1039,11 +1039,11 @@ const EmailConfigPanel: React.FC = () => {
                                             PF
                                         </div>
                                         <div>
-                                            <div className="font-bold text-slate-800 text-sm">Paradigm FMS <span className="text-slate-400 font-normal ml-1">&lt;notifications@paradigm.com&gt;</span></div>
+                                            <div className="font-bold text-slate-800 text-sm">Paradigm FMS <span className="text-slate-500 font-normal ml-1">&lt;notifications@paradigm.com&gt;</span></div>
                                             <div className="text-xs text-slate-500 mt-0.5">To: employee@company.com</div>
                                         </div>
                                     </div>
-                                    <div className="text-xs text-slate-400 font-medium">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+                                    <div className="text-xs text-slate-500 font-medium">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
                                 </div>
                             </div>
 
@@ -1071,7 +1071,7 @@ const EmailConfigPanel: React.FC = () => {
                     <button
                         key={tab.id}
                         onClick={() => setActiveSubTab(tab.id)}
-                        className={`flex items-center px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${activeSubTab === tab.id ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                        className={`flex items-center px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${activeSubTab === tab.id ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-600'}`}
                     >
                         <tab.icon className="mr-2 h-3.5 w-3.5" /> {tab.label}
                         {tab.id === 'smtp_pool' && smtpAccounts.length > 0 && (
@@ -1880,7 +1880,7 @@ const EmailConfigPanel: React.FC = () => {
                                                             <option value="log">Attendance Logs</option>
                                                             <option value="audit">Audit Logs</option>
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -1906,7 +1906,7 @@ const EmailConfigPanel: React.FC = () => {
                                                                 <option key={loc} value={loc}>{loc}</option>
                                                             ))}
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -1933,7 +1933,7 @@ const EmailConfigPanel: React.FC = () => {
                                                                 <option key={comp} value={comp}>{comp}</option>
                                                             ))}
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -1962,7 +1962,7 @@ const EmailConfigPanel: React.FC = () => {
                                                                 <option key={site} value={site}>{site}</option>
                                                             ))}
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -1979,7 +1979,7 @@ const EmailConfigPanel: React.FC = () => {
                                                         <span className="truncate pr-1 text-xs md:text-sm font-medium">
                                                             {getStaffCategoryDisplayLabel(editingSchedule.scheduleConfig?.filterEmployeeCategories)}
                                                         </span>
-                                                        <ChevronDown className={`h-3.5 w-3.5 text-gray-400 transition-transform duration-200 flex-shrink-0 ${isStaffCategoryOpen ? 'rotate-180' : ''}`} />
+                                                        <ChevronDown className={`h-3.5 w-3.5 text-gray-500 transition-transform duration-200 flex-shrink-0 ${isStaffCategoryOpen ? 'rotate-180' : ''}`} />
                                                     </button>
                                                     {isStaffCategoryOpen && (
                                                         <div className="absolute top-full left-0 mt-1 z-50 w-56 bg-white border border-gray-200 rounded-xl shadow-xl p-2 space-y-1 animate-in fade-in zoom-in-95 duration-150">
@@ -2056,7 +2056,7 @@ const EmailConfigPanel: React.FC = () => {
                                                                 </option>
                                                             ))}
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -2105,7 +2105,7 @@ const EmailConfigPanel: React.FC = () => {
                                                                 ))
                                                             }
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -2152,7 +2152,7 @@ const EmailConfigPanel: React.FC = () => {
                                                                 <option value="RC">RC — Request Correction</option>
                                                             </optgroup>
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -2174,7 +2174,7 @@ const EmailConfigPanel: React.FC = () => {
                                                             <option value="incomplete">Incomplete (Any Missing)</option>
                                                             <option value="auto_checkout">Auto Punch-out</option>
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -2194,7 +2194,7 @@ const EmailConfigPanel: React.FC = () => {
                                                             <option value={100}>100 Records</option>
                                                             <option value={0}>All Records</option>
                                                         </select>
-                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                                        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                                             <Filter className="h-3.5 w-3.5 opacity-50" />
                                                         </div>
                                                     </div>
@@ -2356,7 +2356,7 @@ const EmailConfigPanel: React.FC = () => {
                                             <div className={`flex-1 flex flex-col min-h-0 space-y-2 ${!editingSchedule.scheduleConfig?.filterCompanyEnabled ? 'opacity-60 pointer-events-none' : ''}`}>
                                                 {/* Search Input */}
                                                 <div className="relative shrink-0">
-                                                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                                                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
                                                     <input
                                                         type="text"
                                                         placeholder="Search entity or company..."
@@ -2385,7 +2385,7 @@ const EmailConfigPanel: React.FC = () => {
                                                             Deselect All
                                                         </button>
                                                     </div>
-                                                    <span className="text-[11px] text-slate-400">
+                                                    <span className="text-[11px] text-slate-500">
                                                         {filteredCompanies.length} shown
                                                     </span>
                                                 </div>
@@ -2393,7 +2393,7 @@ const EmailConfigPanel: React.FC = () => {
                                                 {/* Scrollable Company Listbox - fills 100% of remaining vertical height */}
                                                 <div className="flex-1 min-h-[220px] overflow-y-auto border border-slate-200/90 rounded-xl bg-slate-50/60 p-2 space-y-0.5 divide-y divide-slate-100/80 shadow-2xs">
                                                     {filteredCompanies.length === 0 ? (
-                                                        <div className="p-4 text-center text-xs text-slate-400">No matching entities found</div>
+                                                        <div className="p-4 text-center text-xs text-slate-500">No matching entities found</div>
                                                     ) : (
                                                         filteredCompanies.map(comp => {
                                                             const selectedComps = editingSchedule.scheduleConfig?.filterCompanies || [];
@@ -2450,7 +2450,7 @@ const EmailConfigPanel: React.FC = () => {
                                             <div className={`flex-1 flex flex-col min-h-0 space-y-2 ${!editingSchedule.scheduleConfig?.filterDepartmentEnabled ? 'opacity-60 pointer-events-none' : ''}`}>
                                                 {/* Search Input */}
                                                 <div className="relative shrink-0">
-                                                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                                                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
                                                     <input
                                                         type="text"
                                                         placeholder="Search department or site..."
@@ -2479,7 +2479,7 @@ const EmailConfigPanel: React.FC = () => {
                                                             Deselect All
                                                         </button>
                                                     </div>
-                                                    <span className="text-[11px] text-slate-400">
+                                                    <span className="text-[11px] text-slate-500">
                                                         {filteredDepartments.length} shown
                                                     </span>
                                                 </div>
@@ -2487,7 +2487,7 @@ const EmailConfigPanel: React.FC = () => {
                                                 {/* Scrollable Department / Site Listbox - fills 100% of remaining vertical height */}
                                                 <div className="flex-1 min-h-[220px] overflow-y-auto border border-slate-200/90 rounded-xl bg-slate-50/60 p-2 space-y-0.5 divide-y divide-slate-100/80 shadow-2xs">
                                                     {filteredDepartments.length === 0 ? (
-                                                        <div className="p-4 text-center text-xs text-slate-400">No matching departments or sites found</div>
+                                                        <div className="p-4 text-center text-xs text-slate-500">No matching departments or sites found</div>
                                                     ) : (
                                                         filteredDepartments.map(dept => {
                                                             const selectedDepts = editingSchedule.scheduleConfig?.filterDepartments || [];

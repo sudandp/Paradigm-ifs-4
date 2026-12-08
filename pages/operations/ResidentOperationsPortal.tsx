@@ -62,12 +62,12 @@ export const ResidentOperationsPortal: React.FC = () => {
             </div>
             <div className="flex items-center gap-3 text-xs text-gray-500 mt-0.5">
               <span className="flex items-center gap-1 font-medium">
-                <Building2 className="w-3.5 h-3.5 text-gray-400" />
+                <Building2 className="w-3.5 h-3.5 text-gray-500" />
                 Aeris Residences RWA
               </span>
               <span>•</span>
               <span className="flex items-center gap-1 font-medium">
-                <User className="w-3.5 h-3.5 text-gray-400" />
+                <User className="w-3.5 h-3.5 text-gray-500" />
                 Flat {currentResident.unit} ({currentResident.name})
               </span>
             </div>
@@ -78,7 +78,7 @@ export const ResidentOperationsPortal: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* Flat Switcher for testing */}
           <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-xl text-xs">
-            <span className="text-gray-400 font-medium">Switch Flat:</span>
+            <span className="text-gray-500 font-medium">Switch Flat:</span>
             <select
               value={selectedUnitIndex}
               onChange={(e) => setSelectedUnitIndex(Number(e.target.value))}

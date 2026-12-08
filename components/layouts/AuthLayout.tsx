@@ -129,7 +129,7 @@ const AuthLayout: React.FC = () => {
                             front={
                                 <div className="w-full bg-white/90 backdrop-blur-xl border border-gray-200/70 rounded-2xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] text-left">
                                     <h2 className="font-poppins font-black text-gray-900 text-[22px] tracking-tight leading-tight mb-0.5">Sign In</h2>
-                                    <p className="font-poppins text-gray-400 text-[12px] font-medium mb-3">Enter your credentials to access your account.</p>
+                                    <p className="font-poppins text-gray-500 text-[12px] font-medium mb-3">Enter your credentials to access your account.</p>
                                     <div className="auth-form-outlet">
                                         <Login />
                                     </div>
@@ -138,7 +138,7 @@ const AuthLayout: React.FC = () => {
                             back={
                                 <div className="w-full bg-white/90 backdrop-blur-xl border border-gray-200/70 rounded-2xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.04)] text-left">
                                     <h2 className="font-poppins font-black text-gray-900 text-[22px] tracking-tight leading-tight mb-0.5">Create Account</h2>
-                                    <p className="font-poppins text-gray-400 text-[12px] font-medium mb-3">Join the Paradigm family today.</p>
+                                    <p className="font-poppins text-gray-500 text-[12px] font-medium mb-3">Join the Paradigm family today.</p>
                                     <div className="auth-form-outlet">
                                         <SignUp />
                                     </div>
@@ -150,7 +150,7 @@ const AuthLayout: React.FC = () => {
                             {/* Title for non-flip routes (e.g. forgot-password) */}
                             <h2 className="font-poppins font-black text-gray-900 text-[24px] tracking-tight leading-tight mb-1">{pageInfo.title}</h2>
                             {pageInfo.subtitle ? (
-                                <p className="font-poppins text-gray-400 text-[12px] font-medium mb-4">{pageInfo.subtitle}</p>
+                                <p className="font-poppins text-gray-500 text-[12px] font-medium mb-4">{pageInfo.subtitle}</p>
                             ) : (
                                 <div className="h-2" />
                             )}
@@ -211,14 +211,14 @@ const AuthLayout: React.FC = () => {
                 <div className="w-[200px]">
                     {(location.pathname === '/auth/login' || location.pathname === '/auth') ? (
                         <div className="flex flex-col items-start space-y-0.5 text-left">
-                            <span className="text-[11px] text-gray-400 font-semibold">Don't have an account?</span>
+                            <span className="text-[11px] text-gray-500 font-semibold">Don't have an account?</span>
                             <Link to="/auth/signup" className="text-emerald-600 hover:text-emerald-700 font-bold transition-colors hover:underline underline-offset-2 text-[11px]">
                                 Create your account
                             </Link>
                         </div>
                     ) : (
                         <div className="flex flex-col items-start space-y-0.5 text-left">
-                            <span className="text-[11px] text-gray-400 font-semibold">Already have an account?</span>
+                            <span className="text-[11px] text-gray-500 font-semibold">Already have an account?</span>
                             <Link to="/auth/login" className="text-emerald-600 hover:text-emerald-700 font-bold transition-colors hover:underline underline-offset-2 text-[11px]">
                                 Sign in here
                             </Link>
@@ -228,7 +228,7 @@ const AuthLayout: React.FC = () => {
 
                 {/* Center: Copyright & Legal */}
                 <div className="flex flex-col items-center space-y-0.5 text-center">
-                    <p className="text-[11px] text-gray-400 font-semibold">
+                    <p className="text-[11px] text-gray-500 font-semibold">
                         © {new Date().getFullYear()} Paradigm FMS. All rights reserved.
                     </p>
                     <div className="flex justify-center gap-3 text-[11px] font-bold">

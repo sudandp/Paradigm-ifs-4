@@ -228,7 +228,7 @@ export const ExportAccessLog: React.FC<Props> = ({ open, onClose, userId, isAdmi
             </ol>
           )}
           {!isAdminView && (
-            <p className="mt-4 text-[11px] text-slate-400">Download entries are visible to admins.</p>
+            <p className="mt-4 text-[11px] text-slate-500">Download entries are visible to admins.</p>
           )}
         </div>
       </div>

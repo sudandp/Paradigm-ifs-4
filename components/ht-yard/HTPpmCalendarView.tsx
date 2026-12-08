@@ -249,7 +249,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
 
       {/* Task List Grid / Empty State */}
       {isLoading ? (
-        <div className="py-16 text-center text-slate-400 space-y-2">
+        <div className="py-16 text-center text-slate-500 space-y-2">
           <div className="w-8 h-8 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-xs font-bold">Loading maintenance schedules from Supabase...</p>
         </div>
@@ -258,7 +258,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
           <FolderOpen className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto" />
           <div>
             <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-200">No PPM Tasks Scheduled for {monthName}</h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+            <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
               Click the button below to automatically generate recurring maintenance tasks for your equipment fleet.
             </p>
           </div>
@@ -358,7 +358,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 uppercase">
                     {activeTaskForExecution.frequency} PPM Checklist
                   </span>
-                  <span className="text-xs text-slate-400">Target: {activeTaskForExecution.scheduledDate}</span>
+                  <span className="text-xs text-slate-500">Target: {activeTaskForExecution.scheduledDate}</span>
                 </div>
                 <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-1">
                   {activeTaskForExecution.assetName}
@@ -366,7 +366,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
               </div>
               <button
                 onClick={() => { setActiveTaskForExecution(null); setActiveChecklist(null); }}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg"
+                className="text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -444,18 +444,18 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
                             className="w-full pl-3 pr-12 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
                           />
                           {item.unit && (
-                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-slate-400">
+                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-extrabold text-slate-500">
                               {item.unit}
                             </span>
                           )}
                         </div>
                         {item.minTolerance !== undefined && (
-                          <span className="text-[11px] text-slate-400 font-bold">
+                          <span className="text-[11px] text-slate-500 font-bold">
                             Min: {item.minTolerance} {item.unit}
                           </span>
                         )}
                         {item.maxTolerance !== undefined && (
-                          <span className="text-[11px] text-slate-400 font-bold">
+                          <span className="text-[11px] text-slate-500 font-bold">
                             Max: {item.maxTolerance} {item.unit}
                           </span>
                         )}

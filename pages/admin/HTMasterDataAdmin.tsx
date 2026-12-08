@@ -2823,7 +2823,7 @@ export const HTMasterDataAdmin: React.FC = () => {
               <button
                 onClick={handleResetDefaults}
                 title="Reset active category defaults"
-                className="p-2 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-2xs cursor-pointer"
+                className="p-2 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-2xs cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -2858,7 +2858,7 @@ export const HTMasterDataAdmin: React.FC = () => {
         <div className="mt-4 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-100 dark:border-slate-800/80">
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0 flex items-center gap-1.5">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-500 shrink-0 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 Category:
               </span>
@@ -2881,7 +2881,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                       {activeTab}
                     </span>
                   </div>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${isCategoryDropdownOpen ? 'rotate-180 text-emerald-600' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0 ${isCategoryDropdownOpen ? 'rotate-180 text-emerald-600' : ''}`} />
                 </button>
 
                 {/* Dropdown Menu Panel */}
@@ -2891,7 +2891,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                     {categories.length > 3 && (
                       <div className="px-3 pb-2 pt-1 border-b border-slate-100 dark:border-slate-800">
                         <div className="relative">
-                          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
                           <input
                             type="text"
                             placeholder="Search categories..."
@@ -2936,7 +2936,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500 truncate">
+                                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-500 truncate">
                                   {c}
                                 </div>
                               </div>
@@ -2951,7 +2951,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                         );
                       })}
                       {filteredCategories.length === 0 && (
-                        <div className="px-3 py-4 text-center text-xs text-slate-400">
+                        <div className="px-3 py-4 text-center text-xs text-slate-500">
                           No category found for "{categorySearchQuery}"
                         </div>
                       )}
@@ -3001,7 +3001,7 @@ export const HTMasterDataAdmin: React.FC = () => {
       {/* Section Filter Pills */}
       {availableSections.length > 0 && (
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 mb-4 scrollbar-thin">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0 mr-1.5 flex items-center gap-1">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-500 shrink-0 mr-1.5 flex items-center gap-1">
             <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Section:
           </span>
           <button
@@ -3150,14 +3150,14 @@ export const HTMasterDataAdmin: React.FC = () => {
                 className="px-2.5 py-1 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1"
                 title="Collapse all fields"
               >
-                <Minimize2 className="w-3.5 h-3.5 text-slate-400" /> Collapse All
+                <Minimize2 className="w-3.5 h-3.5 text-slate-500" /> Collapse All
               </button>
             </div>
           )}
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input
             type="text"
             placeholder="Search choices or fields..."
@@ -3222,7 +3222,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                           <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
                             {group.label}
                           </h3>
-                          <code className="text-[11px] text-slate-400 dark:text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+                          <code className="text-[11px] text-slate-500 dark:text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
                             #{group.fieldKey}
                           </code>
                           {group.section && (
@@ -3286,7 +3286,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                           <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                             {(group.fieldType === 'select' || group.fieldType === 'searchable_select') ? (
                               group.items.length === 0 ? (
-                                <span className="text-xs text-slate-400 italic">No dropdown choices configured yet</span>
+                                <span className="text-xs text-slate-500 italic">No dropdown choices configured yet</span>
                               ) : (
                                 <>
                                   {samples.map(item => (
@@ -3374,7 +3374,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                           e.stopPropagation();
                           promptDeleteField(group.fieldKey, group.label, group.section);
                         }}
-                        className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200/80 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-900/60 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200/80 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-900/60 transition-colors cursor-pointer"
                         title={`Delete Field "${group.label}" & all choices`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -3393,7 +3393,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
                         isExpanded
                           ? 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 rotate-180'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-600'
                       }`}>
                         <ChevronDown className="w-4 h-4" />
                       </div>
@@ -3446,7 +3446,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
                           {/* Full List of Choices Grid */}
                           <div className="mt-4">
-                            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2.5 flex items-center justify-between flex-wrap gap-2">
+                            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-500 mb-2.5 flex items-center justify-between flex-wrap gap-2">
                               <span>Available Choices ({group.items.length}):</span>
                               <div className="flex items-center gap-2.5">
                                 <button
@@ -3482,7 +3482,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                             </div>
 
                             {group.items.length === 0 ? (
-                              <div className="p-6 text-center text-xs text-slate-400 italic bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                              <div className="p-6 text-center text-xs text-slate-500 italic bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
                                 No choices configured yet for this dropdown. Type above to add one!
                               </div>
                             ) : (
@@ -3540,14 +3540,14 @@ export const HTMasterDataAdmin: React.FC = () => {
                                           setInlineEditingId(opt.id);
                                           setInlineEditingValue(opt.optionValue);
                                         }}
-                                        className="p-1 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg transition-colors cursor-pointer"
+                                        className="p-1 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg transition-colors cursor-pointer"
                                         title="Quick Edit"
                                       >
                                         <Edit2 className="w-3.5 h-3.5" />
                                       </button>
                                       <button
                                         onClick={() => promptDeleteOption(opt.id, opt.optionValue)}
-                                        className="p-1 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition-colors cursor-pointer"
+                                        className="p-1 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition-colors cursor-pointer"
                                         title="Delete Option"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
@@ -3647,7 +3647,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                       </div>
 
                       {(group.subQuestions || []).length === 0 ? (
-                        <div className="p-4 text-center text-xs text-slate-400 dark:text-slate-500 italic bg-white dark:bg-slate-900/60 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+                        <div className="p-4 text-center text-xs text-slate-500 dark:text-slate-500 italic bg-white dark:bg-slate-900/60 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
                           No follow-up questions added under <strong className="text-slate-700 dark:text-slate-300">{group.label}</strong> yet. Click <strong className="text-emerald-600 dark:text-emerald-400">+ Add Follow-up Question</strong> above to add one (e.g. CT Ratio, CT Constant, etc.) right here!
                         </div>
                       ) : (
@@ -3675,7 +3675,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                                     <h5 className="font-bold text-xs text-slate-900 dark:text-white">
                                       {sub.label}
                                     </h5>
-                                    <span className="text-[11px] text-slate-400">
+                                    <span className="text-[11px] text-slate-500">
                                       {sub.fieldType === 'select' || sub.fieldType === 'searchable_select' ? `Dropdown (${sub.items.length} choices)` : sub.fieldType}
                                     </span>
                                   </div>
@@ -3709,7 +3709,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                                   </button>
                                   <button
                                     onClick={() => promptDeleteField(sub.fieldKey, sub.label, sub.section)}
-                                    className="p-1 text-slate-400 hover:text-rose-600 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 cursor-pointer"
+                                    className="p-1 text-slate-500 hover:text-rose-600 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 cursor-pointer"
                                     title={`Delete Question "${sub.label}"`}
                                   >
                                     <Trash2 className="w-3 h-3" />
@@ -3797,13 +3797,13 @@ export const HTMasterDataAdmin: React.FC = () => {
                                               setInlineEditingValue(opt.optionValue);
                                             }
                                           }}
-                                          className="text-slate-400 hover:text-emerald-600 cursor-pointer"
+                                          className="text-slate-500 hover:text-emerald-600 cursor-pointer"
                                         >
                                           <Edit2 className="w-3 h-3" />
                                         </button>
                                         <button
                                           onClick={() => promptDeleteOption(opt.id, opt.optionValue)}
-                                          className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                                          className="text-slate-500 hover:text-rose-600 cursor-pointer"
                                         >
                                           <Trash2 className="w-3 h-3" />
                                         </button>
@@ -3853,7 +3853,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                               return <TblIcon className={`w-4 h-4 ${tblTheme.textColor} shrink-0`} />;
                             })()}
                             <span>{group.label}</span>
-                            <code className="text-[11px] text-slate-400 font-mono bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-700/60">
+                            <code className="text-[11px] text-slate-500 font-mono bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-700/60">
                               #{group.fieldKey}
                             </code>
                             {group.section && (
@@ -3897,7 +3897,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                             </button>
                             <button
                               onClick={() => promptDeleteField(group.fieldKey, group.label, group.section)}
-                              className="p-1 rounded-xl text-slate-400 hover:text-rose-600 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-200 transition-colors cursor-pointer"
+                              className="p-1 rounded-xl text-slate-500 hover:text-rose-600 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-200 transition-colors cursor-pointer"
                               title={`Delete Field "${group.label}"`}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -3931,7 +3931,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                             <span className="font-semibold text-slate-800 dark:text-slate-200 block">
                               {opt.updatedAt ? new Date(opt.updatedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '29 Jul 2026'}
                             </span>
-                            <span className="text-[11px] text-slate-400">by {opt.updatedBy || 'System Admin'}</span>
+                            <span className="text-[11px] text-slate-500">by {opt.updatedBy || 'System Admin'}</span>
                           </div>
                         </td>
                         <td className="px-6 py-3.5 text-right">
@@ -3942,14 +3942,14 @@ export const HTMasterDataAdmin: React.FC = () => {
                                 setIsCustomKey(false);
                                 setShowAddModal(true);
                               }}
-                              className="p-1.5 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              className="p-1.5 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                               title="Edit Option"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleDelete(opt.id)}
-                              className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                              className="p-1.5 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                               title="Delete Option"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -3983,7 +3983,7 @@ export const HTMasterDataAdmin: React.FC = () => {
               </div>
               <button
                 onClick={() => setViewingTargetKey(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="p-1.5 text-slate-500 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4060,7 +4060,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
             {/* Modal Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
                 type="text"
                 placeholder="Filter choices list..."
@@ -4081,7 +4081,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                   >
                     {inlineEditingId === item.id ? (
                       <div className="flex items-center gap-2 flex-1">
-                        <span className="text-xs font-bold text-slate-400 w-6 text-center">{idx + 1}.</span>
+                        <span className="text-xs font-bold text-slate-500 w-6 text-center">{idx + 1}.</span>
                         <input
                           type="text"
                           value={inlineEditingValue}
@@ -4110,7 +4110,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                     ) : (
                       <>
                         <div className="flex items-center gap-3">
-                          <span className="text-xs font-bold text-slate-400 w-6 text-center">{idx + 1}.</span>
+                          <span className="text-xs font-bold text-slate-500 w-6 text-center">{idx + 1}.</span>
                           <span className="text-sm font-semibold text-slate-900 dark:text-white">{item.optionValue}</span>
                         </div>
 
@@ -4120,14 +4120,14 @@ export const HTMasterDataAdmin: React.FC = () => {
                               setInlineEditingId(item.id);
                               setInlineEditingValue(item.optionValue);
                             }}
-                            className="p-1.5 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors"
+                            className="p-1.5 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors"
                             title="Edit choice value"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => promptDeleteOption(item.id, item.optionValue)}
-                            className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                            className="p-1.5 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-colors cursor-pointer"
                             title="Remove choice"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -4161,7 +4161,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                 <Plus className="w-5 h-5 text-indigo-600" />
                 Add New Master Category
               </h2>
-              <button onClick={() => setShowAddCategoryModal(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setShowAddCategoryModal(false)} className="text-slate-500 hover:text-slate-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -4224,7 +4224,7 @@ export const HTMasterDataAdmin: React.FC = () => {
               </div>
               <button 
                 onClick={handleCloseAddTargetModal} 
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl transition-colors cursor-pointer"
+                className="p-1 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4251,7 +4251,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                   onChange={(e) => setNewTargetLabel(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 font-medium"
                 />
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-slate-500 mt-1">
                   Serial number is auto-assigned (e.g. <strong className="text-slate-600 dark:text-slate-300">{suggestedSerialNum}.</strong>). You can edit or change the number anytime to reorder questions.
                 </p>
               </div>
@@ -4282,7 +4282,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                     <datalist id="target-section-suggestions">
                       {availableSections.map(s => <option key={s} value={s} />)}
                     </datalist>
-                    <p className="text-[11px] text-slate-400 mt-1">
+                    <p className="text-[11px] text-slate-500 mt-1">
                       Which section on the audit form this question belongs to.
                     </p>
                   </>
@@ -4373,7 +4373,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                 </div>
               ) : (
                 <details className="group pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                  <summary className="cursor-pointer font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 flex items-center gap-1.5 select-none py-1">
+                  <summary className="cursor-pointer font-bold text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 flex items-center gap-1.5 select-none py-1">
                     <span>⚙️ Advanced Settings (System Key)</span>
                   </summary>
                   <div className="mt-2.5 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/60 dark:border-slate-700/60 space-y-1">
@@ -4388,7 +4388,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                       onChange={(e) => setNewTargetKey(e.target.value)}
                       className="w-full px-3 py-1.5 border border-slate-300 dark:border-slate-700 dark:bg-slate-900 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-mono focus:outline-none"
                     />
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-slate-500">
                       Used internally by the database and PDF generator.
                     </p>
                   </div>
@@ -4431,7 +4431,7 @@ export const HTMasterDataAdmin: React.FC = () => {
               </div>
               <button 
                 onClick={() => { setShowConfigureFieldModal(false); setConfiguringField(null); }} 
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl transition-colors cursor-pointer"
+                className="p-1 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4544,7 +4544,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
               {/* Advanced System Info */}
               <details className="group pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                <summary className="cursor-pointer font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 flex items-center gap-1.5 select-none py-1">
+                <summary className="cursor-pointer font-bold text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 flex items-center gap-1.5 select-none py-1">
                   <span>⚙️ Advanced (System Key: {configuringField.fieldKey})</span>
                 </summary>
                 <div className="mt-2 p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-xs text-slate-500">
@@ -4725,7 +4725,7 @@ export const HTMasterDataAdmin: React.FC = () => {
               </div>
               <button 
                 onClick={() => { setShowDuplicateModal(false); setDuplicatingGroup(null); }} 
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl transition-colors cursor-pointer"
+                className="p-1 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -4844,7 +4844,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <button onClick={() => setShowTemplateInfoModal(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setShowTemplateInfoModal(false)} className="text-slate-500 hover:text-slate-600">
                 <X className="w-6 h-6" />
               </button>
             </div>
@@ -4853,7 +4853,7 @@ export const HTMasterDataAdmin: React.FC = () => {
             <div className="flex-1 overflow-y-auto py-4 space-y-6 pr-1">
               {/* Step 1: Column Rules */}
               <div>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-2">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-500 mb-3 flex items-center gap-2">
                   <Tag className="w-4 h-4 text-emerald-500" /> 1. Column Formatting Rules
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -4894,7 +4894,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
               {/* Step 2: Live Available System Data Reference */}
               <div>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 flex items-center gap-2">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-500 mb-3 flex items-center gap-2">
                   <Layers className="w-4 h-4 text-indigo-500" /> 2. Pre-Filled Available Categories & Target Fields
                 </h3>
                 <div className="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden max-h-60 overflow-y-auto">
@@ -4916,7 +4916,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                             <tr key={`${cat}-${t.key}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                               <td className="p-3 font-bold text-pink-600 dark:text-pink-400">{cat}</td>
                               <td className="p-3 font-semibold text-slate-900 dark:text-white">{t.label}</td>
-                              <td className="p-3 font-mono text-slate-400 text-[11px]">{t.key}</td>
+                              <td className="p-3 font-mono text-slate-500 text-[11px]">{t.key}</td>
                               <td className="p-3 text-slate-500 font-bold">{count} choices</td>
                             </tr>
                           );
@@ -4962,7 +4962,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                 <FileSpreadsheet className="w-5 h-5 text-indigo-600" />
                 Bulk Upload Master Data
               </h2>
-              <button onClick={() => setShowBulkUploadModal(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setShowBulkUploadModal(false)} className="text-slate-500 hover:text-slate-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -5021,7 +5021,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                   Review and edit validated rows before approving data import into HT Master Data.
                 </p>
               </div>
-              <button onClick={() => setShowBulkPreviewModal(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setShowBulkPreviewModal(false)} className="text-slate-500 hover:text-slate-600">
                 <X className="w-6 h-6" />
               </button>
             </div>
@@ -5114,7 +5114,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                             className="rounded border-slate-300"
                           />
                         </td>
-                        <td className="p-3 font-mono font-semibold text-slate-400">#{row.rowIndex}</td>
+                        <td className="p-3 font-mono font-semibold text-slate-500">#{row.rowIndex}</td>
                         <td className="p-3">
                           <span className="px-2 py-0.5 rounded-full font-bold bg-pink-50 text-pink-600 dark:bg-pink-950/50 dark:text-pink-400">
                             {row.category}
@@ -5164,7 +5164,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                         <td className="p-3 text-center">
                           <button
                             onClick={() => setBulkParsedRows(prev => prev.filter(r => r.id !== row.id))}
-                            className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            className="p-1.5 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                             title="Delete row from import preview"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -5232,7 +5232,7 @@ export const HTMasterDataAdmin: React.FC = () => {
                   setShowSectionManagerModal(false);
                   setEditingSectionHeader(null);
                 }}
-                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -5241,7 +5241,7 @@ export const HTMasterDataAdmin: React.FC = () => {
             {/* Quick Add Section Header Form */}
             <form onSubmit={handleCreateSectionHeader} className="py-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
               <div className="relative flex-1">
-                <Layers className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Layers className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
                   type="text"
                   required
@@ -5337,7 +5337,7 @@ export const HTMasterDataAdmin: React.FC = () => {
               })}
 
               {availableSections.length === 0 && (
-                <div className="py-8 text-center text-xs text-slate-400">
+                <div className="py-8 text-center text-xs text-slate-500">
                   No section headers found. Create one using the input above!
                 </div>
               )}
@@ -5379,7 +5379,7 @@ export const HTMasterDataAdmin: React.FC = () => {
               </div>
               <button
                 onClick={() => setDeletePasswordModal(prev => ({ ...prev, isOpen: false }))}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded-lg"
+                className="p-1 text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>

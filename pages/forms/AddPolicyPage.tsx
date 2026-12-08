@@ -47,7 +47,7 @@ const AddPolicyPage: React.FC = () => {
                                 <FileText className="h-8 w-8 text-accent-dark" />
                             </div>
                             <h2 className="text-xl font-bold text-primary-text">Add New Policy</h2>
-                            <p className="text-sm text-gray-400">Create a new policy for your organization.</p>
+                            <p className="text-sm text-gray-500">Create a new policy for your organization.</p>
                         </div>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div>

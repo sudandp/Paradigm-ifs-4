@@ -175,7 +175,7 @@ export const SiteOpsView: React.FC<{
                     <span className="text-[11px] text-slate-500">({member.role})</span>
                   </div>
                   <p className="text-[11px] text-slate-600 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-slate-400" />
+                    <MapPin className="w-3 h-3 text-slate-500" />
                     <strong>{member.site}</strong> • {member.location}
                   </p>
                 </div>
@@ -187,7 +187,7 @@ export const SiteOpsView: React.FC<{
                   }`}>
                     {member.status}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-400 block mt-1">
+                  <span className="text-[11px] font-mono text-slate-500 block mt-1">
                     {member.phone}
                   </span>
                 </div>
@@ -236,7 +236,7 @@ export const SiteOpsView: React.FC<{
                   </span>
                 </div>
                 <p className="text-xs text-slate-600">{task.checkType}</p>
-                <div className="text-[11px] text-slate-400 pt-0.5">
+                <div className="text-[11px] text-slate-500 pt-0.5">
                   Technician: <strong className="text-slate-600">{task.tech}</strong>
                 </div>
               </div>

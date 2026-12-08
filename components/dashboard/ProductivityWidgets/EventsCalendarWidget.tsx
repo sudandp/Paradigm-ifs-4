@@ -191,8 +191,8 @@ export const EventsCalendarWidget: React.FC<{
       {/* Events List */}
       <div className="divide-y divide-slate-100 overflow-y-auto max-h-[420px] flex-1">
         {filteredEvents.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">
-            <CalendarIcon className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
+          <div className="p-8 text-center text-slate-500">
+            <CalendarIcon className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-500" />
             <p className="text-sm font-medium text-slate-600">No events found in this category.</p>
           </div>
         ) : (
@@ -250,7 +250,7 @@ export const EventsCalendarWidget: React.FC<{
                     )}
 
                     <span className="text-xs text-slate-500 font-medium flex items-center gap-1 ml-auto">
-                      <Clock className="w-3 h-3 text-slate-400" />
+                      <Clock className="w-3 h-3 text-slate-500" />
                       {evt.time}
                     </span>
                   </div>
@@ -260,7 +260,7 @@ export const EventsCalendarWidget: React.FC<{
                   </h3>
 
                   <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
                     <span className="font-medium text-slate-700 truncate">{evt.location}</span>
                   </div>
 
@@ -270,7 +270,7 @@ export const EventsCalendarWidget: React.FC<{
                     </p>
                   )}
 
-                  <div className="text-[11px] text-slate-400 pt-1">
+                  <div className="text-[11px] text-slate-500 pt-1">
                     Participants: <span className="text-slate-600 font-medium">{evt.attendees}</span>
                   </div>
                 </div>
@@ -290,7 +290,7 @@ export const EventsCalendarWidget: React.FC<{
               </h3>
               <button 
                 onClick={() => setIsAddOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-500 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
               </button>

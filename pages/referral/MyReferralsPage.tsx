@@ -695,7 +695,7 @@ const DetailRow: React.FC<{ icon: React.ReactNode; label: string; value: string;
       {icon}
     </div>
     <div className="min-w-0 flex-1">
-      <p className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-slate-400'}`}>{label}</p>
+      <p className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-white/40' : 'text-slate-500'}`}>{label}</p>
       <p className={`text-xs font-bold truncate mt-0.5 ${isMobile ? 'text-white' : 'text-slate-800'}`}>{value || 'N/A'}</p>
     </div>
   </div>
@@ -868,7 +868,7 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
                             ? 'text-emerald-600'
                             : isCompleted
                               ? 'text-primary-text font-bold'
-                              : 'text-slate-400'
+                              : 'text-slate-500'
                         }`}>
                           {stage.label}
                         </p>
@@ -968,10 +968,10 @@ const CandidateDetailView: React.FC<CandidateDetailViewProps> = ({ candidate, on
                 )
               ) : (
                 <>
-                  <span className="w-12 h-12 rounded-full flex items-center justify-center bg-slate-100 text-slate-400 mb-3">
+                  <span className="w-12 h-12 rounded-full flex items-center justify-center bg-slate-100 text-slate-500 mb-3">
                     <IndianRupee className="w-6 h-6" />
                   </span>
-                  <span className="text-xs font-black uppercase tracking-widest text-slate-400 px-3 py-1 bg-slate-50 rounded-lg border border-slate-200">
+                  <span className="text-xs font-black uppercase tracking-widest text-slate-500 px-3 py-1 bg-slate-50 rounded-lg border border-slate-200">
                     Not Eligible
                   </span>
                   <p className="text-[11px] text-muted font-semibold uppercase tracking-wider mt-2 text-center px-4">
@@ -1117,7 +1117,7 @@ const BusinessDetailView: React.FC<BusinessDetailViewProps> = ({ business, onClo
             </div>
 
             <div className="p-4 rounded-xl border flex flex-col gap-1.5 bg-slate-50 border-slate-100">
-              <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Remarks / Notes</span>
+              <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">Remarks / Notes</span>
               <p className="text-xs leading-relaxed font-semibold whitespace-pre-line text-slate-600">
                 {business.remarks || 'No remarks provided.'}
               </p>

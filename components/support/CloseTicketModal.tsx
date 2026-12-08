@@ -34,7 +34,7 @@ const StarRating: React.FC<{ value: number; onChange: (value: number) => void }>
             className={`h-8 w-8 cursor-pointer transition-colors ${
               (hoverValue || value) >= star
                 ? 'text-yellow-400 fill-current'
-                : 'text-gray-400'
+                : 'text-gray-500'
             }`}
           />
         </button>

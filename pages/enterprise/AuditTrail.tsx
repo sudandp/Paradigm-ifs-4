@@ -131,7 +131,7 @@ const AuditTrail: React.FC = () => {
                          <div>
                             <div className="flex items-center gap-2 mb-1">
                                <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getActionColor(log.actionType)}`}>{log.actionType}</span>
-                               <span className="text-xs text-gray-400 font-mono">{new Date(log.createdAt).toLocaleString('en-IN')}</span>
+                               <span className="text-xs text-gray-500 font-mono">{new Date(log.createdAt).toLocaleString('en-IN')}</span>
                             </div>
                             <div className="font-bold text-white text-sm">{log.tableName}</div>
                             <div className="text-xs text-[#22c55e]">{log.userName || 'System'} <span className="text-gray-500">• {log.moduleName}</span></div>

@@ -160,7 +160,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
 
             <button 
               onClick={onClose}
-              className="p-2 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+              className="p-2 rounded-xl text-gray-500 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -177,7 +177,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
                 <UserCheck className="w-4 h-4 text-emerald-500" />
                 Primary Functional Incharges
               </h3>
-              <span className="text-[11px] text-gray-400">Directly responsible for automated workflows</span>
+              <span className="text-[11px] text-gray-500">Directly responsible for automated workflows</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -226,7 +226,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
                   />
                 ) : (
                   <div className="text-base font-bold text-gray-900 dark:text-white truncate">
-                    {formData.siteManagerName || formData.siteSupervisorName || <span className="text-gray-400 text-sm italic font-normal">Unassigned</span>}
+                    {formData.siteManagerName || formData.siteSupervisorName || <span className="text-gray-500 text-sm italic font-normal">Unassigned</span>}
                   </div>
                 )}
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">
@@ -251,7 +251,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
                   />
                 ) : (
                   <div className="text-base font-bold text-gray-900 dark:text-white truncate">
-                    {formData.fieldOfficerName || <span className="text-gray-400 text-sm italic font-normal">Unassigned</span>}
+                    {formData.fieldOfficerName || <span className="text-gray-500 text-sm italic font-normal">Unassigned</span>}
                   </div>
                 )}
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">
@@ -339,7 +339,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
 
                   <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2 items-center">
                     <div>
-                      <span className="text-[11px] uppercase font-bold text-gray-400 block">{tier.role}</span>
+                      <span className="text-[11px] uppercase font-bold text-gray-500 block">{tier.role}</span>
                       {isEditing ? (
                         <Input 
                           value={tier.name} 
@@ -435,39 +435,39 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
 
           {/* Section 4: Legal, Tax & Contract Reference */}
           <div className="border-t border-gray-100 dark:border-zinc-800 pt-5 space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5" />
               Tax & Invoicing Entity Details
             </h3>
 
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div>
-                <span className="text-gray-400 block mb-0.5">Billing Legal Name:</span>
+                <span className="text-gray-500 block mb-0.5">Billing Legal Name:</span>
                 <span className="font-semibold text-gray-800 dark:text-gray-200 leading-snug">
                   {formData.billingLegalName || formData.siteName}
                 </span>
               </div>
               <div>
-                <span className="text-gray-400 block mb-0.5">GSTIN / UIN:</span>
+                <span className="text-gray-500 block mb-0.5">GSTIN / UIN:</span>
                 <span className="font-mono font-semibold text-gray-800 dark:text-gray-200">
                   {formData.gstin || 'Not Provided'}
                 </span>
               </div>
               <div>
-                <span className="text-gray-400 block mb-0.5">PAN Number:</span>
+                <span className="text-gray-500 block mb-0.5">PAN Number:</span>
                 <span className="font-mono font-semibold text-gray-800 dark:text-gray-200">
                   {formData.pan || 'Not Provided'}
                 </span>
               </div>
               <div>
-                <span className="text-gray-400 block mb-0.5">Takeover Date:</span>
+                <span className="text-gray-500 block mb-0.5">Takeover Date:</span>
                 <span className="font-semibold text-gray-800 dark:text-gray-200">
                   {formData.takeoverDate || 'Standard Contract'}
                 </span>
               </div>
               {formData.buyerAddress && (
                 <div className="col-span-2">
-                  <span className="text-gray-400 block mb-0.5">Registered Site Address:</span>
+                  <span className="text-gray-500 block mb-0.5">Registered Site Address:</span>
                   <span className="text-gray-600 dark:text-gray-400 leading-relaxed">
                     {formData.buyerAddress}
                   </span>

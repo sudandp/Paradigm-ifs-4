@@ -325,7 +325,7 @@ const ManagementDashboard: React.FC = () => {
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         {/* Search Input */}
                         <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500 pointer-events-none" />
                             <input
                                 type="text"
                                 placeholder="Search by name, role, location..."
@@ -338,7 +338,7 @@ const ManagementDashboard: React.FC = () => {
                                     type="button"
                                     onClick={() => setSearchTerm('')}
                                     aria-label="Clear search"
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200/60"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-500 hover:text-slate-600 hover:bg-slate-200/60"
                                 >
                                     <X className="h-3.5 w-3.5" />
                                 </button>
@@ -355,7 +355,7 @@ const ManagementDashboard: React.FC = () => {
                                         : 'text-slate-500 hover:text-slate-800'
                                 }`}
                             >
-                                All <span className="text-[11px] text-slate-400 ml-0.5 tabular-nums">({staffWithLocations.length})</span>
+                                All <span className="text-[11px] text-slate-500 ml-0.5 tabular-nums">({staffWithLocations.length})</span>
                             </button>
                             <button
                                 onClick={() => setStatusFilter('present')}
@@ -409,7 +409,7 @@ const ManagementDashboard: React.FC = () => {
                                                     <h4 className="text-sm font-semibold text-slate-800 group-hover:text-[#006B3F] transition-colors truncate">
                                                         {staff.name}
                                                     </h4>
-                                                    <p className="text-xs text-slate-400 truncate">{staff.email}</p>
+                                                    <p className="text-xs text-slate-500 truncate">{staff.email}</p>
                                                 </div>
                                             </div>
                                         </td>
@@ -427,7 +427,7 @@ const ManagementDashboard: React.FC = () => {
                                                 </span>
                                             ) : (
                                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100/80 text-slate-600 border border-slate-200/90 whitespace-nowrap">
-                                                    <XCircle className="h-3 w-3 shrink-0 text-slate-400" /> Checked Out
+                                                    <XCircle className="h-3 w-3 shrink-0 text-slate-500" /> Checked Out
                                                 </span>
                                             )}
                                         </td>
@@ -436,7 +436,7 @@ const ManagementDashboard: React.FC = () => {
                                         <td className="px-5 py-3.5">
                                             <div className="flex items-center gap-2">
                                                 <MapPin className={`h-4 w-4 shrink-0 ${staff.status === 'present' ? 'text-emerald-600' : 'text-slate-300'}`} />
-                                                <span className={`text-sm ${staff.status === 'present' ? 'text-slate-700 font-semibold' : 'text-slate-400 font-normal'}`}>
+                                                <span className={`text-sm ${staff.status === 'present' ? 'text-slate-700 font-semibold' : 'text-slate-500 font-normal'}`}>
                                                     {staff.location}
                                                 </span>
                                             </div>
@@ -450,7 +450,7 @@ const ManagementDashboard: React.FC = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={5} className="px-5 py-12 text-center text-slate-400 text-sm">
+                                    <td colSpan={5} className="px-5 py-12 text-center text-slate-500 text-sm">
                                         No head office staff found matching the filter criteria.
                                     </td>
                                 </tr>

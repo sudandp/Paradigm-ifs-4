@@ -941,7 +941,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                  <span className="w-2 h-2 bg-amber-500 rounded-full animate-ping" />
                  <p className="text-xs font-bold text-amber-600 uppercase tracking-widest">Blink to Verify • or Hold Still</p>
                </div>
-               <p className="text-[11px] text-gray-400 font-medium">Auto-verifying if face matches...</p>
+               <p className="text-[11px] text-gray-500 font-medium">Auto-verifying if face matches...</p>
              </motion.div>
           )}
 
@@ -1060,7 +1060,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
           {/* Re-enroll auto-flow status text */}
           {mode === 'register' && isReEnroll && (
             <div className="text-center">
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest px-10 leading-relaxed flex items-center justify-center gap-2">
+              <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest px-10 leading-relaxed flex items-center justify-center gap-2">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 {statusMessage || (capturedPhoto ? 'Finalizing registration...' : isLivenessPassed ? '✨ Face Verified! Capturing...' : isFaceDetected ? (
                   !isLivenessPassed && blinkDetected 
@@ -1082,7 +1082,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                    ❌ Face Not Recognized — Please ensure you are the registered user
                  </p>
                ) : (
-                 <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-6 px-10 leading-relaxed">
+                 <p className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-6 px-10 leading-relaxed">
                    {isLivenessPassed ? 'Liveness verified. Matching identity...' : 'Look directly into the camera and blink your eyes to verify liveness.'}
                  </p>
                )}
@@ -1149,7 +1149,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
                 onCancel();
               }}
               className={`mt-4 text-[11px] font-black uppercase tracking-widest py-2 transition-colors ${
-                mode === 'verify' || mode === 'register' ? 'text-gray-400 hover:text-gray-600' : 'text-emerald-300/40 hover:text-emerald-100'
+                mode === 'verify' || mode === 'register' ? 'text-gray-500 hover:text-gray-600' : 'text-emerald-300/40 hover:text-emerald-100'
               }`}
             >
               Cancel & Go Back

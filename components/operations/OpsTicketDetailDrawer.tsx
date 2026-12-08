@@ -151,7 +151,7 @@ const Section: React.FC<{ icon: React.ElementType; title: string; right?: React.
   <section className="space-y-3">
     <div className="flex items-center justify-between gap-2">
       <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-gray-500">
-        <Icon className="w-4 h-4 text-gray-400" /> {title}
+        <Icon className="w-4 h-4 text-gray-500" /> {title}
       </h3>
       {right}
     </div>
@@ -161,7 +161,7 @@ const Section: React.FC<{ icon: React.ElementType; title: string; right?: React.
 
 const Field: React.FC<{ label: string; value?: React.ReactNode }> = ({ label, value }) => (
   <div className="min-w-0">
-    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{label}</dt>
+    <dt className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{label}</dt>
     <dd className="text-sm font-medium text-gray-800 break-words">{value || <span className="text-gray-300">—</span>}</dd>
   </div>
 );
@@ -279,13 +279,13 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
             <h2 className="mt-1 text-base sm:text-lg font-bold text-gray-900 break-words">{ticket.title}</h2>
             <div className="mt-2 flex items-center gap-x-3 gap-y-1.5 flex-wrap text-xs text-gray-600">
               <span className="flex items-center gap-1">
-                <UserCheck className="w-3.5 h-3.5 text-gray-400" />
+                <UserCheck className="w-3.5 h-3.5 text-gray-500" />
                 {ticket.assignedToName ||
                   (ticket.assignedTo ? 'Assigned' : <span className="text-red-600 font-semibold">Unassigned</span>)}
               </span>
               {etaTarget && (
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-gray-400" />
+                  <Clock className="w-3.5 h-3.5 text-gray-500" />
                   {ticket.etaAt ? 'ETA' : 'Due'} {formatDateTime(etaTarget)}
                   {isOverdue && (
                     <span className="ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white uppercase">
@@ -373,19 +373,19 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
                 <Loader2 className="w-5 h-5 animate-spin text-accent" />
               </div>
             ) : reporterList.length === 0 ? (
-              <p className="text-xs text-gray-400">No channel reporters recorded for this ticket.</p>
+              <p className="text-xs text-gray-500">No channel reporters recorded for this ticket.</p>
             ) : (
               <ul className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
                 {reporterList.map(r => (
                   <li key={r.contactId} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
                     <div className="flex items-center gap-2 min-w-0">
-                      <User className="w-4 h-4 text-gray-400 shrink-0" />
+                      <User className="w-4 h-4 text-gray-500 shrink-0" />
                       <div className="min-w-0">
                         <p className="font-semibold text-gray-800 truncate">{r.displayName || 'Unknown contact'}</p>
                         {r.phone && <p className="text-xs font-mono text-gray-500">{showPhone(r.phone)}</p>}
                       </div>
                     </div>
-                    <span className="text-[11px] text-gray-400 shrink-0 text-right">{formatDateTime(r.reportedAt)}</span>
+                    <span className="text-[11px] text-gray-500 shrink-0 text-right">{formatDateTime(r.reportedAt)}</span>
                   </li>
                 ))}
               </ul>
@@ -399,7 +399,7 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
                 <Loader2 className="w-5 h-5 animate-spin text-accent" />
               </div>
             ) : events.length === 0 ? (
-              <p className="text-xs text-gray-400">No timeline events yet.</p>
+              <p className="text-xs text-gray-500">No timeline events yet.</p>
             ) : (
               <ol className="relative border-l border-gray-200 ml-2 space-y-4">
                 {events.map(ev => {
@@ -422,7 +422,7 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
                         )}
                         {detail && <span className="text-xs text-gray-500">{detail}</span>}
                       </div>
-                      <p className="flex items-center gap-1 text-[11px] text-gray-400 mt-0.5">
+                      <p className="flex items-center gap-1 text-[11px] text-gray-500 mt-0.5">
                         <Clock className="w-3 h-3" /> {formatDateTime(ev.createdAt)}
                         {actor && <span>· {actor}</span>}
                       </p>
@@ -449,13 +449,13 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
                 <Loader2 className="w-5 h-5 animate-spin text-accent" />
               </div>
             ) : mediaByKind.length === 0 ? (
-              <p className="text-xs text-gray-400">No photos attached.</p>
+              <p className="text-xs text-gray-500">No photos attached.</p>
             ) : (
               <div className="space-y-4">
                 {mediaByKind.map(group => (
                   <div key={group.kind}>
                     <p className="text-[11px] font-bold text-gray-500 mb-2">
-                      {group.label} <span className="font-normal text-gray-400">({group.items.length})</span>
+                      {group.label} <span className="font-normal text-gray-500">({group.items.length})</span>
                     </p>
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                       {group.items.map(m =>
@@ -471,7 +471,7 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
                         ) : (
                           <div
                             key={m.id}
-                            className="aspect-square rounded-lg border border-dashed border-gray-200 bg-gray-50 flex items-center justify-center text-[11px] text-gray-400 text-center p-1"
+                            className="aspect-square rounded-lg border border-dashed border-gray-200 bg-gray-50 flex items-center justify-center text-[11px] text-gray-500 text-center p-1"
                           >
                             Unavailable
                           </div>

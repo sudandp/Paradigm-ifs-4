@@ -482,7 +482,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                         isCategoryActive
                                             ? mode === 'light' ? 'text-white' : 'text-white'
                                             : mode === 'light'
-                                                ? 'text-gray-400/80 group-hover:text-gray-500'
+                                                ? 'text-gray-500/80 group-hover:text-gray-500'
                                                 : 'text-white/60 group-hover:text-white/90'
                                     }`}
                                 />
@@ -514,7 +514,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                     title={categoryLocked ? `${category} — you don't have access to this module` : undefined}
                                     className={`w-full text-left px-3 py-2 mb-1 flex items-center justify-between group cursor-pointer focus:outline-none rounded-lg transition-all duration-200 ${
                                         categoryLocked
-                                            ? isExpanded ? 'bg-gray-100 text-gray-400' : 'hover:bg-gray-50 text-gray-400'
+                                            ? isExpanded ? 'bg-gray-100 text-gray-500' : 'hover:bg-gray-50 text-gray-500'
                                             : isExpanded || isCategoryActive
                                                 ? 'bg-[#006b3f] text-white shadow-md'
                                                 : 'hover:bg-gray-50 text-gray-500'
@@ -530,7 +530,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                         }`} />
                                         <span className={`text-sm font-semibold capitalize tracking-tight transition-colors ${
                                             categoryLocked
-                                                ? 'text-gray-400'
+                                                ? 'text-gray-500'
                                                 : isExpanded || isCategoryActive 
                                                     ? 'text-white' 
                                                     : 'text-gray-700 group-hover:text-gray-900'
@@ -539,7 +539,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                         </span>
                                     </div>
                                     {categoryLocked ? (
-                                        <Lock className="h-3.5 w-3.5 text-gray-400" aria-label="Locked" />
+                                        <Lock className="h-3.5 w-3.5 text-gray-500" aria-label="Locked" />
                                     ) : (
                                         <ChevronRight 
                                             className={`h-3 w-3 transition-transform duration-200 ${
@@ -575,11 +575,11 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                                             key={link.to}
                                                             aria-disabled="true"
                                                             title={`${link.label} — you don't have access to this module`}
-                                                            className={`flex items-center pr-3 py-2.5 mx-2 rounded-xl text-sm font-medium pl-11 cursor-not-allowed select-none ${mode === 'light' ? 'text-slate-400' : 'text-white/40'}`}
+                                                            className={`flex items-center pr-3 py-2.5 mx-2 rounded-xl text-sm font-medium pl-11 cursor-not-allowed select-none ${mode === 'light' ? 'text-slate-500' : 'text-white/40'}`}
                                                         >
                                                             <link.icon className={`h-4 w-4 flex-shrink-0 mr-3 ${mode === 'light' ? 'text-slate-300' : 'text-white/30'}`} />
                                                             <span className="truncate flex-1">{link.label}</span>
-                                                            <Lock className={`h-3.5 w-3.5 flex-shrink-0 ml-2 ${mode === 'light' ? 'text-slate-400' : 'text-white/40'}`} />
+                                                            <Lock className={`h-3.5 w-3.5 flex-shrink-0 ml-2 ${mode === 'light' ? 'text-slate-500' : 'text-white/40'}`} />
                                                         </div>
                                                     );
                                                 }
@@ -605,7 +605,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                                     >
                                                         <link.icon
                                                             className={`h-4 w-4 flex-shrink-0 transition-all duration-200 mr-3 ${mode === 'light'
-                                                                ? isLinkActive ? 'text-[#006b3f]' : 'text-slate-400 group-hover:text-[#006b3f]'
+                                                                ? isLinkActive ? 'text-[#006b3f]' : 'text-slate-500 group-hover:text-[#006b3f]'
                                                                 : isLinkActive ? 'text-white' : 'text-white/50 group-hover:text-white/80'
                                                             }`}
                                                         />

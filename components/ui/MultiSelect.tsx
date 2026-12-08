@@ -64,7 +64,7 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
         className={`w-full min-h-[42px] px-3 py-2 bg-white border ${error ? 'border-red-500' : 'border-gray-300'} rounded-lg focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 outline-none transition-shadow cursor-pointer flex flex-wrap gap-1 items-center pr-10`}
       >
         {selectedOptions.length === 0 ? (
-          <span className="text-gray-400 text-sm">{placeholder}</span>
+          <span className="text-gray-500 text-sm">{placeholder}</span>
         ) : (
           selectedOptions.map(opt => (
             <span key={opt.id} className="inline-flex items-center gap-1 px-2 py-1 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-md border border-emerald-200">
@@ -77,11 +77,11 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
         )}
         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
           {value.length > 0 && (
-             <button type="button" onClick={(e) => { e.stopPropagation(); onChange([]); }} className="text-gray-400 hover:text-gray-600">
+             <button type="button" onClick={(e) => { e.stopPropagation(); onChange([]); }} className="text-gray-500 hover:text-gray-600">
                 <X className="h-4 w-4" />
              </button>
           )}
-          <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`h-4 w-4 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
         </div>
       </div>
 

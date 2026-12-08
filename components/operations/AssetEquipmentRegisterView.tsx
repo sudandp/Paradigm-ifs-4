@@ -323,17 +323,17 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
                   {/* Metadata Chips */}
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-600 bg-slate-50 p-2.5 rounded-xl border border-gray-100">
                     <div>
-                      <span className="text-gray-400 block text-[11px] uppercase font-bold">Location</span>
+                      <span className="text-gray-500 block text-[11px] uppercase font-bold">Location</span>
                       <span className="font-semibold text-gray-800">{asset.location}</span>
                     </div>
                     <div>
-                      <span className="text-gray-400 block text-[11px] uppercase font-bold">Capacity</span>
+                      <span className="text-gray-500 block text-[11px] uppercase font-bold">Capacity</span>
                       <span className="font-semibold text-gray-800">{asset.capacity || 'Standard'}</span>
                     </div>
                     {asset.amcVendorName && (
                       <div className="col-span-2 pt-1 border-t border-gray-200/60 flex items-center justify-between">
                         <span>AMC: <span className="font-semibold text-gray-800">{asset.amcVendorName}</span></span>
-                        {asset.amcExpiryDate && <span className="text-gray-400 text-[11px]">Exp: {asset.amcExpiryDate}</span>}
+                        {asset.amcExpiryDate && <span className="text-gray-500 text-[11px]">Exp: {asset.amcExpiryDate}</span>}
                       </div>
                     )}
                   </div>
@@ -341,7 +341,7 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
                   {/* Last Inspected status */}
                   <div className="flex items-center justify-between text-[11px] text-gray-500 pt-1">
                     <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-gray-400" />
+                      <Clock className="w-3.5 h-3.5 text-gray-500" />
                       Last PPM: {asset.lastInspectedAt ? new Date(asset.lastInspectedAt).toLocaleDateString('en-IN') : 'Pending Initial Audit'}
                     </span>
                     <button
@@ -392,7 +392,7 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
 
                   <button
                     onClick={() => handleDelete(asset.id)}
-                    className="p-2 text-gray-400 hover:text-red-600 rounded-xl hover:bg-red-50 transition"
+                    className="p-2 text-gray-500 hover:text-red-600 rounded-xl hover:bg-red-50 transition"
                     title="Delete Equipment"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -501,7 +501,7 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
           <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-gray-100 overflow-hidden text-center p-6 space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-gray-100">
               <span className="text-xs font-bold uppercase text-gray-500">Official Equipment Tag</span>
-              <button onClick={() => setActiveQrModalAsset(null)} className="text-gray-400 hover:text-gray-600">
+              <button onClick={() => setActiveQrModalAsset(null)} className="text-gray-500 hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>

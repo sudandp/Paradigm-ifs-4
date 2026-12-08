@@ -332,7 +332,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
           >
             Live Doppler Radar & Satellite
           </span>
-          <span className="text-xs text-slate-400">•</span>
+          <span className="text-xs text-slate-500">•</span>
           <span className={`text-xs font-semibold ${isMobile ? 'text-emerald-200' : 'text-slate-600'}`}>
             {locationName} ({lat.toFixed(3)}°N, {lon.toFixed(3)}°E)
           </span>

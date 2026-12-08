@@ -228,7 +228,7 @@ const TrackingLogsView: React.FC<{
                     <tbody className="divide-y divide-border">
                         {logs.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="px-6 py-12 text-center text-xs font-bold text-slate-400 uppercase tracking-widest">
+                                <td colSpan={5} className="px-6 py-12 text-center text-xs font-bold text-slate-500 uppercase tracking-widest">
                                     No tracking logs found for this period
                                 </td>
                             </tr>
@@ -262,7 +262,7 @@ const TrackingLogsView: React.FC<{
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-xs font-black text-slate-900">{log.target.name}</span>
-                                                <span className="text-[11px] text-slate-400 font-black uppercase tracking-widest">{log.target.role?.replace(/_/g, ' ')}</span>
+                                                <span className="text-[11px] text-slate-500 font-black uppercase tracking-widest">{log.target.role?.replace(/_/g, ' ')}</span>
                                             </div>
                                         </div>
                                     </td>
@@ -279,7 +279,7 @@ const TrackingLogsView: React.FC<{
                                         {log.status === 'successful' && (
                                             <button
                                                 onClick={() => onViewOnMap(log.targetUserId)}
-                                                className="p-1.5 rounded-lg bg-slate-50 text-slate-400 hover:bg-primary-50 hover:text-primary-600 transition-colors"
+                                                className="p-1.5 rounded-lg bg-slate-50 text-slate-500 hover:bg-primary-50 hover:text-primary-600 transition-colors"
                                                 title="View on Map"
                                             >
                                                 <MapIcon className="w-4 h-4" />
@@ -507,7 +507,7 @@ const MapView: React.FC<{
                 popupContent.className = 'p-2 font-sans min-w-[150px]';
                 popupContent.innerHTML = `
                     <p class="font-black text-slate-900 uppercase text-[11px] tracking-widest border-b border-slate-100 pb-1 mb-1">${user.name}</p>
-                    <p class="text-[11px] font-bold text-slate-400 mb-2">${format(new Date(event.timestamp), 'hh:mm:ss a')}</p>
+                    <p class="text-[11px] font-bold text-slate-500 mb-2">${format(new Date(event.timestamp), 'hh:mm:ss a')}</p>
                     <div id="address-${event.id}" class="text-[11px] font-bold text-slate-700 leading-tight">Resolving...</div>
                 `;
 
@@ -577,7 +577,7 @@ const MapView: React.FC<{
                     <div className="bg-white/95 backdrop-blur-md p-4 border border-slate-200 rounded-sm shadow-2xl pointer-events-auto">
                         <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
                             <div className="flex flex-col">
-                                <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Signal Source</span>
+                                <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Signal Source</span>
                                 <span className="text-xs font-black text-slate-900">
                                     {users.find(u => u.id === selectedUser)?.name || 'Field Staff'}
                                 </span>
@@ -610,7 +610,7 @@ const MapView: React.FC<{
 
                         <div className="space-y-3">
                             <div className="flex flex-col">
-                                <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Captured At</span>
+                                <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Captured At</span>
                                 <span className="text-xs font-black text-slate-700">
                                     {(() => {
                                         // Always show the latest GPS ping time (route_history), not the attendance event time
@@ -626,7 +626,7 @@ const MapView: React.FC<{
                             </div>
 
                             <div className="flex flex-col">
-                                <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Precise Location</span>
+                                <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Precise Location</span>
                                 <div className="text-xs font-bold text-slate-900 mt-1 leading-tight">
                                     {(() => {
                                         const latestRoutePoint = liveRoutePoints.length > 0
@@ -671,7 +671,7 @@ const MapView: React.FC<{
                                             <Battery className={`h-4 w-4 ${telemetry.batteryLevel && telemetry.batteryLevel < 0.2 ? 'text-red-500 animate-pulse' : 'text-amber-600'}`} />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Battery</span>
+                                            <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">Battery</span>
                                             <span className="text-[11px] font-bold text-slate-700">
                                                 {telemetry.batteryDisplay}
                                             </span>
@@ -707,7 +707,7 @@ const MapView: React.FC<{
                                                             <span className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ${connInfo.hasLaptop && connInfo.hasPhone ? 'bg-indigo-500' : connInfo.hasLaptop ? 'bg-blue-500' : 'bg-emerald-500'} ring-1 ring-white animate-pulse`} />
                                                         </div>
                                                         <div className="flex flex-col min-w-0">
-                                                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                                                            <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1">
                                                                 Device &amp; Login Status
                                                                 <span className="text-[11px] text-blue-500 font-bold lowercase">(view all)</span>
                                                             </span>
@@ -715,7 +715,7 @@ const MapView: React.FC<{
                                                                 {connInfo.statusText}
                                                             </span>
                                                             {telemetry.deviceName && (
-                                                                <span className="text-[11px] text-slate-400 truncate max-w-[140px]">{telemetry.deviceName}</span>
+                                                                <span className="text-[11px] text-slate-500 truncate max-w-[140px]">{telemetry.deviceName}</span>
                                                             )}
                                                         </div>
                                                     </div>
@@ -732,7 +732,7 @@ const MapView: React.FC<{
                                             <Network className="h-4 w-4 text-blue-600" />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Network</span>
+                                            <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">Network</span>
                                             <span className="text-[11px] font-bold text-slate-700">
                                                 {telemetry.networkType}
                                             </span>
@@ -744,7 +744,7 @@ const MapView: React.FC<{
                                             <Globe className="h-4 w-4 text-indigo-600" />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">IP Address</span>
+                                            <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">IP Address</span>
                                             <span className="text-[11px] font-bold text-slate-700 truncate max-w-[80px]">
                                                 {telemetry.ipAddress}
                                             </span>
@@ -1676,7 +1676,7 @@ const RouteView: React.FC<{
                     <div className="bg-white/95 backdrop-blur-md p-4 border border-slate-200 rounded-sm shadow-2xl pointer-events-auto">
                         <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
                             <div className="flex flex-col">
-                                <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Signal Source</span>
+                                <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Signal Source</span>
                                 <span className="text-xs font-black text-slate-900">
                                     {users.find(u => u.id === selectedUser)?.name || 'Field Staff'}
                                 </span>
@@ -1688,7 +1688,7 @@ const RouteView: React.FC<{
 
                         <div className="space-y-3">
                             <div className="flex flex-col">
-                                <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Captured At</span>
+                                <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Captured At</span>
                                 <span className="text-xs font-black text-slate-700">
                                     {(() => {
                                         const lastPoint = routePoints.length > 0 
@@ -1702,7 +1702,7 @@ const RouteView: React.FC<{
                             </div>
 
                             <div className="flex flex-col">
-                                <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Precise Location</span>
+                                <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Precise Location</span>
                                 <div className="text-xs font-bold text-slate-900 mt-1 leading-tight">
                                     {(() => {
                                         const lastPoint = routePoints.length > 0 
@@ -1744,7 +1744,7 @@ const RouteView: React.FC<{
                                             <Battery className={`h-4 w-4 ${telemetry.batteryLevel && telemetry.batteryLevel < 0.2 ? 'text-red-500 animate-pulse' : 'text-amber-600'}`} />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Battery</span>
+                                            <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">Battery</span>
                                             <span className="text-[11px] font-bold text-slate-700">
                                                 {telemetry.batteryDisplay}
                                             </span>
@@ -1780,7 +1780,7 @@ const RouteView: React.FC<{
                                                             <span className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ${connInfo.hasLaptop && connInfo.hasPhone ? 'bg-indigo-500' : connInfo.hasLaptop ? 'bg-blue-500' : 'bg-emerald-500'} ring-1 ring-white animate-pulse`} />
                                                         </div>
                                                         <div className="flex flex-col min-w-0">
-                                                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                                                            <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1">
                                                                 Device &amp; Login Status
                                                                 <span className="text-[11px] text-blue-500 font-bold lowercase">(view all)</span>
                                                             </span>
@@ -1788,7 +1788,7 @@ const RouteView: React.FC<{
                                                                 {connInfo.statusText}
                                                             </span>
                                                             {telemetry.deviceName && (
-                                                                <span className="text-[11px] text-slate-400 truncate max-w-[140px]">{telemetry.deviceName}</span>
+                                                                <span className="text-[11px] text-slate-500 truncate max-w-[140px]">{telemetry.deviceName}</span>
                                                             )}
                                                         </div>
                                                     </div>
@@ -1805,7 +1805,7 @@ const RouteView: React.FC<{
                                             <Network className="h-4 w-4 text-blue-600" />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Network</span>
+                                            <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">Network</span>
                                             <span className="text-[11px] font-bold text-slate-700">
                                                 {telemetry.networkType}
                                             </span>
@@ -1817,7 +1817,7 @@ const RouteView: React.FC<{
                                             <Globe className="h-4 w-4 text-indigo-600" />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">IP Address</span>
+                                            <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">IP Address</span>
                                             <span className="text-[11px] font-bold text-slate-700 truncate max-w-[80px]">
                                                 {telemetry.ipAddress}
                                             </span>
@@ -2046,7 +2046,7 @@ const ActivityItem: React.FC<{
                                                 {/* High-Precision Label */}
                                                 <span className={`
                                                     mt-1 text-[11px] sm:text-[11px] font-black uppercase tracking-wider transition-colors text-center
-                                                    ${isSelectedNode ? 'text-slate-900 font-bold' : 'text-slate-400 group-hover/node:text-slate-600'}
+                                                    ${isSelectedNode ? 'text-slate-900 font-bold' : 'text-slate-500 group-hover/node:text-slate-600'}
                                                 `}>
                                                     {label}
                                                 </span>
@@ -2082,7 +2082,7 @@ const ActivityItem: React.FC<{
                             className={`
                                 relative h-9 sm:h-10 px-4 sm:px-6 rounded-xl flex items-center justify-center gap-2 sm:gap-3 transition-all duration-300 flex-1 lg:flex-initial
                                 ${isPinging || (userPlatforms.length > 0 && selectedPlatforms.length === 0)
-                                    ? 'bg-slate-100 text-slate-400 grayscale cursor-not-allowed'
+                                    ? 'bg-slate-100 text-slate-500 grayscale cursor-not-allowed'
                                     : 'bg-indigo-600 text-white shadow-[0_4px_12px_rgba(79,70,229,0.3)] hover:bg-indigo-700 hover:shadow-[0_6px_20px_rgba(79,70,229,0.4)]'}
                             `}
                             title={selectedPlatforms.length === 0 ? "Select at least one node" : "Initiate Signal Scan"}
@@ -2554,7 +2554,7 @@ const FieldStaffTracking: React.FC = () => {
                                 {(selectedUser !== 'all' || selectedRole !== 'all') && (
                                     <button 
                                         onClick={handleBackToAll}
-                                        className="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-900 transition-all active:scale-90"
+                                        className="p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-all active:scale-90"
                                         title="Back to Overall View"
                                     >
                                         <ArrowLeft className="h-6 w-6" />
@@ -2574,25 +2574,25 @@ const FieldStaffTracking: React.FC = () => {
                         <div className="bg-slate-100 p-1 rounded-sm flex items-center gap-1">
                             <button 
                                 onClick={() => setViewMode('list')}
-                                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${viewMode === 'list' ? 'bg-white text-slate-900 shadow-sm border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
+                                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${viewMode === 'list' ? 'bg-white text-slate-900 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-600'}`}
                             >
                                 List View
                             </button>
                             <button 
                                 onClick={() => setViewMode('map')}
-                                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${viewMode === 'map' ? 'bg-white text-slate-900 shadow-sm border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
+                                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${viewMode === 'map' ? 'bg-white text-slate-900 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-600'}`}
                             >
                                 Map View
                             </button>
                             <button 
                                 onClick={() => setViewMode('route')}
-                                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${viewMode === 'route' ? 'bg-white text-slate-900 shadow-sm border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
+                                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${viewMode === 'route' ? 'bg-white text-slate-900 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-600'}`}
                             >
                                 Route View
                             </button>
                             <button 
                                 onClick={() => setViewMode('logs')}
-                                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${viewMode === 'logs' ? 'bg-white text-slate-900 shadow-sm border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}
+                                className={`px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${viewMode === 'logs' ? 'bg-white text-slate-900 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-600'}`}
                             >
                                 Logs
                             </button>
@@ -2751,7 +2751,7 @@ const FieldStaffTracking: React.FC = () => {
                 {isLoading ? (
                     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                         <Loader2 className="h-10 w-10 animate-spin text-emerald-500" />
-                        <span className="text-[11px] font-black tracking-[0.3em] text-slate-400 uppercase">Synchronizing Stream</span>
+                        <span className="text-[11px] font-black tracking-[0.3em] text-slate-500 uppercase">Synchronizing Stream</span>
                     </div>
                 ) : (
                     <AnimatePresence mode="wait">
@@ -2765,7 +2765,7 @@ const FieldStaffTracking: React.FC = () => {
                             >
                                 {paginatedEvents.length === 0 ? (
                                     <div className="flex flex-col items-center py-20 bg-slate-50/50 border-2 border-dashed border-slate-200 rounded-sm">
-                                        <p className="text-slate-400 font-black tracking-widest uppercase">No Signals Detected in this range</p>
+                                        <p className="text-slate-500 font-black tracking-widest uppercase">No Signals Detected in this range</p>
                                     </div>
                                 ) : (
                                     <div className="pl-0">
@@ -2778,7 +2778,7 @@ const FieldStaffTracking: React.FC = () => {
                                                     className="h-5 w-5 rounded-sm border-slate-300 text-slate-900 focus:ring-slate-500 cursor-pointer transition-all hover:border-slate-400"
                                                 />
                                             </div>
-                                            <span className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">Select All Agents on this page</span>
+                                            <span className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500">Select All Agents on this page</span>
                                         </div>
                                         {paginatedEvents.map((event, idx) => {
                                             const resolvedPlatforms = (() => {
@@ -2853,7 +2853,7 @@ const FieldStaffTracking: React.FC = () => {
                                 {selectedUser === 'all' ? (
                                     <div className="flex flex-col items-center py-40 border-2 border-dashed border-border">
                                         <RouteIcon className="h-12 w-12 text-slate-200 mb-4" />
-                                        <p className="text-slate-400 font-black tracking-widest uppercase text-xs">Awaiting Agent Selection for Route Analysis</p>
+                                        <p className="text-slate-500 font-black tracking-widest uppercase text-xs">Awaiting Agent Selection for Route Analysis</p>
                                     </div>
                                 ) : (
                                     <RouteView 
@@ -2907,14 +2907,14 @@ const FieldStaffTracking: React.FC = () => {
                         >
                             <div className="p-6 border-b border-slate-100 flex items-center justify-between">
                                 <div className="flex flex-col">
-                                    <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Device Register</span>
+                                    <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">Device Register</span>
                                     <h3 className="text-sm font-black text-slate-900 uppercase">
                                         {users.find(u => u.id === selectedUser)?.name || 'User'}'s Devices
                                     </h3>
                                 </div>
                                 <button 
                                     onClick={() => setShowDevicesModal(false)}
-                                    className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-50 transition-colors"
+                                    className="p-1 text-slate-500 hover:text-slate-600 rounded-lg hover:bg-slate-50 transition-colors"
                                 >
                                     ✕
                                 </button>
@@ -2922,7 +2922,7 @@ const FieldStaffTracking: React.FC = () => {
                             
                             <div className="p-6 max-h-[300px] overflow-y-auto space-y-4">
                                 {userDevices.length === 0 ? (
-                                    <p className="text-xs text-slate-400 text-center font-bold uppercase tracking-widest py-8">
+                                    <p className="text-xs text-slate-500 text-center font-bold uppercase tracking-widest py-8">
                                         No registered devices found
                                     </p>
                                 ) : (
@@ -2948,7 +2948,7 @@ const FieldStaffTracking: React.FC = () => {
                                                             {device.status}
                                                         </span>
                                                     </div>
-                                                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-400 font-bold">
+                                                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-500 font-bold">
                                                         <span>ID: <span className="font-mono text-[11px] uppercase">{device.deviceIdentifier.slice(0, 8)}...</span></span>
                                                         <span>•</span>
                                                         <span>Last Used: {device.lastUsedAt ? format(new Date(device.lastUsedAt), 'dd MMM yyyy, HH:mm') : 'Never'}</span>

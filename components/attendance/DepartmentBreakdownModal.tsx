@@ -113,7 +113,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 dark:hover:bg-[#0d3820] dark:hover:text-white transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-200 dark:hover:bg-[#0d3820] dark:hover:text-white transition-colors cursor-pointer shrink-0"
             title="Close"
           >
             <X size={20} />
@@ -132,9 +132,9 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               <span className="text-2xl font-black text-slate-900 dark:text-white">
                 {stat.deployment}
               </span>
-              <span className="text-xs font-semibold text-slate-400">staff</span>
+              <span className="text-xs font-semibold text-slate-500">staff</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Contract deployment quota</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Contract deployment quota</p>
           </div>
 
           {/* Biometric Enrolled */}
@@ -254,7 +254,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               </div>
 
               {designationBreakdown.length === 0 ? (
-                <div className="py-12 text-center text-slate-400">
+                <div className="py-12 text-center text-slate-500">
                   <p className="text-sm font-semibold">No designation breakdown data available for this site.</p>
                 </div>
               ) : (
@@ -334,7 +334,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               {/* Filter controls */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-sm">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                   <input
                     type="text"
                     placeholder="Search by name, biometric ID, or role..."
@@ -384,7 +384,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
                   <tbody className="divide-y divide-slate-100 dark:divide-[#134426]">
                     {filteredEmployees.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-8 text-center text-slate-400">
+                        <td colSpan={8} className="py-8 text-center text-slate-500">
                           No employees matching search or filter criteria.
                         </td>
                       </tr>
@@ -395,7 +395,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
 
                         return (
                           <tr key={emp.empCode || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#0d3820] transition-colors">
-                            <td className="py-3 px-3 text-center text-slate-400 font-mono text-[11px]">
+                            <td className="py-3 px-3 text-center text-slate-500 font-mono text-[11px]">
                               {idx + 1}
                             </td>
                             <td className="py-3 px-4">

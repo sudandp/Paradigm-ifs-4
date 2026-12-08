@@ -302,7 +302,7 @@ const EvfDialog: React.FC<{ data: OnboardingData; onClose: () => void; onSaved?:
                 {evf.references.map((r, i) => (
                   <React.Fragment key={i}>
                     <tr>
-                      <td className={`${td} text-center text-slate-400`}>{i + 1}</td>
+                      <td className={`${td} text-center text-slate-500`}>{i + 1}</td>
                       <td className={td}><In v={r.name} on={v => up('references', i, { name: v })} /></td>
                       <td className={td}><In v={r.company} on={v => up('references', i, { company: v })} /></td>
                       <td className={td}><In v={r.designation} on={v => up('references', i, { designation: v })} /></td>
@@ -360,7 +360,7 @@ const EvfDialog: React.FC<{ data: OnboardingData; onClose: () => void; onSaved?:
         <div className="flex flex-wrap items-center justify-end gap-2 px-5 py-3 border-t border-slate-200 dark:border-[#134426] bg-white dark:bg-[#041b0f] rounded-b-2xl">
           {progress && <span className="text-xs text-slate-500 mr-auto">{progress}</span>}
           {!canSave && <span className="text-xs text-amber-600 mr-auto">Draft not synced yet — details can be downloaded but not saved.</span>}
-          {evf.updatedAt && !progress && canSave && <span className="text-xs text-slate-400 mr-auto">Saved {new Date(evf.updatedAt).toLocaleString('en-IN')}{evf.updatedBy ? ` by ${evf.updatedBy}` : ''}</span>}
+          {evf.updatedAt && !progress && canSave && <span className="text-xs text-slate-500 mr-auto">Saved {new Date(evf.updatedAt).toLocaleString('en-IN')}{evf.updatedBy ? ` by ${evf.updatedBy}` : ''}</span>}
           <button onClick={() => run('save')} disabled={!!busy || !canSave} className="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-bold flex items-center gap-1.5 disabled:opacity-50 dark:border-[#134426] dark:text-white">
             {busy === 'save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
           </button>

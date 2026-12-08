@@ -41,7 +41,7 @@ const DeleteAccountButton: React.FC<{ className?: string }> = ({ className }) =>
             <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className={className ?? 'flex items-center justify-center gap-2 py-2 text-xs font-semibold text-gray-400 hover:text-rose-600 transition-colors'}
+                className={className ?? 'flex items-center justify-center gap-2 py-2 text-xs font-semibold text-gray-500 hover:text-rose-600 transition-colors'}
             >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 Delete account

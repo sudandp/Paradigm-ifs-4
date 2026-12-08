@@ -142,7 +142,7 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
               <div className="text-xs text-slate-500 mt-3">
                 Ribbon {web.ribbon.percent}% ≈ {Math.floor(((settings?.ribbonCapacity || 250) * web.ribbon.percent) / 100)} prints left
                 ≈ {Math.floor(((settings?.ribbonCapacity || 250) * web.ribbon.percent) / 200)} two-sided cards
-                <span className="text-slate-400"> (ribbon capacity {settings?.ribbonCapacity || 250} — set in Settings)</span>
+                <span className="text-slate-500"> (ribbon capacity {settings?.ribbonCapacity || 250} — set in Settings)</span>
                 {web.ribbon.partNumber ? ` · Part ${web.ribbon.partNumber}` : ''}{web.ribbon.lotCode ? ` · Lot ${web.ribbon.lotCode}` : ''}
               </div>
             )}

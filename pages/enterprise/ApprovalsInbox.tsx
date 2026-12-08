@@ -1138,7 +1138,7 @@ const ApprovalsInbox: React.FC = () => {
                         {/* Raised On Column */}
                         <td className="px-6 py-4.5 whitespace-nowrap">
                           <span className="text-xs text-muted font-medium flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-gray-400" />
+                            <Clock className="w-3.5 h-3.5 text-gray-500" />
                             {new Date(req.createdAt).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
@@ -1300,7 +1300,7 @@ const ApprovalsInbox: React.FC = () => {
                   {selectedDiffRequest.siteName} • Period: {selectedDiffRequest.targetMonth}/{selectedDiffRequest.targetYear}
                 </p>
               </div>
-              <button onClick={() => setSelectedDiffRequest(null)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
+              <button onClick={() => setSelectedDiffRequest(null)} className="p-1.5 text-gray-500 hover:text-gray-600 rounded-lg">
                 <XCircle className="w-5 h-5" />
               </button>
             </div>

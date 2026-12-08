@@ -1152,7 +1152,7 @@ const RegisterGateUser: React.FC = () => {
                             <div className="flex items-center gap-3">
                               <div className="w-2.5 h-2.5 rounded-full border-2 border-[#10b981]" />
                               <div>
-                                <span className="text-[11px] font-bold text-slate-400 uppercase block leading-none">JOINED</span>
+                                <span className="text-[11px] font-bold text-slate-500 uppercase block leading-none">JOINED</span>
                                 <span className="text-[11px] font-black text-slate-700">
                                   {printUser.createdAt ? new Date(printUser.createdAt).toLocaleDateString('en-IN') : '12/05/2026'}
                                 </span>
@@ -1161,14 +1161,14 @@ const RegisterGateUser: React.FC = () => {
                             <div className="flex items-center gap-3">
                               <div className="w-2.5 h-2.5 rounded-full border-2 border-[#10b981]" />
                               <div>
-                                <span className="text-[11px] font-bold text-slate-400 uppercase block leading-none">BLOOD GRP</span>
+                                <span className="text-[11px] font-bold text-slate-500 uppercase block leading-none">BLOOD GRP</span>
                                 <span className="text-[11px] font-black text-slate-700 uppercase">{printBloodGroup}</span>
                               </div>
                             </div>
                             <div className="flex items-start gap-3">
                               <div className="w-2.5 h-2.5 rounded-full border-2 border-[#10b981] mt-1" />
                               <div className="flex-1">
-                                <span className="text-[11px] font-bold text-slate-400 uppercase block leading-none mb-1">ADDRESS</span>
+                                <span className="text-[11px] font-bold text-slate-500 uppercase block leading-none mb-1">ADDRESS</span>
                                 <span className="text-[11px] font-semibold text-slate-600 leading-tight block">{printAddress}</span>
                               </div>
                             </div>

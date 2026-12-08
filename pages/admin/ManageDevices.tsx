@@ -331,7 +331,7 @@ const ManageDevices: React.FC = () => {
             <p className="text-xs uppercase font-bold text-gray-500 tracking-wider">Offline / Standby</p>
             <p className="text-2xl font-black text-gray-600 mt-1">{offlineCount}</p>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400">
+          <div className="h-10 w-10 rounded-xl bg-gray-100 flex items-center justify-center text-gray-500">
             <WifiOff className="h-5 w-5" />
           </div>
         </div>
@@ -619,7 +619,7 @@ const ManageDevices: React.FC = () => {
                   {/* Top Bar with Online Status & Actions */}
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex items-center gap-2">
-                      <div className={`p-2.5 rounded-xl ${isOnline ? 'bg-emerald-500/10 text-emerald-600' : 'bg-gray-100 text-gray-400'}`}>
+                      <div className={`p-2.5 rounded-xl ${isOnline ? 'bg-emerald-500/10 text-emerald-600' : 'bg-gray-100 text-gray-500'}`}>
                         {isOnline ? <Wifi className="h-5 w-5" /> : <WifiOff className="h-5 w-5" />}
                       </div>
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
@@ -681,7 +681,7 @@ const ManageDevices: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <RefreshCw className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+                      <RefreshCw className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                       <span>
                         Last punch:{' '}
                         <strong className="text-primary-text">
@@ -692,7 +692,7 @@ const ManageDevices: React.FC = () => {
 
                     {device.ipAddress && (
                       <div className="flex items-center gap-2.5 font-mono text-[11px]">
-                        <Radio className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+                        <Radio className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                         <span>IP: {device.ipAddress}</span>
                       </div>
                     )}
@@ -1031,7 +1031,7 @@ const ManageDevices: React.FC = () => {
           ) : deviceUsersTab === 'users' ? (
             filteredDeviceUsers.length === 0 ? (
               <div className="py-12 text-center bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
-                <Users className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                <Users className="h-8 w-8 text-gray-500 mx-auto mb-2" />
                 <p className="text-sm font-semibold text-primary-text">No active staff found for this device</p>
                 <p className="text-xs text-muted mt-0.5">
                   {deviceUserSearch ? 'No staff matched your search filter.' : 'No biometric punches logged on this device yet.'}
@@ -1112,7 +1112,7 @@ const ManageDevices: React.FC = () => {
             /* Punches Tab */
             filteredDevicePunches.length === 0 ? (
               <div className="py-12 text-center bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
-                <Clock className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                <Clock className="h-8 w-8 text-gray-500 mx-auto mb-2" />
                 <p className="text-sm font-semibold text-primary-text">No punch logs found</p>
                 <p className="text-xs text-muted mt-0.5">
                   {deviceUserSearch ? 'No punches matched your search filter.' : 'No biometric punches logged on this device yet.'}

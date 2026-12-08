@@ -132,7 +132,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(({
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className={`absolute right-3 top-1/2 -translate-y-1/2 p-2 transition-all focus:outline-none btn-icon !bg-transparent !border-none !shadow-none password-toggle ${passwordToggleClassName || 'text-gray-400 hover:text-emerald-600 dark:text-white/40 dark:hover:text-emerald-400'}`}
+          className={`absolute right-3 top-1/2 -translate-y-1/2 p-2 transition-all focus:outline-none btn-icon !bg-transparent !border-none !shadow-none password-toggle ${passwordToggleClassName || 'text-gray-500 hover:text-emerald-600 dark:text-white/40 dark:hover:text-emerald-400'}`}
           tabIndex={-1}
         >
           {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}

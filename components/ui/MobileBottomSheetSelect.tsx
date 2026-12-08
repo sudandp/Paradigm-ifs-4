@@ -107,7 +107,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
             {label && (
                 <label
                     htmlFor={id}
-                    className="block text-xs font-bold text-slate-400 dark:text-white/70 uppercase tracking-wider"
+                    className="block text-xs font-bold text-slate-500 dark:text-white/70 uppercase tracking-wider"
                 >
                     {label}
                 </label>
@@ -148,12 +148,12 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
                                 )}
                             </div>
                         ) : (
-                            <span className="text-sm font-medium text-slate-400 dark:text-white/40 truncate">
+                            <span className="text-sm font-medium text-slate-500 dark:text-white/40 truncate">
                                 {placeholder}
                             </span>
                         )}
                         {selectedOption?.subtitle && (
-                            <span className="text-[11px] text-slate-400 dark:text-white/50 truncate">
+                            <span className="text-[11px] text-slate-500 dark:text-white/50 truncate">
                                 {selectedOption.subtitle}
                             </span>
                         )}
@@ -161,7 +161,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
                 </div>
 
                 <ChevronDown
-                    className={`w-4 h-4 text-slate-400 dark:text-emerald-400 flex-shrink-0 transition-transform duration-200 ${
+                    className={`w-4 h-4 text-slate-500 dark:text-emerald-400 flex-shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180 text-[#44D62C]' : ''
                     }`}
                 />

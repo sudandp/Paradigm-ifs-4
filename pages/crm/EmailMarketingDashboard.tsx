@@ -1468,7 +1468,7 @@ const EmailMarketingDashboard: React.FC = () => {
                 <div className="bg-slate-100 px-4 py-3 border-b border-slate-200 text-xs space-y-1 shrink-0">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-slate-400 font-semibold">From: </span>
+                      <span className="text-slate-500 font-semibold">From: </span>
                       <strong className="text-slate-700">{formData.senderName || 'Paradigm Services'}</strong> &lt;{formData.senderEmail || 'contact@paradigmfms.com'}&gt;
                     </div>
                     <span className="text-[11px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -1476,7 +1476,7 @@ const EmailMarketingDashboard: React.FC = () => {
                     </span>
                   </div>
                   <div className="truncate">
-                    <span className="text-slate-400 font-semibold">Subject: </span>
+                    <span className="text-slate-500 font-semibold">Subject: </span>
                     <strong className="text-slate-800">
                       {(formData.subject || 'Preview Subject').replace(/{{name}}/gi, 'Sample Society')}
                     </strong>

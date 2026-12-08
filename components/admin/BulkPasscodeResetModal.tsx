@@ -122,7 +122,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
               {selectedUsers.map(user => (
                 <div key={user.id} className="py-1.5 px-2 flex items-center justify-between text-xs">
                   <span className="font-medium text-slate-800 truncate">{user.name}</span>
-                  <span className="text-[11px] text-slate-400 font-mono truncate">{user.email}</span>
+                  <span className="text-[11px] text-slate-500 font-mono truncate">{user.email}</span>
                 </div>
               ))}
             </div>
@@ -162,7 +162,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-slate-800 truncate">{res.user.name}</p>
-                    <p className="text-[11px] text-slate-400 font-mono truncate">{res.user.email}</p>
+                    <p className="text-[11px] text-slate-500 font-mono truncate">{res.user.email}</p>
                   </div>
 
                   {res.success ? (
@@ -172,7 +172,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
                       </span>
                       <button
                         onClick={() => handleCopySingle(res.passcode, index)}
-                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition-all"
+                        className="p-1.5 text-slate-500 hover:text-slate-700 hover:bg-white rounded-lg border border-transparent hover:border-slate-200 transition-all"
                         title="Copy passcode"
                       >
                         {copiedIndex === index ? (

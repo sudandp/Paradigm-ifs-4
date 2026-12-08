@@ -146,7 +146,7 @@ const ResourceRow: React.FC<ResourceRowProps> = ({ index, register, control, wat
         <td className="px-1 py-1 text-center">
           <div className="flex items-center gap-0.5">
             <button type="button" title="Configure policies" onClick={() => setExpanded(!expanded)}
-              className={`p-1 rounded transition-colors ${expanded ? 'bg-green-100 text-green-700' : 'hover:bg-gray-100 text-gray-400'}`}>
+              className={`p-1 rounded transition-colors ${expanded ? 'bg-green-100 text-green-700' : 'hover:bg-gray-100 text-gray-500'}`}>
               <Settings className="h-4 w-4" />
             </button>
             {!isLocked && (

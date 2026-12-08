@@ -34,7 +34,7 @@ const STATUS_STYLE: Record<IdCardJobStatus, string> = {
   printing: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   printed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   confirmed: 'bg-slate-100 text-slate-700 border-slate-200',
-  removed: 'bg-slate-50 text-slate-400 border-slate-200 line-through',
+  removed: 'bg-slate-50 text-slate-500 border-slate-200 line-through',
 };
 
 const fmtDateTime = (d?: string | null) =>
@@ -376,7 +376,7 @@ const IdCardPrinting: React.FC = () => {
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -848,7 +848,7 @@ const AddEmployeeDialog: React.FC<{ onClose: () => void; onAdded: () => void }> 
       {/* Search + Reason */}
       <div className="flex flex-wrap gap-2 mb-2.5">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, ID, site..."
             className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm dark:bg-[#092c19] dark:border-[#134426] dark:text-white" />
         </div>

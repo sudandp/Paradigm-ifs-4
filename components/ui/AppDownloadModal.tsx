@@ -90,7 +90,7 @@ const AppDownloadModal: React.FC<AppDownloadModalProps> = ({ isOpen, onClose }) 
                         </button>
                         <h2 className="text-xl font-bold text-gray-900 dark:text-white">iOS Install Guide</h2>
                         <button onClick={onClose} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
-                            <X className="w-5 h-5 text-gray-400" />
+                            <X className="w-5 h-5 text-gray-500" />
                         </button>
                     </div>
 

@@ -64,7 +64,7 @@ const SelectField: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = ({ 
         <select {...props} className={`${fieldCls} appearance-none pr-10 cursor-pointer ${className}`}>
             {children}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
     </div>
 );
 
@@ -768,7 +768,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                         onClick={onClose}
                         disabled={isSubmitting}
                         aria-label="Close"
-                        className="text-gray-400 hover:text-gray-600 transition-colors p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
+                        className="text-gray-500 hover:text-gray-600 transition-colors p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
                     >
                         <X size={20} />
                     </button>
@@ -931,7 +931,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                                 {/* One summary card: recorded punches + what this request will do */}
                                 <div className={`rounded-lg bg-white border border-gray-200 border-l-4 ${isCorrection ? 'border-l-amber-400' : 'border-l-accent'} px-3 py-2.5 text-xs space-y-1.5`}>
                                     <div className="flex items-start gap-2 text-gray-600">
-                                        <History className="w-3.5 h-3.5 mt-0.5 shrink-0 text-gray-400" />
+                                        <History className="w-3.5 h-3.5 mt-0.5 shrink-0 text-gray-500" />
                                         {!selectedUserId ? (
                                             <span className="text-gray-500">Select an employee to see their punches for this day.</span>
                                         ) : isLoadingLogs || !actualDay ? (
@@ -942,7 +942,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                                             <span>
                                                 <span className="font-semibold text-gray-700">Recorded: </span>
                                                 {actualDay.sessions.length === 0
-                                                    ? <span className="text-gray-400">{actualDay.hasAttendance ? 'Site punches only' : 'No punches on this day'}</span>
+                                                    ? <span className="text-gray-500">{actualDay.hasAttendance ? 'Site punches only' : 'No punches on this day'}</span>
                                                     : actualDay.sessions.map((s, i) => (
                                                         <span key={i} className="whitespace-nowrap">
                                                             {i > 0 && <span className="text-gray-300"> · </span>}
@@ -1019,7 +1019,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                                                             : 'border-gray-200 bg-white text-gray-700 hover:border-accent hover:text-accent'}`}
                                                     >
                                                         <span className="font-semibold">{sg.label}</span>
-                                                        <span className={active ? 'text-white/80' : 'text-gray-400'}> · {formatTime12(sg.from)} – {formatTime12(sg.to)} ({formatMins(toMins(sg.to) - toMins(sg.from))})</span>
+                                                        <span className={active ? 'text-white/80' : 'text-gray-500'}> · {formatTime12(sg.from)} – {formatTime12(sg.to)} ({formatMins(toMins(sg.to) - toMins(sg.from))})</span>
                                                     </button>
                                                 );
                                             })}
@@ -1176,7 +1176,7 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
                                 className="form-input h-24 resize-none"
                                 required
                             />
-                            <p className={`text-[11px] text-right ${reasonLength >= MIN_REASON_LENGTH ? 'text-accent' : 'text-gray-400'}`}>
+                            <p className={`text-[11px] text-right ${reasonLength >= MIN_REASON_LENGTH ? 'text-accent' : 'text-gray-500'}`}>
                                 {reasonLength < MIN_REASON_LENGTH
                                     ? `${MIN_REASON_LENGTH - reasonLength} more character${MIN_REASON_LENGTH - reasonLength === 1 ? '' : 's'} needed`
                                     : `${reasonLength} characters`}

@@ -58,7 +58,7 @@ export const DepartmentGrid: React.FC<DepartmentGridProps> = React.memo(({
               Sync / Reset Overrides
             </button>
           )}
-          <span className="text-[11px] font-semibold text-slate-400 dark:text-emerald-400/60 pl-1">
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-emerald-400/60 pl-1">
             6 Core Departments
           </span>
         </div>
@@ -93,7 +93,7 @@ export const DepartmentGrid: React.FC<DepartmentGridProps> = React.memo(({
                       {dept.name}
                     </span>
                   </div>
-                  <span className="text-[11px] font-bold text-slate-400 dark:text-emerald-300/60 shrink-0">
+                  <span className="text-[11px] font-bold text-slate-500 dark:text-emerald-300/60 shrink-0">
                     {pct}%
                   </span>
                 </div>
@@ -102,10 +102,10 @@ export const DepartmentGrid: React.FC<DepartmentGridProps> = React.memo(({
                   <span className="text-lg font-black text-slate-900 dark:text-white">
                     {present}
                   </span>
-                  <span className="text-xs font-semibold text-slate-400 dark:text-emerald-300/60">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-emerald-300/60">
                     / {deployed}
                   </span>
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 dark:text-emerald-400/50 ml-auto">
+                  <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-emerald-400/50 ml-auto">
                     PRESENT / DEPLOYED
                   </span>
                 </div>
@@ -119,7 +119,7 @@ export const DepartmentGrid: React.FC<DepartmentGridProps> = React.memo(({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-slate-200/50 dark:border-[#134426] flex items-center justify-between text-[11px] text-slate-400 dark:text-emerald-400/60 mt-1">
+              <div className="pt-2 border-t border-slate-200/50 dark:border-[#134426] flex items-center justify-between text-[11px] text-slate-500 dark:text-emerald-400/60 mt-1">
                 <span>{absent} Absent</span>
                 <span className="font-bold text-sky-600 dark:text-sky-400 hover:underline">
                   Plan & Users →

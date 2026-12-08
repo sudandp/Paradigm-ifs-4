@@ -25,7 +25,7 @@ const RevisionHistoryModal: React.FC<RevisionHistoryModalProps> = ({ isOpen, onC
 
     // Helper to stringify values safely for display
     const renderValue = (val: any) => {
-        if (val === null || val === undefined || val === '') return <span className="text-gray-400 italic">Empty</span>;
+        if (val === null || val === undefined || val === '') return <span className="text-gray-500 italic">Empty</span>;
         if (typeof val === 'boolean') return val ? 'Yes' : 'No';
         if (typeof val === 'object') return JSON.stringify(val);
         return String(val);
