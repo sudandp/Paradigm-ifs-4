@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { getFullName } from '../../utils/personName';
 import { 
@@ -34,6 +35,7 @@ export const ApproveSubmissionModal: React.FC<ApproveSubmissionModalProps> = ({
   const [signedDocUrl, setSignedDocUrl] = useState<string | null>(null);
   const [overrideWithoutSign, setOverrideWithoutSign] = useState(false);
 
+  const dialogRef = useDialog(!(!isOpen || !submission), onClose);
   if (!isOpen || !submission) return null;
 
   const employeeName = `${getFullName(submission.personal)}`.trim() || 'Candidate';
@@ -52,7 +54,7 @@ export const ApproveSubmissionModal: React.FC<ApproveSubmissionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
         className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
@@ -76,7 +78,7 @@ export const ApproveSubmissionModal: React.FC<ApproveSubmissionModalProps> = ({
           <button
             onClick={onClose}
             disabled={isApproving}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-2 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -87,25 +89,25 @@ export const ApproveSubmissionModal: React.FC<ApproveSubmissionModalProps> = ({
           {/* Candidate Summary Card */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 text-xs">
             <div className="space-y-0.5">
-              <span className="text-slate-400 flex items-center gap-1 font-medium">
+              <span className="text-slate-500 flex items-center gap-1 font-medium">
                 <User className="w-3 h-3 text-emerald-600" /> Candidate
               </span>
               <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{employeeName}</p>
             </div>
             <div className="space-y-0.5">
-              <span className="text-slate-400 flex items-center gap-1 font-medium">
+              <span className="text-slate-500 flex items-center gap-1 font-medium">
                 <Briefcase className="w-3 h-3 text-emerald-600" /> Designation
               </span>
               <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{designation}</p>
             </div>
             <div className="space-y-0.5">
-              <span className="text-slate-400 flex items-center gap-1 font-medium">
+              <span className="text-slate-500 flex items-center gap-1 font-medium">
                 <Building2 className="w-3 h-3 text-emerald-600" /> Site / Client
               </span>
               <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{siteName}</p>
             </div>
             <div className="space-y-0.5">
-              <span className="text-slate-400 flex items-center gap-1 font-medium">
+              <span className="text-slate-500 flex items-center gap-1 font-medium">
                 <Phone className="w-3 h-3 text-emerald-600" /> Aadhaar Mobile
               </span>
               <p className="font-bold text-slate-800 dark:text-slate-100 truncate">{mobile || 'N/A'}</p>

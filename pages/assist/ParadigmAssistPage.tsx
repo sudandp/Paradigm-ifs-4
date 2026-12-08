@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Send, Plus, Users, Settings, ThumbsUp, ThumbsDown,
@@ -63,6 +64,7 @@ export const ParadigmAssistPage: React.FC = () => {
   const [input, setInput] = useState('');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  useDialog(mobileSidebarOpen, () => setMobileSidebarOpen(false));
   const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
   const [rosterModalOpen, setRosterModalOpen] = useState(false);
   const [offlineModalOpen, setOfflineModalOpen] = useState(false);
@@ -291,8 +293,8 @@ export const ParadigmAssistPage: React.FC = () => {
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-white max-w-fit shadow-xs">
             <FileText className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
             <span className="font-semibold truncate max-w-[220px]">{docName}</span>
-            {docSize && <span className="text-[10px] text-slate-400">({docSize})</span>}
-            <span className="text-[10px] text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full font-mono font-bold">
+            {docSize && <span className="text-[11px] text-slate-400">({docSize})</span>}
+            <span className="text-[11px] text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full font-mono font-bold">
               ✓ Ready
             </span>
           </div>
@@ -859,14 +861,14 @@ export const ParadigmAssistPage: React.FC = () => {
               <div className="text-sm font-semibold text-white truncate group-hover:text-emerald-400 transition">
                 {user?.name || 'Sudhan M'}
               </div>
-              <div className="text-[10.5px] text-[#b4b4b4] font-medium truncate capitalize">
+              <div className="text-[11px] text-[#b4b4b4] font-medium truncate capitalize">
                 {user?.role ? user.role.replace(/_/g, ' ') : 'Lead Operations'}
               </div>
             </div>
             
             {/* Version Badge moved below */}
             <div className="flex items-center gap-1.5 flex-shrink-0">
-              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
+              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
                 v4.2 PRO
               </span>
               <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${profileMenuOpen ? 'rotate-180' : ''}`} />
@@ -878,7 +880,7 @@ export const ParadigmAssistPage: React.FC = () => {
             <div className="absolute bottom-16 left-3 right-3 bg-[#2a2a2a] border border-white/10 rounded-2xl p-2 shadow-2xl z-50 text-xs text-[#ececec] animate-in fade-in slide-in-from-bottom-2 duration-150">
               <div className="px-3 py-2 border-b border-white/5 mb-1">
                 <div className="font-bold text-white text-xs truncate">{user?.name || 'Sudhan M'}</div>
-                <div className="text-[10px] text-slate-400 truncate">{user?.email || 'operations@paradigmoffice.com'}</div>
+                <div className="text-[11px] text-slate-400 truncate">{user?.email || 'operations@paradigmoffice.com'}</div>
               </div>
 
               <button
@@ -1059,20 +1061,20 @@ export const ParadigmAssistPage: React.FC = () => {
                           <FileText className="w-3.5 h-3.5 text-emerald-400" />
                         )}
                         <span className="truncate max-w-[140px] font-medium">{file.name}</span>
-                        <span className="text-[10px] text-slate-400">({file.size})</span>
+                        <span className="text-[11px] text-slate-400">({file.size})</span>
                         {file.isExtracting ? (
-                          <span className="text-[10px] text-amber-300 flex items-center gap-1 font-mono animate-pulse">
+                          <span className="text-[11px] text-amber-300 flex items-center gap-1 font-mono animate-pulse">
                             <RotateCw className="w-2.5 h-2.5 animate-spin" /> Parsing...
                           </span>
                         ) : file.extractedText ? (
-                          <span className="text-[10px] text-emerald-400 font-mono font-bold">
+                          <span className="text-[11px] text-emerald-400 font-mono font-bold">
                             ✓ Ready
                           </span>
                         ) : null}
                         <button
                           type="button"
                           onClick={() => triggerLocalPythonAnalysis(file, idx)}
-                          className="flex items-center gap-1 px-2 py-0.5 ml-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/30 font-medium text-[10px] cursor-pointer transition shadow-xs"
+                          className="flex items-center gap-1 px-2 py-0.5 ml-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/30 font-medium text-[11px] cursor-pointer transition shadow-xs"
                           title="Run 100% Offline Python Attendance & Duty Analyzer"
                         >
                           <Cpu className="w-2.5 h-2.5 text-emerald-400" />
@@ -1217,7 +1219,7 @@ export const ParadigmAssistPage: React.FC = () => {
               </div>
 
               {/* Real-time Enterprise Confidence Badges */}
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-2 text-[10.5px] text-slate-400">
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400">
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>Database Connected · 18ms</span>
@@ -1320,7 +1322,7 @@ export const ParadigmAssistPage: React.FC = () => {
                         {/* Verified Sources Citations Chips (knowledge-base answers only; data/web answers show the badge) */}
                         {!isDataOrWebRoute(msg.route) && msg.sources && msg.sources.length > 0 && (
                           <div className="pt-2 flex flex-wrap gap-1.5 items-center">
-                            <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold mr-1">
+                            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mr-1">
                               Verified Grounding:
                             </span>
                             {msg.sources.map((src, i) => (
@@ -1338,12 +1340,12 @@ export const ParadigmAssistPage: React.FC = () => {
                         <div className="pt-2 flex items-center justify-between text-xs text-slate-400">
                           <div className="flex items-center gap-2">
                             {msg.confidence !== undefined && !isDataOrWebRoute(msg.route) && (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-semibold">
+                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 font-semibold">
                                 {Math.round(msg.confidence * 100)}% Verified Grounding
                               </span>
                             )}
                             {msg.latency_ms && (
-                              <span className="text-[10px] text-slate-500">
+                              <span className="text-[11px] text-slate-500">
                                 {msg.latency_ms}ms
                               </span>
                             )}
@@ -1423,20 +1425,20 @@ export const ParadigmAssistPage: React.FC = () => {
                         <FileText className="w-3.5 h-3.5 text-emerald-400" />
                       )}
                       <span className="truncate max-w-[140px] font-medium">{file.name}</span>
-                      <span className="text-[10px] text-slate-400">({file.size})</span>
+                      <span className="text-[11px] text-slate-400">({file.size})</span>
                       {file.isExtracting ? (
-                        <span className="text-[10px] text-amber-300 flex items-center gap-1 font-mono animate-pulse">
+                        <span className="text-[11px] text-amber-300 flex items-center gap-1 font-mono animate-pulse">
                           <RotateCw className="w-2.5 h-2.5 animate-spin" /> Parsing...
                         </span>
                       ) : file.extractedText ? (
-                        <span className="text-[10px] text-emerald-400 font-mono font-bold">
+                        <span className="text-[11px] text-emerald-400 font-mono font-bold">
                           ✓ Ready
                         </span>
                       ) : null}
                       <button
                         type="button"
                         onClick={() => triggerLocalPythonAnalysis(file, idx)}
-                        className="flex items-center gap-1 px-2 py-0.5 ml-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/30 font-medium text-[10px] cursor-pointer transition shadow-xs"
+                        className="flex items-center gap-1 px-2 py-0.5 ml-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/30 font-medium text-[11px] cursor-pointer transition shadow-xs"
                         title="Run 100% Offline Python Attendance & Duty Analyzer"
                       >
                         <Cpu className="w-2.5 h-2.5 text-emerald-400" />

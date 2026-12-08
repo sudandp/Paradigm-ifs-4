@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import hotToast from 'react-hot-toast';
 import { AlertTriangle, CreditCard, Film, Loader2, PackagePlus, Printer, RotateCcw, SlidersHorizontal } from 'lucide-react';
@@ -33,6 +34,7 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
   const [printerUsage, setPrinterUsage] = useState<Awaited<ReturnType<typeof idCardService.getPrinterUsage>>>(null);
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState<null | 'ribbon_replaced' | 'cards_loaded'>(null);
+  const dialogDialogRef = useDialog(!!dialog, () => setDialog(null));
   const [qty, setQty] = useState('');
   const [cost, setCost] = useState('');
   const [note, setNote] = useState('');
@@ -142,7 +144,7 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
               <div className="text-xs text-slate-500 mt-3">
                 Ribbon {web.ribbon.percent}% ≈ {Math.floor(((settings?.ribbonCapacity || 250) * web.ribbon.percent) / 100)} prints left
                 ≈ {Math.floor(((settings?.ribbonCapacity || 250) * web.ribbon.percent) / 200)} two-sided cards
-                <span className="text-slate-400"> (ribbon capacity {settings?.ribbonCapacity || 250} — set in Settings)</span>
+                <span className="text-slate-500"> (ribbon capacity {settings?.ribbonCapacity || 250} — set in Settings)</span>
                 {web.ribbon.partNumber ? ` · Part ${web.ribbon.partNumber}` : ''}{web.ribbon.lotCode ? ` · Lot ${web.ribbon.lotCode}` : ''}
               </div>
             )}
@@ -318,7 +320,7 @@ export const ConsumablesPanel: React.FC<{ settings: IdCardSettings | null }> = (
       </p>
 
       {dialog && (
-        <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4" onClick={() => setDialog(null)}>
+        <div ref={dialogDialogRef} className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4" onClick={() => setDialog(null)}>
           <div className="bg-white dark:bg-[#041b0f] rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-3" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold text-slate-900 dark:text-white">{dialog === 'ribbon_replaced' ? 'New ribbon loaded' : 'Blank cards loaded'}</h3>
             <label className="block text-sm">{dialog === 'ribbon_replaced' ? 'Ribbon capacity (prints / images on the box)' : 'Number of cards loaded'}

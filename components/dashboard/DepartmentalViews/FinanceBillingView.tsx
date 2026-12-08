@@ -170,13 +170,13 @@ export const FinanceBillingView: React.FC<{
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-slate-900">{inv.site}</span>
-                    <span className="text-[11px] font-mono text-slate-400">({inv.invoiceNo})</span>
+                    <span className="text-[11px] font-mono text-slate-500">({inv.invoiceNo})</span>
                   </div>
                   <p className="text-[11px] text-slate-500">Date: {inv.date}</p>
                 </div>
                 <div className="text-right">
                   <span className="text-sm font-black text-slate-900 block">{inv.amount}</span>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${inv.status === 'Paid'
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${inv.status === 'Paid'
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     : inv.status.includes('Sent')
                       ? 'bg-blue-50 text-blue-700 border border-blue-200'
@@ -211,11 +211,11 @@ export const FinanceBillingView: React.FC<{
               <div key={idx} className="p-4 hover:bg-slate-50/70 transition-colors flex items-center justify-between gap-3">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800">{ar.bucket}</h4>
-                  <p className="text-[11px] text-slate-400">{ar.count} Invoices in bucket</p>
+                  <p className="text-[11px] text-slate-500">{ar.count} Invoices in bucket</p>
                 </div>
                 <div className="text-right">
                   <span className="text-sm font-black text-slate-900 block">{ar.amount}</span>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${ar.risk === 'low'
+                  <span className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${ar.risk === 'low'
                     ? 'bg-emerald-50 text-emerald-700'
                     : ar.risk === 'medium'
                       ? 'bg-blue-50 text-blue-700'

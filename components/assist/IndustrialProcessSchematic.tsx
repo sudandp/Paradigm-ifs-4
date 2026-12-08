@@ -194,7 +194,7 @@ export const IndustrialProcessSchematic: React.FC<IndustrialProcessSchematicProp
           <span className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px]">
             Engineering Flowsheet: 3-Stage Wastewater Treatment (WWTP / STP)
           </span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
             CPCB / ISO 9001 Standard
           </span>
         </div>
@@ -239,7 +239,7 @@ export const IndustrialProcessSchematic: React.FC<IndustrialProcessSchematicProp
         {(activeTab === 'all' || activeTab === 'water') && (
           <div>
             <div className="flex items-center gap-2 mb-2.5">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-cyan-100 dark:bg-cyan-950/80 text-cyan-800 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-800">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-cyan-100 dark:bg-cyan-950/80 text-cyan-800 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-800">
                 Main Water Stream (Liquid Line)
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -274,7 +274,7 @@ export const IndustrialProcessSchematic: React.FC<IndustrialProcessSchematicProp
                       <div className="font-bold text-[11px] leading-tight text-slate-900 dark:text-slate-100 line-clamp-2">
                         {stage.title}
                       </div>
-                      <div className="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                         {stage.subtitle}
                       </div>
                     </div>
@@ -296,7 +296,7 @@ export const IndustrialProcessSchematic: React.FC<IndustrialProcessSchematicProp
         {(activeTab === 'all' || activeTab === 'sludge') && (
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80">
             <div className="flex items-center gap-2 mb-2.5">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                 Sludge & Solids Handling Line
               </span>
               <span className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -329,7 +329,7 @@ export const IndustrialProcessSchematic: React.FC<IndustrialProcessSchematicProp
                       <div className="font-bold text-[11px] leading-tight text-slate-900 dark:text-slate-100">
                         {stage.title}
                       </div>
-                      <div className="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                         {stage.subtitle}
                       </div>
                     </div>
@@ -350,10 +350,10 @@ export const IndustrialProcessSchematic: React.FC<IndustrialProcessSchematicProp
         <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
           <div className="space-y-1 max-w-2xl">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded font-mono font-bold text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+              <span className="px-2 py-0.5 rounded font-mono font-bold text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
                 Stage {currentStageInfo.code}: {currentStageInfo.title}
               </span>
-              <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                 {currentStageInfo.badge}
               </span>
             </div>
@@ -363,7 +363,7 @@ export const IndustrialProcessSchematic: React.FC<IndustrialProcessSchematicProp
           </div>
 
           <div className="flex items-center gap-2 flex-shrink-0 self-end md:self-auto">
-            <div className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-mono text-[10.5px]">
+            <div className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-mono text-[11px]">
               {currentStageInfo.specs}
             </div>
           </div>

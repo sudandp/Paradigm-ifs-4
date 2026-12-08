@@ -58,7 +58,7 @@ const AlertTonePicker: React.FC = () => {
                     Break Alert Tone
                 </h3>
             </div>
-            <p className="text-xs text-slate-400 mb-5 leading-relaxed">
+            <p className="text-xs text-slate-500 mb-5 leading-relaxed">
                 Choose the sound that plays when your break reminder fires. Tap a tone to preview it.
             </p>
 
@@ -90,7 +90,7 @@ const AlertTonePicker: React.FC = () => {
                                 <p className="text-sm font-bold text-white">
                                     {tone.label}
                                 </p>
-                                <p className="text-[11px] text-slate-400 mt-0.5">
+                                <p className="text-[11px] text-slate-500 mt-0.5">
                                     {tone.description}
                                 </p>
                             </div>
@@ -136,7 +136,7 @@ const AlertTonePicker: React.FC = () => {
                             <p className="text-sm font-bold text-white">
                                 Pick from Device
                             </p>
-                            <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                            <p className="text-[11px] text-slate-500 mt-0.5 truncate">
                                 {isNativeActive ? nativeRingtoneTitle : 'Select a custom system ringtone'}
                             </p>
                         </div>
@@ -158,7 +158,7 @@ const AlertTonePicker: React.FC = () => {
                 )}
             </div>
 
-            <p className="text-[10px] text-slate-600 mt-4 text-center">
+            <p className="text-[11px] text-slate-600 mt-4 text-center">
                 {Capacitor.isNativePlatform()
                     ? 'The notification channel will be updated immediately.'
                     : 'This tone plays in the browser when a break reminder fires.'}

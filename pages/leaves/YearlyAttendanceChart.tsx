@@ -492,7 +492,7 @@ const YearlyAttendanceChart: React.FC<YearlyAttendanceChartProps> = ({
                             Yearly Attendance
                         </h3>
                         {activeMonthIdx >= 0 && (
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
                                 isMobileEffective 
                                     ? 'bg-[#065f46] text-white border border-white/10 shadow-xs' 
                                     : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
@@ -576,12 +576,12 @@ const YearlyAttendanceChart: React.FC<YearlyAttendanceChartProps> = ({
                     </div>
                 </div>
             ) : (
-                <div className="mt-auto pt-3 border-t border-border/50 flex flex-col gap-1 text-[10px] text-muted">
+                <div className="mt-auto pt-3 border-t border-border/50 flex flex-col gap-1 text-[11px] text-muted">
                     <div className="flex justify-between items-center text-xs">
                         <span className="font-medium text-gray-600">Total Paydays:</span>
                         <span className="font-bold text-indigo-600 text-sm">{totalPayable} days</span>
                     </div>
-                    <div className="flex justify-between items-center opacity-80 text-[10px]">
+                    <div className="flex justify-between items-center opacity-80 text-[11px]">
                         <span title="Worked + Leaves + Holidays + Week Offs">
                             (W: {stats.monthlyWorked.reduce((a, b) => a + b, 0)} + 
                              WH: {stats.monthlyLeaves.reduce((a, b) => a + b, 0)} + 

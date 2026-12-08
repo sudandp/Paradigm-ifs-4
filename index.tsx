@@ -27,6 +27,42 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
 import { syncEngine } from './services/offline/syncEngine';
 import { checkAndHandleAppUpgrade } from './services/appUpgradeManager';
+import { Capacitor } from '@capacitor/core';
+
+/**
+ * PWA service worker: web only.
+ * In the native app the bundle is already local; the Workbox SW would intercept
+ * requests and serve stale cached chunks, so Android drifts from web/Windows.
+ * On native we also remove any Workbox SW + caches left by older builds.
+ * firebase-messaging-sw.js is left untouched.
+ */
+async function setupServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+
+  if (!Capacitor.isNativePlatform()) {
+    const { registerSW } = await import('virtual:pwa-register');
+    registerSW({ immediate: true });
+    return;
+  }
+
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(
+    registrations
+      .filter((r) => {
+        const url = (r.active || r.waiting || r.installing)?.scriptURL || '';
+        return !url.includes('firebase-messaging-sw');
+      })
+      .map((r) => r.unregister())
+  );
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((k) => k.startsWith('workbox-') || k === 'supabase-api-cache')
+        .map((k) => caches.delete(k))
+    );
+  }
+}
 
 // Initialize PWA elements for camera support in web browser
 defineCustomElements(window);
@@ -79,6 +115,11 @@ async function bootstrap() {
   } catch (err) {
     console.warn('[Bootstrap] Upgrade check synchronous warning:', err);
   }
+
+  // 2b. Register (web) or clean up (native) the PWA service worker.
+  setupServiceWorker().catch((err) => {
+    console.warn('[Bootstrap] Service worker setup warning:', err);
+  });
 
   // 3. Start the offline sync engine — listens for reconnect and drains the outbox.
   // No-op when VITE_OFFLINE_ENABLED !== 'true'.

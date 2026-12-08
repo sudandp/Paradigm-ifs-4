@@ -272,28 +272,28 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {device.deviceInfo?.batteryLevel !== undefined && (
-                          <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[10px] font-medium text-gray-600">
+                          <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[11px] font-medium text-gray-600">
                             <span className={`w-1.5 h-1.5 rounded-full ${device.deviceInfo.batteryLevel > 0.2 ? 'bg-green-500' : 'bg-red-500'}`}></span>
                             Battery: {Math.round(device.deviceInfo.batteryLevel * 100)}% {device.deviceInfo.isCharging ? '(Charging)' : ''}
                           </span>
                         )}
                         {device.deviceInfo?.connectionType && (
-                          <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[10px] font-medium text-gray-600 uppercase">
+                          <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[11px] font-medium text-gray-600 uppercase">
                             Network: {device.deviceInfo.connectionType}
                           </span>
                         )}
                         {device.deviceInfo?.appVersion && (
-                          <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[10px] font-medium text-gray-600">
+                          <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[11px] font-medium text-gray-600">
                             App v{device.deviceInfo.appVersion}
                           </span>
                         )}
                         {device.deviceInfo?.androidId && (
-                          <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[10px] font-medium text-gray-600 font-mono">
+                          <span className="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[11px] font-medium text-gray-600 font-mono">
                             Android ID: {device.deviceInfo.androidId}
                           </span>
                         )}
                       </div>
-                      <div className="mt-2 text-xs text-gray-400 font-mono">
+                      <div className="mt-2 text-xs text-gray-500 font-mono">
                         System ID: {device.id.slice(0, 8)}...
                       </div>
                     </div>
@@ -304,7 +304,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => setViewedDevice(device)}
-                        className="p-1.5 text-gray-400 hover:text-accent hover:bg-accent-soft rounded-lg transition-colors"
+                        className="p-1.5 text-gray-500 hover:text-accent hover:bg-accent-soft rounded-lg transition-colors"
                         title="View device details"
                       >
                         <Info className="w-4 h-4" />
@@ -363,7 +363,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                     <Monitor className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Manufacturer</div>
+                    <div className="block text-[11px] uppercase font-bold text-gray-500 tracking-wider">Manufacturer</div>
                     <p className="text-sm font-medium text-gray-700">{viewedDevice.deviceInfo?.manufacturer || 'Unknown'}</p>
                   </div>
                 </div>
@@ -373,7 +373,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                     <Cpu className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Hardware Model</div>
+                    <div className="block text-[11px] uppercase font-bold text-gray-500 tracking-wider">Hardware Model</div>
                     <p className="text-sm font-medium text-gray-700">{viewedDevice.deviceInfo?.deviceModel || 'Unknown'}</p>
                   </div>
                 </div>
@@ -383,7 +383,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                     <Shield className="w-4 h-4" />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Operating System</label>
+                    <label className="block text-[11px] uppercase font-bold text-gray-500 tracking-wider">Operating System</label>
                     <p className="text-sm font-medium text-gray-700">
                       {(() => {
                         const os = viewedDevice.deviceInfo?.os || '';
@@ -403,7 +403,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                     <Zap className="w-4 h-4" />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Battery Status</label>
+                    <label className="block text-[11px] uppercase font-bold text-gray-500 tracking-wider">Battery Status</label>
                     <p className="text-sm font-medium text-gray-700">
                       {viewedDevice.deviceInfo?.batteryLevel !== undefined 
                         ? `${Math.round(viewedDevice.deviceInfo.batteryLevel * 100)}% ${viewedDevice.deviceInfo.isCharging ? '(Charging)' : ''}`
@@ -418,7 +418,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                     <Wifi className="w-4 h-4" />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Network Info</label>
+                    <label className="block text-[11px] uppercase font-bold text-gray-500 tracking-wider">Network Info</label>
                     <p className="text-sm font-medium text-gray-700 uppercase">{viewedDevice.deviceInfo?.connectionType || 'Unknown'}</p>
                   </div>
                 </div>
@@ -428,7 +428,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                     <Globe className="w-4 h-4" />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Public IP API</label>
+                    <label className="block text-[11px] uppercase font-bold text-gray-500 tracking-wider">Public IP API</label>
                     <p className="text-sm font-mono text-gray-700">{viewedDevice.deviceInfo?.ipAddress || 'Not recorded'}</p>
                   </div>
                 </div>
@@ -438,7 +438,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
                     <Zap className="w-4 h-4" />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-gray-400 tracking-wider">Screen</label>
+                    <label className="block text-[11px] uppercase font-bold text-gray-500 tracking-wider">Screen</label>
                     <p className="text-sm font-medium text-gray-700">{viewedDevice.deviceInfo?.screenResolution || 'Unknown'}</p>
                   </div>
                 </div>
@@ -452,7 +452,7 @@ const UserDeviceList: React.FC<UserDeviceListProps> = ({
               </div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-gray-500">Hardware Signature</span>
-                <span className="font-mono text-gray-700 text-[10px]">
+                <span className="font-mono text-gray-700 text-[11px]">
                   {viewedDevice.deviceInfo?.canvas ? `HW-${viewedDevice.deviceInfo.canvas.slice(-8).toUpperCase()}` : 'GENERIC-ID'}
                 </span>
               </div>

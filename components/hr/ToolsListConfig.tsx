@@ -235,7 +235,7 @@ const ToolListView: React.FC<{
                                     <h4 className="font-bold text-sm text-white truncate mb-1">
                                         {site.shortName}
                                     </h4>
-                                    <span className={`inline-flex items-center text-[10px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                                    <span className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                                         hasTools 
                                             ? 'bg-[#44D62C]/10 text-[#44D62C] border-[#44D62C]/30' 
                                             : 'bg-[#041b0f] text-white/45 border-[#134426]'

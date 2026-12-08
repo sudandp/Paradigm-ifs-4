@@ -82,7 +82,7 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                                     : 'text-emerald-600'
                                 : isDark
                                 ? 'text-white/40 group-hover:text-white/70'
-                                : 'text-gray-400 group-hover:text-gray-600'
+                                : 'text-gray-500 group-hover:text-gray-600'
                         }`}
                     >
                         {icon}
@@ -96,7 +96,7 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                         icon ? 'left-7' : 'left-0'
                     } ${
                         isFloating
-                            ? '-top-2 text-[10px] font-bold tracking-wider uppercase'
+                            ? '-top-2 text-[11px] font-bold tracking-wider uppercase'
                             : 'top-1/2 -translate-y-1/2 text-[13px] sm:text-[14px] font-medium'
                     }`}
                 >
@@ -114,7 +114,7 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                                         : 'text-emerald-600 translate-y-0 scale-95 font-semibold'
                                     : isDark
                                     ? 'text-white/50 group-hover:text-white/70'
-                                    : 'text-gray-400 group-hover:text-gray-600'
+                                    : 'text-gray-500 group-hover:text-gray-600'
                             }`}
                         >
                             {char === ' ' ? '\u00A0' : char}
@@ -157,7 +157,7 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                         className={`absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded-lg transition-colors cursor-pointer z-10 flex items-center justify-center ${
                             isDark
                                 ? 'text-white/40 hover:text-white hover:bg-white/10'
-                                : 'text-gray-400 hover:text-gray-700 hover:bg-gray-100'
+                                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                         }`}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >

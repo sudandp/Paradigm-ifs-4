@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Shield,
@@ -81,6 +82,7 @@ export const CommunityGateKiosk: React.FC = () => {
 
   // Emergency Modal
   const [showEmergencyModal, setShowEmergencyModal] = useState<boolean>(false);
+  const showEmergencyModalDialogRef = useDialog(!!showEmergencyModal, () => setShowEmergencyModal(false));
   const [pendingSyncCount, setPendingSyncCount] = useState<number>(0);
   const [currentTime, setCurrentTime] = useState<string>('');
 
@@ -327,7 +329,7 @@ export const CommunityGateKiosk: React.FC = () => {
                       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#006B3F]' : 'text-slate-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#006B3F]' : 'text-slate-500'}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -340,7 +342,7 @@ export const CommunityGateKiosk: React.FC = () => {
               <span>Duty Roster:</span>
               <span className="text-[#006B3F]">DAY-12 (07:00-19:00)</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500">
               <span>Station ID:</span>
               <span className="font-mono">KIOSK-GATE-01</span>
             </div>
@@ -379,7 +381,7 @@ export const CommunityGateKiosk: React.FC = () => {
                       <div>
                         <div className="flex items-center space-x-2">
                           <span className="text-base font-bold text-slate-900">{activePendingEntry.visitor_name}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold uppercase">
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold uppercase">
                             {activePendingEntry.visitor_type}
                           </span>
                         </div>
@@ -442,7 +444,7 @@ export const CommunityGateKiosk: React.FC = () => {
                   2. Select Destination Flat / Unit
                 </label>
                 <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-500" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -469,7 +471,7 @@ export const CommunityGateKiosk: React.FC = () => {
                         }`}
                       >
                         <div className="font-bold text-xs text-slate-900">{u.unit_number}</div>
-                        <div className="text-[10px] text-slate-500">{u.block_tower}</div>
+                        <div className="text-[11px] text-slate-500">{u.block_tower}</div>
                       </button>
                     ))}
                   </div>
@@ -615,7 +617,7 @@ export const CommunityGateKiosk: React.FC = () => {
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-200">
                     {checkpoints.length === 0 ? (
-                      <div className="col-span-3 text-center py-4 text-xs text-slate-400">
+                      <div className="col-span-3 text-center py-4 text-xs text-slate-500">
                         No checkpoints configured yet. Checkpoints are cached automatically on prefetch.
                       </div>
                     ) : (
@@ -629,7 +631,7 @@ export const CommunityGateKiosk: React.FC = () => {
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
                           }`}
                         >
-                          <div className="text-[10px] text-slate-500 font-mono">#{cp.sequence_order} • {cp.checkpoint_code}</div>
+                          <div className="text-[11px] text-slate-500 font-mono">#{cp.sequence_order} • {cp.checkpoint_code}</div>
                           <div className="font-bold text-xs text-slate-900 truncate mt-0.5">{cp.checkpoint_name}</div>
                         </button>
                       ))
@@ -688,7 +690,7 @@ export const CommunityGateKiosk: React.FC = () => {
                             {scan.remarks ? ` • Note: ${scan.remarks}` : ''}
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F0FDF4] text-[#006B3F] border border-emerald-200">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#F0FDF4] text-[#006B3F] border border-emerald-200">
                           {isOnline ? 'Synced' : 'Queued'}
                         </span>
                       </div>
@@ -703,7 +705,7 @@ export const CommunityGateKiosk: React.FC = () => {
 
       {/* ── 3. EMERGENCY SOS MODAL ── */}
       {showEmergencyModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-6">
+        <div ref={showEmergencyModalDialogRef} className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-6">
           <div className="bg-white border border-red-300 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex items-center space-x-2 text-red-600">
               <Flame className="w-6 h-6 animate-pulse" />

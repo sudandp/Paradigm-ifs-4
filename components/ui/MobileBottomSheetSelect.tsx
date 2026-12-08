@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Search, X, Check, Plus } from 'lucide-react';
@@ -45,6 +46,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
     id,
 }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const sheetDialogRef = useDialog(isOpen, () => setIsOpen(false));
     const [searchTerm, setSearchTerm] = useState('');
     const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -107,7 +109,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
             {label && (
                 <label
                     htmlFor={id}
-                    className="block text-xs font-bold text-slate-400 dark:text-white/70 uppercase tracking-wider"
+                    className="block text-xs font-bold text-slate-500 dark:text-white/70 uppercase tracking-wider"
                 >
                     {label}
                 </label>
@@ -142,18 +144,18 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
                                     {selectedOption.label}
                                 </span>
                                 {selectedOption.badge && (
-                                    <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-md bg-[#44D62C]/20 text-[#44D62C] border border-[#44D62C]/30 flex-shrink-0">
+                                    <span className="px-1.5 py-0.2 text-[11px] font-bold rounded-md bg-[#44D62C]/20 text-[#44D62C] border border-[#44D62C]/30 flex-shrink-0">
                                         {selectedOption.badge}
                                     </span>
                                 )}
                             </div>
                         ) : (
-                            <span className="text-sm font-medium text-slate-400 dark:text-white/40 truncate">
+                            <span className="text-sm font-medium text-slate-500 dark:text-white/40 truncate">
                                 {placeholder}
                             </span>
                         )}
                         {selectedOption?.subtitle && (
-                            <span className="text-[11px] text-slate-400 dark:text-white/50 truncate">
+                            <span className="text-[11px] text-slate-500 dark:text-white/50 truncate">
                                 {selectedOption.subtitle}
                             </span>
                         )}
@@ -161,7 +163,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
                 </div>
 
                 <ChevronDown
-                    className={`w-4 h-4 text-slate-400 dark:text-emerald-400 flex-shrink-0 transition-transform duration-200 ${
+                    className={`w-4 h-4 text-slate-500 dark:text-emerald-400 flex-shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180 text-[#44D62C]' : ''
                     }`}
                 />
@@ -172,7 +174,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
             {/* Bottom Sheet Drawer Modal (Rendered via Portal to escape parent containers) */}
             {isOpen &&
                 createPortal(
-                    <div className="fixed inset-0 z-[99999] flex flex-col justify-end">
+                    <div ref={sheetDialogRef} className="fixed inset-0 z-[99999] flex flex-col justify-end">
                         {/* Backdrop with Blur */}
                         <div
                             className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity duration-200"
@@ -272,7 +274,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
 
                                                 <div className="flex items-center gap-2 flex-shrink-0">
                                                     {option.badge && (
-                                                        <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-white/10 text-slate-200 border border-white/10">
+                                                        <span className="px-2 py-0.5 text-[11px] font-bold rounded-md bg-white/10 text-slate-200 border border-white/10">
                                                             {option.badge}
                                                         </span>
                                                     )}

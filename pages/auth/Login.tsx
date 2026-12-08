@@ -242,13 +242,13 @@ const Login: React.FC = () => {
                                     <p className="text-[11px] font-black text-[#3eff99] tracking-wider uppercase font-poppins flex items-center gap-1.5">
                                         <span>🎇</span> Referral Program
                                     </p>
-                                    <p className="text-[10px] text-white/40 mt-0.5 font-medium">Earn rewards — refer candidates &amp; leads!</p>
+                                    <p className="text-[11px] text-white/40 mt-0.5 font-medium">Earn rewards — refer candidates &amp; leads!</p>
                                 </div>
                                 <div className="flex items-center shrink-0">
-                                    <span className="px-3 py-1 bg-black text-white font-bold uppercase text-[8px] tracking-wider rounded-full border-2 border-white ring-1 ring-black/20 shadow-sm relative z-0">
+                                    <span className="px-3 py-1 bg-black text-white font-bold uppercase text-[11px] tracking-wider rounded-full border-2 border-white ring-1 ring-black/20 shadow-sm relative z-0">
                                         REFERRAL
                                     </span>
-                                    <span className="-ml-2 px-3 py-1 bg-[#ff0000] text-white font-bold uppercase text-[8px] tracking-wider rounded-full border-2 border-white ring-1 ring-black/20 shadow-sm relative z-10">
+                                    <span className="-ml-2 px-3 py-1 bg-[#ff0000] text-white font-bold uppercase text-[11px] tracking-wider rounded-full border-2 border-white ring-1 ring-black/20 shadow-sm relative z-10">
                                         PROGRAM
                                     </span>
                                 </div>
@@ -310,7 +310,7 @@ const Login: React.FC = () => {
                         </label>
                         <Link
                             to="/auth/forgot-password"
-                            className="text-[12px] font-semibold text-gray-400 hover:text-emerald-600 transition-colors"
+                            className="text-[12px] font-semibold text-gray-500 hover:text-emerald-600 transition-colors"
                         >
                             Forgot password?
                         </Link>
@@ -365,17 +365,17 @@ const Login: React.FC = () => {
                             <p className="text-[11px] font-black text-emerald-700 tracking-[0.15em] uppercase font-poppins flex items-center gap-1">
                                 <span className="text-xs">🎇</span> REFERRAL PROGRAM
                             </p>
-                            <p className="text-[9.5px] text-emerald-800/60 font-medium leading-tight">
+                            <p className="text-[11px] text-emerald-800/60 font-medium leading-tight">
                                 Earn rewards by referring candidates &amp; leads
                             </p>
                         </div>
 
                         {/* Right: REFERRAL | PROGRAM overlapping capsules */}
                         <div className="flex items-center shrink-0 transition-transform group-hover/ref:scale-[1.03]">
-                            <span className="px-2.5 py-1 bg-black text-white font-bold uppercase text-[8.5px] tracking-wider rounded-full border border-white shadow-sm relative z-0">
+                            <span className="px-2.5 py-1 bg-black text-white font-bold uppercase text-[11px] tracking-wider rounded-full border border-white shadow-sm relative z-0">
                                 REFERRAL
                             </span>
-                            <span className="-ml-2 px-2.5 py-1 bg-[#ff0000] text-white font-bold uppercase text-[8.5px] tracking-wider rounded-full border border-white shadow-sm relative z-10">
+                            <span className="-ml-2 px-2.5 py-1 bg-[#ff0000] text-white font-bold uppercase text-[11px] tracking-wider rounded-full border border-white shadow-sm relative z-10">
                                 PROGRAM
                             </span>
                         </div>

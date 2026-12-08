@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useMemo } from 'react';
 import { 
   X, Fingerprint, Users, Building2, CheckCircle2, Clock, 
@@ -57,6 +58,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
     });
   }, [isOpen, stat, employees, searchQuery, statusFilter]);
 
+  const dialogRef = useDialog(!(!isOpen || !stat), onClose);
   if (!isOpen || !stat) return null;
 
   const { meta } = stat;
@@ -83,7 +85,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white dark:bg-[#072415] border-2 border-emerald-500/40 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* ── Modal Header ── */}
@@ -97,7 +99,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
                 <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white truncate">
                   {meta.label} — Biometric Breakdown Plan
                 </h2>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                   {stat.enrollmentRate}% Enrolled
                 </span>
               </div>
@@ -113,7 +115,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 dark:hover:bg-[#0d3820] dark:hover:text-white transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-200 dark:hover:bg-[#0d3820] dark:hover:text-white transition-colors cursor-pointer shrink-0"
             title="Close"
           >
             <X size={20} />
@@ -132,9 +134,9 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               <span className="text-2xl font-black text-slate-900 dark:text-white">
                 {stat.deployment}
               </span>
-              <span className="text-xs font-semibold text-slate-400">staff</span>
+              <span className="text-xs font-semibold text-slate-500">staff</span>
             </div>
-            <p className="text-[10px] text-slate-400 mt-0.5">Contract deployment quota</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">Contract deployment quota</p>
           </div>
 
           {/* Biometric Enrolled */}
@@ -191,11 +193,11 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               <span className="text-2xl font-black text-amber-950 dark:text-amber-200">
                 {stat.absent}
               </span>
-              <span className="text-[10px] font-semibold text-slate-500">
+              <span className="text-[11px] font-semibold text-slate-500">
                 {stat.enrolled >= stat.deployment ? 'Quota met' : `${stat.deployment - stat.enrolled} unenrolled`}
               </span>
             </div>
-            <p className="text-[10px] text-amber-700 dark:text-amber-400 mt-0.5">
+            <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-0.5">
               {stat.late > 0 ? `${stat.late} late arrivals` : 'Full day tracking'}
             </p>
           </div>
@@ -213,7 +215,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               }`}
             >
               <span>📋 Designation Breakup Plan</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-[#0d3820] text-[10px]">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-[#0d3820] text-[11px]">
                 {designationBreakdown.length}
               </span>
             </button>
@@ -227,7 +229,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               }`}
             >
               <span>👥 Department Employees List</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-[#0d3820] text-[10px]">
+              <span className="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-[#0d3820] text-[11px]">
                 {employees.length}
               </span>
             </button>
@@ -254,7 +256,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               </div>
 
               {designationBreakdown.length === 0 ? (
-                <div className="py-12 text-center text-slate-400">
+                <div className="py-12 text-center text-slate-500">
                   <p className="text-sm font-semibold">No designation breakdown data available for this site.</p>
                 </div>
               ) : (
@@ -289,7 +291,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
                               {item.enrolled}
                             </td>
                             <td className="py-3 px-3 text-center">
-                              <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                              <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
                                 enrRate >= 100 
                                   ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' 
                                   : enrRate >= 70
@@ -307,15 +309,15 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
                             </td>
                             <td className="py-3 px-4 text-center">
                               {isShort ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300">
                                   {item.shortage} Shortage
                                 </span>
                               ) : isExcess ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
                                   +{item.shortage} Surplus
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-[#0d3820] dark:text-emerald-300">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-[#0d3820] dark:text-emerald-300">
                                   Balanced
                                 </span>
                               )}
@@ -334,7 +336,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
               {/* Filter controls */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-sm">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                   <input
                     type="text"
                     placeholder="Search by name, biometric ID, or role..."
@@ -384,7 +386,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
                   <tbody className="divide-y divide-slate-100 dark:divide-[#134426]">
                     {filteredEmployees.length === 0 ? (
                       <tr>
-                        <td colSpan={8} className="py-8 text-center text-slate-400">
+                        <td colSpan={8} className="py-8 text-center text-slate-500">
                           No employees matching search or filter criteria.
                         </td>
                       </tr>
@@ -395,7 +397,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
 
                         return (
                           <tr key={emp.empCode || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#0d3820] transition-colors">
-                            <td className="py-3 px-3 text-center text-slate-400 font-mono text-[11px]">
+                            <td className="py-3 px-3 text-center text-slate-500 font-mono text-[11px]">
                               {idx + 1}
                             </td>
                             <td className="py-3 px-4">
@@ -412,22 +414,22 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
                             </td>
                             <td className="py-3 px-3 text-center">
                               {isEnrolled ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                                   <CheckCircle2 size={11} /> Enrolled
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                                   Pending Setup
                                 </span>
                               )}
                             </td>
                             <td className="py-3 px-4 text-center">
                               {isPresent ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-[#44D62C]">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-[#44D62C]">
                                   Present
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-[#0d3820] dark:text-slate-300">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-[#0d3820] dark:text-slate-300">
                                   Shift Pending / Absent
                                 </span>
                               )}
@@ -439,7 +441,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
                               <select
                                 value={stat.key}
                                 onChange={(e) => onReassignEmployee?.(emp.empCode, e.target.value as DepartmentKey)}
-                                className="text-[10px] font-extrabold px-2 py-1 rounded-lg border border-slate-200 dark:border-[#1a5532] bg-slate-50 dark:bg-[#041b0f] text-slate-800 dark:text-emerald-200 hover:border-emerald-500 cursor-pointer transition-colors shadow-2xs"
+                                className="text-[11px] font-extrabold px-2 py-1 rounded-lg border border-slate-200 dark:border-[#1a5532] bg-slate-50 dark:bg-[#041b0f] text-slate-800 dark:text-emerald-200 hover:border-emerald-500 cursor-pointer transition-colors shadow-2xs"
                                 title={`Currently in ${meta.shortLabel}. Select another department to move.`}
                               >
                                 <option value="mep">⚡ MEP</option>

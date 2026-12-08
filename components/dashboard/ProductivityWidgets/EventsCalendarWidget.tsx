@@ -1,3 +1,4 @@
+import { useDialog } from '../../../hooks/useDialog';
 import React, { useState, useMemo } from 'react';
 import { 
   Calendar as CalendarIcon, 
@@ -91,6 +92,7 @@ export const EventsCalendarWidget: React.FC<{
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'client_meeting' | 'audit' | 'training' | 'holiday'>('all');
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const isAddOpenDialogRef = useDialog(!!isAddOpen, () => setIsAddOpen(false));
 
   const saveEvents = (newEvents: FacilityEvent[]) => {
     setEvents(newEvents);
@@ -152,7 +154,7 @@ export const EventsCalendarWidget: React.FC<{
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
                 Operations & Events Calendar
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#006B3F]">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#006B3F]">
                 Upcoming
               </span>
             </div>
@@ -191,8 +193,8 @@ export const EventsCalendarWidget: React.FC<{
       {/* Events List */}
       <div className="divide-y divide-slate-100 overflow-y-auto max-h-[420px] flex-1">
         {filteredEvents.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">
-            <CalendarIcon className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
+          <div className="p-8 text-center text-slate-500">
+            <CalendarIcon className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-500" />
             <p className="text-sm font-medium text-slate-600">No events found in this category.</p>
           </div>
         ) : (
@@ -209,13 +211,13 @@ export const EventsCalendarWidget: React.FC<{
               >
                 {/* Date Badge */}
                 <div className="w-13 h-14 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col items-center justify-center flex-shrink-0 text-[#006B3F] shadow-2xs">
-                  <span className="text-[10px] font-bold tracking-wider leading-none text-emerald-800">
+                  <span className="text-[11px] font-bold tracking-wider leading-none text-emerald-800">
                     {monthStr}
                   </span>
                   <span className="text-lg font-black leading-tight">
                     {dayNum}
                   </span>
-                  <span className="text-[9px] text-slate-500 font-medium leading-none">
+                  <span className="text-[11px] text-slate-500 font-medium leading-none">
                     {weekday}
                   </span>
                 </div>
@@ -224,33 +226,33 @@ export const EventsCalendarWidget: React.FC<{
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {evt.category === 'client_meeting' && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 border border-blue-200">
+                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 border border-blue-200">
                         Client Review
                       </span>
                     )}
                     {evt.category === 'audit' && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200">
+                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200">
                         Audit & Inspection
                       </span>
                     )}
                     {evt.category === 'training' && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
                         Training
                       </span>
                     )}
                     {evt.category === 'holiday' && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 border border-purple-200">
+                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 border border-purple-200">
                         Holiday
                       </span>
                     )}
                     {evt.category === 'celebration' && (
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
+                      <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1">
                         <Cake className="w-3 h-3" /> Milestone
                       </span>
                     )}
 
                     <span className="text-xs text-slate-500 font-medium flex items-center gap-1 ml-auto">
-                      <Clock className="w-3 h-3 text-slate-400" />
+                      <Clock className="w-3 h-3 text-slate-500" />
                       {evt.time}
                     </span>
                   </div>
@@ -260,7 +262,7 @@ export const EventsCalendarWidget: React.FC<{
                   </h3>
 
                   <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
                     <span className="font-medium text-slate-700 truncate">{evt.location}</span>
                   </div>
 
@@ -270,7 +272,7 @@ export const EventsCalendarWidget: React.FC<{
                     </p>
                   )}
 
-                  <div className="text-[11px] text-slate-400 pt-1">
+                  <div className="text-[11px] text-slate-500 pt-1">
                     Participants: <span className="text-slate-600 font-medium">{evt.attendees}</span>
                   </div>
                 </div>
@@ -282,7 +284,7 @@ export const EventsCalendarWidget: React.FC<{
 
       {/* Add Event Modal */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+        <div ref={isAddOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
@@ -290,7 +292,7 @@ export const EventsCalendarWidget: React.FC<{
               </h3>
               <button 
                 onClick={() => setIsAddOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-500 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
               </button>

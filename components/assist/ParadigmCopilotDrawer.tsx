@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   X, Send, Sparkles, Bot, AlertTriangle, ShieldCheck,
@@ -118,10 +119,11 @@ export const ParadigmCopilotDrawer: React.FC<ParadigmCopilotDrawerProps> = ({
     }
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 backdrop-blur-xs transition-opacity duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 backdrop-blur-xs transition-opacity duration-200">
       {/* Slide-over Drawer Panel */}
       <div 
         className={`w-full sm:w-[440px] md:w-[460px] h-full shadow-2xl flex flex-col justify-between overflow-hidden transition-all duration-300 ${
@@ -151,11 +153,11 @@ export const ParadigmCopilotDrawer: React.FC<ParadigmCopilotDrawerProps> = ({
                 <h3 className={`font-semibold text-xs tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
                   Aadi | Your Paradigm AI Assistant
                 </h3>
-                <span className="px-1.5 py-0.2 text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-full">
+                <span className="px-1.5 py-0.2 text-[11px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-full">
                   Copilot
                 </span>
               </div>
-              <p className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                 {isOfflineModelReady ? '⚡ Qwen 2.5 Private Engine' : 'Connected to Paradigm ERP'}
               </p>
             </div>
@@ -204,7 +206,7 @@ export const ParadigmCopilotDrawer: React.FC<ParadigmCopilotDrawerProps> = ({
 
               {/* Smart Contextual Suggestions (Mira-style) */}
               <div className="w-full space-y-1.5 text-left">
-                <p className={`text-[10px] font-bold uppercase tracking-wider px-1 ${
+                <p className={`text-[11px] font-bold uppercase tracking-wider px-1 ${
                   isDark ? 'text-slate-400' : 'text-slate-500'
                 }`}>
                   Suggested Actions
@@ -302,7 +304,7 @@ export const ParadigmCopilotDrawer: React.FC<ParadigmCopilotDrawerProps> = ({
                           </div>
                         )}
                         {m.isOffline && (
-                          <div className={`mt-2 pt-2 border-t flex items-center gap-1 text-[10px] ${
+                          <div className={`mt-2 pt-2 border-t flex items-center gap-1 text-[11px] ${
                             isDark ? 'border-slate-700 text-emerald-400' : 'border-slate-100 text-emerald-600'
                           }`}>
                             <Zap className="w-3 h-3" /> Processed On-Device
@@ -313,7 +315,7 @@ export const ParadigmCopilotDrawer: React.FC<ParadigmCopilotDrawerProps> = ({
                       <span>{m.content}</span>
                     )}
                   </div>
-                  <span className={`text-[9px] mt-0.5 px-1 ${
+                  <span className={`text-[11px] mt-0.5 px-1 ${
                     isDark ? 'text-slate-500' : 'text-slate-400'
                   }`}>
                     {new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -368,7 +370,7 @@ export const ParadigmCopilotDrawer: React.FC<ParadigmCopilotDrawerProps> = ({
               <Send className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className={`flex items-center justify-between mt-2 text-[9px] px-1 ${
+          <div className={`flex items-center justify-between mt-2 text-[11px] px-1 ${
             isDark ? 'text-slate-400' : 'text-slate-500'
           }`}>
             <span>Press <strong>Enter</strong> to send</span>

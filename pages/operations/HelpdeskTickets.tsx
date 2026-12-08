@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useOpsStore } from '../../store/opsStore';
@@ -100,6 +101,7 @@ const HelpdeskTickets: React.FC = () => {
 
   // Material Usage Modal State
   const [activeMaterialTicket, setActiveMaterialTicket] = useState<OpsTicket | null>(null);
+  const activeMaterialTicketDialogRef = useDialog(!!activeMaterialTicket, () => setActiveMaterialTicket(null));
   const [ticketMaterials, setTicketMaterials] = useState<OpsTicketMaterial[]>([]);
   const [availableInventory, setAvailableInventory] = useState<InventoryItem[]>([]);
   const [selectedInventoryId, setSelectedInventoryId] = useState('');
@@ -467,7 +469,7 @@ const HelpdeskTickets: React.FC = () => {
             <UserCheck className="w-3.5 h-3.5" />
             Assigned to me
             {myOpenCount > 0 && (
-              <span className={`ml-0.5 px-1.5 rounded-full text-[10px] font-bold ${mineOnly ? 'bg-white/25' : 'bg-accent/15 text-accent'}`}>
+              <span className={`ml-0.5 px-1.5 rounded-full text-[11px] font-bold ${mineOnly ? 'bg-white/25' : 'bg-accent/15 text-accent'}`}>
                 {myOpenCount}
               </span>
             )}
@@ -534,27 +536,27 @@ const HelpdeskTickets: React.FC = () => {
                       {/* Priority, Status, SLA Tags */}
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-xs font-bold text-accent">{ticket.ticketNumber}</span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${PRIORITY_COLORS[ticket.priority]}`}>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${PRIORITY_COLORS[ticket.priority]}`}>
                           {ticket.priority}
                         </span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${STATUS_COLORS[ticket.status]}`}>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${STATUS_COLORS[ticket.status]}`}>
                           {ticket.status}
                         </span>
 
                         {/* Intake channel badge */}
                         {ticket.sourceChannel === 'whatsapp' ? (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-green-800 bg-green-100 border border-green-200 px-2 py-0.5 rounded">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-green-800 bg-green-100 border border-green-200 px-2 py-0.5 rounded">
                             <MessageCircle className="w-3 h-3 text-green-600" /> WhatsApp
                           </span>
                         ) : ticket.sourceChannel && ticket.sourceChannel !== 'app' ? (
-                          <span className="text-[10px] font-bold text-gray-700 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded">
+                          <span className="text-[11px] font-bold text-gray-700 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded">
                             {channelLabel(ticket.sourceChannel)}
                           </span>
                         ) : null}
 
                         {/* Multiple reporters (merged duplicates) */}
                         {(ticket.reportCount ?? 1) > 1 && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                             <Users className="w-3 h-3 text-amber-600" /> Reported by {ticket.reportCount}
                           </span>
                         )}
@@ -576,14 +578,14 @@ const HelpdeskTickets: React.FC = () => {
 
                         {/* Breach & SLA Escalation Badge */}
                         {breached && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-100 border border-red-200 px-2 py-0.5 rounded animate-pulse">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-red-700 bg-red-100 border border-red-200 px-2 py-0.5 rounded animate-pulse">
                             <AlertCircle className="w-3 h-3 text-red-600" />
                             ESCALATED TO SOCIETY MANAGER • {remainingTimeStr}
                           </span>
                         )}
 
                         {!breached && remainingTimeStr && ticket.status !== 'Resolved' && ticket.status !== 'Closed' && (
-                          <span className="flex items-center gap-1 text-[10px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
+                          <span className="flex items-center gap-1 text-[11px] font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
                             <Clock className="w-3 h-3 text-gray-500" />
                             {remainingTimeStr}
                           </span>
@@ -591,21 +593,21 @@ const HelpdeskTickets: React.FC = () => {
 
                         {/* Verification & Rating Badges */}
                         {ticket.closureVerifiedAt && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-200 px-2 py-0.5 rounded">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-200 px-2 py-0.5 rounded">
                             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                             OTP Verified
                           </span>
                         )}
 
                         {ticket.adminOverride && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded">
                             <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
                             Manager Override
                           </span>
                         )}
 
                         {ticket.rating && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
                             <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                             {ticket.rating}.0 / 5
                           </span>
@@ -613,7 +615,7 @@ const HelpdeskTickets: React.FC = () => {
 
                         {/* PPM Equipment Linkage Badge */}
                         {ticket.assetCode && (
-                          <span className="flex items-center gap-1 text-[10px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">
                             <Wrench className="w-3 h-3 text-amber-700" />
                             <span>PPM Asset: {ticket.assetCode}</span>
                           </span>
@@ -739,7 +741,7 @@ const HelpdeskTickets: React.FC = () => {
 
       {/* Material Usage Modal */}
       {activeMaterialTicket && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div ref={activeMaterialTicketDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
               <div>
@@ -751,7 +753,7 @@ const HelpdeskTickets: React.FC = () => {
                   Ticket: <span className="font-mono font-bold text-gray-700">{activeMaterialTicket.ticketNumber}</span> • {activeMaterialTicket.title}
                 </p>
               </div>
-              <button onClick={() => setActiveMaterialTicket(null)} className="text-gray-400 hover:text-gray-600 text-xl font-bold">×</button>
+              <button onClick={() => setActiveMaterialTicket(null)} className="text-gray-500 hover:text-gray-600 text-xl font-bold">×</button>
             </div>
 
             <div className="p-6 space-y-5">
@@ -766,7 +768,7 @@ const HelpdeskTickets: React.FC = () => {
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="sm:col-span-2">
-                        <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Select Spare Part</label>
+                        <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Select Spare Part</label>
                         <select
                           value={selectedInventoryId}
                           onChange={e => setSelectedInventoryId(e.target.value)}
@@ -781,7 +783,7 @@ const HelpdeskTickets: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Qty Used</label>
+                        <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Qty Used</label>
                         <input
                           type="number"
                           min="1"
@@ -815,14 +817,14 @@ const HelpdeskTickets: React.FC = () => {
               {/* Logged Materials Table */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <h4 className="text-xs font-bold uppercase text-gray-400 tracking-wider">Logged Materials ({ticketMaterials.length})</h4>
+                  <h4 className="text-xs font-bold uppercase text-gray-500 tracking-wider">Logged Materials ({ticketMaterials.length})</h4>
                   <span className="text-xs font-bold text-emerald-700">
                     Total Material Cost: ₹{ticketMaterials.reduce((sum, m) => sum + (m.totalPrice || 0), 0).toLocaleString('en-IN')}
                   </span>
                 </div>
 
                 {ticketMaterials.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-gray-400 bg-gray-50 rounded-xl">
+                  <div className="p-6 text-center text-xs text-gray-500 bg-gray-50 rounded-xl">
                     No materials logged for this work order yet.
                   </div>
                 ) : (
@@ -831,7 +833,7 @@ const HelpdeskTickets: React.FC = () => {
                       <div key={m.id} className="p-3 flex items-center justify-between text-xs hover:bg-gray-50/50">
                         <div>
                           <p className="font-bold text-gray-900">{m.itemName || 'Spare Part'}</p>
-                          <p className="text-[11px] text-gray-400">
+                          <p className="text-[11px] text-gray-500">
                             {m.quantityUsed} units @ ₹{m.unitPrice} {m.remarks && `• ${m.remarks}`}
                           </p>
                         </div>
@@ -839,7 +841,7 @@ const HelpdeskTickets: React.FC = () => {
                           <span className="font-bold text-gray-900">₹{m.totalPrice?.toLocaleString('en-IN')}</span>
                           <button
                             onClick={() => handleDeleteMaterial(m.id)}
-                            className="text-gray-400 hover:text-red-600 transition"
+                            className="text-gray-500 hover:text-red-600 transition"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

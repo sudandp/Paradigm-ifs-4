@@ -43,7 +43,7 @@ const DetailItemWithStatus: React.FC<{ label: string; value?: string | number | 
 
 const MobileDetailItem: React.FC<{ label: string; value?: string | number | null }> = ({ label, value }) => (
     <div className="flex justify-between items-start py-2">
-        <span className="text-sm text-gray-400">{label}</span>
+        <span className="text-sm text-gray-500">{label}</span>
         <span className="text-sm text-white font-medium text-right max-w-[60%]">{value || '-'}</span>
     </div>
 );
@@ -376,7 +376,7 @@ const Review = () => {
                  }
                  await onSubmit(); 
              }} id="review-form">
-                <p className="text-sm text-gray-400 mb-4">Please review all your details carefully before submitting.</p>
+                <p className="text-sm text-gray-500 mb-4">Please review all your details carefully before submitting.</p>
 
                 {missingMandatoryDocs.length > 0 && (
                     <div className="mb-6 p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl space-y-2 text-rose-400">
@@ -467,7 +467,7 @@ const Review = () => {
                         {uploadedFingerprints.length > 0 && (
                             <div>
                                 <h5 className="fo-section-title mb-2 text-base">Fingerprints</h5>
-                                <ul className="text-sm text-center text-gray-400 list-disc list-inside">
+                                <ul className="text-sm text-center text-gray-500 list-disc list-inside">
                                     {uploadedFingerprints.map(finger => <li key={finger}>{finger}</li>)}
                                 </ul>
                             </div>
@@ -490,7 +490,7 @@ const Review = () => {
                     <div className="p-4 bg-black/20 rounded-xl border border-slate-700/50 flex flex-col gap-3">
                         <div>
                             <p className="font-medium text-sm text-slate-200">Review official employee onboarding forms.</p>
-                            <p className="text-xs text-slate-400">Preview and download official onboarding documents.</p>
+                            <p className="text-xs text-slate-500">Preview and download official onboarding documents.</p>
                         </div>
                         {data.formsGenerated ? (
                             <div className="flex items-center gap-2 font-semibold text-emerald-400 text-sm">
@@ -522,7 +522,7 @@ const Review = () => {
                                     {esignDocUrl ? 'Signed' : 'Scheduled at HR Approval'}
                                 </span>
                             </div>
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-slate-500">
                                 {esignDocUrl 
                                     ? 'Employment Agreement & Client NDA has been digitally signed.' 
                                     : 'Aadhaar-based digital signature will be initiated during HR verification and approval. You can proceed with submitting now.'}

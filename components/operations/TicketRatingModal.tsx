@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { Star, MessageSquare, ThumbsUp, X, CheckCircle2, RefreshCw } from 'lucide-react';
 import type { OpsTicket } from '../../types/operations';
@@ -35,6 +36,7 @@ export const TicketRatingModal: React.FC<TicketRatingModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const toggleTag = (tag: string) => {
@@ -60,7 +62,7 @@ export const TicketRatingModal: React.FC<TicketRatingModalProps> = ({
   const activeStarCount = hoverRating ?? rating;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">

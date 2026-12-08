@@ -72,13 +72,13 @@ const LogoutPage: React.FC = () => {
                         {user.photoUrl ? (
                             <img src={user.photoUrl} alt="" className="w-7 h-7 rounded-full object-cover ring-1 ring-white/10" />
                         ) : (
-                            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-[9px] font-black text-white shadow-sm">
+                            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center text-[11px] font-black text-white shadow-sm">
                                 {getInitials()}
                             </div>
                         )}
                         <div className="flex flex-col min-w-0">
                             {user.name && <span className="text-[11px] text-white/70 font-bold truncate leading-tight">{user.name}</span>}
-                            <span className="text-[10px] text-white/40 font-medium truncate leading-tight">{user.email}</span>
+                            <span className="text-[11px] text-white/40 font-medium truncate leading-tight">{user.email}</span>
                         </div>
                         {/* Active dot */}
                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.5)] ml-auto flex-shrink-0" />
@@ -113,7 +113,7 @@ const LogoutPage: React.FC = () => {
                 {/* Security footer */}
                 <div className="flex items-center gap-1.5 mt-6 opacity-25">
                     <Lock className="w-3 h-3 text-white" />
-                    <span className="text-[9px] text-white font-medium tracking-[0.12em] uppercase">Encrypted & Secure</span>
+                    <span className="text-[11px] text-white font-medium tracking-[0.12em] uppercase">Encrypted & Secure</span>
                 </div>
             </div>
         );
@@ -143,18 +143,18 @@ const LogoutPage: React.FC = () => {
                         {user.name && (
                             <span className="text-[13px] text-gray-700 font-bold truncate leading-tight">{user.name}</span>
                         )}
-                        <span className="text-[11px] text-gray-400 font-medium truncate leading-tight">{user.email}</span>
+                        <span className="text-[11px] text-gray-500 font-medium truncate leading-tight">{user.email}</span>
                     </div>
                     {/* Active session badge */}
                     <div className="flex items-center gap-1.5 ml-3 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-100 flex-shrink-0">
                         <div className="w-[6px] h-[6px] rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
-                        <span className="text-[9px] text-emerald-600 font-bold uppercase tracking-wider">Active</span>
+                        <span className="text-[11px] text-emerald-600 font-bold uppercase tracking-wider">Active</span>
                     </div>
                 </div>
             )}
 
             {/* ═══════ REASSURING MESSAGE ═══════ */}
-            <p className="text-gray-400 text-[13px] text-center leading-relaxed mb-8 max-w-[360px] font-medium">
+            <p className="text-gray-500 text-[13px] text-center leading-relaxed mb-8 max-w-[360px] font-medium">
                 Your preferences and data will be safely preserved. You can sign back in anytime to pick up where you left off.
             </p>
 
@@ -174,7 +174,7 @@ const LogoutPage: React.FC = () => {
                 {/* Secondary — Sign Out */}
                 <button
                     onClick={handleConfirmLogout}
-                    className="group flex-1 h-[52px] rounded-2xl border-2 border-gray-200 hover:border-red-200 bg-white hover:bg-red-50/40 text-gray-400 hover:text-red-500 text-[13px] font-bold tracking-wide transition-all duration-300 active:scale-[0.97] flex items-center justify-center gap-2.5 px-2"
+                    className="group flex-1 h-[52px] rounded-2xl border-2 border-gray-200 hover:border-red-200 bg-white hover:bg-red-50/40 text-gray-500 hover:text-red-500 text-[13px] font-bold tracking-wide transition-all duration-300 active:scale-[0.97] flex items-center justify-center gap-2.5 px-2"
                 >
                     <LogOut className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity flex-shrink-0" />
                     <span>Sign Out</span>
@@ -184,7 +184,7 @@ const LogoutPage: React.FC = () => {
             {/* ═══════ SECURITY ASSURANCE ═══════ */}
             <div className="flex items-center gap-2 mt-8">
                 <Lock className="w-3.5 h-3.5 text-gray-250" style={{ color: '#c4c9cf' }} />
-                <span className="text-[10px] font-semibold tracking-[0.14em] uppercase" style={{ color: '#c4c9cf' }}>Encrypted & Secure Session</span>
+                <span className="text-[11px] font-semibold tracking-[0.14em] uppercase" style={{ color: '#c4c9cf' }}>Encrypted & Secure Session</span>
             </div>
         </div>
     );

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState } from 'react';
 import { api } from '../../services/api';
 import { fetchKioskDevices, registerKioskDevice, assignKioskDevice, deleteKioskDevice, reportKioskHeartbeat, KioskDevice } from '../../services/gateApi';
@@ -25,6 +26,7 @@ const KioskManagement: React.FC = () => {
   
   // Edit state
   const [showEditModal, setShowEditModal] = useState(false);
+  const showEditModalDialogRef = useDialog(!!showEditModal, () => setShowEditModal(false));
   const [editingKioskId, setEditingKioskId] = useState<string | null>(null);
   const [editingKioskUserId, setEditingKioskUserId] = useState<string | null>(null);
 
@@ -245,7 +247,7 @@ const KioskManagement: React.FC = () => {
                         <MapPin className="h-3 w-3" /> {k.locationName}
                       </p>
                       {k.userEmail && (
-                        <p className="text-[10px] text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-full mt-1.5 w-fit flex items-center gap-1">
+                        <p className="text-[11px] text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-full mt-1.5 w-fit flex items-center gap-1">
                           <UserCheck className="h-3 w-3" /> {k.userEmail}
                         </p>
                       )}
@@ -407,7 +409,7 @@ const KioskManagement: React.FC = () => {
 
       {/* Edit Modal */}
       {showEditModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div ref={showEditModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-card w-full max-w-md border border-border rounded-xl shadow-2xl p-6 relative">
             <h3 className="text-lg font-bold text-primary-text mb-4">Assign Location to Kiosk</h3>
             <form onSubmit={handleUpdateKiosk} className="space-y-4">

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import type { User } from '../../types/user';
 import Button from '../ui/Button';
@@ -29,6 +30,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
   const [releaseEmail, setReleaseEmail] = useState(true);
   const [notes, setNotes] = useState('');
 
+  const dialogRef = useDialog(!(!isOpen || !user), onClose);
   if (!isOpen || !user) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,7 +44,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" aria-modal="true" role="dialog">
+    <div ref={dialogRef} className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" aria-modal="true" role="dialog">
       <div className="bg-white dark:bg-[#0A2619] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-black/20 flex items-center justify-between">
@@ -58,7 +60,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
           <button
             onClick={onClose}
             disabled={isSaving}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-lg font-bold p-1 rounded-lg transition-colors"
+            className="text-slate-500 hover:text-slate-600 dark:hover:text-white text-lg font-bold p-1 rounded-lg transition-colors"
           >
             ✕
           </button>
@@ -76,7 +78,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
                 <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">{user.email}</span>
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
               Exit Flow
             </span>
           </div>
@@ -94,7 +96,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
                 onChange={(e) => setExitDate(e.target.value)}
                 className="w-full pl-10 pr-3 py-2.5 text-sm border border-slate-200 dark:border-white/10 rounded-xl bg-white dark:bg-black/20 text-slate-800 dark:text-white focus:ring-2 focus:ring-amber-500 outline-none transition-all"
               />
-              <Calendar className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Calendar className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 

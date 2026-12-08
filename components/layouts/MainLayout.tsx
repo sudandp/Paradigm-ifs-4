@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Outlet, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { Bell, ChevronsLeft, ChevronsRight, ChevronDown, ChevronUp, ChevronRight, ShieldCheck, ClipboardCheck, Map as MapIcon, ClipboardList, User, Briefcase, ListTodo, Building, Users, Shirt, Settings, GitBranch, Calendar, CalendarCheck2, ShieldHalf, FileDigit, GitPullRequest, Home, BriefcaseBusiness, UserPlus, UserCheck, IndianRupee, PackagePlus, LifeBuoy, MapPin, ArrowLeft, Navigation, Cpu, FileText, Smartphone, Baby, Grid3X3, LayoutDashboard, Target, Ticket, Wrench, FileSignature, Wallet, LineChart, History, CheckCircle2, Calculator, Badge, HeartPulse, Archive, CalendarDays, BarChart, BarChart3, Mail, UserX, LayoutTemplate, FileSpreadsheet, Sun, Phone, Car, Zap, Camera, Activity, QrCode, Layers, Network, Database, Sparkles, BookOpen, Bot, ShieldAlert, HelpCircle, Sliders, CloudRain, Lock } from 'lucide-react';
@@ -5,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import FloatingChatbotWidget from '../assist/FloatingChatbotWidget';
 import { useAuthStore } from '../../store/authStore';
 import { usePermissionsStore } from '../../store/permissionsStore';
+import { useIsReportingManager } from '../../hooks/useIsReportingManager';
 import Logo from '../ui/Logo';
 import type { Permission } from '../../types';
 import Button from '../ui/Button';
@@ -235,6 +237,7 @@ const EXECUTIVE_CATEGORY_ORDER = [
 const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void, onExpand?: () => void, hideHeader?: boolean, mode?: 'light' | 'dark', isMobile?: boolean }> = React.memo(({ isCollapsed, onLinkClick, onExpand, hideHeader = false, mode = 'light', isMobile = false }) => {
     const { user } = useAuthStore();
     const { permissions } = usePermissionsStore();
+    const { isManager: isReportingManager } = useIsReportingManager();
 
     const location = useLocation();
     const userPermissions = useMemo(() => {
@@ -270,10 +273,14 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                 if (isDirector && (link.category === 'Finance & Invoicing' || link.category === 'Finance Hub' || link.permission === 'view_verification_costing')) {
                     return false;
                 }
+                // My Team is for reporting managers only, not individual contributors.
+                if (link.permission === 'view_my_team' && !isAdmin(user.role) && !isReportingManager) {
+                    return false;
+                }
                 return isAdmin(user.role) || userPermissions.includes(link.permission);
             })
             .sort((a, b) => a.label.localeCompare(b.label));
-    }, [user, userPermissions]);
+    }, [user, userPermissions, isReportingManager]);
 
     const groupedLinks = useMemo(() => {
         const groups: Record<string, SidebarNavLink[]> = {};
@@ -290,7 +297,9 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
             const policyRestricted =
                 (link.category === 'Enterprise Controls' && !isAdmin(user.role)) ||
                 (isDirector && (link.category === 'Finance & Invoicing' || link.category === 'Finance Hub' || link.permission === 'view_verification_costing'));
-            const locked = policyRestricted || !(isAdmin(user.role) || userPermissions.includes(link.permission));
+            const managerOnlyRestricted =
+                link.permission === 'view_my_team' && !isAdmin(user.role) && !isReportingManager;
+            const locked = policyRestricted || managerOnlyRestricted || !(isAdmin(user.role) || userPermissions.includes(link.permission));
             const cat = link.category || 'Other';
             if (!groups[cat]) groups[cat] = [];
             groups[cat].push({ ...link, locked });
@@ -322,7 +331,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
         const ordered: Record<string, SidebarNavLink[]> = {};
         [...accessible, ...fullyLocked].forEach(k => { ordered[k] = sortedGroups[k]; });
         return ordered;
-    }, [user, userPermissions]);
+    }, [user, userPermissions, isReportingManager]);
 
     const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
@@ -474,7 +483,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                         isCategoryActive
                                             ? mode === 'light' ? 'text-white' : 'text-white'
                                             : mode === 'light'
-                                                ? 'text-gray-400/80 group-hover:text-gray-500'
+                                                ? 'text-gray-500/80 group-hover:text-gray-500'
                                                 : 'text-white/60 group-hover:text-white/90'
                                     }`}
                                 />
@@ -506,7 +515,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                     title={categoryLocked ? `${category} — you don't have access to this module` : undefined}
                                     className={`w-full text-left px-3 py-2 mb-1 flex items-center justify-between group cursor-pointer focus:outline-none rounded-lg transition-all duration-200 ${
                                         categoryLocked
-                                            ? isExpanded ? 'bg-gray-100 text-gray-400' : 'hover:bg-gray-50 text-gray-400'
+                                            ? isExpanded ? 'bg-gray-100 text-gray-500' : 'hover:bg-gray-50 text-gray-500'
                                             : isExpanded || isCategoryActive
                                                 ? 'bg-[#006b3f] text-white shadow-md'
                                                 : 'hover:bg-gray-50 text-gray-500'
@@ -522,7 +531,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                         }`} />
                                         <span className={`text-sm font-semibold capitalize tracking-tight transition-colors ${
                                             categoryLocked
-                                                ? 'text-gray-400'
+                                                ? 'text-gray-500'
                                                 : isExpanded || isCategoryActive 
                                                     ? 'text-white' 
                                                     : 'text-gray-700 group-hover:text-gray-900'
@@ -531,7 +540,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                         </span>
                                     </div>
                                     {categoryLocked ? (
-                                        <Lock className="h-3.5 w-3.5 text-gray-400" aria-label="Locked" />
+                                        <Lock className="h-3.5 w-3.5 text-gray-500" aria-label="Locked" />
                                     ) : (
                                         <ChevronRight 
                                             className={`h-3 w-3 transition-transform duration-200 ${
@@ -567,11 +576,11 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                                             key={link.to}
                                                             aria-disabled="true"
                                                             title={`${link.label} — you don't have access to this module`}
-                                                            className={`flex items-center pr-3 py-2.5 mx-2 rounded-xl text-sm font-medium pl-11 cursor-not-allowed select-none ${mode === 'light' ? 'text-slate-400' : 'text-white/40'}`}
+                                                            className={`flex items-center pr-3 py-2.5 mx-2 rounded-xl text-sm font-medium pl-11 cursor-not-allowed select-none ${mode === 'light' ? 'text-slate-500' : 'text-white/40'}`}
                                                         >
                                                             <link.icon className={`h-4 w-4 flex-shrink-0 mr-3 ${mode === 'light' ? 'text-slate-300' : 'text-white/30'}`} />
                                                             <span className="truncate flex-1">{link.label}</span>
-                                                            <Lock className={`h-3.5 w-3.5 flex-shrink-0 ml-2 ${mode === 'light' ? 'text-slate-400' : 'text-white/40'}`} />
+                                                            <Lock className={`h-3.5 w-3.5 flex-shrink-0 ml-2 ${mode === 'light' ? 'text-slate-500' : 'text-white/40'}`} />
                                                         </div>
                                                     );
                                                 }
@@ -597,7 +606,7 @@ const SidebarContent: React.FC<{ isCollapsed: boolean, onLinkClick?: () => void,
                                                     >
                                                         <link.icon
                                                             className={`h-4 w-4 flex-shrink-0 transition-all duration-200 mr-3 ${mode === 'light'
-                                                                ? isLinkActive ? 'text-[#006b3f]' : 'text-slate-400 group-hover:text-[#006b3f]'
+                                                                ? isLinkActive ? 'text-[#006b3f]' : 'text-slate-500 group-hover:text-[#006b3f]'
                                                                 : isLinkActive ? 'text-white' : 'text-white/50 group-hover:text-white/80'
                                                             }`}
                                                         />
@@ -634,6 +643,9 @@ const MainLayout: React.FC = () => {
 
     // Sidebar state: isSidebarExpanded (UI width), isSidebarLocked (Manual lock)
     const [isSidebarExpanded, setIsSidebarExpanded] = useState(isDesktop);
+    // Android back / Escape close the mobile nav drawer and the notification panel.
+    useDialog(isMobile && !isSidebarExpanded, () => setIsSidebarExpanded(true));
+    useDialog(isPanelOpen, () => setIsPanelOpen(false));
     const [isSidebarLocked, setIsSidebarLocked] = useState(isDesktop);
     const [scrollPosition, setScrollPosition] = useState(0);
     const [showScrollButtons, setShowScrollButtons] = useState(false);
@@ -828,7 +840,7 @@ const MainLayout: React.FC = () => {
                             {!isSidebarExpanded ? (
                                 <div className="flex flex-col items-center gap-1.5 font-bold">
                                     <ChevronsRight className="h-5 w-5" />
-                                    <span className="text-[8px] tracking-tighter uppercase opacity-30">v{appVersion}</span>
+                                    <span className="text-[11px] tracking-tighter uppercase opacity-30">v{appVersion}</span>
                                 </div>
                             ) : (
                                 <ChevronsLeft className={`h-5 w-5 transition-transform duration-300 ${!isSidebarLocked ? 'opacity-50' : 'opacity-100'}`} />

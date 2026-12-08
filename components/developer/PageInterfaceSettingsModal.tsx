@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { Image, LayoutDashboard, MousePointerClick, X, Trash2 } from 'lucide-react';
 import { useLogoStore } from '../../store/logoStore';
@@ -92,10 +93,11 @@ const PageInterfaceSettingsModal: React.FC<PageInterfaceSettingsModalProps> = ({
         }
     };
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4" onClick={onClose}>
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4" onClick={onClose}>
             {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
             <div className="bg-card rounded-xl shadow-card w-full max-w-4xl my-8 animate-fade-in-scale flex flex-col" onClick={e => e.stopPropagation()}>
                 <div className="p-4 border-b flex justify-between items-center">

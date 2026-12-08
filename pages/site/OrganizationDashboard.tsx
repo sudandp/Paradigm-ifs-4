@@ -149,7 +149,7 @@ const SiteDashboard: React.FC = () => {
                     >
                         <Zap className="w-4 h-4 text-emerald-300" />
                         <span>FMS Productivity Command Center (30 Items)</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${siteViewMode === 'productivity' ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-100 text-[#006B3F]'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${siteViewMode === 'productivity' ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-100 text-[#006B3F]'}`}>
                             Live
                         </span>
                     </button>
@@ -167,7 +167,7 @@ const SiteDashboard: React.FC = () => {
                         <span>Site Overview & Attendance Registry</span>
                     </button>
                 </div>
-                <span className="text-[11px] font-semibold text-slate-400 pr-2 hidden sm:inline">
+                <span className="text-[11px] font-semibold text-slate-500 pr-2 hidden sm:inline">
                     {siteViewMode === 'productivity' ? '30 Operational FMS Metrics' : 'Site Attendance Registry'}
                 </span>
             </div>
@@ -277,7 +277,7 @@ const SiteDashboard: React.FC = () => {
                         </div>
                         <div className="relative w-full sm:w-auto sm:max-w-xs">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <Search className="h-5 w-5 text-gray-400" />
+                                <Search className="h-5 w-5 text-gray-500" />
                             </div>
                             <input
                                 id="site-search"

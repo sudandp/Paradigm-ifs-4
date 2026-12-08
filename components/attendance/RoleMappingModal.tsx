@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { 
   X, Settings, Plus, Trash2, CheckCircle2, ShieldCheck, 
@@ -45,6 +46,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
     }
   }, [isOpen, currentSite]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSaveRule = (e: React.FormEvent) => {
@@ -92,7 +94,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white dark:bg-[#072415] border-2 border-emerald-500/40 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Header */}
@@ -113,7 +115,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200 dark:hover:bg-[#0d3820] dark:hover:text-white transition-colors cursor-pointer shrink-0"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-200 dark:hover:bg-[#0d3820] dark:hover:text-white transition-colors cursor-pointer shrink-0"
             title="Close"
           >
             <X size={20} />
@@ -138,7 +140,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
                 <Plus size={14} className="text-emerald-600" />
                 <span>Create Role Assignment Rule</span>
               </span>
-              <span className="text-[10px] text-slate-400">Live Auto-Save</span>
+              <span className="text-[11px] text-slate-500">Live Auto-Save</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -204,7 +206,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
 
             {/* Quick Suggestions */}
             <div className="flex items-center gap-1.5 flex-wrap pt-1 text-[11px]">
-              <span className="text-slate-400 dark:text-emerald-400/60 font-medium">Quick Suggestions:</span>
+              <span className="text-slate-500 dark:text-emerald-400/60 font-medium">Quick Suggestions:</span>
               {popularSuggestions.map((s, idx) => (
                 <button
                   key={idx}
@@ -213,7 +215,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
                     setDesignationInput(s.desig);
                     setTargetDept(s.dept);
                   }}
-                  className="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-emerald-100 hover:text-emerald-800 dark:bg-[#0d3820] dark:text-emerald-300 dark:hover:bg-[#1a5532] text-[10px] font-semibold transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded-md bg-slate-200/70 hover:bg-emerald-100 hover:text-emerald-800 dark:bg-[#0d3820] dark:text-emerald-300 dark:hover:bg-[#1a5532] text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   {s.desig} → {DEPARTMENT_METAS[s.dept].shortLabel}
                 </button>
@@ -259,7 +261,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
                     <span>Clear All Rules</span>
                   </button>
                   <div className="relative w-36">
-                    <Search size={12} className="absolute left-2.5 top-2.5 text-slate-400" />
+                    <Search size={12} className="absolute left-2.5 top-2.5 text-slate-500" />
                     <input
                       type="text"
                       value={searchQuery}
@@ -273,10 +275,10 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
             </div>
 
             {filteredMappings.length === 0 ? (
-              <div className="p-6 text-center rounded-2xl border border-dashed border-slate-200 dark:border-[#134426] text-slate-400">
-                <AlertCircle size={24} className="mx-auto mb-1.5 opacity-50 text-slate-400" />
+              <div className="p-6 text-center rounded-2xl border border-dashed border-slate-200 dark:border-[#134426] text-slate-500">
+                <AlertCircle size={24} className="mx-auto mb-1.5 opacity-50 text-slate-500" />
                 <p className="text-xs font-semibold">No custom role rules created yet.</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 mt-0.5">
                   Standard department keywords are active. Use the form above to assign any role to a custom department.
                 </p>
               </div>
@@ -291,13 +293,13 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
                           <span className="font-bold text-xs text-slate-900 dark:text-white">
                             {m.designation}
                           </span>
-                          <span className="text-slate-400">→</span>
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${meta.badgeBg} ${meta.badgeText}`}>
+                          <span className="text-slate-500">→</span>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${meta.badgeBg} ${meta.badgeText}`}>
                             <span>{meta.icon}</span>
                             <span>{meta.shortLabel}</span>
                           </span>
                         </div>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-slate-500 mt-0.5">
                           Scope: <strong>{m.siteName}</strong>
                         </p>
                       </div>
@@ -305,7 +307,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteRule(m.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                         title="Delete rule"
                       >
                         <Trash2 size={14} />

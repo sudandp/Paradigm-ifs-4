@@ -55,7 +55,7 @@ const UpdatePassword = () => {
           <CheckCircle className={`h-10 w-10 ${isMobile ? 'text-emerald-400' : 'text-emerald-600'}`} />
         </div>
         <h3 className={`text-2xl font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Updated!</h3>
-        <p className={`mt-4 text-sm leading-relaxed ${isMobile ? 'text-gray-400' : 'text-gray-600'}`}>
+        <p className={`mt-4 text-sm leading-relaxed ${isMobile ? 'text-gray-500' : 'text-gray-600'}`}>
           Password changed successfully. Redirecting...
         </p>
       </div>
@@ -69,7 +69,7 @@ const UpdatePassword = () => {
           <AlertTriangle className={`h-10 w-10 ${isMobile ? 'text-red-400' : 'text-red-600'}`} />
         </div>
         <h3 className={`text-2xl font-bold ${isMobile ? 'text-white' : 'text-gray-900'}`}>Link Expired</h3>
-        <p className={`mt-4 text-sm leading-relaxed ${isMobile ? 'text-gray-400' : 'text-gray-600'}`}>
+        <p className={`mt-4 text-sm leading-relaxed ${isMobile ? 'text-gray-500' : 'text-gray-600'}`}>
           This link is no longer valid.
         </p>
         <div className="mt-8 space-y-4">

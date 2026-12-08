@@ -289,7 +289,7 @@ export const SyncHealthDashboard: React.FC = () => {
                       <span className="font-mono font-medium text-slate-200 truncate">
                         {ev.event}
                       </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">
                         {ev.platform}
                       </span>
                     </div>

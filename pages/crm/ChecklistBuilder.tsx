@@ -229,7 +229,7 @@ const ChecklistBuilder: React.FC = () => {
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ml-1 ${isMobile ? 'bg-[#153e5e] text-[#4ea8e9]' : 'bg-blue-50 text-blue-700'}`}>
+                    <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ml-1 ${isMobile ? 'bg-[#153e5e] text-[#4ea8e9]' : 'bg-blue-50 text-blue-700'}`}>
                       v{t.version}
                     </span>
                   </div>
@@ -342,7 +342,7 @@ const ChecklistBuilder: React.FC = () => {
                     placeholder="Section Name"
                   />
                 )}
-                <span className="text-[10px] text-muted font-medium">{section.fields.length} fields</span>
+                <span className="text-[11px] text-muted font-medium">{section.fields.length} fields</span>
                 {!previewMode && (
                   <div className="flex items-center gap-1">
                     <button onClick={(e) => { e.stopPropagation(); duplicateSection(section.id); }} className="p-1.5 rounded-lg hover:bg-accent/10 text-muted" title="Duplicate">
@@ -387,7 +387,7 @@ const ChecklistBuilder: React.FC = () => {
                         {/* Type */}
                         <div className="sm:col-span-3">
                           {previewMode ? (
-                            <span className="px-2 py-1.5 rounded-md text-[10px] font-bold bg-accent/10 text-accent uppercase inline-block">
+                            <span className="px-2 py-1.5 rounded-md text-[11px] font-bold bg-accent/10 text-accent uppercase inline-block">
                               {FIELD_TYPE_OPTIONS.find(o => o.value === field.type)?.label || field.type}
                             </span>
                           ) : (

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import { AlertTriangle, CheckCircle, Download, FileText, ShieldAlert } from 'lucide-react';
@@ -18,6 +19,7 @@ const ViolationsView: React.FC<ViolationsViewProps> = ({ userId, userName, isMan
   const [violations, setViolations] = useState<FieldAttendanceViolation[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedViolation, setSelectedViolation] = useState<FieldAttendanceViolation | null>(null);
+  const ackDialogRef = useDialog(!!selectedViolation && isManager, () => setSelectedViolation(null));
   const [acknowledgmentNotes, setAcknowledgmentNotes] = useState('');
   const [isAcknowledging, setIsAcknowledging] = useState(false);
 
@@ -203,7 +205,7 @@ const ViolationsView: React.FC<ViolationsViewProps> = ({ userId, userName, isMan
 
       {/* Acknowledgment Modal */}
       {selectedViolation && isManager && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div ref={ackDialogRef} className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-card border border-border rounded-lg max-w-lg w-full p-6">
             <h3 className="text-lg font-semibold text-primary-text mb-4">Acknowledge Violation</h3>
             

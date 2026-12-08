@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../../services/supabase';
 import { api } from '../../services/api';
@@ -47,6 +48,7 @@ const NGROK_PROXY_FALLBACK = 'https://cctv.cctv.rest';
 // Reads binary stream chunks, finds JPEG FFD8..FFD9 boundaries, paints to canvas.
 const CameraLivePreview: React.FC<{ camera: any; serverHost: string | null; adminPort: number; proxyUrl: string }> = ({ camera, proxyUrl }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFullscreenDialogRef = useDialog(!!isFullscreen, () => setIsFullscreen(false));
   const [isConnected, setIsConnected] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [statusMsg, setStatusMsg] = useState('CONNECTING LIVE STREAM...');
@@ -167,10 +169,10 @@ const CameraLivePreview: React.FC<{ camera: any; serverHost: string | null; admi
             <span className="text-xs font-mono tracking-wider font-semibold text-amber-300">
               {statusMsg}
             </span>
-            <span className="text-[10px] text-slate-500 font-mono">{camName} • RTSP TCP</span>
+            <span className="text-[11px] text-slate-500 font-mono">{camName} • RTSP TCP</span>
             <button
               onClick={(e) => { e.stopPropagation(); setStreamKey(k => k + 1); setHasError(false); }}
-              className="mt-2 px-3 py-1 text-[10px] bg-emerald-700 hover:bg-emerald-600 text-white rounded font-mono"
+              className="mt-2 px-3 py-1 text-[11px] bg-emerald-700 hover:bg-emerald-600 text-white rounded font-mono"
             >
               RETRY NOW
             </button>
@@ -192,15 +194,15 @@ const CameraLivePreview: React.FC<{ camera: any; serverHost: string | null; admi
         {/* Top OSD */}
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none z-30 gap-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/80 border border-white/10 text-[9px] sm:text-[10px] font-bold text-white backdrop-blur-md shadow-xs shrink-0">
+            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/80 border border-white/10 text-[11px] sm:text-[11px] font-bold text-white backdrop-blur-md shadow-xs shrink-0">
               <span className={`h-1.5 w-1.5 rounded-full bg-rose-500 ${isConnected ? 'animate-pulse' : ''}`} />
               LIVE
             </span>
-            <span className="text-[10px] sm:text-[11px] font-semibold text-neutral-200 bg-black/80 border border-white/10 px-2.5 py-0.5 rounded-full backdrop-blur-md truncate max-w-[140px] sm:max-w-none whitespace-nowrap">
+            <span className="text-[11px] sm:text-[11px] font-semibold text-neutral-200 bg-black/80 border border-white/10 px-2.5 py-0.5 rounded-full backdrop-blur-md truncate max-w-[140px] sm:max-w-none whitespace-nowrap">
               CAM-01 • {camName.replace(/_/g, ' ').toUpperCase()}
             </span>
           </div>
-          <span className="text-[9px] sm:text-[10px] font-mono text-neutral-300 bg-black/80 border border-white/10 px-2 py-0.5 rounded-full backdrop-blur-md shrink-0 whitespace-nowrap">
+          <span className="text-[11px] sm:text-[11px] font-mono text-neutral-300 bg-black/80 border border-white/10 px-2 py-0.5 rounded-full backdrop-blur-md shrink-0 whitespace-nowrap">
             <span className="hidden sm:inline">{currentTime.split(' ')[0]} </span>
             {currentTime.split(' ')[1] || currentTime}
           </span>
@@ -209,21 +211,21 @@ const CameraLivePreview: React.FC<{ camera: any; serverHost: string | null; admi
         {/* Bottom OSD */}
         <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none z-30 gap-1.5">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[9px] sm:text-[10px] font-medium text-[#44D62C] font-mono bg-black/80 border border-[#44D62C]/30 px-2 py-0.5 rounded-full backdrop-blur-md flex items-center gap-1">
+            <span className="text-[11px] sm:text-[11px] font-medium text-[#44D62C] font-mono bg-black/80 border border-[#44D62C]/30 px-2 py-0.5 rounded-full backdrop-blur-md flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-[#44D62C]" /> AI ACTIVE
             </span>
-            <span className="text-[9px] sm:text-[10px] font-mono text-neutral-300 bg-black/80 border border-white/10 px-2 py-0.5 rounded-full backdrop-blur-md">
+            <span className="text-[11px] sm:text-[11px] font-mono text-neutral-300 bg-black/80 border border-white/10 px-2 py-0.5 rounded-full backdrop-blur-md">
               {isConnected ? `${fps} FPS` : 'CONNECTING...'}
             </span>
             {/* Live object detection legend chips */}
             {(trackSummary['HUMAN'] ?? 0) > 0 && (
-              <span className="text-[9px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/80 border border-sky-500/30 text-sky-300 backdrop-blur-md flex items-center gap-1">
+              <span className="text-[11px] sm:text-[11px] font-mono px-2 py-0.5 rounded-full bg-black/80 border border-sky-500/30 text-sky-300 backdrop-blur-md flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
                 👤 {trackSummary['HUMAN']} Human{trackSummary['HUMAN'] > 1 ? 's' : ''}
               </span>
             )}
             {((trackSummary['CAR'] ?? 0) + (trackSummary['TRUCK'] ?? 0) + (trackSummary['BUS'] ?? 0)) > 0 && (
-              <span className="text-[9px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/80 border border-amber-500/30 text-amber-300 backdrop-blur-md flex items-center gap-1">
+              <span className="text-[11px] sm:text-[11px] font-mono px-2 py-0.5 rounded-full bg-black/80 border border-amber-500/30 text-amber-300 backdrop-blur-md flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                 🚗 {(trackSummary['CAR'] ?? 0) + (trackSummary['TRUCK'] ?? 0) + (trackSummary['BUS'] ?? 0)} Vehicle{((trackSummary['CAR'] ?? 0) + (trackSummary['TRUCK'] ?? 0) + (trackSummary['BUS'] ?? 0)) > 1 ? 's' : ''}
               </span>
@@ -250,7 +252,7 @@ const CameraLivePreview: React.FC<{ camera: any; serverHost: string | null; admi
 
       {/* ── Fullscreen Modal ── */}
       {isFullscreen && (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col" onClick={() => setIsFullscreen(false)}>
+        <div ref={isFullscreenDialogRef} className="fixed inset-0 z-50 bg-black flex flex-col" onClick={() => setIsFullscreen(false)}>
           <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 flex-shrink-0 font-mono bg-black/80" onClick={e => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-2 px-3 py-1 rounded bg-red-600 text-xs font-bold uppercase tracking-wider text-white">
@@ -259,7 +261,7 @@ const CameraLivePreview: React.FC<{ camera: any; serverHost: string | null; admi
               <span className="text-sm font-bold text-emerald-400 tracking-wider uppercase">
                 {camName.replace(/_/g, ' ')} — MAIN ENTRY GATE
               </span>
-              <span className="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded">RTSP STREAM</span>
+              <span className="text-[11px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded">RTSP STREAM</span>
             </div>
             <div className="flex items-center gap-4">
               <span className="text-sm text-emerald-300 font-bold">{currentTime}</span>
@@ -1091,7 +1093,7 @@ const ManageCctvDevices: React.FC = () => {
                 <div>
                   <h3 className="text-sm font-bold text-primary-text flex items-center gap-2">
                     Batch Face Vector Sync
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-600 text-white font-semibold">1-Click Auto</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-600 text-white font-semibold">1-Click Auto</span>
                   </h3>
                   <p className="text-xs text-muted mt-0.5">
                     Sync profile photos for all registered employees from Supabase to the CCTV Edge AI model for automatic gate attendance recognition.
@@ -1223,7 +1225,7 @@ const ManageCctvDevices: React.FC = () => {
                           {/* Biometric Face Alignment Oval Overlay */}
                           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                             <div className="w-36 h-48 sm:w-44 sm:h-56 border-2 border-dashed border-emerald-400/90 rounded-[50%] shadow-[0_0_25px_rgba(16,185,129,0.45)] animate-pulse flex items-center justify-center">
-                              <span className="text-[10px] text-emerald-300/90 font-mono tracking-widest uppercase bg-black/60 px-2 py-0.5 rounded-full backdrop-blur-xs">
+                              <span className="text-[11px] text-emerald-300/90 font-mono tracking-widest uppercase bg-black/60 px-2 py-0.5 rounded-full backdrop-blur-xs">
                                 Align Face
                               </span>
                             </div>

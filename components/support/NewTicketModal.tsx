@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useForm, Controller, SubmitHandler, Resolver, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -95,6 +96,7 @@ const NewTicketModal: React.FC<NewTicketModalProps> = ({ isOpen, onClose, onSucc
     }
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const formId = "new-ticket-form";
@@ -102,7 +104,7 @@ const NewTicketModal: React.FC<NewTicketModalProps> = ({ isOpen, onClose, onSucc
   // Mobile Full-Screen View
   if (isMobile) {
     return (
-      <div className="fixed inset-0 z-[999] flex flex-col bg-[#041b0f] animate-fade-in-scale">
+      <div ref={dialogRef} className="fixed inset-0 z-[999] flex flex-col bg-[#041b0f] animate-fade-in-scale">
         <header className="p-4 flex-shrink-0 flex items-center gap-4 border-b border-[#1f3d2b] bg-[#041b0f]">
           <Button variant="icon" onClick={onClose} aria-label="Close form"><ArrowLeft className="h-6 w-6 text-white" /></Button>
           <h3 className="text-lg font-semibold text-white">Create New Post</h3>

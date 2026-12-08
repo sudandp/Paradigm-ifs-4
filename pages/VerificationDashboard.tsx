@@ -259,7 +259,7 @@ const VerificationDashboard: React.FC = () => {
                             >
                                 {TAB_LABELS[tab]}
                                 {TAB_COUNTS[tab] > 0 && (
-                                    <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none ${
+                                    <span className={`text-[11px] font-black px-1.5 py-0.5 rounded-full leading-none ${
                                         statusFilter === tab ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-600'
                                     }`}>{TAB_COUNTS[tab]}</span>
                                 )}
@@ -269,7 +269,7 @@ const VerificationDashboard: React.FC = () => {
                 </div>
                 <div className="relative w-full sm:w-auto sm:max-w-xs">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Search className="h-5 w-5 text-gray-400" />
+                        <Search className="h-5 w-5 text-gray-500" />
                     </div>
                     <input
                         type="text"

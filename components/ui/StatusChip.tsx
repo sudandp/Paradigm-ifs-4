@@ -24,8 +24,8 @@ const StatusChip: React.FC<StatusChipProps> = ({ status }) => {
   const icon = statusIcons[status] || '•';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black border ${styleClass} uppercase tracking-wider shadow-sm`}>
-      <span className="text-[9px] opacity-80">{icon}</span>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black border ${styleClass} uppercase tracking-wider shadow-sm`}>
+      <span className="text-[11px] opacity-80">{icon}</span>
       <span>{status}</span>
     </span>
   );

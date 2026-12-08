@@ -198,7 +198,7 @@ npm start -- --user="${effectiveUserId}"`;
         <div className="flex items-center gap-2">
           {/* Date Selector */}
           <div className="relative flex items-center">
-            <Calendar className="w-4 h-4 absolute left-3 text-slate-400 pointer-events-none" />
+            <Calendar className="w-4 h-4 absolute left-3 text-slate-500 pointer-events-none" />
             <input 
               type="date"
               value={selectedDate}
@@ -350,13 +350,13 @@ npm start -- --user="${effectiveUserId}"`;
             </div>
 
             {loading ? (
-              <div className="py-12 flex flex-col items-center justify-center text-slate-400">
+              <div className="py-12 flex flex-col items-center justify-center text-slate-500">
                 <RefreshCw className="w-6 h-6 animate-spin text-emerald-600 mb-2" />
                 <span className="text-sm">Analyzing application usage logs...</span>
               </div>
             ) : (!summary || summary.topApps.length === 0) ? (
               <div className="py-12 border-2 border-dashed border-slate-200 dark:border-zinc-800 rounded-xl flex flex-col items-center justify-center text-center p-6">
-                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-400 mb-3">
+                <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-500 mb-3">
                   <Laptop className="w-6 h-6" />
                 </div>
                 <h4 className="font-semibold text-slate-800 dark:text-zinc-200">No application usage recorded for this date</h4>
@@ -379,13 +379,13 @@ npm start -- --user="${effectiveUserId}"`;
                     <div key={`${app.name || app.appName || app.processName || idx}`} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-5 font-bold text-slate-400 text-right">
+                          <span className="w-5 font-bold text-slate-500 text-right">
                             #{idx + 1}
                           </span>
                           <span className="font-semibold text-slate-900 dark:text-white truncate">
                             {app.name || app.appName || app.processName || 'Application'}
                           </span>
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}>
+                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}>
                             {app.category}
                           </span>
                         </div>
@@ -393,7 +393,7 @@ npm start -- --user="${effectiveUserId}"`;
                           <span className="font-mono text-slate-600 dark:text-zinc-300 font-bold">
                             {formatSeconds(app.durationSeconds)}
                           </span>
-                          <span className="w-10 text-right font-semibold text-slate-400">
+                          <span className="w-10 text-right font-semibold text-slate-500">
                             {percent}%
                           </span>
                         </div>
@@ -431,14 +431,14 @@ npm start -- --user="${effectiveUserId}"`;
           </div>
 
           {recentLogs.length === 0 ? (
-            <div className="py-12 text-center text-slate-400 text-xs">
+            <div className="py-12 text-center text-slate-500 text-xs">
               No recent window samples available for {selectedDate}.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 dark:border-zinc-800 text-slate-400">
+                  <tr className="border-b border-slate-100 dark:border-zinc-800 text-slate-500">
                     <th className="py-2.5 px-3 font-semibold">Time</th>
                     <th className="py-2.5 px-3 font-semibold">Application</th>
                     <th className="py-2.5 px-3 font-semibold">Window Title</th>
@@ -465,7 +465,7 @@ npm start -- --user="${effectiveUserId}"`;
                           {log.windowTitle || '(No window title)'}
                         </td>
                         <td className="py-2.5 px-3">
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}>
+                          <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}>
                             {log.category}
                           </span>
                         </td>
@@ -526,7 +526,7 @@ npm start -- --user="${effectiveUserId}"`;
             {registeredLaptop ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div className="p-3 bg-slate-50 dark:bg-zinc-800/50 rounded-xl border border-slate-100 dark:border-zinc-800">
-                  <span className="text-slate-400 uppercase font-semibold text-[10px] block mb-1">
+                  <span className="text-slate-500 uppercase font-semibold text-[11px] block mb-1">
                     Laptop Name
                   </span>
                   <span className="font-bold text-slate-800 dark:text-zinc-200 text-sm">
@@ -534,7 +534,7 @@ npm start -- --user="${effectiveUserId}"`;
                   </span>
                 </div>
                 <div className="p-3 bg-slate-50 dark:bg-zinc-800/50 rounded-xl border border-slate-100 dark:border-zinc-800">
-                  <span className="text-slate-400 uppercase font-semibold text-[10px] block mb-1">
+                  <span className="text-slate-500 uppercase font-semibold text-[11px] block mb-1">
                     Hardware UUID
                   </span>
                   <span className="font-mono text-slate-800 dark:text-zinc-200 text-xs truncate block">
@@ -542,7 +542,7 @@ npm start -- --user="${effectiveUserId}"`;
                   </span>
                 </div>
                 <div className="p-3 bg-slate-50 dark:bg-zinc-800/50 rounded-xl border border-slate-100 dark:border-zinc-800">
-                  <span className="text-slate-400 uppercase font-semibold text-[10px] block mb-1">
+                  <span className="text-slate-500 uppercase font-semibold text-[11px] block mb-1">
                     Status
                   </span>
                   <span className="font-semibold text-emerald-600 flex items-center gap-1">

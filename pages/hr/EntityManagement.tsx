@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -63,10 +64,11 @@ const NameInputModal: React.FC<{
         onClose();
     };
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
             <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-md m-4" onClick={e => e.stopPropagation()}>
                 <h3 className="text-lg font-bold">{title}</h3>
                 <div className="mt-4">
@@ -138,7 +140,7 @@ const renderLocationBadge = (location?: string, size: 'xs' | 'sm' | 'md' = 'sm')
 
     if (size === 'xs') {
         return (
-            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border shadow-2xs ${badgeTheme.bg}`}>
+            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border shadow-2xs ${badgeTheme.bg}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${badgeTheme.dot}`} />
                 <span className={badgeTheme.text}>{location}</span>
             </span>
@@ -1109,7 +1111,7 @@ const EntityManagement: React.FC = () => {
                                                                                             </div>
 
                                                                                             {/* Metadata chips */}
-                                                                                            <div className="flex items-center gap-1.5 flex-wrap text-[10px] text-muted mb-2">
+                                                                                            <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-muted mb-2">
                                                                                                 {units ? (
                                                                                                     <span className="bg-page px-1.5 py-0.5 rounded border border-border/60 font-medium text-primary-text">
                                                                                                         🏢 {units} Units
@@ -1119,7 +1121,7 @@ const EntityManagement: React.FC = () => {
                                                                     const ops = getOpsManagerInfo(kam);
                                                                     return (
                                                                         <div 
-                                                                            className="inline-flex items-center gap-1.5 bg-page px-2 py-0.5 rounded-full border border-border/80 text-[10px] font-semibold text-primary-text shadow-2xs hover:border-emerald-500/50 transition-all max-w-[170px]" 
+                                                                            className="inline-flex items-center gap-1.5 bg-page px-2 py-0.5 rounded-full border border-border/80 text-[11px] font-semibold text-primary-text shadow-2xs hover:border-emerald-500/50 transition-all max-w-[170px]" 
                                                                             title={`Operations Manager / KAM: ${ops?.displayName || kam}`}
                                                                         >
                                                                             {ops?.photoUrl ? (
@@ -1130,7 +1132,7 @@ const EntityManagement: React.FC = () => {
                                                                                     onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
                                                                                 />
                                                                             ) : (
-                                                                                <div className="h-4 w-4 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold text-[9px] flex items-center justify-center shrink-0">
+                                                                                <div className="h-4 w-4 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center shrink-0">
                                                                                     {(ops?.displayName || kam).charAt(0).toUpperCase()}
                                                                                 </div>
                                                                             )}
@@ -1148,7 +1150,7 @@ const EntityManagement: React.FC = () => {
 
                                                                                         {/* Bottom Row */}
                                                                                         <div className="pt-2 border-t border-border/40 flex items-center justify-between text-[11px] text-muted">
-                                                                                            <span className="text-[10px] font-mono text-muted/80 truncate max-w-[130px]">
+                                                                                            <span className="text-[11px] font-mono text-muted/80 truncate max-w-[130px]">
                                                                                                 {client.gstNumber ? `GST: ${client.gstNumber.slice(0, 10)}...` : 'ID: ' + client.id.slice(0, 12)}
                                                                                             </span>
                                                                                             <div className="flex items-center gap-1">
@@ -1176,7 +1178,7 @@ const EntityManagement: React.FC = () => {
                                                                         /* Compact Table View */
                                                                         <div className="overflow-x-auto border border-border/70 rounded-xl bg-card">
                                                                             <table className="w-full text-left text-xs">
-                                                                                <thead className="bg-page/40 text-muted uppercase tracking-wider text-[10px] border-b border-border/60">
+                                                                                <thead className="bg-page/40 text-muted uppercase tracking-wider text-[11px] border-b border-border/60">
                                                                                     <tr>
                                                                                         <th className="px-3 py-2.5">Society Name</th>
                                                                                         <th className="px-3 py-2.5">Location</th>
@@ -1313,13 +1315,13 @@ const EntityManagement: React.FC = () => {
                                                                 {/* Mode badge */}
                                                                 {getSiteMode(entity) === 'auto' ? (
                                                                     <span
-                                                                        className="mt-1.5 self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full text-white"
+                                                                        className="mt-1.5 self-start inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full text-white"
                                                                         style={{ background: 'linear-gradient(135deg,#0ea5e9,#6366f1)' }}
                                                                     >
                                                                         <Zap className="h-2.5 w-2.5" /> Auto Config
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="mt-1.5 self-start inline-flex items-center gap-1 text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#006B3F]/10 text-[#006B3F] border border-[#006B3F]/20">
+                                                                    <span className="mt-1.5 self-start inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#006B3F]/10 text-[#006B3F] border border-[#006B3F]/20">
                                                                         <SlidersHorizontal className="h-2.5 w-2.5" /> Manual Config
                                                                     </span>
                                                                 )}

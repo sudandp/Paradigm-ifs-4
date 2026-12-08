@@ -69,6 +69,55 @@ const globalMonthStatsCache = new Map<string, {
     dailyRecords: any[];
 }>();
 
+// ── Month-scoped read cache (PAST months only) ──────────────────────────────
+// Past months rarely change, so their reads are shared between the active fetch
+// and background prefetch of adjacent months: switching months reuses the
+// in-flight/finished promise instead of hitting the network again.
+// The current month is never cached here (punches/requests change it).
+const PAST_MONTH_TTL_MS = 5 * 60 * 1000;
+const pastMonthReadCache = new Map<string, { at: number; promise: Promise<any> }>();
+const isPastMonth = (monthDate: Date) => endOfMonth(monthDate) < startOfMonth(new Date());
+
+function cachedPastMonthRead<T>(key: string, monthDate: Date, fn: () => Promise<T>, bypass = false): Promise<T> {
+    if (!isPastMonth(monthDate)) return fn();
+    const hit = pastMonthReadCache.get(key);
+    if (!bypass && hit && Date.now() - hit.at < PAST_MONTH_TTL_MS) return hit.promise as Promise<T>;
+    const promise = fn().catch(err => {
+        pastMonthReadCache.delete(key);
+        throw err;
+    });
+    pastMonthReadCache.set(key, { at: Date.now(), promise });
+    return promise;
+}
+
+// Event fetch window: pad the month to catch night shifts at both edges.
+const getMonthFetchRange = (monthDate: Date) => {
+    const monthStart = startOfMonth(monthDate);
+    return {
+        startStr: new Date(startOfWeek(subDays(monthStart, 15), { weekStartsOn: 1 }).getTime() - 12 * 60 * 60 * 1000).toISOString(),
+        endStr: new Date(endOfMonth(monthDate).getTime() + 36 * 60 * 60 * 1000).toISOString(),
+    };
+};
+
+// Set once get_daily_activity is known to be unavailable (migration not applied):
+// route points are then fetched in the main parallel batch, as before.
+let dailyActivityRpcUnavailable = false;
+
+const loadMonthReads = (userId: string, monthDate: Date, bypass = false) => {
+    const { startStr, endStr } = getMonthFetchRange(monthDate);
+    const mk = format(monthDate, 'yyyy-MM');
+    return {
+        balance: cachedPastMonthRead(`bal_${userId}_${mk}`, monthDate,
+            () => api.getLeaveBalancesForUser(userId, format(endOfMonth(monthDate), 'yyyy-MM-dd')), bypass),
+        events: cachedPastMonthRead(`ev_${userId}_${mk}`, monthDate,
+            () => api.getAttendanceEvents(userId, startStr, endStr), bypass),
+        snapshot: cachedPastMonthRead(`snap_${userId}_${mk}`, monthDate,
+            () => api.getMonthSnapshot(userId, monthDate.getFullYear(), monthDate.getMonth() + 1), bypass),
+        activity: cachedPastMonthRead(`act_${userId}_${mk}`, monthDate,
+            () => api.getDailyActivity(userId, format(startOfMonth(monthDate), 'yyyy-MM-dd'), format(endOfMonth(monthDate), 'yyyy-MM-dd')), bypass),
+    };
+};
+
 // v1 bundles could contain another user's data (cache was keyed by year only while impersonating).
 // Remove them once so every user rebuilds their own bundle from the database.
 try {
@@ -96,7 +145,86 @@ const getInitialCachedBundle = (userId?: string, year?: number) => {
     return null;
 };
 
-const LeaveBalanceCard: React.FC<{ 
+// ── Animated card values ────────────────────────────────────────────────────
+// Tweens every number inside a value string ("2.3 / 16.3", "154.96 KM",
+// "1,543 steps", "0h 00m / 3h") from the previous value to the new one,
+// keeping decimals, thousands separators and zero-padding. Skips animation when
+// the text structure changes or the user prefers reduced motion.
+const NUMBER_TOKEN = /\d[\d,]*(?:\.\d+)?/g;
+
+const splitValue = (s: string) => ({
+    numbers: (s.match(NUMBER_TOKEN) || []),
+    skeleton: s.replace(NUMBER_TOKEN, '#'),
+});
+
+const formatLike = (n: number, template: string) => {
+    const decimals = template.includes('.') ? template.split('.')[1].length : 0;
+    const grouped = template.includes(',');
+    let out = grouped
+        ? n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+        : n.toFixed(decimals);
+    const intPart = template.split('.')[0];
+    if (!grouped && /^0\d/.test(intPart)) {
+        const [i, f] = out.split('.');
+        out = i.padStart(intPart.length, '0') + (f !== undefined ? `.${f}` : '');
+    }
+    return out;
+};
+
+const prefersReducedMotion = () =>
+    typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const AnimatedValue: React.FC<{ value: string }> = ({ value }) => {
+    const [display, setDisplayState] = useState(value);
+    // What is on screen right now (also mid-animation), so an interrupted tween
+    // continues smoothly from the visible number.
+    const shownRef = useRef(value);
+    const setDisplay = (s: string) => {
+        shownRef.current = s;
+        setDisplayState(s);
+    };
+
+    useEffect(() => {
+        const from = shownRef.current;
+        if (from === value) return;
+
+        const a = splitValue(from);
+        const b = splitValue(value);
+        if (a.skeleton !== b.skeleton || a.numbers.length !== b.numbers.length || prefersReducedMotion()) {
+            setDisplay(value);
+            return;
+        }
+        const starts = a.numbers.map(t => Number(t.replace(/,/g, '')));
+        const ends = b.numbers.map(t => Number(t.replace(/,/g, '')));
+        if (starts.some(isNaN) || ends.some(isNaN)) {
+            setDisplay(value);
+            return;
+        }
+
+        const duration = 450;
+        const t0 = performance.now();
+        let raf = 0;
+        const tick = (now: number) => {
+            const p = Math.min(1, (now - t0) / duration);
+            const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+            let i = 0;
+            const text = b.skeleton.replace(/#/g, () => {
+                const n = starts[i] + (ends[i] - starts[i]) * eased;
+                const s = formatLike(p === 1 ? ends[i] : n, b.numbers[i]);
+                i++;
+                return s;
+            });
+            setDisplay(p === 1 ? value : text);
+            if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, [value]);
+
+    return <span className="tabular-nums">{display}</span>;
+};
+
+const LeaveBalanceCard: React.FC<{
     title: string; 
     value: string; 
     icon: React.ElementType; 
@@ -125,7 +253,7 @@ const LeaveBalanceCard: React.FC<{
                             e.stopPropagation();
                             setShowInfo(true);
                         }}
-                        className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:text-white/50 dark:hover:text-[#44D62C] transition-colors"
+                        className="p-1 rounded-full text-slate-500 hover:text-slate-600 dark:text-white/50 dark:hover:text-[#44D62C] transition-colors"
                         title={`${title} Info`}
                     >
                         <Info className="w-3.5 h-3.5" />
@@ -167,13 +295,13 @@ const LeaveBalanceCard: React.FC<{
                     <div className="min-w-0">
                         <div className="flex items-center gap-2">
                             <span className="text-xs md:text-sm font-bold text-slate-500 dark:text-white/70 uppercase tracking-wider">{title}</span>
-                            {isExpired && <span className="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold uppercase">Expired</span>}
+                            {isExpired && <span className="text-[11px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold uppercase">Expired</span>}
                         </div>
                         <div className="min-h-[18px] md:min-h-[20px] flex items-center">
                             {description ? (
-                                <p className="text-[10px] md:text-xs text-slate-500 dark:text-[#a3c4b1] mt-0.5 leading-snug line-clamp-1">{description}</p>
+                                <p className="text-[11px] md:text-xs text-slate-500 dark:text-[#a3c4b1] mt-0.5 leading-snug line-clamp-1">{description}</p>
                             ) : (
-                                <p className="text-[10px] md:text-xs text-transparent select-none leading-snug">&nbsp;</p>
+                                <p className="text-[11px] md:text-xs text-transparent select-none leading-snug">&nbsp;</p>
                             )}
                         </div>
                     </div>
@@ -183,7 +311,7 @@ const LeaveBalanceCard: React.FC<{
                         <div className="h-7 md:h-8 w-16 bg-slate-100 dark:bg-slate-800 animate-pulse rounded" />
                     ) : (
                         <div className={`text-2xl md:text-3xl font-black ${isExpired ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
-                            {value}
+                            <AnimatedValue value={value} />
                         </div>
                     )}
                 </div>
@@ -205,22 +333,22 @@ const LeaveBalanceCard: React.FC<{
                 <div className="flex-1 w-full min-w-0">
                     <div className="flex items-center gap-1.5">
                         <span className="text-xs md:text-sm font-bold text-slate-500 dark:text-white/70 uppercase tracking-wider truncate">{title}</span>
-                        {isExpired && <span className="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold uppercase">Expired</span>}
+                        {isExpired && <span className="text-[11px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold uppercase">Expired</span>}
                     </div>
                     {isLoading ? (
                         <div className="h-6 md:h-7 w-20 bg-slate-100 dark:bg-slate-800 animate-pulse rounded mt-1" />
                     ) : (
                         <div className={`text-xl md:text-2xl font-black mt-0.5 ${isExpired ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}>
-                            {value}
+                            <AnimatedValue value={value} />
                         </div>
                     )}
                     <div className="min-h-[28px] md:min-h-[32px] mt-1 flex items-start">
                         {description ? (
-                            <p className="text-[10px] md:text-xs text-slate-500 dark:text-[#a3c4b1] leading-snug line-clamp-2">
+                            <p className="text-[11px] md:text-xs text-slate-500 dark:text-[#a3c4b1] leading-snug line-clamp-2">
                                 {description}
                             </p>
                         ) : (
-                            <p className="text-[10px] md:text-xs text-transparent select-none leading-snug">&nbsp;</p>
+                            <p className="text-[11px] md:text-xs text-transparent select-none leading-snug">&nbsp;</p>
                         )}
                     </div>
                 </div>
@@ -505,7 +633,47 @@ const LeaveDashboard: React.FC = () => {
         }
     }, [user]);
 
+    // ── Month navigation: requested vs. committed ──────────────────────────────
+    // `requestedDate` = month the user navigated to (label & arrows update instantly).
+    // `viewingDate`   = month currently ON SCREEN. fetchData loads `requestedDate`
+    // and commits it to `viewingDate` in the same render as all of its data, so the
+    // previous month stays visible (faded) until the new one is complete.
+    const [requestedDate, setRequestedDate] = useState(new Date());
     const [viewingDate, setViewingDate] = useState(new Date());
+    // False until the first month has fully loaded (shape-matched shimmer on first load only)
+    const [hasCommittedMonth, setHasCommittedMonth] = useState(false);
+    const viewingDateRef = useRef(viewingDate);
+    viewingDateRef.current = viewingDate;
+    const isMonthPending = format(requestedDate, 'yyyy-MM') !== format(viewingDate, 'yyyy-MM');
+
+    // Navigation from any calendar's ‹ › arrows. Calendars compute "± 1 month" from
+    // the on-screen month, so apply that delta to the REQUESTED month instead:
+    // rapid clicks then accumulate (Dec → Nov → Oct) even while a month is loading.
+    const navigateToMonth = useCallback((target: Date) => {
+        const shown = viewingDateRef.current;
+        const delta = (target.getFullYear() - shown.getFullYear()) * 12 + (target.getMonth() - shown.getMonth());
+        if (Math.abs(delta) === 1) {
+            setRequestedDate(prev => addMonths(prev, delta));
+        } else {
+            setRequestedDate(target);
+        }
+    }, []);
+    const stepMonth = useCallback((delta: number) => {
+        setRequestedDate(prev => addMonths(prev, delta));
+    }, []);
+
+    // Show "updating" UI (fade + progress bar) only if loading takes > 250 ms,
+    // so fast/cached switches never flicker.
+    const [showPendingUi, setShowPendingUi] = useState(false);
+    useEffect(() => {
+        if (!isMonthPending) {
+            setShowPendingUi(false);
+            return;
+        }
+        const timer = setTimeout(() => setShowPendingUi(true), 250);
+        return () => clearTimeout(timer);
+    }, [isMonthPending, requestedDate]);
+
     const [threshold, setThreshold] = useState(8);
     const [monthlyPaydays, setMonthlyPaydays] = useState<number | null>(null);
     const [monthlyPaydaysMap, setMonthlyPaydaysMap] = useState<Record<string, number>>({});
@@ -515,6 +683,17 @@ const LeaveDashboard: React.FC = () => {
     const [monthlySteps, setMonthlySteps] = useState<number>(0);
     const [dailyActivityRecords, setDailyActivityRecords] = useState<{dateStr: string, travelKm: number, travelDuration: number, steps: number, startTime: string | null, endTime: string | null, startLocation: string | null, endLocation: string | null}[]>([]);
     const [snapshotData, setSnapshotData] = useState<any | null>(null);
+    // Safety guard: if a month load hangs (slow/offline network), switch to it after
+    // 10s anyway so the screen never stays on the old month indefinitely.
+    useEffect(() => {
+        if (!isMonthPending) return;
+        const target = requestedDate;
+        const timer = setTimeout(() => {
+            setViewingDate(target);
+            setHasCommittedMonth(true);
+        }, 10000);
+        return () => clearTimeout(timer);
+    }, [isMonthPending, requestedDate]);
     const [isCalendarLoading, setIsCalendarLoading] = useState(false);
     const fetchSeqRef = useRef(0);
     const currentYear = viewingDate.getFullYear();
@@ -1558,9 +1737,17 @@ const LeaveDashboard: React.FC = () => {
     }, [user, viewingDate, compOffEarnedBreakup, yearlyData?.leaves, requests, getLeaveApprovalInfo]);
 
     const fetchData = useCallback(async (isSilent = false, forceRefresh = false) => {
+        // Load the REQUESTED month. Inside this function `viewingDate` means the month
+        // being loaded; it is committed to the on-screen `viewingDate` state together
+        // with all of its data (see commitMonth).
+        const viewingDate = requestedDate;
         if (!user) return;
         const seq = ++fetchSeqRef.current;
-        
+        const commitMonth = () => {
+            setViewingDate(prev => (format(prev, 'yyyy-MM') === format(viewingDate, 'yyyy-MM') ? prev : viewingDate));
+            setHasCommittedMonth(true);
+        };
+
         const targetYear = viewingDate.getFullYear();
         const memKey = `${user.id}_${targetYear}`;
         let cachedBundle = (!forceRefresh) ? yearBundleCacheRef.current.get(`${user?.id}_${targetYear}`) : null;
@@ -1574,10 +1761,42 @@ const LeaveDashboard: React.FC = () => {
         const dateStr = format(viewingDate, 'yyyy-MM-dd');
         const startOfMonthDate = startOfMonth(viewingDate);
         // Expand range to catch night shifts at the start and end of the month
-        const startStr = new Date(startOfWeek(subDays(startOfMonthDate, 15), { weekStartsOn: 1 }).getTime() - 12 * 60 * 60 * 1000).toISOString();
-        const endStr = new Date(endOfMonth(viewingDate).getTime() + 36 * 60 * 60 * 1000).toISOString();
+        const { startStr, endStr } = getMonthFetchRange(viewingDate);
 
-        if (cachedBundle) {
+        // Start the profile refresh now so it runs alongside the month reads
+        // (it used to be awaited after them: one extra round trip per switch).
+        const freshUserPromise = Promise.resolve(
+            supabase
+                .from('users')
+                .select('*, role:roles(display_name), companies!users_society_id_fkey(location)')
+                .eq('id', user.id)
+                .single()
+        ).catch(() => ({ data: null } as any));
+
+        // Is EVERYTHING for this month cached (year bundle + balance + KM/steps)?
+        // Yes → switch to it instantly, then refresh silently in the background.
+        // No  → keep the previous month on screen and switch once all data is in,
+        //       so calendars, balances, pay days and KM/steps change together.
+        let isFullyCached = false;
+        {
+            const mk = format(viewingDate, 'yyyy-MM');
+            const balKey = `${user.id}_${mk}`;
+            const hasInStorage = (key: string) => {
+                try {
+                    return !!(sessionStorage.getItem(key) || localStorage.getItem(key));
+                } catch { return false; }
+            };
+            const hasMonthStats = monthStatsCacheRef.current.has(mk) || hasInStorage(`paradigm_month_stats_${user.id}_${mk}`);
+            const hasBalance = globalLeaveBalanceCache.has(balKey) || hasInStorage(`paradigm_balance_${balKey}`);
+            isFullyCached = !!cachedBundle && hasMonthStats && hasBalance;
+        }
+
+        if (cachedBundle && !isFullyCached) {
+            // Year is cached but this month isn't complete: don't touch on-screen state
+            // yet (the previous month stays visible until commitMonth()).
+            setIsCalendarLoading(false);
+            setIsLoading(false);
+        } else if (cachedBundle) {
             // ── Cache HIT: Immediately populate all calendars from cache (0ms latency, zero spinners!) ──
             const dateStartMs = new Date(startOfWeek(subDays(startOfMonthDate, 15), { weekStartsOn: 1 }).getTime() - 12 * 60 * 60 * 1000).getTime();
             const dateEndMs = new Date(endOfMonth(viewingDate).getTime() + 36 * 60 * 60 * 1000).getTime();
@@ -1606,7 +1825,9 @@ const LeaveDashboard: React.FC = () => {
             // ── BUG FIX: Restore leave balance from session/memory cache on cache-hit path ──
             // Without this, balanceDataState stays null until async network fetch completes,
             // causing all leave cards (Earned Leave, Comp Off, etc.) to show 0 or empty on mobile.
-            if (!balanceDataState && user?.id) {
+            // Restore THIS month's cached balance even when another month's balance is
+            // on screen, so the whole month view switches together.
+            if (user?.id) {
                 const balCacheKey = `${user.id}_${format(viewingDate, 'yyyy-MM')}`;
                 const memBal = globalLeaveBalanceCache.get(balCacheKey);
                 if (memBal) {
@@ -1642,9 +1863,12 @@ const LeaveDashboard: React.FC = () => {
                 setMonthlySteps(cachedMonthStats.monthlySteps);
                 setDailyActivityRecords(cachedMonthStats.dailyRecords);
             }
+            // Everything for this month was restored in this same batch → switch now.
+            commitMonth();
         } else {
-            // ── Cache MISS: Show loading spinner only when we don't have this year cached yet ──
-            setIsCalendarLoading(true);
+            // ── Cache MISS: calendar spinners only on the very first load; when switching
+            // months the previous month stays visible (faded) instead ──
+            if (!balanceDataState) setIsCalendarLoading(true);
             if (!isSilent && !balanceDataState) {
                 setIsLoading(true);
             }
@@ -1675,33 +1899,86 @@ const LeaveDashboard: React.FC = () => {
             let userChildrenData: any[] = [];
             let routePointsData: RoutePoint[] = [];
             let snapshotDataRes: any = null;
+            // Per-day KM/steps from daily_activity_summary; null = unavailable → live calc
+            let activityRows: Awaited<ReturnType<typeof api.getDailyActivity>> = null;
+            // Route points already fetched for the full month window?
+            let routePointsFetched = false;
+            const monthReads = loadMonthReads(user.id, viewingDate, forceRefresh);
+            const fetchRoutesUpfront = dailyActivityRpcUnavailable;
+            let freshUserRes: any = { data: null };
+
+            // ── Network phase ──
+            // Everything that waits on the network finishes HERE, before any on-screen
+            // state changes, so the requested month commits in one single render.
+            // Returns true if a newer month request has superseded this one.
+            const finishNetworkPhase = async (): Promise<boolean> => {
+                freshUserRes = await freshUserPromise;
+                if (!routePointsFetched) {
+                    if (activityRows === null && typeof navigator !== 'undefined' && navigator.onLine) {
+                        dailyActivityRpcUnavailable = true; // next loads fetch routes up front
+                    }
+                    // Route points only for days the daily summary doesn't cover (normally today)
+                    const todayKey = format(new Date(), 'yyyy-MM-dd');
+                    const monthStart = startOfMonth(viewingDate);
+                    const monthEnd = endOfMonth(viewingDate);
+                    const covered = new Set((activityRows || []).map(r => r.activityDate));
+                    const keyMap = buildAttendanceDayKeyByEventId(eventsData || []);
+                    const liveKeys = Array.from(new Set(Object.values(keyMap) as string[]))
+                        .filter(k => {
+                            const d = new Date(k);
+                            return d >= monthStart && d <= monthEnd;
+                        })
+                        .filter(k => k === todayKey || !covered.has(k))
+                        .sort();
+                    if (liveKeys.length > 0) {
+                        const rangeFrom = new Date(`${liveKeys[0]}T00:00:00`);
+                        const rangeTo = new Date(`${liveKeys[liveKeys.length - 1]}T00:00:00`);
+                        rangeTo.setDate(rangeTo.getDate() + 1);
+                        routePointsData = await api.getRoutePoints(user.id, rangeFrom.toISOString(), rangeTo.toISOString())
+                            .catch(() => [] as RoutePoint[]);
+                    }
+                    routePointsFetched = true;
+                }
+                return seq !== fetchSeqRef.current;
+            };
 
             if (cachedBundle) {
-                // Background delta fetch: only fetch month-specific items
-                const [balRes, reqRes, evRes, rpRes, snapRes] = await Promise.all([
-                    api.getLeaveBalancesForUser(user.id, format(endOfMonth(viewingDate), 'yyyy-MM-dd')).catch(err => { console.warn('Leave balance fetch failed (offline?):', err.message); return null; }),
+                // Background delta fetch: ONE parallel batch (was 4 sequential waves).
+                // Holiday selections and comp-off logs can change (user deselects a holiday, HR grants/uses comp-off),
+                // so they are always reloaded and REPLACE the cached copy.
+                const [balRes, reqRes, evRes, rpRes, snapRes, actRes, freshSelections, freshCompOffs, freshYearlyRequestsRes] = await Promise.all([
+                    monthReads.balance.catch(err => { console.warn('Leave balance fetch failed (offline?):', err.message); return null; }),
                     api.getLeaveRequests({
                         userId: user.id,
                         status: filter === 'all' ? undefined : filter
                     }).then(res => res.data).catch(() => []),
-                    api.getAttendanceEvents(user.id, startStr, endStr).catch(err => { console.warn('Attendance events fetch failed (offline?):', err.message); return []; }),
-                    api.getRoutePoints(user.id, startStr, endStr).catch(() => [] as RoutePoint[]),
-                    api.getMonthSnapshot(user.id, viewingDate.getFullYear(), viewingDate.getMonth() + 1).catch(() => null)
+                    monthReads.events.catch(err => { console.warn('Attendance events fetch failed (offline?):', err.message); return []; }),
+                    fetchRoutesUpfront
+                        ? api.getRoutePoints(user.id, startStr, endStr).catch(() => [] as RoutePoint[])
+                        : Promise.resolve([] as RoutePoint[]),
+                    monthReads.snapshot.catch(() => null),
+                    fetchRoutesUpfront ? Promise.resolve(null) : monthReads.activity.catch(() => null),
+                    api.getUserHolidays(user.id).catch(() => null),
+                    api.getCompOffLogs(user.id).catch(() => null),
+                    // Always refresh the year's requests from the DB and REPLACE the cached copy
+                    // (merging kept deleted / other users' requests in the cache forever).
+                    // Fetch ALL statuses: the calendars also show correction_made (RC),
+                    // pending_hr_confirmation, approved_by_* etc. and filter statuses themselves.
+                    api.getLeaveRequests({
+                        userId: user.id,
+                        startDate: startOfYearStr,
+                        endDate: endOfYearStr
+                    }).then(res => res.data).catch(() => null),
                 ]);
 
                 balanceData = balRes;
                 requestsData = reqRes;
                 eventsData = evRes;
                 routePointsData = rpRes;
+                routePointsFetched = fetchRoutesUpfront;
                 snapshotDataRes = snapRes;
-
-                // Holiday selections and comp-off logs can change (user deselects a holiday, HR grants/uses comp-off).
-                // Always reload them and REPLACE the cached copy, otherwise stale selections keep showing
-                // a day as "Your selection" / Holiday after the user removed it.
-                const [freshSelections, freshCompOffs] = await Promise.all([
-                    api.getUserHolidays(user.id).catch(() => null),
-                    api.getCompOffLogs(user.id).catch(() => null),
-                ]);
+                activityRows = actRes;
+                if (await finishNetworkPhase()) return; // superseded by a newer month request
                 if (freshSelections) cachedBundle.selections = freshSelections;
                 if (freshCompOffs) cachedBundle.compOffData = freshCompOffs;
 
@@ -1738,15 +2015,7 @@ const LeaveDashboard: React.FC = () => {
                         });
                     }
                 }
-                // Always refresh the year's requests from the DB and REPLACE the cached copy
-                // (merging kept deleted / other users' requests in the cache forever).
-                // Fetch ALL statuses: the calendars also show correction_made (RC),
-                // pending_hr_confirmation, approved_by_* etc. and filter statuses themselves.
-                const freshYearlyRequests = await api.getLeaveRequests({
-                    userId: user.id,
-                    startDate: startOfYearStr,
-                    endDate: endOfYearStr
-                }).then(res => res.data).catch(() => null);
+                const freshYearlyRequests = freshYearlyRequestsRes;
                 if (freshYearlyRequests) {
                     cachedBundle.yearlyRequests = freshYearlyRequests;
                 }
@@ -1773,14 +2042,14 @@ const LeaveDashboard: React.FC = () => {
                 } catch {}
             } else {
                 // Full Year Bundle Fetch (Cache MISS)
-                const [balRes, reqRes, compRes, evRes, setRes, recRes, selRes, yEvRes, yReqRes, uChildRes, rpRes, snapRes] = await Promise.all([
-                    api.getLeaveBalancesForUser(user.id, format(endOfMonth(viewingDate), 'yyyy-MM-dd')).catch(err => { console.warn('Leave balance fetch failed (offline?):', err.message); return null; }),
+                const [balRes, reqRes, compRes, evRes, setRes, recRes, selRes, yEvRes, yReqRes, uChildRes, rpRes, snapRes, actRes] = await Promise.all([
+                    monthReads.balance.catch(err => { console.warn('Leave balance fetch failed (offline?):', err.message); return null; }),
                     api.getLeaveRequests({
                         userId: user.id,
                         status: filter === 'all' ? undefined : filter
                     }).then(res => res.data).catch(() => []),
                     api.getCompOffLogs(user.id).catch(() => []),
-                    api.getAttendanceEvents(user.id, startStr, endStr).catch(err => { console.warn('Attendance events fetch failed (offline?):', err.message); return []; }),
+                    monthReads.events.catch(err => { console.warn('Attendance events fetch failed (offline?):', err.message); return []; }),
                     api.getAttendanceSettings().catch(err => { console.warn('Attendance settings fetch failed (offline?):', err.message); return null; }),
                     api.getRecurringHolidays().catch(() => []),
                     api.getUserHolidays(user.id).catch(() => []),
@@ -1792,8 +2061,11 @@ const LeaveDashboard: React.FC = () => {
                         endDate: endOfYearStr
                     }).then(res => res.data).catch(() => []),
                     api.getUserChildren(user.id).catch(() => []),
-                    api.getRoutePoints(user.id, startStr, endStr).catch(() => [] as RoutePoint[]),
-                    api.getMonthSnapshot(user.id, viewingDate.getFullYear(), viewingDate.getMonth() + 1).catch(() => null)
+                    fetchRoutesUpfront
+                        ? api.getRoutePoints(user.id, startStr, endStr).catch(() => [] as RoutePoint[])
+                        : Promise.resolve([] as RoutePoint[]),
+                    monthReads.snapshot.catch(() => null),
+                    fetchRoutesUpfront ? Promise.resolve(null) : monthReads.activity.catch(() => null),
                 ]);
 
                 balanceData = balRes;
@@ -1808,7 +2080,10 @@ const LeaveDashboard: React.FC = () => {
                 yearlyRequests = yReqRes || [];
                 userChildrenData = (uChildRes as UserChild[]) || [];
                 routePointsData = rpRes;
+                routePointsFetched = fetchRoutesUpfront;
                 snapshotDataRes = snapRes;
+                activityRows = actRes;
+                if (await finishNetworkPhase()) return; // superseded by a newer month request
 
                 // Store into cache (strip yearlyEvents to minimal scalar fields so payload is small and fits safely in storage)
                 const newBundle = {
@@ -1989,11 +2264,8 @@ const LeaveDashboard: React.FC = () => {
             
             // Refetch current user profile to get latest persistent OT fields (bank, monthly)
             // This ensures we have the most up-to-date role and balance information
-            const freshUser = await supabase
-                .from('users')
-                .select('*, role:roles(display_name), companies!users_society_id_fkey(location)')
-                .eq('id', user.id)
-                .single();
+            // (query started at the top of fetchData and awaited in finishNetworkPhase)
+            const freshUser = freshUserRes;
 
             let currentUserData = user;
             if (freshUser.data) {
@@ -2050,11 +2322,34 @@ const LeaveDashboard: React.FC = () => {
             
             const dailyRecords: any[] = [];
 
-            // Pre-index route points by YYYY-MM-DD once to eliminate heavy O(Days * Points) main-thread CPU stall
+            // ── Pre-computed daily activity (daily_activity_summary) ──
+            // Past days come from the server table (~31 rows). Only today and days the
+            // table doesn't have yet are calculated live; their route points were
+            // already fetched in finishNetworkPhase (no awaits from here on).
+            const todayKey = format(new Date(), 'yyyy-MM-dd');
+            const activityByDay = new Map((activityRows || []).map(r => [r.activityDate, r]));
+            const inMonthDayKeys = Object.keys(dayLogs).filter(k => {
+                const d = new Date(k);
+                return d >= viewMonthStart && d <= viewMonthEnd;
+            });
+            const liveDayKeys = inMonthDayKeys.filter(k => k === todayKey || !activityByDay.has(k)).sort();
+
+            // Self-heal: ask the server to store past days we had to compute live,
+            // so the next visit reads them from the table.
+            const pastLiveDays = liveDayKeys.filter(k => k < todayKey);
+            if (activityRows !== null && pastLiveDays.length > 0) {
+                const monthKeyForCache = format(viewingDate, 'yyyy-MM');
+                api.refreshMyDailyActivity(user.id, pastLiveDays[0], pastLiveDays[pastLiveDays.length - 1])
+                    .then(() => pastMonthReadCache.delete(`act_${user.id}_${monthKeyForCache}`))
+                    .catch(() => {});
+            }
+
+            // Pre-index route points by local calendar day (same day boundary as the
+            // server summary) once, to avoid an O(Days * Points) main-thread stall
             const routePointsByDate = new Map<string, RoutePoint[]>();
             for (const p of (routePointsData || [])) {
                 if (!p || !p.timestamp) continue;
-                const dKey = p.timestamp.slice(0, 10);
+                const dKey = format(new Date(p.timestamp), 'yyyy-MM-dd');
                 const existing = routePointsByDate.get(dKey);
                 if (existing) {
                     existing.push(p);
@@ -2067,8 +2362,12 @@ const LeaveDashboard: React.FC = () => {
                 const date = new Date(dateStr);
                 
                 if (date >= viewMonthStart && date <= viewMonthEnd) {
-                    const dayRoutePoints = routePointsByDate.get(dateStr) || [];
-                    const travelRes = calculateDailyPathTravelKm(dayEvents, dayRoutePoints);
+                    // Past days: server-computed summary (same formula, incl. step deduction).
+                    // Today / missing days: live calculation from route points.
+                    const summaryRow = dateStr !== todayKey ? activityByDay.get(dateStr) : undefined;
+                    const travelRes = summaryRow
+                        ? { distance: summaryRow.travelKm, duration: summaryRow.travelMinutes, vehicleDistance: summaryRow.vehicleKm }
+                        : calculateDailyPathTravelKm(dayEvents, routePointsByDate.get(dateStr) || []);
                     totalTravelKm += travelRes.distance;
                     totalTravelDurationMins += travelRes.duration;
                     // The phone pedometer is a cumulative counter (like a total odometer).
@@ -2078,9 +2377,11 @@ const LeaveDashboard: React.FC = () => {
                     const allStepValues = (dayEvents as AttendanceEvent[])
                         .map(e => e.steps ?? 0)
                         .filter(s => s > 0);
-                    let daySteps = allStepValues.length > 0 ? Math.max(...allStepValues) : 0;
+                    let daySteps = summaryRow
+                        ? summaryRow.rawSteps
+                        : (allStepValues.length > 0 ? Math.max(...allStepValues) : 0);
                     // For today, incorporate liveSteps from authStore if session is active or live > recorded
-                    if (isSameDay(date, new Date())) {
+                    if (!summaryRow && isSameDay(date, new Date())) {
                         const live = useAuthStore.getState().liveSteps;
                         if (live > daySteps) {
                             daySteps = live;
@@ -2095,13 +2396,16 @@ const LeaveDashboard: React.FC = () => {
                         vDist = travelRes.distance - 3;
                     }
                     
-                    if (vDist && vDist > 0) {
-                        // Phone pedometers usually don't register full walking steps while driving. 
+                    if (summaryRow) {
+                        daySteps = summaryRow.steps; // deduction already applied server-side
+                    } else if (vDist && vDist > 0) {
+                        // Phone pedometers usually don't register full walking steps while driving.
                         // To avoid wiping out legitimate steps, cap the deduction to at most 20% of recorded steps.
+                        // (Mirrored in supabase/migrations/20261207120000_daily_activity_summary.sql)
                         const fakeSteps = Math.min(Math.floor(daySteps * 0.20), Math.floor(vDist * 25));
                         daySteps = Math.max(0, daySteps - fakeSteps);
                     }
-                    
+
                     totalMonthlySteps += daySteps;
                     
                     const sortedEvents = [...dayEvents].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
@@ -2204,8 +2508,10 @@ const LeaveDashboard: React.FC = () => {
             setIsShortfallEnabled(userRules?.enableShortfall || false);
             setIsHolidaySelectionEnabled(userRules?.enableCustomHolidays || false);
 
-            // ── ALL state is now set ── unlock the dashboard in the same React batch
+            // ── ALL state is now set ── unlock the dashboard and switch the on-screen
+            // month in the same React batch, so everything changes together
             setIsLoading(false);
+            commitMonth();
 
         } catch (err: any) {
             console.error('Error fetching dashboard data:', err);
@@ -2221,6 +2527,15 @@ const LeaveDashboard: React.FC = () => {
             setToast({ message, type: 'error' });
             // Also unlock on error so the page doesn’t stay stuck on loader
             setIsLoading(false);
+            if (seq === fetchSeqRef.current) {
+                const shown = viewingDateRef.current;
+                if (format(shown, 'yyyy-MM') !== format(viewingDate, 'yyyy-MM')) {
+                    // Month switch failed: go back to the month that is on screen
+                    setRequestedDate(shown);
+                } else {
+                    commitMonth();
+                }
+            }
         } finally {
             // Performance log only — no state changes here
             const tTotal = performance.now() - t0;
@@ -2242,11 +2557,28 @@ const LeaveDashboard: React.FC = () => {
                 setIsCalendarLoading(false);
             }
         }
-    }, [user?.id, user?.role, filter, viewingDate, isCheckedIn, dailyPunchCount]);
+    }, [user?.id, user?.role, filter, requestedDate, isCheckedIn, dailyPunchCount]);
 
     useEffect(() => {
         fetchData();
     }, [fetchData]);
+
+    // Prefetch adjacent PAST months in the background so the ‹ / › arrows are
+    // instant. Delayed so it never competes with the current month's requests.
+    const prefetchMonth = useCallback((m: Date) => {
+        if (!user?.id || !isPastMonth(m)) return;
+        Object.values(loadMonthReads(user.id, m)).forEach(p => p.catch(() => {}));
+    }, [user?.id]);
+
+    useEffect(() => {
+        if (!user?.id) return;
+        // Users mostly browse backwards: warm the previous two months and the next one.
+        const timer = setTimeout(() => {
+            [subMonths(requestedDate, 1), addMonths(requestedDate, 1), subMonths(requestedDate, 2)]
+                .forEach(prefetchMonth);
+        }, 1200);
+        return () => clearTimeout(timer);
+    }, [user?.id, requestedDate, prefetchMonth]);
 
     // Refresh when app resumes from background on native Android/iOS
     useEffect(() => {
@@ -2768,19 +3100,27 @@ const LeaveDashboard: React.FC = () => {
         },
         {
             title: 'Monthly Travel KM',
-            value: `${(snapshotData?.summary?.totalTravelDistance !== undefined 
-                ? snapshotData.summary.totalTravelDistance 
-                : monthlyTravelKm).toFixed(2)} KM`,
-            description: `Cumulative site-to-site travel for ${format(viewingDate, 'MMMM yyyy')}.${(snapshotData?.summary?.totalTravelDuration !== undefined ? snapshotData.summary.totalTravelDuration : monthlyTravelDuration) > 0 ? ` Duration: ${formatDuration(snapshotData?.summary?.totalTravelDuration !== undefined ? snapshotData.summary.totalTravelDuration : monthlyTravelDuration)}` : ''}`,
+            // Live calculation wins when it has data: locked snapshots can hold 0
+            // travel/steps (route points were missing at lock time) while the raw
+            // events/route history for the month are still available.
+            value: `${Number(monthlyTravelKm > 0
+                ? monthlyTravelKm
+                : (snapshotData?.summary?.totalTravelDistance ?? 0)).toFixed(2)} KM`,
+            description: (() => {
+                const dur = monthlyTravelDuration > 0
+                    ? monthlyTravelDuration
+                    : (snapshotData?.summary?.totalTravelDuration ?? 0);
+                return `Cumulative site-to-site travel for ${format(viewingDate, 'MMMM yyyy')}.${dur > 0 ? ` Duration: ${formatDuration(dur)}` : ''}`;
+            })(),
             icon: MapPin,
             isExpired: false,
             onViewDetails: () => navigate('/leaves/activity-timeline', { state: { records: dailyActivityRecords, type: 'travel', userId: user?.id } })
         },
         {
             title: 'Monthly Footsteps',
-            value: `${(snapshotData?.summary?.totalSteps !== undefined
-                ? snapshotData.summary.totalSteps
-                : monthlySteps).toLocaleString()} steps`,
+            value: `${Number(monthlySteps > 0
+                ? monthlySteps
+                : (snapshotData?.summary?.totalSteps ?? 0)).toLocaleString()} steps`,
             description: `Total footsteps tracked for ${format(viewingDate, 'MMMM yyyy')}.`,
             icon: Footprints,
             isExpired: false,
@@ -2913,10 +3253,46 @@ const LeaveDashboard: React.FC = () => {
                 </div>
             )}
 
-            <div className="flex justify-between items-center">
-                <h2 className="text-xl md:text-2xl font-bold text-primary-text leading-none">
-                    My Leave Requests
-                </h2>
+            <div className="flex flex-wrap justify-between items-center gap-2">
+                <div className="flex items-center gap-2 md:gap-3 min-w-0">
+                    <h2 className="text-xl md:text-2xl font-bold text-primary-text leading-none">
+                        My Leave Requests
+                    </h2>
+                    {/* Month switcher: always interactive, label updates instantly; spinner only if loading > 250 ms */}
+                    <div className="flex items-center h-8 px-1 rounded-full border border-slate-200 dark:border-[#134426] bg-white dark:bg-[#092c19] shadow-xs select-none">
+                        <button
+                            type="button"
+                            onClick={() => stepMonth(-1)}
+                            onMouseEnter={() => prefetchMonth(subMonths(requestedDate, 1))}
+                            onFocus={() => prefetchMonth(subMonths(requestedDate, 1))}
+                            onTouchStart={() => prefetchMonth(subMonths(requestedDate, 1))}
+                            className="p-1 rounded-full text-slate-500 hover:text-primary-text hover:bg-slate-100 dark:hover:bg-white/10 active:scale-90 transition"
+                            aria-label="Previous month"
+                        >
+                            <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <span
+                            className="min-w-[78px] md:min-w-[118px] text-center text-xs md:text-sm font-semibold text-primary-text tabular-nums"
+                            aria-live="polite"
+                        >
+                            {format(requestedDate, isMobile ? 'MMM yyyy' : 'MMMM yyyy')}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => stepMonth(1)}
+                            onMouseEnter={() => prefetchMonth(addMonths(requestedDate, 1))}
+                            onFocus={() => prefetchMonth(addMonths(requestedDate, 1))}
+                            onTouchStart={() => prefetchMonth(addMonths(requestedDate, 1))}
+                            className="p-1 rounded-full text-slate-500 hover:text-primary-text hover:bg-slate-100 dark:hover:bg-white/10 active:scale-90 transition"
+                            aria-label="Next month"
+                        >
+                            <ChevronRight className="w-4 h-4" />
+                        </button>
+                        <span className="w-4 flex justify-center" aria-hidden="true">
+                            {showPendingUi && <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600 dark:text-[#44D62C]" />}
+                        </span>
+                    </div>
+                </div>
                 <div className="flex items-center gap-3">
                     {isHolidaySelectionEnabled && (
                         isMobile ? (
@@ -2949,6 +3325,18 @@ const LeaveDashboard: React.FC = () => {
                 </div>
             </div>
 
+            {/* Month view: cards + calendars always show ONE month together. While the
+                next month loads, the current one stays visible (slightly faded, thin
+                progress bar — only if loading takes > 250 ms), then everything switches
+                in a single render. Controls stay clickable throughout. */}
+            <div className="relative" aria-busy={isMonthPending}>
+            <div
+                className={`absolute -top-3 left-0 right-0 h-0.5 rounded-full overflow-hidden bg-emerald-500/10 transition-opacity duration-200 ${showPendingUi ? 'opacity-100' : 'opacity-0'}`}
+                aria-hidden="true"
+            >
+                <div className="h-full w-1/3 rounded-full bg-emerald-500 dark:bg-[#44D62C] animate-[month-progress_1.1s_ease-in-out_infinite]" />
+            </div>
+            <div className={`space-y-5 transition-opacity duration-200 ${showPendingUi ? 'opacity-60' : 'opacity-100'}`}>
             {(() => {
                 const totalCardsCount = balanceCards.length + (isOtConversionEnabled ? 1 : 0);
                 const isOdd = totalCardsCount % 2 !== 0;
@@ -2977,7 +3365,7 @@ const LeaveDashboard: React.FC = () => {
                                     key={b.title} 
                                     className={`w-full h-full flex ${isFeaturedMobile ? 'col-span-2' : 'col-span-1'} ${getDesktopColSpan(idx)}`}
                                 >
-                                    <LeaveBalanceCard {...b} isFeatured={isFeaturedMobile} />
+                                    <LeaveBalanceCard {...b} isLoading={(b as any).isLoading || !hasCommittedMonth} isFeatured={isFeaturedMobile} />
                                 </div>
                             );
                         })}
@@ -2989,11 +3377,11 @@ const LeaveDashboard: React.FC = () => {
                                     value={formatPreciseHours(calculatedOTHours || user?.monthlyOtHours || 0)} 
                                     description={`Calculated from hours exceeding ${threshold}h daily.`}
                                     icon={Clock} 
-                                    isLoading={isLoading}
+                                    isLoading={isLoading || !hasCommittedMonth}
                                 />
                                 {/* Position tooltip below or above so it doesn't overlap text, and use solid bg-card */}
                                 <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity z-50 pointer-events-none">
-                                    <div className="bg-white dark:bg-[#092c19] text-slate-800 dark:text-white text-[10px] p-3 rounded-lg shadow-xl border border-slate-200 dark:border-[#134426] w-56 relative text-center lg:text-left">
+                                    <div className="bg-white dark:bg-[#092c19] text-slate-800 dark:text-white text-[11px] p-3 rounded-lg shadow-xl border border-slate-200 dark:border-[#134426] w-56 relative text-center lg:text-left">
                                         {/* Small triangle arrow at the top */}
                                         <div className="absolute -top-2 left-1/2 -translate-x-1/2 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[8px] border-b-slate-200 dark:border-b-[#134426]" />
                                         <div className="absolute -top-[7px] left-1/2 -translate-x-1/2 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[8px] border-b-white dark:border-b-[#092c19]" />
@@ -3029,11 +3417,11 @@ const LeaveDashboard: React.FC = () => {
                     leaveRequests={[...activeRequests, ...autoEarlyDepartureRequests]} 
                     userHolidays={activeUserHolidays} 
                     currentDate={viewingDate}
-                    setCurrentDate={setViewingDate}
+                    setCurrentDate={navigateToMonth}
                     events={activeMonthEvents}
                     settings={attendanceSettings || useSettingsStore.getState().attendance}
                     recurringHolidays={recurringHolidays}
-                    isLoading={isLoading || isCalendarLoading}
+                    isLoading={isLoading || isCalendarLoading || !hasCommittedMonth}
                     earliestAttendanceDate={earliestRecordDate}
                     onMonthPaydaysChange={handleMonthPaydaysChange}
                     onSiteOtDaysChange={setSiteOtDays}
@@ -3044,9 +3432,9 @@ const LeaveDashboard: React.FC = () => {
                         logs={activeCompOffLogs} 
                         leaveRequests={[...activeRequests, ...autoEarlyDepartureRequests]} 
                         userHolidays={activeUserHolidays} 
-                        isLoading={isLoading || isCalendarLoading} 
+                        isLoading={isLoading || isCalendarLoading || !hasCommittedMonth} 
                         viewingDate={viewingDate}
-                        onDateChange={setViewingDate}
+                        onDateChange={navigateToMonth}
                         events={activeMonthEvents}
                         isMobile={isMobile}
                     />
@@ -3054,42 +3442,42 @@ const LeaveDashboard: React.FC = () => {
                 <HolidayCalendar 
                     adminHolidays={adminHolidays} 
                     userSelectedHolidays={activeUserHolidays} 
-                    isLoading={isLoading || isCalendarLoading} 
+                    isLoading={isLoading || isCalendarLoading || !hasCommittedMonth} 
                     viewingDate={viewingDate}
-                    onDateChange={setViewingDate}
+                    onDateChange={navigateToMonth}
                     isMobile={isMobile}
                 />
                 <YearlyAttendanceChart 
                     data={yearlyData}
-                    isLoading={isLoading}
+                    isLoading={isLoading || !hasCommittedMonth}
                     isMobile={isMobile}
                     selectedMonth={viewingDate.getMonth()}
                     viewingYear={viewingDate.getFullYear()}
                     onMonthSelect={(monthIdx) => {
-                        setViewingDate(new Date(viewingDate.getFullYear(), monthIdx, 1));
+                        setRequestedDate(new Date(viewingDate.getFullYear(), monthIdx, 1));
                     }}
                 />
                 {(isOtConversionEnabled || isTechnicalRole(user?.role)) && (
                     <OTCalendar 
                         viewingDate={viewingDate}
-                        onDateChange={setViewingDate}
+                        onDateChange={navigateToMonth}
                         events={events}
                         settings={attendanceSettings || useSettingsStore.getState().attendance}
-                        isLoading={isLoading}
+                        isLoading={isLoading || !hasCommittedMonth}
                     />
                 )}
                 {isShortfallEnabled && (
                     <ShortfallCalendar 
                         viewingDate={viewingDate}
-                        onDateChange={setViewingDate}
+                        onDateChange={navigateToMonth}
                         events={events}
                         settings={attendanceSettings || useSettingsStore.getState().attendance}
-                        isLoading={isLoading}
+                        isLoading={isLoading || !hasCommittedMonth}
                     />
                 )}
             </div>
-
-
+            </div>{/* /month view content */}
+            </div>{/* /month view */}
 
             <div className="border-0 shadow-none md:bg-card md:p-6 md:rounded-xl md:shadow-card w-full md:w-full">
                 {/* Table Header & Month Scope Filter */}
@@ -3108,7 +3496,10 @@ const LeaveDashboard: React.FC = () => {
                             <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5 border border-border/50">
                                 <button
                                     type="button"
-                                    onClick={() => setViewingDate(subMonths(viewingDate, 1))}
+                                    onClick={() => stepMonth(-1)}
+                                    onMouseEnter={() => prefetchMonth(subMonths(requestedDate, 1))}
+                                    onFocus={() => prefetchMonth(subMonths(requestedDate, 1))}
+                                    onTouchStart={() => prefetchMonth(subMonths(requestedDate, 1))}
                                     className="p-1 hover:bg-white dark:hover:bg-gray-700 rounded text-muted-foreground hover:text-primary-text transition-colors"
                                     title="Previous Month"
                                 >
@@ -3119,7 +3510,10 @@ const LeaveDashboard: React.FC = () => {
                                 </span>
                                 <button
                                     type="button"
-                                    onClick={() => setViewingDate(addMonths(viewingDate, 1))}
+                                    onClick={() => stepMonth(1)}
+                                    onMouseEnter={() => prefetchMonth(addMonths(requestedDate, 1))}
+                                    onFocus={() => prefetchMonth(addMonths(requestedDate, 1))}
+                                    onTouchStart={() => prefetchMonth(addMonths(requestedDate, 1))}
                                     className="p-1 hover:bg-white dark:hover:bg-gray-700 rounded text-muted-foreground hover:text-primary-text transition-colors"
                                     title="Next Month"
                                 >
@@ -3242,7 +3636,7 @@ const LeaveDashboard: React.FC = () => {
                                                              lType.includes('correction') ? 'Request for Correction (RC)' : 
                                                              req.leaveType}
                                                         </p>
-                                                        {req.dayOption === 'half' && <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold uppercase">Half Day</span>}
+                                                        {req.dayOption === 'half' && <span className="text-[11px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold uppercase">Half Day</span>}
                                                         {['correction', 'permission'].some(t => lType.includes(t)) && req.correctionDetails && (
                                                             <div className="text-[11px] text-muted-foreground mt-1 font-semibold space-y-0.5 leading-none">
                                                                 <div>Requested: <span className="text-emerald-600 font-bold">{req.correctionDetails.punchIn || '--:--'} - {req.correctionDetails.punchOut || '--:--'}</span></div>
@@ -3256,7 +3650,7 @@ const LeaveDashboard: React.FC = () => {
                                                             return (
                                                                 <div className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-md px-2 py-1 mt-1.5 inline-block shadow-2xs">
                                                                     Remaining Available this month: <strong className="font-extrabold text-emerald-800">{summary.formattedRemaining}</strong>
-                                                                    <span className="block text-[9px] text-gray-500 font-medium mt-0.5">(Used {summary.formattedUsed} / 3h 00m)</span>
+                                                                    <span className="block text-[11px] text-gray-500 font-medium mt-0.5">(Used {summary.formattedUsed} / 3h 00m)</span>
                                                                 </div>
                                                             );
                                                         })()}
@@ -3269,7 +3663,7 @@ const LeaveDashboard: React.FC = () => {
                                                         {format(new Date(req.startDate.replace(/-/g, '/')), dateScope === 'all' ? 'dd MMM yyyy' : 'dd MMM')}
                                                         {req.endDate && req.endDate !== req.startDate ? ` - ${format(new Date(req.endDate.replace(/-/g, '/')), dateScope === 'all' ? 'dd MMM yyyy' : 'dd MMM')}` : ''}
                                                     </span>
-                                                    <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
+                                                    <span className="text-[11px] text-muted-foreground uppercase font-bold tracking-tighter">
                                                         {req.dayOption === 'half' ? '0.5' : differenceInCalendarDays(new Date(req.endDate.replace(/-/g, '/')), new Date(req.startDate.replace(/-/g, '/'))) + 1} Days
                                                     </span>
                                                 </div>
@@ -3283,9 +3677,9 @@ const LeaveDashboard: React.FC = () => {
                                                 <div className="flex flex-col items-end text-right md:items-start md:text-left gap-1 max-w-[72%] md:max-w-none">
                                                     <LeaveStatusChip status={req.status} />
                                                     {lType.includes('correction') && req.status === 'correction_made' && (
-                                                        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 leading-tight text-right md:text-left">
+                                                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 leading-tight text-right md:text-left">
                                                             Auto-approved by Paradigm AI<br/>
-                                                            <span className="opacity-80 text-[9px]">
+                                                            <span className="opacity-80 text-[11px]">
                                                                 (Used {
                                                                     requests.filter(r => 
                                                                         String(r.leaveType).toLowerCase().includes('correction') &&
@@ -3300,13 +3694,13 @@ const LeaveDashboard: React.FC = () => {
                                                     {lType.includes('permission') && (() => {
                                                         const summary = getMonthlyPermissionSummary(req.startDate);
                                                         return (
-                                                            <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold leading-tight bg-emerald-50 dark:bg-[#065f46]/30 px-2 py-0.5 rounded border border-emerald-200 dark:border-[#065f46]/50 inline-block text-right md:text-left mt-0.5 shadow-2xs">
+                                                            <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold leading-tight bg-emerald-50 dark:bg-[#065f46]/30 px-2 py-0.5 rounded border border-emerald-200 dark:border-[#065f46]/50 inline-block text-right md:text-left mt-0.5 shadow-2xs">
                                                                 Available: {summary.formattedRemaining}
                                                             </div>
                                                         );
                                                     })()}
                                                     {(req as any).isAutoDeducted && (
-                                                        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium leading-tight text-right md:text-left mt-0.5">
+                                                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium leading-tight text-right md:text-left mt-0.5">
                                                             (Auto-adjusted from Early Departure)
                                                         </div>
                                                     )}
@@ -3346,7 +3740,7 @@ const LeaveDashboard: React.FC = () => {
                                                             )}
                                                         </>
                                                     ) : (
-                                                        <span className="text-[10px] text-muted italic font-medium">Finalized</span>
+                                                        <span className="text-[11px] text-muted italic font-medium">Finalized</span>
                                                     )}
                                                 </div>
                                             </td>
@@ -3438,7 +3832,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                                     Total Accrued
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${elModalTab === 'earned' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -3446,7 +3840,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-emerald-900 dark:text-emerald-100 block">
                                 {((balanceDataState?.earnedTotal || 0)).toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
                                 View Break Up
                             </span>
                         </button>
@@ -3461,7 +3855,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
                                     Total Used
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-rose-600 dark:text-rose-400 ${elModalTab === 'used' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -3469,7 +3863,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-rose-900 dark:text-rose-100 block">
                                 {((balanceDataState?.earnedUsed || 0)).toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
                                 View Leaves Taken
                             </span>
                         </button>
@@ -3484,7 +3878,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                     Available Net
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-blue-600 dark:text-blue-400 ${elModalTab === 'balance' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -3492,7 +3886,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-900 dark:text-blue-100 block">
                                 {(((balanceDataState?.earnedTotal || 0) - (balanceDataState?.earnedUsed || 0) - (balanceDataState?.earnedPending || 0))).toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
                                 View Balance Ledger
                             </span>
                         </button>
@@ -3577,7 +3971,7 @@ const LeaveDashboard: React.FC = () => {
                                                     style={{ width: `${(cycleCount / 10) * 100}%` }}
                                                 />
                                             </div>
-                                            <p className="text-[10px] text-slate-500 dark:text-white/60 italic text-right">
+                                            <p className="text-[11px] text-slate-500 dark:text-white/60 italic text-right">
                                                 {daysRemaining === 10 ? 'Milestone reached (+0.5d accrued)!' : `${daysRemaining} more qualifying days until next full 0.5d milestone`}
                                             </p>
                                         </div>
@@ -3617,7 +4011,7 @@ const LeaveDashboard: React.FC = () => {
                                                 <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                                     {earnedLeaveBreakup.monthly.map((m, idx) => (
                                                         <tr key={m.monthKey} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                            <td className="py-2 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                            <td className="py-2 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                             <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{m.monthName}</td>
                                                             <td className="py-2 px-3 text-center text-slate-600 dark:text-white/70">{m.workedDays}d</td>
                                                             <td className="py-2 px-3 text-center text-slate-600 dark:text-white/70">{m.holidays}d</td>
@@ -3653,7 +4047,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 {m.monthName}
                                                             </span>
                                                         </div>
-                                                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 flex-shrink-0">
+                                                        <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 flex-shrink-0">
                                                             +{m.accrued.toFixed(1)}d Earned
                                                         </span>
                                                     </div>
@@ -3665,7 +4059,7 @@ const LeaveDashboard: React.FC = () => {
                                                             Cumulative: <strong className="text-slate-800 dark:text-white font-bold">{m.cumulativeAccrued.toFixed(1)}d</strong>
                                                         </span>
                                                     </div>
-                                                    <div className="text-[10px] text-slate-500 dark:text-white/60 flex items-center justify-between gap-1 pt-1">
+                                                    <div className="text-[11px] text-slate-500 dark:text-white/60 flex items-center justify-between gap-1 pt-1">
                                                         <span>Worked: {m.workedDays}d</span>
                                                         <span>Holidays: {m.holidays}d</span>
                                                         <span>Sundays: {m.sundays}d</span>
@@ -3786,7 +4180,7 @@ const LeaveDashboard: React.FC = () => {
 
                                                         return (
                                                             <tr key={l.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                                <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                                <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                                 <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{dateDisplay}</td>
                                                                 <td className="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">-{days}d</td>
                                                                 <td className="py-2.5 px-3 text-center font-bold text-slate-700 dark:text-white/80 whitespace-nowrap">{cumDays}d</td>
@@ -3812,7 +4206,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             <span className="font-semibold text-slate-900 dark:text-white text-xs">
                                                                                 {approverName}
                                                                             </span>
-                                                                            <div className="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-white/60">
                                                                                 <span className="text-emerald-600 dark:text-[#44D62C] font-bold">APPROVED</span>
                                                                                 {approvedDateStr && (
                                                                                     <>
@@ -3858,7 +4252,7 @@ const LeaveDashboard: React.FC = () => {
                                                                         {dateDisplay}
                                                                     </span>
                                                                 </div>
-                                                                <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 flex-shrink-0">
+                                                                <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 flex-shrink-0">
                                                                     Approved
                                                                 </span>
                                                             </div>
@@ -3890,7 +4284,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             }}
                                                                         />
                                                                     ) : null}
-                                                                    <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
+                                                                    <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
                                                                         {(approverName || 'A').charAt(0).toUpperCase()}
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0">
@@ -3898,7 +4292,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             Approved by <strong className="font-bold text-slate-900 dark:text-white">{approverName}</strong>
                                                                         </span>
                                                                         {approvedDateStr && (
-                                                                            <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                 {approvedDateStr}
                                                                             </span>
                                                                         )}
@@ -3947,18 +4341,18 @@ const LeaveDashboard: React.FC = () => {
                                             <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                                 {earnedLeaveLedger.map((entry, idx) => (
                                                     <tr key={entry.id} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                        <td className="py-2 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                        <td className="py-2 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                         <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                             {format(new Date(entry.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                         </td>
                                                         <td className="py-2 px-3 max-w-[220px]">
                                                             <div className="font-semibold text-slate-900 dark:text-white truncate">{entry.description}</div>
                                                             {entry.details && (
-                                                                <div className="text-[10px] text-slate-500 dark:text-white/60 truncate">{entry.details}</div>
+                                                                <div className="text-[11px] text-slate-500 dark:text-white/60 truncate">{entry.details}</div>
                                                             )}
                                                         </td>
                                                         <td className="py-2 px-3 text-center whitespace-nowrap">
-                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                 entry.type === 'credit'
                                                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                     : entry.type === 'debit'
@@ -4011,7 +4405,7 @@ const LeaveDashboard: React.FC = () => {
                                                             {format(new Date(entry.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                         </span>
                                                     </div>
-                                                    <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                         entry.type === 'credit'
                                                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                             : entry.type === 'debit'
@@ -4081,7 +4475,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                                     Total Earned
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${compModalTab === 'earned' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -4089,7 +4483,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-emerald-900 dark:text-emerald-100 block">
                                 {compOffTotalEarned.toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
                                 View Credits & Grants
                             </span>
                         </button>
@@ -4104,7 +4498,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
                                     Total Used
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-rose-600 dark:text-rose-400 ${compModalTab === 'used' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -4112,7 +4506,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-rose-900 dark:text-rose-100 block">
                                 {((balanceDataState?.compOffUsed || 0)).toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
                                 View Leaves Taken
                             </span>
                         </button>
@@ -4127,7 +4521,7 @@ const LeaveDashboard: React.FC = () => {
                             }`}
                         >
                             <div className="flex items-center justify-center gap-1 mb-1">
-                                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                                <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
                                     Available Net
                                 </span>
                                 <Eye className={`w-3.5 h-3.5 text-blue-600 dark:text-blue-400 ${compModalTab === 'balance' ? 'opacity-100' : 'opacity-60 group-hover:opacity-100'}`} />
@@ -4135,7 +4529,7 @@ const LeaveDashboard: React.FC = () => {
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-900 dark:text-blue-100 block">
                                 {compOffAvailableDays.toFixed(1)}d
                             </span>
-                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
+                            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
                                 View Balance Ledger
                             </span>
                         </button>
@@ -4249,10 +4643,10 @@ const LeaveDashboard: React.FC = () => {
                                                 <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                                     {compOffEarnedBreakup.map((item, idx) => (
                                                         <tr key={item.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                            <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                            <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                             <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                                 <div>{format(new Date(item.date.replace(/-/g, '/')), 'dd MMM yyyy')}</div>
-                                                                <span className="text-[10px] text-slate-400 dark:text-white/50 font-normal">
+                                                                <span className="text-[11px] text-slate-500 dark:text-white/50 font-normal">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'EEEE')}
                                                                 </span>
                                                             </td>
@@ -4267,7 +4661,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 {item.validUntil || '-'}
                                                             </td>
                                                             <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                                                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                     item.status === 'Active'
                                                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-[#44D62C]'
                                                                         : item.status === 'Used'
@@ -4277,7 +4671,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     {item.status}
                                                                 </span>
                                                                 {item.statusReason && (
-                                                                    <div className="text-[10px] text-slate-500 dark:text-white/60 mt-0.5 max-w-[200px] mx-auto truncate" title={item.statusReason}>
+                                                                    <div className="text-[11px] text-slate-500 dark:text-white/60 mt-0.5 max-w-[200px] mx-auto truncate" title={item.statusReason}>
                                                                         {item.statusReason}
                                                                     </div>
                                                                 )}
@@ -4300,7 +4694,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 <span className="text-xs font-bold text-slate-900 dark:text-white block">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                                 </span>
-                                                                <span className="text-[10px] text-slate-400 dark:text-white/50">
+                                                                <span className="text-[11px] text-slate-500 dark:text-white/50">
                                                                     {format(new Date(item.date.replace(/-/g, '/')), 'EEEE')}
                                                                 </span>
                                                             </div>
@@ -4309,7 +4703,7 @@ const LeaveDashboard: React.FC = () => {
                                                             <span className="text-xs font-bold text-emerald-600 dark:text-[#44D62C]">
                                                                 +{item.credit.toFixed(1)}d
                                                             </span>
-                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex-shrink-0 ${
+                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider flex-shrink-0 ${
                                                                 item.status === 'Active'
                                                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-[#44D62C]'
                                                                     : item.status === 'Used'
@@ -4328,13 +4722,13 @@ const LeaveDashboard: React.FC = () => {
                                                             {item.details}
                                                         </p>
                                                         {item.validUntil && (
-                                                            <div className="text-[10px] text-slate-500 dark:text-white/60 flex items-center justify-between mt-1 pt-1 border-t border-slate-100 dark:border-white/5">
+                                                            <div className="text-[11px] text-slate-500 dark:text-white/60 flex items-center justify-between mt-1 pt-1 border-t border-slate-100 dark:border-white/5">
                                                                 <span>Validity:</span>
                                                                 <strong className="text-slate-700 dark:text-white/80">{item.validUntil}</strong>
                                                             </div>
                                                         )}
                                                         {item.statusReason && (
-                                                            <p className="text-[10px] text-slate-500 dark:text-white/60 italic mt-0.5">
+                                                            <p className="text-[11px] text-slate-500 dark:text-white/60 italic mt-0.5">
                                                                 {item.statusReason}
                                                             </p>
                                                         )}
@@ -4420,7 +4814,7 @@ const LeaveDashboard: React.FC = () => {
 
                                                         return (
                                                             <tr key={l.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                                <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                                <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                                 <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{dateDisplay}</td>
                                                                 <td className="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">-{days}d</td>
                                                                 <td className="py-2.5 px-3 text-center font-bold text-slate-700 dark:text-white/80 whitespace-nowrap">{cumDays}d</td>
@@ -4449,7 +4843,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                 {approverName}
                                                                             </span>
                                                                             <div className="flex items-center gap-1.5 mt-0.5">
-                                                                                <span className={`inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                                                                <span className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-bold uppercase tracking-wider ${
                                                                                     l.status === 'approved' || l.status === 'correction_made'
                                                                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                                         : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -4457,7 +4851,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                     {l.status}
                                                                                 </span>
                                                                                 {approvedDateStr && (
-                                                                                    <span className="text-[10px] text-slate-500 dark:text-white/60 whitespace-nowrap">
+                                                                                    <span className="text-[11px] text-slate-500 dark:text-white/60 whitespace-nowrap">
                                                                                         • {approvedDateStr}
                                                                                     </span>
                                                                                 )}
@@ -4498,7 +4892,7 @@ const LeaveDashboard: React.FC = () => {
                                                                         {dateDisplay}
                                                                     </span>
                                                                 </div>
-                                                                <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex-shrink-0 ${
+                                                                <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider flex-shrink-0 ${
                                                                     l.status === 'approved' || l.status === 'correction_made'
                                                                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                         : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -4533,7 +4927,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             }}
                                                                         />
                                                                     ) : null}
-                                                                    <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
+                                                                    <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
                                                                         {(approverName || 'A').charAt(0).toUpperCase()}
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0">
@@ -4541,7 +4935,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             Approved by <strong className="font-bold text-slate-900 dark:text-white">{approverName}</strong>
                                                                         </span>
                                                                         {approvedDateStr && (
-                                                                            <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                 {approvedDateStr}
                                                                             </span>
                                                                         )}
@@ -4589,18 +4983,18 @@ const LeaveDashboard: React.FC = () => {
                                             <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                                 {compOffLedger.map((entry, idx) => (
                                                     <tr key={entry.id} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                        <td className="py-2 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                        <td className="py-2 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                         <td className="py-2 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                             {format(new Date(entry.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                         </td>
                                                         <td className="py-2 px-3 max-w-[220px]">
                                                             <div className="font-semibold text-slate-900 dark:text-white truncate">{entry.description}</div>
                                                             {entry.details && (
-                                                                <div className="text-[10px] text-slate-500 dark:text-white/60 truncate">{entry.details}</div>
+                                                                <div className="text-[11px] text-slate-500 dark:text-white/60 truncate">{entry.details}</div>
                                                             )}
                                                         </td>
                                                         <td className="py-2 px-3 text-center whitespace-nowrap">
-                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                 entry.isExpiry
                                                                     ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                                                                     : entry.type === 'credit'
@@ -4624,7 +5018,7 @@ const LeaveDashboard: React.FC = () => {
                                                         <td className="py-2 px-3 text-center font-black text-slate-900 dark:text-white whitespace-nowrap">
                                                             <span>{entry.runningBalance.toFixed(1)}d</span>
                                                             {entry.isCapped && (
-                                                                <span className="ml-1 text-[9px] text-amber-500 font-bold block">(Capped 4d)</span>
+                                                                <span className="ml-1 text-[11px] text-amber-500 font-bold block">(Capped 4d)</span>
                                                             )}
                                                         </td>
                                                         <td className="py-2 px-3 whitespace-nowrap text-slate-600 dark:text-white/70">
@@ -4662,7 +5056,7 @@ const LeaveDashboard: React.FC = () => {
                                                             {format(new Date(entry.date.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                         </span>
                                                     </div>
-                                                    <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                         entry.isExpiry
                                                             ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
                                                             : entry.type === 'credit'
@@ -4724,7 +5118,7 @@ const LeaveDashboard: React.FC = () => {
                     {/* Top KPI Cards */}
                     <div className="grid grid-cols-3 gap-2 sm:gap-3">
                         <div className="p-3 sm:p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-center">
-                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
+                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
                                 Monthly Pool
                             </span>
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-emerald-900 dark:text-emerald-100">
@@ -4732,7 +5126,7 @@ const LeaveDashboard: React.FC = () => {
                             </span>
                         </div>
                         <div className="p-3 sm:p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-center">
-                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
+                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
                                 Total Used
                             </span>
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-rose-900 dark:text-rose-100">
@@ -4740,7 +5134,7 @@ const LeaveDashboard: React.FC = () => {
                             </span>
                         </div>
                         <div className="p-3 sm:p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 text-center">
-                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
+                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
                                 Remaining
                             </span>
                             <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-900 dark:text-blue-100">
@@ -4843,7 +5237,7 @@ const LeaveDashboard: React.FC = () => {
 
                                                     return (
                                                         <tr key={r.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                            <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                            <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                             <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                                 {format(new Date(r.startDate.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                             </td>
@@ -4874,7 +5268,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             {approverName}
                                                                         </span>
                                                                         <div className="flex items-center gap-1.5 mt-0.5">
-                                                                            <span className={`inline-block px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                                                            <span className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-bold uppercase tracking-wider ${
                                                                                 r.status === 'approved' || r.status === 'correction_made'
                                                                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                                     : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -4882,7 +5276,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                 {r.status}
                                                                             </span>
                                                                             {approvedDateStr && (
-                                                                                <span className="text-[10px] text-slate-500 dark:text-white/60 whitespace-nowrap">
+                                                                                <span className="text-[11px] text-slate-500 dark:text-white/60 whitespace-nowrap">
                                                                                     • {approvedDateStr}
                                                                                 </span>
                                                                             )}
@@ -4917,7 +5311,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 {format(new Date(r.startDate.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                             </span>
                                                         </div>
-                                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex-shrink-0 ${
+                                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider flex-shrink-0 ${
                                                             r.status === 'approved' || r.status === 'correction_made'
                                                                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -4953,7 +5347,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     }}
                                                                 />
                                                             ) : null}
-                                                            <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
+                                                            <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
                                                                 {(approverName || 'A').charAt(0).toUpperCase()}
                                                             </div>
                                                             <div className="flex flex-col min-w-0">
@@ -4961,7 +5355,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     Approved by <strong className="font-bold text-slate-900 dark:text-white">{approverName}</strong>
                                                                 </span>
                                                                 {approvedDateStr && (
-                                                                    <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                    <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                         {approvedDateStr}
                                                                     </span>
                                                                 )}
@@ -5004,7 +5398,7 @@ const LeaveDashboard: React.FC = () => {
                                         <tbody className="divide-y divide-slate-100 dark:divide-[#134426]/60">
                                             {earlyDepartureDeductionsList.map((ed, idx) => (
                                                 <tr key={ed.dateStr || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                    <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                    <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                     <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                         {format(new Date(ed.dateStr.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                     </td>
@@ -5018,7 +5412,7 @@ const LeaveDashboard: React.FC = () => {
                                                         {ed.earlyMins > 0 ? (
                                                             <span className="text-amber-600 dark:text-amber-400">-{formatMinutesToHoursOrMins(ed.earlyMins)}</span>
                                                         ) : (
-                                                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0m (3h Limit Reached)</span>
+                                                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">0m (3h Limit Reached)</span>
                                                         )}
                                                     </td>
                                                 </tr>
@@ -5040,11 +5434,11 @@ const LeaveDashboard: React.FC = () => {
                                                     </span>
                                                 </div>
                                                 {ed.earlyMins > 0 ? (
-                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 flex-shrink-0">
+                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 flex-shrink-0">
                                                         -{formatMinutesToHoursOrMins(ed.earlyMins)}
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
+                                                    <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 flex-shrink-0">
                                                         0m (Limit Reached)
                                                     </span>
                                                 )}
@@ -5305,7 +5699,7 @@ const LeaveDashboard: React.FC = () => {
                                     {/* Annual Summary KPI Cards */}
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
                                                 Annual Policy Allowance
                                             </span>
                                             <div className="flex items-baseline gap-1.5">
@@ -5316,13 +5710,13 @@ const LeaveDashboard: React.FC = () => {
                                                     ({totalAllocatedMonthsPassed}.0d YTD)
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block mt-1">
+                                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium block mt-1">
                                                 {totalAllocatedMonthsAllYear} of 12 months allocated
                                             </span>
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
                                                 3rd Sat Worked & Unlocked
                                             </span>
                                             <div className="flex items-baseline gap-1.5">
@@ -5333,13 +5727,13 @@ const LeaveDashboard: React.FC = () => {
                                                     ({totalWorkedMonths}.0d)
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium block mt-1">
+                                            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-medium block mt-1">
                                                 Earned & unlocked for floating use
                                             </span>
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
                                                 Consumed as 3rd Sat Holiday
                                             </span>
                                             <div className="flex items-baseline gap-1.5">
@@ -5350,13 +5744,13 @@ const LeaveDashboard: React.FC = () => {
                                                     ({totalHolidayMonths}.0d)
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium block mt-1">
+                                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-medium block mt-1">
                                                 Absent / Off on scheduled 3rd Sat
                                             </span>
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/50">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300 block mb-1">
                                                 Active Available (Current)
                                             </span>
                                             <div className="flex items-baseline gap-1.5">
@@ -5367,7 +5761,7 @@ const LeaveDashboard: React.FC = () => {
                                                     ({currentMonthRecord.shortMonth})
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-sky-600 dark:text-sky-400 font-medium block mt-1">
+                                            <span className="text-[11px] text-sky-600 dark:text-sky-400 font-medium block mt-1">
                                                 {currentMonthRecord.statusLabel}
                                             </span>
                                         </div>
@@ -5417,19 +5811,19 @@ const LeaveDashboard: React.FC = () => {
                                                                         : 'hover:bg-slate-50/80 dark:hover:bg-[#062615]/50'
                                                                 }`}
                                                             >
-                                                                <td className="py-2.5 px-3 text-center font-mono text-[11px] text-slate-400">
+                                                                <td className="py-2.5 px-3 text-center font-mono text-[11px] text-slate-500">
                                                                     {idx + 1}
                                                                 </td>
                                                                 <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">
                                                                     <div className="flex items-center gap-1.5">
                                                                         <span>{m.monthName}</span>
                                                                         {m.isCurrentMonth && (
-                                                                            <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 text-[9px] font-extrabold uppercase">
+                                                                            <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 text-[11px] font-extrabold uppercase">
                                                                                 Current
                                                                             </span>
                                                                         )}
                                                                         {isSelectedViewing && (
-                                                                            <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-[#44D62C] text-[9px] font-extrabold uppercase">
+                                                                            <span className="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-[#44D62C] text-[11px] font-extrabold uppercase">
                                                                                 Selected
                                                                             </span>
                                                                         )}
@@ -5444,7 +5838,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             +{m.companyProvided.toFixed(1)}d
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px] font-semibold">
+                                                                        <span className="text-slate-500 dark:text-slate-500 font-mono text-[11px] font-semibold">
                                                                             0.0d (Not Allocated)
                                                                         </span>
                                                                     )}
@@ -5457,15 +5851,15 @@ const LeaveDashboard: React.FC = () => {
                                                                                 Normal Working Day
                                                                             </span>
                                                                             {m.workedOn3rdSat && m.punchCount > 0 ? (
-                                                                                <div className="text-[10px] text-slate-500 dark:text-white/60 font-mono">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-white/60 font-mono">
                                                                                     {m.punchCount} punches ({m.firstPunchTime} - {m.lastPunchTime})
                                                                                 </div>
                                                                             ) : m.workedOn3rdSat ? (
-                                                                                <div className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                     Regularized Attendance
                                                                                 </div>
                                                                             ) : (
-                                                                                <div className="text-[10px] text-slate-400 dark:text-slate-500">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-slate-500">
                                                                                     {m.thirdSatPassed ? 'Absent / No punches' : `Scheduled on ${m.thirdSat ? format(m.thirdSat, 'dd MMM') : '-'}`}
                                                                                 </div>
                                                                             )}
@@ -5477,11 +5871,11 @@ const LeaveDashboard: React.FC = () => {
                                                                                 Worked & Unlocked
                                                                             </span>
                                                                             {m.punchCount > 0 ? (
-                                                                                <div className="text-[10px] text-slate-500 dark:text-white/60 font-mono">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-white/60 font-mono">
                                                                                     {m.punchCount} punches ({m.firstPunchTime} - {m.lastPunchTime})
                                                                                 </div>
                                                                             ) : (
-                                                                                <div className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                                <div className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                     Regularized Attendance
                                                                                 </div>
                                                                             )}
@@ -5492,7 +5886,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                 <XCircle className="w-3.5 h-3.5" />
                                                                                 Taken as Holiday
                                                                             </span>
-                                                                            <div className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <div className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                 Absent / No punches
                                                                             </div>
                                                                         </div>
@@ -5502,7 +5896,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                 <Clock className="w-3.5 h-3.5" />
                                                                                 Scheduled
                                                                             </span>
-                                                                            <div className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                            <div className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                 Upcoming on {m.thirdSat ? format(m.thirdSat, 'dd MMM') : '-'}
                                                                             </div>
                                                                         </div>
@@ -5514,7 +5908,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             -{m.appliedUsed.toFixed(1)}d
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px]">
+                                                                        <span className="text-slate-500 dark:text-slate-500 font-mono text-[11px]">
                                                                             0.0d
                                                                         </span>
                                                                     )}
@@ -5525,13 +5919,13 @@ const LeaveDashboard: React.FC = () => {
                                                                             {m.consumed.toFixed(1)}d {m.workedOn3rdSat ? '(Used)' : '(Holiday)'}
                                                                         </span>
                                                                     ) : (
-                                                                        <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px]">
+                                                                        <span className="text-slate-500 dark:text-slate-500 font-mono text-[11px]">
                                                                             0.0d
                                                                         </span>
                                                                     )}
                                                                 </td>
                                                                 <td className="py-2.5 px-3 whitespace-nowrap">
-                                                                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${m.statusBadgeColor}`}>
+                                                                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${m.statusBadgeColor}`}>
                                                                         {m.statusLabel}
                                                                     </span>
                                                                 </td>
@@ -5539,7 +5933,7 @@ const LeaveDashboard: React.FC = () => {
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => {
-                                                                            setViewingDate(m.monthDate);
+                                                                            setRequestedDate(m.monthDate);
                                                                             setBlueLeaveModalTab('month');
                                                                         }}
                                                                         className="px-2 py-1 rounded-md text-[11px] font-bold text-emerald-700 dark:text-[#44D62C] hover:bg-emerald-50 dark:hover:bg-[#134426] transition-colors border border-emerald-300/60 dark:border-[#134426]"
@@ -5576,28 +5970,28 @@ const LeaveDashboard: React.FC = () => {
                                                                     {m.monthName}
                                                                 </span>
                                                                 {m.isCurrentMonth && (
-                                                                    <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 text-[9px] font-extrabold uppercase">
+                                                                    <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 text-[11px] font-extrabold uppercase">
                                                                         Current
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${m.statusBadgeColor}`}>
+                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${m.statusBadgeColor}`}>
                                                                 {m.statusLabel}
                                                             </span>
                                                         </div>
 
                                                         <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-200/60 dark:border-white/5">
                                                             <div>
-                                                                <span className="text-slate-500 dark:text-white/60 block text-[10px]">3rd Saturday:</span>
+                                                                <span className="text-slate-500 dark:text-white/60 block text-[11px]">3rd Saturday:</span>
                                                                 <span className="font-bold text-slate-900 dark:text-white font-mono">
                                                                     {m.thirdSat ? format(m.thirdSat, 'dd MMM yyyy') : '-'}
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span className="text-slate-500 dark:text-white/60 block text-[10px]">Attendance:</span>
+                                                                <span className="text-slate-500 dark:text-white/60 block text-[11px]">Attendance:</span>
                                                                 {!m.isAllocated ? (
                                                                     <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                                                                        <Briefcase className="w-3 h-3 text-slate-400" /> Normal Working Day
+                                                                        <Briefcase className="w-3 h-3 text-slate-500" /> Normal Working Day
                                                                     </span>
                                                                 ) : m.workedOn3rdSat ? (
                                                                     <span className="font-bold text-emerald-600 dark:text-[#44D62C] flex items-center gap-1">
@@ -5614,7 +6008,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 )}
                                                             </div>
                                                             <div>
-                                                                <span className="text-slate-500 dark:text-white/60 block text-[10px]">Allowance / Consumed:</span>
+                                                                <span className="text-slate-500 dark:text-white/60 block text-[11px]">Allowance / Consumed:</span>
                                                                 <span className="font-semibold text-slate-800 dark:text-white">
                                                                     {m.isAllocated 
                                                                         ? `+${m.companyProvided.toFixed(1)}d / -${m.consumed.toFixed(1)}d`
@@ -5622,7 +6016,7 @@ const LeaveDashboard: React.FC = () => {
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span className="text-slate-500 dark:text-white/60 block text-[10px]">Net Month Balance:</span>
+                                                                <span className="text-slate-500 dark:text-white/60 block text-[11px]">Net Month Balance:</span>
                                                                 <span className="font-black text-slate-900 dark:text-white">
                                                                     {m.isAllocated ? `${m.available.toFixed(1)}d Available` : 'Not Allocated'}
                                                                 </span>
@@ -5630,13 +6024,13 @@ const LeaveDashboard: React.FC = () => {
                                                         </div>
 
                                                         <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-white/5">
-                                                            <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                            <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                 {m.statusDescription}
                                                             </span>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => {
-                                                                    setViewingDate(m.monthDate);
+                                                                    setRequestedDate(m.monthDate);
                                                                     setBlueLeaveModalTab('month');
                                                                 }}
                                                                 className="px-2.5 py-1 rounded-md text-[11px] font-bold text-emerald-700 dark:text-[#44D62C] hover:bg-emerald-50 dark:hover:bg-[#134426] transition-colors border border-emerald-300/60 dark:border-[#134426]"
@@ -5685,7 +6079,7 @@ const LeaveDashboard: React.FC = () => {
                                                 value={format(viewingDate, 'yyyy-MM')}
                                                 onChange={(e) => {
                                                     const [y, m] = e.target.value.split('-').map(Number);
-                                                    setViewingDate(new Date(y, m - 1, 1));
+                                                    setRequestedDate(new Date(y, m - 1, 1));
                                                 }}
                                                 className="text-xs font-bold py-1 px-2.5 rounded-lg bg-white dark:bg-[#062615] border border-slate-300 dark:border-[#134426] text-slate-900 dark:text-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                                             >
@@ -5701,25 +6095,25 @@ const LeaveDashboard: React.FC = () => {
                                     {/* Top KPI Cards for Selected Month */}
                                     <div className="grid grid-cols-3 gap-2 sm:gap-3">
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-center">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 block mb-1">
                                                 Company Provided
                                             </span>
                                             <span className="text-lg sm:text-xl md:text-2xl font-black text-emerald-900 dark:text-emerald-100">
                                                 {viewingMonthData.companyProvided.toFixed(1)}d
                                             </span>
-                                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
+                                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold block mt-0.5">
                                                 {viewingMonthData.isAllocated ? 'Monthly Policy Allowance' : 'Not Allocated in Settings'}
                                             </span>
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-center">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 block mb-1">
                                                 Consumed / Used
                                             </span>
                                             <span className="text-lg sm:text-xl md:text-2xl font-black text-rose-900 dark:text-rose-100">
                                                 {viewingMonthData.consumed.toFixed(1)}d
                                             </span>
-                                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
+                                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold block mt-0.5">
                                                 {!viewingMonthData.isAllocated
                                                     ? 'No floating leave allocated'
                                                     : viewingMonthData.workedOn3rdSat
@@ -5729,13 +6123,13 @@ const LeaveDashboard: React.FC = () => {
                                         </div>
 
                                         <div className="p-3 sm:p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/50 text-center">
-                                            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
+                                            <span className="text-[11px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 block mb-1">
                                                 Available Net
                                             </span>
                                             <span className="text-lg sm:text-xl md:text-2xl font-black text-blue-900 dark:text-blue-100">
                                                 {viewingMonthData.available.toFixed(1)}d
                                             </span>
-                                            <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
+                                            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold block mt-0.5">
                                                 {!viewingMonthData.isAllocated
                                                     ? 'Normal working month'
                                                     : viewingMonthData.available > 0 
@@ -5824,7 +6218,7 @@ const LeaveDashboard: React.FC = () => {
                                                             {viewingMonthData.isAllocated ? (
                                                                 <span className="text-emerald-600 dark:text-emerald-400">+{viewingMonthData.companyProvided.toFixed(1)}d</span>
                                                             ) : (
-                                                                <span className="text-slate-400 dark:text-slate-500 font-mono">0.0d</span>
+                                                                <span className="text-slate-500 dark:text-slate-500 font-mono">0.0d</span>
                                                             )}
                                                         </td>
                                                         <td className="py-2.5 px-3 text-slate-600 dark:text-white/70 text-[11px]">
@@ -5968,7 +6362,7 @@ const LeaveDashboard: React.FC = () => {
 
                                                                 return (
                                                                     <tr key={req.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-[#041b0f]/60 transition-colors">
-                                                                        <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px] text-center">{idx + 1}</td>
+                                                                        <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px] text-center">{idx + 1}</td>
                                                                         <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                                                                             {format(new Date(req.startDate.replace(/-/g, '/')), 'dd MMM yyyy')}
                                                                         </td>
@@ -5979,7 +6373,7 @@ const LeaveDashboard: React.FC = () => {
                                                                             {req.reason || '-'}
                                                                         </td>
                                                                         <td className="py-2.5 px-3 whitespace-nowrap">
-                                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                                            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                                 req.status === 'approved' || req.status === 'correction_made'
                                                                                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                                     : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -6001,7 +6395,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                         }}
                                                                                     />
                                                                                 ) : null}
-                                                                                <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
+                                                                                <div className={`w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] flex items-center justify-center border border-emerald-300 dark:border-[#134426] flex-shrink-0 ${approverPhoto ? 'hidden' : ''}`}>
                                                                                     {(approverName || 'A').charAt(0).toUpperCase()}
                                                                                 </div>
                                                                                 <div className="flex flex-col min-w-0">
@@ -6009,7 +6403,7 @@ const LeaveDashboard: React.FC = () => {
                                                                                         {approverName}
                                                                                     </span>
                                                                                     {approvedDateStr && (
-                                                                                        <span className="text-[10px] text-slate-500 dark:text-white/60">
+                                                                                        <span className="text-[11px] text-slate-500 dark:text-white/60">
                                                                                             {approvedDateStr}
                                                                                         </span>
                                                                                     )}
@@ -6044,7 +6438,7 @@ const LeaveDashboard: React.FC = () => {
                                                                         <span className="text-xs font-black text-rose-600 dark:text-rose-400">
                                                                             -{days}d
                                                                         </span>
-                                                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                                                        <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
                                                                             req.status === 'approved' || req.status === 'correction_made'
                                                                                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                                                                                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'

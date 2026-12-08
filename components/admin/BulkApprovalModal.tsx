@@ -130,7 +130,7 @@ export const BulkApprovalModal: React.FC<BulkApprovalModalProps> = ({
               Assigned Role upon Approval <span className="text-red-500">*</span>
             </label>
             {isLoading ? (
-              <div className="py-3 text-xs text-slate-400">Loading roles...</div>
+              <div className="py-3 text-xs text-slate-500">Loading roles...</div>
             ) : (
               <select
                 value={selectedRole}
@@ -151,7 +151,7 @@ export const BulkApprovalModal: React.FC<BulkApprovalModalProps> = ({
             {selectedUsers.map(u => (
               <div key={u.id} className="py-1 px-1.5 flex items-center justify-between">
                 <span className="font-semibold text-slate-800 truncate">{u.name}</span>
-                <span className="text-[11px] text-slate-400 font-mono truncate">{u.email}</span>
+                <span className="text-[11px] text-slate-500 font-mono truncate">{u.email}</span>
               </div>
             ))}
           </div>

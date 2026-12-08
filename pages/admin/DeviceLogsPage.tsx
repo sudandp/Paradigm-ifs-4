@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   FileText,
@@ -99,6 +100,7 @@ export const DeviceLogsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [selectedPunchForModal, setSelectedPunchForModal] = useState<DevicePunchLog | null>(null);
+  const selectedPunchForModalDialogRef = useDialog(!!selectedPunchForModal, () => setSelectedPunchForModal(null));
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string>('');
 
   // ── Attendance Processing States ──
@@ -799,7 +801,7 @@ export const DeviceLogsPage: React.FC = () => {
             </div>
             <div className="flex items-center gap-2 mt-1 text-xs text-muted">
               <span>{totalRecords} records loaded • Period: {reportPeriodLabel}</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">
                 MS SQL Database
               </span>
             </div>
@@ -832,52 +834,52 @@ export const DeviceLogsPage: React.FC = () => {
             
             {/* Total Punches */}
             <div className="bg-card p-4 rounded-xl border border-border shadow-xs text-center">
-              <div className="text-[10px] font-bold text-muted uppercase tracking-wider">
+              <div className="text-[11px] font-bold text-muted uppercase tracking-wider">
                 TOTAL PUNCHES
               </div>
               <div className="text-2xl font-black text-primary-text mt-0.5">
                 {totalRecords}
               </div>
-              <div className="text-[10px] font-medium text-emerald-600 mt-0.5">
+              <div className="text-[11px] font-medium text-emerald-600 mt-0.5">
                 {isRawBurst ? 'All Burst Scans' : '5-Min Debounced'}
               </div>
             </div>
 
             {/* Unique Users */}
             <div className="bg-card p-4 rounded-xl border border-border shadow-xs text-center">
-              <div className="text-[10px] font-bold text-muted uppercase tracking-wider">
+              <div className="text-[11px] font-bold text-muted uppercase tracking-wider">
                 EMPLOYEES
               </div>
               <div className="text-2xl font-black text-emerald-600 mt-0.5">
                 {uniqueUsersCount}
               </div>
-              <div className="text-[10px] font-medium text-muted mt-0.5">
+              <div className="text-[11px] font-medium text-muted mt-0.5">
                 Unique User IDs
               </div>
             </div>
 
             {/* Primary Device */}
             <div className="bg-card p-4 rounded-xl border border-border shadow-xs text-center">
-              <div className="text-[10px] font-bold text-muted uppercase tracking-wider">
+              <div className="text-[11px] font-bold text-muted uppercase tracking-wider">
                 PRIMARY DEVICE
               </div>
               <div className="text-base font-bold text-primary-text mt-1 truncate px-1" title={primaryDeviceName}>
                 {primaryDeviceName}
               </div>
-              <div className="text-[10px] font-mono text-muted mt-0.5">
+              <div className="text-[11px] font-mono text-muted mt-0.5">
                 {sortedLogs[0]?.serialNo || 'NCD8252500647'}
               </div>
             </div>
 
             {/* Latest Punch */}
             <div className="bg-card p-4 rounded-xl border border-border shadow-xs text-center">
-              <div className="text-[10px] font-bold text-muted uppercase tracking-wider">
+              <div className="text-[11px] font-bold text-muted uppercase tracking-wider">
                 LATEST PUNCH
               </div>
               <div className="text-xs font-black text-primary-text mt-2 truncate">
                 {latestPunchTime}
               </div>
-              <div className="text-[10px] font-semibold text-emerald-600 mt-0.5">
+              <div className="text-[11px] font-semibold text-emerald-600 mt-0.5">
                 Verified Face
               </div>
             </div>
@@ -1027,7 +1029,7 @@ export const DeviceLogsPage: React.FC = () => {
                     {/* Att State */}
                     <td className="py-3 px-4 whitespace-nowrap">
                       {row.attState ? (
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                        <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider ${
                           row.attState.toLowerCase().includes('in')
                             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
                             : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20'
@@ -1137,7 +1139,7 @@ export const DeviceLogsPage: React.FC = () => {
 
       {/* ── Att Photo / Punch Verification Details Modal ── */}
       {selectedPunchForModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+        <div ref={selectedPunchForModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
           <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
             
             {/* Modal Header */}
@@ -1163,7 +1165,7 @@ export const DeviceLogsPage: React.FC = () => {
                   {selectedPunchForModal.userId.slice(-2)}
                 </div>
                 <div>
-                  <div className="text-[10px] text-muted font-bold uppercase tracking-wider">
+                  <div className="text-[11px] text-muted font-bold uppercase tracking-wider">
                     Employee Code
                   </div>
                   <div className="text-xl font-black text-primary-text">
@@ -1179,28 +1181,28 @@ export const DeviceLogsPage: React.FC = () => {
               {/* Punch Metas Grid */}
               <div className="grid grid-cols-2 gap-2.5 text-primary-text">
                 <div className="p-2.5 bg-muted/10 rounded-xl border border-border">
-                  <div className="text-[10px] font-bold text-muted">Log Timestamp</div>
+                  <div className="text-[11px] font-bold text-muted">Log Timestamp</div>
                   <div className="font-bold text-primary-text mt-0.5">
                     {formatDateTimeDisplay(selectedPunchForModal.logDate)}
                   </div>
                 </div>
 
                 <div className="p-2.5 bg-muted/10 rounded-xl border border-border">
-                  <div className="text-[10px] font-bold text-muted">Download Timestamp</div>
+                  <div className="text-[11px] font-bold text-muted">Download Timestamp</div>
                   <div className="font-bold text-primary-text mt-0.5">
                     {formatDateTimeDisplay(selectedPunchForModal.downloadDate)}
                   </div>
                 </div>
 
                 <div className="p-2.5 bg-muted/10 rounded-xl border border-border">
-                  <div className="text-[10px] font-bold text-muted">Device Location</div>
+                  <div className="text-[11px] font-bold text-muted">Device Location</div>
                   <div className="font-bold text-primary-text mt-0.5">
                     {selectedPunchForModal.deviceName}
                   </div>
                 </div>
 
                 <div className="p-2.5 bg-muted/10 rounded-xl border border-border">
-                  <div className="text-[10px] font-bold text-muted">Machine Serial</div>
+                  <div className="text-[11px] font-bold text-muted">Machine Serial</div>
                   <div className="font-mono font-bold text-primary-text mt-0.5">
                     {selectedPunchForModal.serialNo}
                   </div>
@@ -1265,7 +1267,7 @@ export const DeviceLogsPage: React.FC = () => {
                 <div key={stat.label} className="bg-muted/10 rounded-xl border border-border p-2.5 text-center">
                   <div className={`flex justify-center mb-0.5 ${stat.color}`}>{stat.icon}</div>
                   <div className={`text-base font-extrabold ${stat.color}`}>{stat.value}</div>
-                  <div className="text-[9px] font-semibold text-muted mt-0.5 leading-tight">{stat.label}</div>
+                  <div className="text-[11px] font-semibold text-muted mt-0.5 leading-tight">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -1293,7 +1295,7 @@ export const DeviceLogsPage: React.FC = () => {
                       <td className="py-1.5 pr-2">{r.otMins > 0 ? `${Math.floor(r.otMins/60)}h${String(r.otMins%60).padStart(2,'0')}m` : '—'}</td>
                       <td className="py-1.5 pr-2 font-bold text-primary-text">{r.totalDuties ?? 1.0}</td>
                       <td className="py-1.5 pr-2">
-                        <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] whitespace-nowrap ${
+                        <span className={`px-2 py-0.5 rounded-full font-bold text-[11px] whitespace-nowrap ${
                           r.status === 'P' ? 'bg-emerald-100 text-emerald-700' :
                           r.status === 'W/P' ? 'bg-indigo-100 text-indigo-700 font-extrabold' :
                           r.status === 'Late' ? 'bg-amber-100 text-amber-700' :
@@ -1307,7 +1309,7 @@ export const DeviceLogsPage: React.FC = () => {
                       <td className="py-1.5 pr-2 text-muted text-[11px]">
                         <span className="font-semibold text-primary-text">{r.shiftName}</span>
                         {r.ruleApplied && (
-                          <span className="block text-[9px] text-muted-foreground/80">{r.ruleApplied}</span>
+                          <span className="block text-[11px] text-muted-foreground/80">{r.ruleApplied}</span>
                         )}
                       </td>
                     </tr>

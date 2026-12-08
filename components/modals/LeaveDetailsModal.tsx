@@ -302,21 +302,21 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                     ) : leaveBalance ? (
                         <div className="grid grid-cols-3 gap-3">
                             <div className="p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 flex flex-col justify-center">
-                                <p className="text-[9px] uppercase font-bold tracking-wider text-emerald-500/70">Earned Leave</p>
+                                <p className="text-[11px] uppercase font-bold tracking-wider text-emerald-500/70">Earned Leave</p>
                                 <p className="text-base font-black text-emerald-500">
-                                    {((leaveBalance.earnedTotal || 0) - (leaveBalance.earnedUsed || 0)).toFixed(1)} <span className="text-[10px] font-normal">Days</span>
+                                    {((leaveBalance.earnedTotal || 0) - (leaveBalance.earnedUsed || 0)).toFixed(1)} <span className="text-[11px] font-normal">Days</span>
                                 </p>
                             </div>
                             <div className="p-3 rounded-2xl bg-red-500/5 border border-red-500/10 flex flex-col justify-center">
-                                <p className="text-[9px] uppercase font-bold tracking-wider text-red-500/70">Sick Leave</p>
+                                <p className="text-[11px] uppercase font-bold tracking-wider text-red-500/70">Sick Leave</p>
                                 <p className="text-base font-black text-red-500">
-                                    {((leaveBalance.sickTotal || 0) - (leaveBalance.sickUsed || 0)).toFixed(1)} <span className="text-[10px] font-normal">Days</span>
+                                    {((leaveBalance.sickTotal || 0) - (leaveBalance.sickUsed || 0)).toFixed(1)} <span className="text-[11px] font-normal">Days</span>
                                 </p>
                             </div>
                             <div className="p-3 rounded-2xl bg-amber-500/5 border border-amber-500/10 flex flex-col justify-center">
-                                <p className="text-[9px] uppercase font-bold tracking-wider text-amber-500/70">Compensatory Off</p>
+                                <p className="text-[11px] uppercase font-bold tracking-wider text-amber-500/70">Compensatory Off</p>
                                 <p className="text-base font-black text-amber-500">
-                                    {((leaveBalance.compOffTotal || 0) - (leaveBalance.compOffUsed || 0)).toFixed(1)} <span className="text-[10px] font-normal">Days</span>
+                                    {((leaveBalance.compOffTotal || 0) - (leaveBalance.compOffUsed || 0)).toFixed(1)} <span className="text-[11px] font-normal">Days</span>
                                 </p>
                             </div>
                         </div>
@@ -330,7 +330,7 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                             <TypeIcon className="h-5 w-5" />
                         </div>
                         <div>
-                            <p className="text-[10px] uppercase font-bold tracking-wider text-muted">Leave Type</p>
+                            <p className="text-[11px] uppercase font-bold tracking-wider text-muted">Leave Type</p>
                             <p className="text-sm font-bold text-primary-text">{getLeaveTypeDisplay(request.leaveType)}</p>
                         </div>
                     </div>
@@ -340,7 +340,7 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                             <Calendar className="h-5 w-5" />
                         </div>
                         <div>
-                            <p className="text-[10px] uppercase font-bold tracking-wider text-muted">Duration</p>
+                            <p className="text-[11px] uppercase font-bold tracking-wider text-muted">Duration</p>
                             <p className="text-sm font-bold text-primary-text">
                                 {formatSafeDate(request.startDate, 'dd MMM')} - {formatSafeDate(request.endDate, 'dd MMM yyyy')}
                                 <span className="ml-2 text-xs font-black text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
@@ -359,13 +359,13 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                         </h5>
                         <div className="p-4 rounded-2xl bg-indigo-500/5 dark:bg-indigo-500/[0.02] border border-indigo-500/20 flex items-center justify-between">
                             <div className="space-y-1">
-                                <p className="text-[10px] uppercase font-bold tracking-wider text-muted">Days Worked in Month</p>
+                                <p className="text-[11px] uppercase font-bold tracking-wider text-muted">Days Worked in Month</p>
                                 <p className="text-lg font-black text-indigo-600 dark:text-indigo-400">
                                     {isLoadingInsights ? '...' : monthlyInsights.daysWorked}
                                 </p>
                             </div>
                             <div className="space-y-1 text-right">
-                                <p className="text-[10px] uppercase font-bold tracking-wider text-muted">Avg Daily Hours</p>
+                                <p className="text-[11px] uppercase font-bold tracking-wider text-muted">Avg Daily Hours</p>
                                 <p className="text-lg font-black text-indigo-600 dark:text-indigo-400">
                                     {isLoadingInsights ? '...' : `${monthlyInsights.avgHours.toFixed(1)} hrs`}
                                 </p>
@@ -485,7 +485,7 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                                     <p className="text-sm font-bold text-primary-text truncate max-w-[240px]" title={request.doctorCertificate.name}>
                                         {request.doctorCertificate.name}
                                     </p>
-                                    <p className="text-[10px] text-muted uppercase font-semibold">
+                                    <p className="text-[11px] text-muted uppercase font-semibold">
                                         {request.doctorCertificate.type?.split('/').pop()?.toUpperCase() || 'DOCUMENT'} • {request.doctorCertificate.size > 0 ? `${(request.doctorCertificate.size / (1024 * 1024)).toFixed(2)} MB` : 'Cloud Saved'}
                                     </p>
                                 </div>
@@ -538,13 +538,13 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                                                 {step.approverPhotoUrl ? (
                                                     <img src={step.approverPhotoUrl} alt={step.approverName || 'Approver'} className="h-5 w-5 rounded-full object-cover" />
                                                 ) : (
-                                                    <div className="h-5 w-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 text-[9px] font-bold">
+                                                    <div className="h-5 w-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 text-[10px] font-bold">
                                                         {(step.approverName || 'A').charAt(0).toUpperCase()}
                                                     </div>
                                                 )}
                                                 <span className="text-sm font-bold text-primary-text">{step.approverName || 'Approver'}</span>
                                             </div>
-                                            <span className="text-[10px] text-muted">{formatSafeDate(step.timestamp, 'dd MMM yyyy, hh:mm a')}</span>
+                                            <span className="text-[11px] text-muted">{formatSafeDate(step.timestamp, 'dd MMM yyyy, hh:mm a')}</span>
                                         </div>
                                         <div className="text-xs text-muted flex items-center gap-1.5">
                                             <span className={`inline-block w-1.5 h-1.5 rounded-full ${step.status === 'approved' ? 'bg-green-500' : 'bg-red-500'}`}></span>

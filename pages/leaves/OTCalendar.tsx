@@ -126,7 +126,7 @@ const OTCalendar: React.FC<OTCalendarProps> = ({ viewingDate, onDateChange, even
                 <h3 className="text-xs font-semibold text-primary-text">Site Attendance</h3>
                 <div className="flex items-center gap-1">
                     <Button variant="secondary" size="sm" className="btn-icon !p-0.5 h-5 w-5" onClick={() => onDateChange(subMonths(viewingDate, 1))}><ChevronLeft className="h-3 w-3" /></Button>
-                    <span className="font-medium min-w-[70px] text-center text-[10px]">{format(viewingDate, 'MMM yyyy')}</span>
+                    <span className="font-medium min-w-[70px] text-center text-[11px]">{format(viewingDate, 'MMM yyyy')}</span>
                     <Button variant="secondary" size="sm" className="btn-icon !p-0.5 h-5 w-5" onClick={() => onDateChange(addMonths(viewingDate, 1))}><ChevronRight className="h-3 w-3" /></Button>
                 </div>
             </div>
@@ -136,7 +136,7 @@ const OTCalendar: React.FC<OTCalendarProps> = ({ viewingDate, onDateChange, even
             ) : (
                 <div className="grid grid-cols-7 gap-0.5 flex-1">
                     {weekDays.map(d => (
-                        <div key={d} className="text-center text-[8px] font-bold text-muted uppercase tracking-wider py-0.5">{d}</div>
+                        <div key={d} className="text-center text-[11px] font-bold text-muted uppercase tracking-wider py-0.5">{d}</div>
                     ))}
                     {Array.from({ length: startDay }).map((_, i) => (
                         <div key={`empty-${i}`} className="h-7" />
@@ -151,13 +151,13 @@ const OTCalendar: React.FC<OTCalendarProps> = ({ viewingDate, onDateChange, even
                             ? 'bg-red-50 text-red-600 border-red-500 border shadow-sm'
                             : isSiteOt
                             ? 'bg-orange-600 text-white border-orange-700 border shadow-sm'
-                            : 'bg-gray-50 text-gray-400 border-gray-100 border';
+                            : 'bg-gray-50 text-gray-500 border-gray-100 border';
 
                         return (
                             <div key={date.toISOString()} className={`h-7 rounded flex flex-col items-center justify-center transition-colors ${bgClass}`}>
-                                <span className="text-[10px] font-bold">{format(date, 'd')}</span>
+                                <span className="text-[11px] font-bold">{format(date, 'd')}</span>
                                 {hasHoursOT && (
-                                    <span className="text-[8px] font-bold">
+                                    <span className="text-[11px] font-bold">
                                         {formatOT(hoursOT, minutesOT)}
                                     </span>
                                 )}
@@ -169,15 +169,15 @@ const OTCalendar: React.FC<OTCalendarProps> = ({ viewingDate, onDateChange, even
 
             <div className="mt-auto pt-3 border-t border-border flex flex-col gap-1 flex-shrink-0">
                 <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-muted font-medium">Monthly Total</span>
+                    <span className="text-[11px] text-muted font-medium">Monthly Total</span>
                     <span className="text-xs font-bold text-primary-text">{monthlySummary.h}h {monthlySummary.m}m</span>
                 </div>
                 <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-muted font-medium">Site Duty Days</span>
+                    <span className="text-[11px] text-muted font-medium">Site Duty Days</span>
                     <span className="text-xs font-bold text-accent-dark">{monthlySummary.siteOtDays} Days</span>
                 </div>
                 <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-muted font-medium">Breakdown Visits</span>
+                    <span className="text-[11px] text-muted font-medium">Breakdown Visits</span>
                     <span className="text-xs font-bold text-accent-dark">{monthlySummary.breakdownVisits}</span>
                 </div>
             </div>

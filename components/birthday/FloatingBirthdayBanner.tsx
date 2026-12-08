@@ -190,7 +190,7 @@ export const FloatingBirthdayBanner: React.FC<FloatingBirthdayBannerProps> = ({
             </strong>
           </span>
 
-          <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30">
+          <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/30">
             <Sparkles className="w-2.5 h-2.5 text-amber-500 animate-spin" style={{ animationDuration: '4s' }} />
             Special Day
           </span>
@@ -200,7 +200,7 @@ export const FloatingBirthdayBanner: React.FC<FloatingBirthdayBannerProps> = ({
         <div className="relative z-10 ml-0.5">
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black text-white bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 shadow-xs hover:shadow-sm active:scale-95 transition-all cursor-pointer tracking-wide"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black text-white bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 shadow-xs hover:shadow-sm active:scale-95 transition-all cursor-pointer tracking-wide"
           >
             <span>Celebrate</span>
             <span className="text-xs">🎈</span>

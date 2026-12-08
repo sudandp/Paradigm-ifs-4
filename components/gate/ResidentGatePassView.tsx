@@ -141,7 +141,7 @@ export const ResidentGatePassView: React.FC<ResidentGatePassViewProps> = ({
             </div>
           </div>
 
-          <div className="px-2.5 py-1 rounded-full bg-[#F0FDF4] border border-emerald-200 text-[10px] text-[#006B3F] font-bold flex items-center space-x-1">
+          <div className="px-2.5 py-1 rounded-full bg-[#F0FDF4] border border-emerald-200 text-[11px] text-[#006B3F] font-bold flex items-center space-x-1">
             <span className="w-1.5 h-1.5 rounded-full bg-[#006B3F] animate-pulse" />
             <span>Gate Connected</span>
           </div>
@@ -165,7 +165,7 @@ export const ResidentGatePassView: React.FC<ResidentGatePassViewProps> = ({
                     </p>
                   </div>
                   {entry.vehicle_number && (
-                    <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-bold text-slate-700">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] font-bold text-slate-700">
                       {entry.vehicle_number}
                     </span>
                   )}
@@ -247,7 +247,7 @@ export const ResidentGatePassView: React.FC<ResidentGatePassViewProps> = ({
 
               {generatedPassCode && (
                 <div className="p-3 bg-[#F0FDF4] border border-emerald-300 rounded-xl text-center space-y-1.5 mt-2">
-                  <span className="text-[10px] font-bold text-[#006B3F] uppercase">Passcode</span>
+                  <span className="text-[11px] font-bold text-[#006B3F] uppercase">Passcode</span>
                   <div className="font-mono text-2xl font-black text-slate-900 tracking-widest">
                     {generatedPassCode}
                   </div>
@@ -284,10 +284,10 @@ export const ResidentGatePassView: React.FC<ResidentGatePassViewProps> = ({
                     <span className="text-xl">{staff.role === 'Maid' ? '🧹' : '🚗'}</span>
                     <div>
                       <h4 className="font-bold text-xs text-slate-900">{staff.name}</h4>
-                      <p className="text-[10px] text-slate-500">{staff.role}</p>
+                      <p className="text-[11px] text-slate-500">{staff.role}</p>
                     </div>
                   </div>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
                     staff.status === 'inside'
                       ? 'bg-[#F0FDF4] border border-emerald-300 text-[#006B3F]'
                       : 'bg-slate-200 text-slate-600'

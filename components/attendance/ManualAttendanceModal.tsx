@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { X, Save, Loader2, Calendar as CalendarIcon, Clock, User, FileText, Trash2, AlertTriangle } from 'lucide-react';
 import { supabase } from '../../services/supabase';
@@ -634,10 +635,11 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
         }
     };
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh] border border-gray-100">
                 {/* Modal Header */}
                 <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-slate-50/80">
@@ -658,7 +660,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                     </div>
                     <button 
                         onClick={onClose}
-                        className="text-gray-400 hover:text-gray-600 transition-colors p-1.5 hover:bg-gray-200/60 rounded-full"
+                        className="text-gray-500 hover:text-gray-600 transition-colors p-1.5 hover:bg-gray-200/60 rounded-full"
                     >
                         <X size={20} />
                     </button>
@@ -743,7 +745,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                                         <Clock className="w-4 h-4 mr-1.5 text-blue-600" /> Overall Attendance Session
                                     </h3>
                                     {existingEventIds.length > 0 && (
-                                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] rounded-full uppercase tracking-wider font-bold">
+                                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[11px] rounded-full uppercase tracking-wider font-bold">
                                             Edit Mode
                                         </span>
                                     )}
@@ -984,7 +986,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                                                             onChange={(e) => setSiteOtNextDay(e.target.checked)}
                                                             className="w-3 h-3 rounded border-gray-400 text-purple-600 focus:ring-purple-500"
                                                         />
-                                                        <span className="text-[10px] font-semibold text-purple-600 group-hover:text-purple-700">Next Day</span>
+                                                        <span className="text-[11px] font-semibold text-purple-600 group-hover:text-purple-700">Next Day</span>
                                                     </label>
                                                 </label>
                                                 <input
@@ -1000,7 +1002,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                                                     className="w-full p-1.5 border border-gray-300 rounded-md focus:ring-1 focus:ring-purple-500 bg-white text-xs font-medium"
                                                 />
                                                 {siteOtNextDay && (
-                                                    <p className="text-[10px] text-purple-600 font-medium mt-0.5">
+                                                    <p className="text-[11px] text-purple-600 font-medium mt-0.5">
                                                         ↳ Overtime ends on next calendar day
                                                     </p>
                                                 )}

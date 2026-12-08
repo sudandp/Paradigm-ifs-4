@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { format } from 'date-fns';
 import { Range } from 'react-date-range';
@@ -453,6 +454,7 @@ const DetailedAuditReportView: React.FC<{
   const [selectedEmpCode, setSelectedEmpCode] = useState<string>('');
   const [viewMode, setViewMode] = useState<'single' | 'all'>('single');
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const showConfirmModalDialogRef = useDialog(!!showConfirmModal, () => setShowConfirmModal(false));
   const [auditDeptFilter, setAuditDeptFilter] = useState<DepartmentKey | 'all'>(
     selectedDeptCard && selectedDeptCard !== 'all' ? selectedDeptCard : 'all'
   );
@@ -2431,7 +2433,7 @@ const DetailedAuditReportView: React.FC<{
               </div>
               <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
                 Name : <span className={isEmpSecurity ? 'text-blue-700 dark:text-blue-400 font-extrabold' : 'text-emerald-700 dark:text-emerald-400 font-extrabold'}>{override.empName || emp.empName}</span>
-                <span className="ml-2 font-mono text-xs text-slate-400 font-bold">({emp.empCode})</span>
+                <span className="ml-2 font-mono text-xs text-slate-500 font-bold">({emp.empCode})</span>
               </h2>
               <p className="text-xs font-bold text-slate-600 dark:text-emerald-300/70 mt-0.5">
                 Role: <span className="text-slate-800 dark:text-emerald-100 font-semibold">{effectiveDesig || 'Field Officer'}</span>
@@ -2458,7 +2460,7 @@ const DetailedAuditReportView: React.FC<{
                 </span>
               );
             })()}
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-[10px] text-slate-500 mt-0.5">
               Generated: {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} by {currentUserEmail}
             </p>
           </div>
@@ -2636,9 +2638,9 @@ const DetailedAuditReportView: React.FC<{
 
               {/* Perm Duration Row */}
               <tr>
-                <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-400 z-10">Perm Duration</td>
+                <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-500 z-10">Perm Duration</td>
                 {daysArray.map(d => (
-                  <td key={d} className="px-0.5 py-1 text-[10px] text-slate-400 border-r border-slate-100 dark:border-[#134426]">
+                  <td key={d} className="px-0.5 py-1 text-[10px] text-slate-500 border-r border-slate-100 dark:border-[#134426]">
                     -
                   </td>
                 ))}
@@ -2659,9 +2661,9 @@ const DetailedAuditReportView: React.FC<{
                 <>
                   {/* Break In Row */}
                   <tr>
-                    <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-400 z-10">Break In</td>
+                    <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-500 z-10">Break In</td>
                     {dailyData.map(d => (
-                      <td key={d.dayNum} className="px-0.5 py-1 text-[10px] text-slate-400 border-r border-slate-100 dark:border-[#134426]">
+                      <td key={d.dayNum} className="px-0.5 py-1 text-[10px] text-slate-500 border-r border-slate-100 dark:border-[#134426]">
                         {d.breakIn}
                       </td>
                     ))}
@@ -2669,9 +2671,9 @@ const DetailedAuditReportView: React.FC<{
 
                   {/* Break Out Row */}
                   <tr>
-                    <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-400 z-10">Break Out</td>
+                    <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-500 z-10">Break Out</td>
                     {dailyData.map(d => (
-                      <td key={d.dayNum} className="px-0.5 py-1 text-[10px] text-slate-400 border-r border-slate-100 dark:border-[#134426]">
+                      <td key={d.dayNum} className="px-0.5 py-1 text-[10px] text-slate-500 border-r border-slate-100 dark:border-[#134426]">
                         {d.breakOut}
                       </td>
                     ))}
@@ -2679,9 +2681,9 @@ const DetailedAuditReportView: React.FC<{
 
                   {/* Break Dur Row */}
                   <tr>
-                    <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-400 z-10">Break Dur</td>
+                    <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-500 z-10">Break Dur</td>
                     {dailyData.map(d => (
-                      <td key={d.dayNum} className="px-0.5 py-1 text-[10px] text-slate-400 border-r border-slate-100 dark:border-[#134426]">
+                      <td key={d.dayNum} className="px-0.5 py-1 text-[10px] text-slate-500 border-r border-slate-100 dark:border-[#134426]">
                         {d.breakDur}
                       </td>
                     ))}
@@ -2703,7 +2705,7 @@ const DetailedAuditReportView: React.FC<{
               <tr>
                 <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-rose-600 dark:text-rose-400 z-10">Late By</td>
                 {dailyData.map(d => (
-                  <td key={d.dayNum} className={`px-0.5 py-1 text-[10px] border-r border-slate-100 dark:border-[#134426] ${d.lateBy !== '-' ? 'font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40' : 'text-slate-400'}`}>
+                  <td key={d.dayNum} className={`px-0.5 py-1 text-[10px] border-r border-slate-100 dark:border-[#134426] ${d.lateBy !== '-' ? 'font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40' : 'text-slate-500'}`}>
                     {d.lateBy}
                   </td>
                 ))}
@@ -2721,9 +2723,9 @@ const DetailedAuditReportView: React.FC<{
 
               {/* Shortfall Row */}
               <tr>
-                <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-400 z-10">Shortfall</td>
+                <td className="px-3 py-1 text-left sticky left-0 bg-white dark:bg-[#072415] font-semibold text-slate-500 z-10">Shortfall</td>
                 {daysArray.map(d => (
-                  <td key={d} className="px-0.5 py-1 text-[10px] text-slate-400 border-r border-slate-100 dark:border-[#134426]">
+                  <td key={d} className="px-0.5 py-1 text-[10px] text-slate-500 border-r border-slate-100 dark:border-[#134426]">
                     -
                   </td>
                 ))}
@@ -2790,7 +2792,7 @@ const DetailedAuditReportView: React.FC<{
     <div className="space-y-6 bg-white dark:bg-[#072415] p-6 rounded-2xl border border-slate-200 dark:border-[#134426] shadow-xs relative">
       {/* ── FRIENDLY CONFIRMATION SAFETY MODAL ────────────────────────────── */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+        <div ref={showConfirmModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white dark:bg-[#072415] border-2 border-amber-500/50 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
             <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#134426] pb-3">
               <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -2839,7 +2841,7 @@ const DetailedAuditReportView: React.FC<{
           <span className="text-[11px] font-extrabold text-slate-700 dark:text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
             <span>Filter by Department / Workforce Category:</span>
           </span>
-          <span className="text-[10px] font-bold text-slate-400">
+          <span className="text-[10px] font-bold text-slate-500">
             Total Site Strength: {deptCounts.all || 0} Staff
           </span>
         </div>
@@ -2902,7 +2904,7 @@ const DetailedAuditReportView: React.FC<{
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 bg-slate-50 dark:bg-[#072415]/60 rounded-2xl border border-slate-200 dark:border-[#134426]">
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
           <div className="relative min-w-[200px] max-w-xs w-full">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               placeholder="Search name, ID (e.g. 32047, 31001), role..."

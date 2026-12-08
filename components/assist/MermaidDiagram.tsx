@@ -332,7 +332,7 @@ export const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ code, className 
             {isWastewaterTreatment && (
               <button
                 onClick={() => setActiveTab('schematic')}
-                className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold transition-colors flex items-center gap-1 ${
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors flex items-center gap-1 ${
                   activeTab === 'schematic'
                     ? 'bg-emerald-600 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -346,7 +346,7 @@ export const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ code, className 
 
             <button
               onClick={() => setActiveTab('flowchart')}
-              className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold transition-colors flex items-center gap-1 ${
+              className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors flex items-center gap-1 ${
                 activeTab === 'flowchart'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -359,7 +359,7 @@ export const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ code, className 
 
             <button
               onClick={() => setActiveTab('steps')}
-              className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold transition-colors ${
+              className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${
                 activeTab === 'steps'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'

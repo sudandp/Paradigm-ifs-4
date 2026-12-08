@@ -356,7 +356,7 @@ const AddRoleInput: React.FC<AddRoleInputProps> = ({ allDesignations, excludeRol
             <button
                 type="button"
                 onClick={() => setIsAdding(true)}
-                className="px-3 py-1.5 rounded-lg text-[10px] font-bold border border-dashed border-accent/20 text-accent/60 hover:text-accent hover:border-accent/40 hover:bg-accent/5 transition-all flex items-center gap-1.5 uppercase tracking-wider"
+                className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-dashed border-accent/20 text-accent/60 hover:text-accent hover:border-accent/40 hover:bg-accent/5 transition-all flex items-center gap-1.5 uppercase tracking-wider"
             >
                 <Plus className="w-3 h-3" />
                 <span>Add Role</span>
@@ -1938,7 +1938,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                         name="verificationData.crcCheck1.status"
                                         control={control}
                                         render={({ field }) => (
-                                            <Select {...field} className="!w-32 !py-1 text-[10px]">
+                                            <Select {...field} className="!w-32 !py-1 text-[11px]">
                                                 <option value="">Status...</option>
                                                 <option value="Pending">Pending</option>
                                                 <option value="Completed">Completed</option>
@@ -1969,7 +1969,7 @@ const { fields: agreementFields, append: appendAgreement, remove: removeAgreemen
                                         name="verificationData.crcCheck2.status"
                                         control={control}
                                         render={({ field }) => (
-                                            <Select {...field} className="!w-32 !py-1 text-[10px]">
+                                            <Select {...field} className="!w-32 !py-1 text-[11px]">
                                                 <option value="">Status...</option>
                                                 <option value="Pending">Pending</option>
                                                 <option value="Completed">Completed</option>

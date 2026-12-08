@@ -87,7 +87,7 @@ export const WebSources: React.FC<{ sources?: AssistWebSource[]; tone?: DataPart
 
   return (
     <div className={`flex flex-wrap gap-1.5 items-center ${className}`}>
-      <span className={`text-[10px] uppercase tracking-wider font-bold mr-1 ${labelCls}`}>Sources:</span>
+      <span className={`text-[11px] uppercase tracking-wider font-bold mr-1 ${labelCls}`}>Sources:</span>
       {sources.map((src, i) => (
         <a
           key={`${src.url}_${i}`}
@@ -350,7 +350,7 @@ export const DataTable: React.FC<{ table?: AssistTable; tone?: DataPartTone; cla
               <th
                 key={ci}
                 scope="col"
-                className={`px-3 py-2 font-semibold uppercase tracking-wider text-[10px] whitespace-nowrap ${numericCols[ci] ? 'text-right' : 'text-left'}`}
+                className={`px-3 py-2 font-semibold uppercase tracking-wider text-[11px] whitespace-nowrap ${numericCols[ci] ? 'text-right' : 'text-left'}`}
               >
                 {col}
               </th>
@@ -382,7 +382,7 @@ export const DataTable: React.FC<{ table?: AssistTable; tone?: DataPartTone; cla
         </tbody>
       </table>
       {Array.isArray(table.rows) && table.rows.length > rows.length && (
-        <div className={`px-3 py-1.5 text-[10px] border-t ${rowCls} opacity-70`}>
+        <div className={`px-3 py-1.5 text-[11px] border-t ${rowCls} opacity-70`}>
           Showing {rows.length} of {table.rows.length} rows
         </div>
       )}

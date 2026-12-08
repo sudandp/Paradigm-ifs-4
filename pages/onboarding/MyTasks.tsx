@@ -90,7 +90,7 @@ const Tasks: React.FC = () => {
                                         <p className="fo-task-title">{task.name}</p>
                                         <TaskStatusChip status={task.status} />
                                     </div>
-                                    <p className="text-sm text-gray-400 mb-2">{task.description}</p>
+                                    <p className="text-sm text-gray-500 mb-2">{task.description}</p>
                                     <div className="fo-task-meta flex justify-between items-center">
                                         <span>Due: {task.dueDate ? format(new Date(task.dueDate), 'dd MMM, yyyy') : 'N/A'}</span>
                                         <span>Assigned by: {getAssignedBy(task.id)}</span>

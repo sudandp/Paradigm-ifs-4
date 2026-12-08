@@ -207,7 +207,7 @@ const ContractManager: React.FC = () => {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Active Contracts</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Active Contracts</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
               <CheckCircle2 className="w-4 h-4" />
             </div>
@@ -223,7 +223,7 @@ const ContractManager: React.FC = () => {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Expiring Soon</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Expiring Soon</span>
             <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
               <AlertCircle className="w-4 h-4" />
             </div>
@@ -239,7 +239,7 @@ const ContractManager: React.FC = () => {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Expired / Overdue</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Expired / Overdue</span>
             <div className="w-8 h-8 rounded-xl bg-red-50 flex items-center justify-center text-red-600">
               <AlertCircle className="w-4 h-4" />
             </div>
@@ -250,7 +250,7 @@ const ContractManager: React.FC = () => {
 
         <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Committed Annual Spend</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Committed Annual Spend</span>
             <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
               <IndianRupee className="w-4 h-4" />
             </div>
@@ -269,7 +269,7 @@ const ContractManager: React.FC = () => {
         {/* Toolbar */}
         <div className="p-4 border-b border-gray-100 flex flex-col md:flex-row gap-3 justify-between items-center bg-gray-50/50">
           <div className="relative w-full md:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
             <input 
               type="text" 
               placeholder="Search contracts, vendors, or sites..." 
@@ -305,7 +305,7 @@ const ContractManager: React.FC = () => {
             </div>
           ) : filteredContracts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center max-w-sm mx-auto">
-              <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 mb-3">
+              <div className="w-14 h-14 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-500 mb-3">
                 <Briefcase className="w-7 h-7" />
               </div>
               <h3 className="text-sm font-bold text-gray-900 mb-1">No Contracts Found</h3>
@@ -342,10 +342,10 @@ const ContractManager: React.FC = () => {
                     {/* Top Row: Type & Status */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary uppercase tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary uppercase tracking-wider">
                           {contract.contractType}
                         </span>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${pillStyle.bg} ${pillStyle.text} ${pillStyle.border}`}>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${pillStyle.bg} ${pillStyle.text} ${pillStyle.border}`}>
                           {contract.status}
                         </span>
                       </div>
@@ -355,7 +355,7 @@ const ContractManager: React.FC = () => {
                       </h3>
 
                       <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                        <Building2 className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                        <Building2 className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                         <span className="truncate">{contract.entityName || 'General Site Agreement'}</span>
                       </div>
                     </div>
@@ -384,7 +384,7 @@ const ContractManager: React.FC = () => {
                         />
                       </div>
 
-                      <div className="flex justify-between items-center text-[10px] text-gray-400">
+                      <div className="flex justify-between items-center text-[11px] text-gray-500">
                         <span>{new Date(contract.startDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                         <span>{new Date(contract.endDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
                       </div>
@@ -394,13 +394,13 @@ const ContractManager: React.FC = () => {
                     <div className="space-y-2 text-xs">
                       {contract.vendorName && (
                         <div className="flex items-center justify-between text-gray-700">
-                          <span className="text-gray-400 text-[11px]">Vendor:</span>
+                          <span className="text-gray-500 text-[11px]">Vendor:</span>
                           <span className="font-semibold truncate max-w-[180px]">{contract.vendorName}</span>
                         </div>
                       )}
 
                       <div className="flex items-center justify-between text-gray-700">
-                        <span className="text-gray-400 text-[11px]">Annual Value:</span>
+                        <span className="text-gray-500 text-[11px]">Annual Value:</span>
                         <span className="font-bold text-gray-900">
                           ₹{(contract.contractValue || 0).toLocaleString('en-IN')}
                         </span>
@@ -413,7 +413,7 @@ const ContractManager: React.FC = () => {
                           <span className="text-[11px] font-semibold text-gray-600">
                             {contract.coveredAssetIds.length} Linked Assets
                           </span>
-                          <span className="text-[10px] text-gray-400">
+                          <span className="text-[11px] text-gray-500">
                             ({contract.coveredAssetIds.slice(0, 2).join(', ')}{contract.coveredAssetIds.length > 2 ? '...' : ''})
                           </span>
                         </div>

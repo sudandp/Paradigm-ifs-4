@@ -491,13 +491,13 @@ const CrmDashboard: React.FC = () => {
           <div className={`flex p-1 rounded-2xl border ${isMobile ? 'bg-[#0a140f] border-transparent' : 'bg-page md:bg-page border-border md:border-border max-md:bg-white/[0.05] max-md:border-white/5'}`}>
             <button
               onClick={() => triggerFilter(() => setKanbanFilter('all'))}
-              className={`px-4 py-2 rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all ${kanbanFilter === 'all' ? (isMobile ? 'bg-[#00a859] text-white shadow-lg' : 'bg-emerald-500 text-white md:bg-accent md:text-white shadow-lg shadow-emerald-500/20') : (isMobile ? 'text-white/40 hover:text-white' : 'text-muted md:text-muted hover:text-primary-text md:hover:text-primary-text max-md:text-white/40')}`}
+              className={`px-4 py-2 rounded-xl text-[11px] md:text-[11px] font-black uppercase tracking-widest transition-all ${kanbanFilter === 'all' ? (isMobile ? 'bg-[#00a859] text-white shadow-lg' : 'bg-emerald-500 text-white md:bg-accent md:text-white shadow-lg shadow-emerald-500/20') : (isMobile ? 'text-white/40 hover:text-white' : 'text-muted md:text-muted hover:text-primary-text md:hover:text-primary-text max-md:text-white/40')}`}
             >
               All
             </button>
             <button
               onClick={() => triggerFilter(() => setKanbanFilter('mine'))}
-              className={`px-4 py-2 rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all ${kanbanFilter === 'mine' ? (isMobile ? 'bg-[#00a859] text-white shadow-lg' : 'bg-emerald-500 text-white md:bg-accent md:text-white shadow-lg shadow-emerald-500/20') : (isMobile ? 'text-white/40 hover:text-white' : 'text-muted md:text-muted hover:text-primary-text md:hover:text-primary-text max-md:text-white/40')}`}
+              className={`px-4 py-2 rounded-xl text-[11px] md:text-[11px] font-black uppercase tracking-widest transition-all ${kanbanFilter === 'mine' ? (isMobile ? 'bg-[#00a859] text-white shadow-lg' : 'bg-emerald-500 text-white md:bg-accent md:text-white shadow-lg shadow-emerald-500/20') : (isMobile ? 'text-white/40 hover:text-white' : 'text-muted md:text-muted hover:text-primary-text md:hover:text-primary-text max-md:text-white/40')}`}
             >
               Mine
             </button>
@@ -524,7 +524,7 @@ const CrmDashboard: React.FC = () => {
             title={showClosedLeads ? "Hide Closed Leads" : "Show Closed Leads"}
           >
             {showClosedLeads ? <Eye className="w-4 h-4 md:w-5 md:h-5" /> : <EyeOff className="w-4 h-4 md:w-5 md:h-5" />}
-            <span className="text-[10px] md:text-xs font-black uppercase tracking-widest hidden md:block">{showClosedLeads ? 'Hide Closed' : 'Show Closed'}</span>
+            <span className="text-[11px] md:text-xs font-black uppercase tracking-widest hidden md:block">{showClosedLeads ? 'Hide Closed' : 'Show Closed'}</span>
           </button>
           <button
             onClick={() => setIsCompact(!isCompact)}
@@ -532,7 +532,7 @@ const CrmDashboard: React.FC = () => {
             title={isCompact ? "Detailed View" : "Compact View"}
           >
             <Layers className="w-4 h-4 md:w-5 md:h-5" />
-            <span className="text-[10px] md:text-xs font-black uppercase tracking-widest hidden md:block">{isCompact ? 'Detailed' : 'Compact'}</span>
+            <span className="text-[11px] md:text-xs font-black uppercase tracking-widest hidden md:block">{isCompact ? 'Detailed' : 'Compact'}</span>
           </button>
           <button
             onClick={() => navigate('/crm/bd-report')}
@@ -540,7 +540,7 @@ const CrmDashboard: React.FC = () => {
             title="Submit BD Daily Report"
           >
             <Send className="w-4 h-4 md:w-5 md:h-5" />
-            <span className="text-[10px] md:text-xs font-black uppercase tracking-widest hidden md:block">BD Report</span>
+            <span className="text-[11px] md:text-xs font-black uppercase tracking-widest hidden md:block">BD Report</span>
           </button>
           
           {['admin', 'super_admin', 'superadmin'].includes(user?.role || '') && (
@@ -551,7 +551,7 @@ const CrmDashboard: React.FC = () => {
               title="Retroactively Auto-Assign Leads"
             >
               {isAssigning ? <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin" /> : <Wand2 className="w-4 h-4 md:w-5 md:h-5" />}
-              <span className="text-[10px] md:text-xs font-black uppercase tracking-widest hidden md:block">{isAssigning ? 'Assigning...' : 'Auto-Assign'}</span>
+              <span className="text-[11px] md:text-xs font-black uppercase tracking-widest hidden md:block">{isAssigning ? 'Assigning...' : 'Auto-Assign'}</span>
             </button>
           )}
         </div>
@@ -666,7 +666,7 @@ const CrmDashboard: React.FC = () => {
           {/* Active column filters bar */}
           {hasActiveColumnFilters && (
             <div className="px-4 md:px-6 py-2.5 bg-accent/[0.03] dark:bg-white/[0.02] border-b border-border dark:border-white/5 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-[10px] font-black uppercase tracking-wider text-muted dark:text-white/40 flex items-center gap-1 mr-1">
+              <span className="text-[11px] font-black uppercase tracking-wider text-muted dark:text-white/40 flex items-center gap-1 mr-1">
                 <Filter className="w-3 h-3 text-emerald-500" />
                 Active Column Filters:
               </span>
@@ -727,7 +727,7 @@ const CrmDashboard: React.FC = () => {
               <thead>
                 <tr ref={tableHeaderRef} className="border-b border-border md:border-border bg-page md:bg-page max-md:bg-white/5 max-md:border-white/5">
                   {/* Lead Entity Column Header */}
-                  <th className="relative text-left px-4 md:px-6 py-4 font-black text-muted md:text-muted uppercase tracking-widest text-[10px] max-md:text-white/40 select-none">
+                  <th className="relative text-left px-4 md:px-6 py-4 font-black text-muted md:text-muted uppercase tracking-widest text-[11px] max-md:text-white/40 select-none">
                     <div className="flex items-center gap-2">
                       <span>Lead Entity</span>
                       <button
@@ -780,7 +780,7 @@ const CrmDashboard: React.FC = () => {
 
                         {/* Sort Actions */}
                         <div className="space-y-1 border-t border-border dark:border-white/10 pt-2 mb-2">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-muted dark:text-white/40 px-1 mb-1">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-muted dark:text-white/40 px-1 mb-1">
                             Sort Alphabetically
                           </div>
                           <button
@@ -836,7 +836,7 @@ const CrmDashboard: React.FC = () => {
                   </th>
 
                   {/* Details Column Header */}
-                  <th className="hidden md:table-cell relative text-left px-6 py-4 font-black text-muted md:text-muted uppercase tracking-widest text-[10px] select-none">
+                  <th className="hidden md:table-cell relative text-left px-6 py-4 font-black text-muted md:text-muted uppercase tracking-widest text-[11px] select-none">
                     <div className="flex items-center gap-2">
                       <span>Details</span>
                       <button
@@ -854,7 +854,7 @@ const CrmDashboard: React.FC = () => {
                       >
                         <Filter className="w-3 h-3" />
                         {(propertyTypeFilters.length > 0 || cityFilters.length > 0) && (
-                          <span className="px-1.5 py-0.5 bg-emerald-500 text-white rounded-full text-[9px] font-black leading-none">
+                          <span className="px-1.5 py-0.5 bg-emerald-500 text-white rounded-full text-[11px] font-black leading-none">
                             {propertyTypeFilters.length + cityFilters.length}
                           </span>
                         )}
@@ -870,14 +870,14 @@ const CrmDashboard: React.FC = () => {
                         {/* Property Types */}
                         <div className="mb-3">
                           <div className="flex items-center justify-between mb-1.5 px-1">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted dark:text-white/40">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-muted dark:text-white/40">
                               Property Type
                             </span>
                             {propertyTypeFilters.length > 0 && (
                               <button
                                 type="button"
                                 onClick={() => triggerFilter(() => setPropertyTypeFilters([]))}
-                                className="text-[10px] text-muted hover:text-red-500"
+                                className="text-[11px] text-muted hover:text-red-500"
                               >
                                 Clear
                               </button>
@@ -914,14 +914,14 @@ const CrmDashboard: React.FC = () => {
                         {detailCities.length > 0 && (
                           <div className="border-t border-border dark:border-white/10 pt-2.5 mb-2">
                             <div className="flex items-center justify-between mb-1.5 px-1">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-muted dark:text-white/40">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-muted dark:text-white/40">
                                 City / Location
                               </span>
                               {cityFilters.length > 0 && (
                                 <button
                                   type="button"
                                   onClick={() => triggerFilter(() => setCityFilters([]))}
-                                  className="text-[10px] text-muted hover:text-red-500"
+                                  className="text-[11px] text-muted hover:text-red-500"
                                 >
                                   Clear
                                 </button>
@@ -976,7 +976,7 @@ const CrmDashboard: React.FC = () => {
                   </th>
 
                   {/* Status Column Header */}
-                  <th className="relative text-left px-4 md:px-6 py-4 font-black text-muted md:text-muted uppercase tracking-widest text-[10px] max-md:text-white/40 select-none">
+                  <th className="relative text-left px-4 md:px-6 py-4 font-black text-muted md:text-muted uppercase tracking-widest text-[11px] max-md:text-white/40 select-none">
                     <div className="flex items-center gap-2">
                       <span>Status</span>
                       <button
@@ -994,7 +994,7 @@ const CrmDashboard: React.FC = () => {
                       >
                         <Filter className="w-3 h-3" />
                         {statusFilters.length > 0 && (
-                          <span className="px-1.5 py-0.5 bg-emerald-500 text-white rounded-full text-[9px] font-black leading-none">
+                          <span className="px-1.5 py-0.5 bg-emerald-500 text-white rounded-full text-[11px] font-black leading-none">
                             {statusFilters.length}
                           </span>
                         )}
@@ -1008,10 +1008,10 @@ const CrmDashboard: React.FC = () => {
                         className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 z-50 w-72 p-3.5 bg-white dark:bg-[#15251c] rounded-2xl shadow-2xl border border-border dark:border-white/10 text-primary-text dark:text-white normal-case font-normal text-xs animate-in fade-in zoom-in-95 duration-150 select-text"
                       >
                         <div className="flex items-center justify-between mb-2 px-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-muted dark:text-white/40">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-muted dark:text-white/40">
                             Filter by Status
                           </span>
-                          <div className="flex items-center gap-2 text-[10px]">
+                          <div className="flex items-center gap-2 text-[11px]">
                             <button
                               type="button"
                               onClick={() => triggerFilter(() => setStatusFilters([...LEAD_STATUS_ORDER]))}
@@ -1080,7 +1080,7 @@ const CrmDashboard: React.FC = () => {
                     )}
                   </th>
 
-                  <th className="text-left px-4 md:px-6 py-4 font-black text-white/40 uppercase tracking-widest text-[10px]"></th>
+                  <th className="text-left px-4 md:px-6 py-4 font-black text-white/40 uppercase tracking-widest text-[11px]"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border md:divide-border max-md:divide-white/5">
@@ -1120,14 +1120,14 @@ const CrmDashboard: React.FC = () => {
                               e.stopPropagation();
                               handleSelfAssign(lead.id);
                             }}
-                            className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded border bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-300 flex items-center gap-1 shadow-sm"
+                            className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded border bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-300 flex items-center gap-1 shadow-sm"
                             title="Claim this lead"
                           >
                             <UserCheck className="w-2.5 h-2.5" />
                             Claim
                           </button>
                         ) : (
-                          <span className={`text-[9px] font-bold px-2 py-0.5 rounded ${
+                          <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${
                             lead.assignedTo === user?.id 
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                               : 'text-muted'
@@ -1160,18 +1160,18 @@ const CrmDashboard: React.FC = () => {
                           )}
                         </div>
                       </div>
-                      {lead.associationName && <div className="text-[10px] text-muted md:text-muted font-bold mt-1.5 uppercase tracking-wider truncate max-w-[150px] md:max-w-xs max-md:text-white/30">{lead.associationName}</div>}
+                      {lead.associationName && <div className="text-[11px] text-muted md:text-muted font-bold mt-1.5 uppercase tracking-wider truncate max-w-[150px] md:max-w-xs max-md:text-white/30">{lead.associationName}</div>}
                     </td>
                     <td className="hidden md:table-cell px-6 py-5">
                       <div className="text-[11px] text-primary-text md:text-primary-text font-bold max-md:text-white/60">{lead.propertyType || '-'}</div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-muted md:text-muted font-semibold mt-1 max-md:text-white/30">
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted md:text-muted font-semibold mt-1 max-md:text-white/30">
                         <MapPin className="w-3 h-3" />
                         {lead.city || '-'}
                       </div>
                     </td>
                     <td className="px-4 md:px-6 py-5">
                       <span
-                        className="px-2.5 py-1 rounded-lg text-[9px] font-black text-white uppercase tracking-tighter shadow-lg"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-black text-white uppercase tracking-tighter shadow-lg"
                         style={{ backgroundColor: LEAD_STATUS_COLORS[lead.status] }}
                       >
                         {lead.status}
@@ -1192,7 +1192,7 @@ const CrmDashboard: React.FC = () => {
                           <Search className="w-8 h-8 text-white/10 md:text-muted/30" />
                         </div>
                         <p className="text-lg font-black md:font-bold text-white md:text-primary-text">No leads found</p>
-                        <p className="text-[10px] md:text-sm text-white/30 md:text-muted font-bold md:font-medium uppercase md:capitalize tracking-widest md:tracking-normal mt-2 md:mt-1">Try adjusting your filters</p>
+                        <p className="text-[11px] md:text-sm text-white/30 md:text-muted font-bold md:font-medium uppercase md:capitalize tracking-widest md:tracking-normal mt-2 md:mt-1">Try adjusting your filters</p>
                         {hasActiveColumnFilters && (
                           <button
                             type="button"
@@ -1232,17 +1232,17 @@ const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: number; 
         <div style={{ color }}>{icon}</div>
       </div>
       <div className="min-w-0">
-        <p className={`text-[9px] md:text-xs font-black md:font-bold uppercase tracking-widest truncate ${isMobile ? 'text-white/60' : 'text-muted md:text-muted max-md:text-white/40'}`}>{label}</p>
+        <p className={`text-[11px] md:text-xs font-black md:font-bold uppercase tracking-widest truncate ${isMobile ? 'text-white/60' : 'text-muted md:text-muted max-md:text-white/40'}`}>{label}</p>
         <p className={`text-lg md:text-2xl font-black mt-0.5 tabular-nums ${isMobile ? 'text-white' : 'text-primary-text md:text-primary-text max-md:text-white'}`}>
           {animatedValue}
-          {suffix && <span className={`text-[10px] md:text-sm font-bold ml-1 md:ml-1.5 ${isMobile ? 'text-white/40' : 'text-muted md:text-muted max-md:text-white/30'}`}>{suffix}</span>}
+          {suffix && <span className={`text-[11px] md:text-sm font-bold ml-1 md:ml-1.5 ${isMobile ? 'text-white/40' : 'text-muted md:text-muted max-md:text-white/30'}`}>{suffix}</span>}
         </p>
       </div>
     </div>
     {trend && (
       <div className="flex items-center gap-1.5">
         <div className="w-1 h-1 rounded-full animate-pulse" style={{ backgroundColor: color }} />
-        <p className={`text-[8px] md:text-[10px] font-black md:font-bold uppercase tracking-tighter ${isMobile ? 'text-white/40' : 'text-muted md:text-muted max-md:text-white/20'}`}>{trend}</p>
+        <p className={`text-[11px] md:text-[11px] font-black md:font-bold uppercase tracking-tighter ${isMobile ? 'text-white/40' : 'text-muted md:text-muted max-md:text-white/20'}`}>{trend}</p>
       </div>
     )}
   </div>
@@ -1298,14 +1298,14 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({ status, leads, color, onCar
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-2.5 h-2.5 rounded-full ring-4 ring-offset-2" style={{ backgroundColor: color, '--tw-ring-color': `${color}15` } as any} />
-          <h3 className={`text-[10px] md:text-xs font-black uppercase tracking-widest md:tracking-tighter ${isMobile ? 'text-white' : 'text-primary-text md:text-primary-text max-md:text-white/40'}`}>{status}</h3>
+          <h3 className={`text-[11px] md:text-xs font-black uppercase tracking-widest md:tracking-tighter ${isMobile ? 'text-white' : 'text-primary-text md:text-primary-text max-md:text-white/40'}`}>{status}</h3>
         </div>
-        <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-lg md:rounded-full border shadow-sm ${isMobile ? 'bg-[#182a20] border-[#2a4536] text-white/60' : 'border-border md:border-border bg-white md:bg-white text-primary-text md:text-primary-text max-md:bg-white/5 max-md:border-white/5 max-md:text-white'}`} style={{ color: window.innerWidth >= 768 ? color : undefined }}>
+        <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-lg md:rounded-full border shadow-sm ${isMobile ? 'bg-[#182a20] border-[#2a4536] text-white/60' : 'border-border md:border-border bg-white md:bg-white text-primary-text md:text-primary-text max-md:bg-white/5 max-md:border-white/5 max-md:text-white'}`} style={{ color: window.innerWidth >= 768 ? color : undefined }}>
           {leads.length}
         </span>
       </div>
       {leads.length > 0 && (
-        <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted/80 uppercase tracking-widest pl-[22px]">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-muted/80 uppercase tracking-widest pl-[22px]">
           <Clock className="w-3 h-3 opacity-50" />
           <span>Avg. {averageDays === 0 ? '< 1 day' : `${averageDays} days`} in stage</span>
         </div>
@@ -1355,7 +1355,7 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({ status, leads, color, onCar
           </div>
 
           {!isCompact && lead.associationName && (
-            <div className={`flex items-center gap-1.5 text-[10px] md:text-[11px] font-bold mb-4 uppercase tracking-wider md:tracking-normal ${isMobile ? 'text-white/40' : 'text-white/30 md:text-muted'}`}>
+            <div className={`flex items-center gap-1.5 text-[11px] md:text-[11px] font-bold mb-4 uppercase tracking-wider md:tracking-normal ${isMobile ? 'text-white/40' : 'text-white/30 md:text-muted'}`}>
               <Building2 className="w-3.5 h-3.5 opacity-50" />
               <span className="truncate">{lead.associationName}</span>
             </div>
@@ -1364,17 +1364,17 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({ status, leads, color, onCar
           {!isCompact && (lead.propertyType || lead.source || lead.dealValue) && (
             <div className="flex flex-wrap gap-2 mb-4">
               {lead.propertyType && (
-                <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest md:tracking-wider ${isMobile ? 'bg-[#2a4536] text-[#69ab82]' : 'bg-white/[0.05] md:bg-slate-100 text-white/60 md:text-slate-700 border border-white/5 md:border-transparent'}`}>
+                <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest md:tracking-wider ${isMobile ? 'bg-[#2a4536] text-[#69ab82]' : 'bg-white/[0.05] md:bg-slate-100 text-white/60 md:text-slate-700 border border-white/5 md:border-transparent'}`}>
                   {lead.propertyType}
                 </span>
               )}
               {lead.source && (
-                <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest md:tracking-wider ${isMobile ? 'bg-[#183a27] text-[#4ea8e9]' : 'bg-emerald-500/10 md:bg-emerald-50 text-emerald-400 md:text-emerald-700 border border-emerald-500/10 md:border-transparent'}`}>
+                <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest md:tracking-wider ${isMobile ? 'bg-[#183a27] text-[#4ea8e9]' : 'bg-emerald-500/10 md:bg-emerald-50 text-emerald-400 md:text-emerald-700 border border-emerald-500/10 md:border-transparent'}`}>
                   {lead.source}
                 </span>
               )}
               {lead.dealValue && (
-                <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest md:tracking-wider ${isMobile ? 'bg-[#2a4536] text-[#69ab82]' : 'bg-white/[0.05] md:bg-slate-100 text-white/60 md:text-slate-700 border border-white/5 md:border-transparent'}`}>
+                <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest md:tracking-wider ${isMobile ? 'bg-[#2a4536] text-[#69ab82]' : 'bg-white/[0.05] md:bg-slate-100 text-white/60 md:text-slate-700 border border-white/5 md:border-transparent'}`}>
                   ₹{lead.dealValue.toLocaleString()}
                 </span>
               )}
@@ -1382,12 +1382,12 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({ status, leads, color, onCar
           )}
 
           <div className="flex flex-wrap gap-2 mb-4 items-center">
-            <span className={`px-2 py-1 rounded border text-[9px] font-bold flex items-center gap-1 ${getAgeingColor(lead)}`}>
+            <span className={`px-2 py-1 rounded border text-[11px] font-bold flex items-center gap-1 ${getAgeingColor(lead)}`}>
               {getAgeingDays(lead) > 7 && <Clock className="w-3 h-3" />}
               {getAgeingText(lead)}
             </span>
             {lead.nextFollowupDate && !['Won', 'Lost'].includes(lead.status) && (
-              <div className={`flex items-center gap-1 px-2 py-1 rounded border text-[9px] font-bold ${isOverdue ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20'}`}>
+              <div className={`flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-bold ${isOverdue ? 'bg-red-500/10 text-red-500 border-red-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20'}`}>
                 <Calendar className="w-3 h-3" />
                 <span>Next: {new Date(lead.nextFollowupDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                 {isOverdue && <span className="ml-1 uppercase">(Overdue)</span>}
@@ -1398,13 +1398,13 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({ status, leads, color, onCar
           {(lead.city || lead.unitCount) && (
             <div className="grid grid-cols-2 gap-3 mb-3">
               {lead.city && (
-                <div className={`flex items-center gap-1.5 text-[10px] font-black md:font-bold uppercase tracking-tighter md:tracking-normal ${isMobile ? 'text-white/50' : 'text-white/40 md:text-muted'}`}>
+                <div className={`flex items-center gap-1.5 text-[11px] font-black md:font-bold uppercase tracking-tighter md:tracking-normal ${isMobile ? 'text-white/50' : 'text-white/40 md:text-muted'}`}>
                   <MapPin className="w-3.5 h-3.5 opacity-40" />
                   <span className="truncate">{lead.city}</span>
                 </div>
               )}
               {lead.unitCount && (
-                <div className={`flex items-center gap-1.5 text-[10px] font-black md:font-bold uppercase tracking-tighter md:tracking-normal ${isMobile ? 'text-white/50' : 'text-white/40 md:text-muted'}`}>
+                <div className={`flex items-center gap-1.5 text-[11px] font-black md:font-bold uppercase tracking-tighter md:tracking-normal ${isMobile ? 'text-white/50' : 'text-white/40 md:text-muted'}`}>
                   <Building2 className="w-3.5 h-3.5 opacity-40" />
                   <span>{lead.unitCount} Units</span>
                 </div>
@@ -1413,11 +1413,11 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({ status, leads, color, onCar
           )}
 
           <div className="flex items-center justify-between pt-3 border-t border-white/5 md:border-border mt-auto">
-            <div className={`text-[10px] md:text-xs font-black uppercase tracking-widest ${isMobile ? 'text-white/60' : 'text-muted md:text-muted'}`}>
+            <div className={`text-[11px] md:text-xs font-black uppercase tracking-widest ${isMobile ? 'text-white/60' : 'text-muted md:text-muted'}`}>
               {new Date(lead.createdAt).toLocaleDateString('en-GB')}
             </div>
             {lead.assignedTo ? (
-              <div className={`text-[9px] md:text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg border ${
+              <div className={`text-[11px] md:text-[11px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg border ${
                 lead.assignedTo === currentUserId
                   ? 'bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400 font-extrabold'
                   : isMobile ? 'bg-[#183a27] border-[#2a4b3d] text-[#4ea8e9]' : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 md:bg-gray-50 md:border-border'
@@ -1431,7 +1431,7 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({ status, leads, color, onCar
                   e.stopPropagation();
                   onSelfAssign?.(lead.id);
                 }}
-                className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-sm hover:shadow transition-all"
+                className="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow-sm hover:shadow transition-all"
                 title="Claim this lead"
               >
                 <UserCheck className="w-3 h-3" />

@@ -874,7 +874,7 @@ const LocationManagement: React.FC = () => {
                             {loc.createdAt ? (
                               <>
                                 <div>{new Date(loc.createdAt).toLocaleDateString()}</div>
-                                <div className="text-[10px] text-muted/70">{new Date(loc.createdAt).toLocaleTimeString()}</div>
+                                <div className="text-[11px] text-muted/70">{new Date(loc.createdAt).toLocaleTimeString()}</div>
                               </>
                             ) : '-'}
                           </td>

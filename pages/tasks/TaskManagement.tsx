@@ -555,11 +555,11 @@ const TaskManagement: React.FC = () => {
                                         </div>
                                         <div className="grid grid-cols-2 gap-2 text-xs mb-3 bg-[#041b0f] p-2.5 rounded-xl border border-[#134426]">
                                             <div>
-                                                <span className="text-white/40 block text-[10px] font-bold uppercase tracking-wider">Assigned To</span>
+                                                <span className="text-white/40 block text-[11px] font-bold uppercase tracking-wider">Assigned To</span>
                                                 <span className="text-white font-medium">{task.assignedToName || '-'}</span>
                                             </div>
                                             <div>
-                                                <span className="text-white/40 block text-[10px] font-bold uppercase tracking-wider">Status</span>
+                                                <span className="text-white/40 block text-[11px] font-bold uppercase tracking-wider">Status</span>
                                                 <span className="text-white font-medium">{task.status}</span>
                                             </div>
                                         </div>

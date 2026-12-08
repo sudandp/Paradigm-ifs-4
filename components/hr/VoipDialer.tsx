@@ -462,7 +462,7 @@ export const VoipDialer: React.FC = () => {
           {callStatus === 'connected' ? (
             <div className="flex flex-col items-center">
               <PhoneOff className="w-5 h-5 text-white animate-pulse" />
-              <span className="text-[8px] font-black mt-0.5 font-mono">{formatTimer(timerSeconds)}</span>
+              <span className="text-[11px] font-black mt-0.5 font-mono">{formatTimer(timerSeconds)}</span>
             </div>
           ) : (
             <Phone className="w-5.5 h-5.5 text-white animate-pulse" />
@@ -479,7 +479,7 @@ export const VoipDialer: React.FC = () => {
 
           {/* Title bar */}
           <div className="flex justify-between items-center bg-slate-950/40 border-b border-slate-850/80 px-4 py-3.5 select-none relative z-10">
-            <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-wider text-slate-400">
+            <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-slate-400">
               <div className={`w-2 h-2 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.6)] ${
                 callStatus === 'connected'
                   ? 'bg-rose-500 animate-ping'
@@ -491,7 +491,7 @@ export const VoipDialer: React.FC = () => {
               {(import.meta.env as any).DEV && (
                 <button
                   onClick={handleSimulateWebhook}
-                  className="px-2 py-0.5 text-[8px] bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/30 rounded-full font-black tracking-widest uppercase transition-all duration-150"
+                  className="px-2 py-0.5 text-[11px] bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/30 rounded-full font-black tracking-widest uppercase transition-all duration-150"
                   title="Simulate call completion callback"
                 >
                   Sim callback
@@ -521,7 +521,7 @@ export const VoipDialer: React.FC = () => {
                 {activeCallName ? activeCallName[0].toUpperCase() : '👤'}
               </div>
               {callStatus !== 'idle' && (
-                <span className={`absolute -bottom-1 -right-1 flex h-4 w-4 rounded-full items-center justify-center border-2 border-slate-900 text-[8px] text-white bg-emerald-500 animate-pulse`}>
+                <span className={`absolute -bottom-1 -right-1 flex h-4 w-4 rounded-full items-center justify-center border-2 border-slate-900 text-[10px] text-white bg-emerald-500 animate-pulse`}>
                   📞
                 </span>
               )}
@@ -532,7 +532,7 @@ export const VoipDialer: React.FC = () => {
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 {callStatus === 'idle' && (
-                  <span className="text-[10px] text-slate-400 flex items-center gap-1.5">
+                  <span className="text-[11px] text-slate-400 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Exotel Telephony Connected
                   </span>
@@ -540,31 +540,31 @@ export const VoipDialer: React.FC = () => {
                 {callStatus === 'calling' && (
                   <>
                     <Loader2 className="w-3 h-3 text-amber-400 animate-spin" />
-                    <span className="text-[10px] text-amber-400 font-bold animate-pulse">Bridging to phone...</span>
+                    <span className="text-[11px] text-amber-400 font-bold animate-pulse">Bridging to phone...</span>
                   </>
                 )}
                 {callStatus === 'connected' && (
                   <>
                     <Volume2 className="w-3.5 h-3.5 text-emerald-400 animate-bounce" />
-                    <span className="text-[10px] text-emerald-400 font-bold">Connected ({formatTimer(timerSeconds)})</span>
+                    <span className="text-[11px] text-emerald-400 font-bold">Connected ({formatTimer(timerSeconds)})</span>
                   </>
                 )}
                 {callStatus === 'analyzing' && (
                   <>
                     <Loader2 className="w-3 h-3 text-yellow-500 animate-spin" />
-                    <span className="text-[10px] text-yellow-500 font-bold">AI transcribing call...</span>
+                    <span className="text-[11px] text-yellow-500 font-bold">AI transcribing call...</span>
                   </>
                 )}
                 {callStatus === 'success' && (
                   <>
                     <CheckCircle className="w-3.5 h-3.5 text-emerald-400 animate-bounce" />
-                    <span className="text-[10px] text-emerald-400 font-bold">Call logged to database!</span>
+                    <span className="text-[11px] text-emerald-400 font-bold">Call logged to database!</span>
                   </>
                 )}
                 {callStatus === 'error' && (
                   <>
                     <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
-                    <span className="text-[10px] text-red-500 font-bold">{errorMessage || 'Call ended.'}</span>
+                    <span className="text-[11px] text-red-500 font-bold">{errorMessage || 'Call ended.'}</span>
                   </>
                 )}
               </div>
@@ -696,7 +696,7 @@ export const VoipDialer: React.FC = () => {
                           >
                             <span className="text-lg font-bold group-hover:text-emerald-400 transition-colors">{item.digit}</span>
                             {item.letters && (
-                              <span className="text-[7.5px] font-black tracking-widest text-slate-500 uppercase -mt-0.5 group-hover:text-slate-400 transition-colors">
+                              <span className="text-[11px] font-black tracking-widest text-slate-500 uppercase -mt-0.5 group-hover:text-slate-400 transition-colors">
                                 {item.letters}
                               </span>
                             )}
@@ -733,10 +733,10 @@ export const VoipDialer: React.FC = () => {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="text-xs font-bold truncate group-hover:text-emerald-400 transition-colors text-slate-200">{item.name}</div>
-                              <div className="text-[10px] text-slate-400 mt-0.5">{item.date} · {item.time}</div>
+                              <div className="text-[11px] text-slate-500 mt-0.5">{item.date} · {item.time}</div>
                             </div>
                             <div className="text-right shrink-0">
-                              <div className="text-[10px] text-slate-500 font-mono">{item.duration || '—'}</div>
+                              <div className="text-[11px] text-slate-500 font-mono">{item.duration || '—'}</div>
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -783,14 +783,14 @@ export const VoipDialer: React.FC = () => {
                             >
                               <div className="min-w-0 pr-2">
                                 <div className="text-xs font-bold text-slate-200 truncate">{cand.name}</div>
-                                <div className="text-[8.5px] uppercase tracking-wider text-slate-400 font-bold mt-0.5">
+                                <div className="text-[11px] uppercase tracking-wider text-slate-500 font-bold mt-0.5">
                                   {cand.requested_role} · {cand.current_stage}
                                 </div>
-                                <div className="text-[10px] text-slate-500 font-mono mt-0.5">{cand.phone_number}</div>
+                                <div className="text-[11px] text-slate-500 font-mono mt-0.5">{cand.phone_number}</div>
                               </div>
                               <button
                                 onClick={() => initiateCall(cand.phone_number, cand.name)}
-                                className="px-3.5 py-2 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-bold text-[10px] hover:scale-105 active:scale-95 transition-all shadow-md shadow-emerald-500/10 shrink-0 border border-emerald-400/20"
+                                className="px-3.5 py-2 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white font-bold text-[11px] hover:scale-105 active:scale-95 transition-all shadow-md shadow-emerald-500/10 shrink-0 border border-emerald-400/20"
                               >
                                 Call
                               </button>

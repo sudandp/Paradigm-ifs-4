@@ -162,7 +162,7 @@ const Documents = () => {
         return (
             <form onSubmit={async (e) => { e.preventDefault(); await onValidated(); }} id="documents-form">
                 <CorrectionsBanner step="documents" />
-                <p className="text-sm text-gray-400 mb-6">Upload supporting documents. You can also do this within each relevant section.</p>
+                <p className="text-sm text-gray-500 mb-6">Upload supporting documents. You can also do this within each relevant section.</p>
                 <div className="space-y-4">
                     <UploadDocument label="ID Proof (Front Side)" file={data.personal.idProofFront} onFileChange={(file) => updatePersonal({ idProofFront: file })} onOcrComplete={handlePersonalIdOcr} ocrSchema={idProofSchema} setToast={setToast} allowCapture docType={data.personal.idProofType || 'Aadhaar'} />
                     <UploadDocument label="ID Proof (Back Side)" file={data.personal.idProofBack} onFileChange={(file) => updatePersonal({ idProofBack: file })} onOcrComplete={handlePersonalIdOcr} ocrSchema={idProofSchema} setToast={setToast} allowCapture docType={data.personal.idProofType || 'Aadhaar'} />
@@ -192,7 +192,7 @@ const Documents = () => {
                             {data.family.map((member, idx) => (
                                 <UploadDocument key={member.id ? `${member.id}_${idx}` : `fam_${idx}`} label={`ID Proof for ${member.name || 'Family Member'}`} file={member.idProof} onFileChange={(file) => updateFamilyMember(member.id, { idProof: file })} onOcrComplete={handleFamilyOcr(member.id)} ocrSchema={idProofSchema} setToast={setToast} allowCapture docType="Aadhaar" />
                             ))}
-                            {data.family.length === 0 && <p className="text-sm text-gray-400">No family members added.</p>}
+                            {data.family.length === 0 && <p className="text-sm text-gray-500">No family members added.</p>}
                             <Button type="button" onClick={() => goToStep('family')} variant="secondary" className="w-full flex items-center justify-center">
                                 <Plus className="mr-2 h-4 w-4" />
                                 <span>Add/Edit on Family Page</span>

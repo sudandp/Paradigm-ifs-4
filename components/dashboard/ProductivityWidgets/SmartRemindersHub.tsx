@@ -1,3 +1,4 @@
+import { useDialog } from '../../../hooks/useDialog';
 import React, { useState, useMemo } from 'react';
 import { 
   Bell, 
@@ -92,6 +93,7 @@ export const SmartRemindersHub: React.FC<{
 
   const [activeTab, setActiveTab] = useState<'pending' | 'completed' | 'all'>('pending');
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const isAddOpenDialogRef = useDialog(!!isAddOpen, () => setIsAddOpen(false));
 
   const saveReminders = (newReminders: SmartReminder[]) => {
     setReminders(newReminders);
@@ -172,7 +174,7 @@ export const SmartRemindersHub: React.FC<{
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
                 Smart Facility Reminders Hub
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#006B3F]">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#006B3F]">
                 {pendingCount} Active
               </span>
             </div>
@@ -213,7 +215,7 @@ export const SmartRemindersHub: React.FC<{
       {/* Reminders List */}
       <div className="divide-y divide-slate-100 overflow-y-auto max-h-[420px] flex-1">
         {filtered.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">
+          <div className="p-8 text-center text-slate-500">
             <CheckCircle className="w-8 h-8 mx-auto mb-2 opacity-40 text-emerald-600" />
             <p className="text-sm font-medium text-slate-600">No reminders in this queue.</p>
           </div>
@@ -241,34 +243,34 @@ export const SmartRemindersHub: React.FC<{
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5 mb-1">
                   {rem.isUrgent && !rem.isCompleted && (
-                    <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1">
+                    <span className="text-[11px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1">
                       <Flame className="w-3 h-3 text-rose-600" /> Urgent
                     </span>
                   )}
-                  <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                  <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
                     {rem.siteName}
                   </span>
                   {rem.recurrence && rem.recurrence !== 'none' && (
-                    <span className="text-[10px] font-medium text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 flex items-center gap-0.5 capitalize">
+                    <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 flex items-center gap-0.5 capitalize">
                       <RotateCw className="w-2.5 h-2.5" /> {rem.recurrence}
                     </span>
                   )}
                 </div>
 
-                <h4 className={`text-sm font-semibold text-slate-900 leading-snug ${rem.isCompleted ? 'line-through text-slate-400' : ''}`}>
+                <h4 className={`text-sm font-semibold text-slate-900 leading-snug ${rem.isCompleted ? 'line-through text-slate-500' : ''}`}>
                   {rem.title}
                 </h4>
 
                 <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500">
                   <span className="inline-flex items-center gap-1 font-mono text-slate-600 font-medium text-[11px]">
-                    <Clock className="w-3 h-3 text-slate-400" />
+                    <Clock className="w-3 h-3 text-slate-500" />
                     Due: {rem.dueTime}
                   </span>
 
                   {!rem.isCompleted && (
                     <button
                       onClick={() => handleSnooze(rem.id)}
-                      className="text-[11px] font-medium text-slate-400 hover:text-slate-700 underline"
+                      className="text-[11px] font-medium text-slate-500 hover:text-slate-700 underline"
                     >
                       Snooze 1d
                     </button>
@@ -282,7 +284,7 @@ export const SmartRemindersHub: React.FC<{
 
       {/* Add Reminder Modal */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+        <div ref={isAddOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
@@ -290,7 +292,7 @@ export const SmartRemindersHub: React.FC<{
               </h3>
               <button 
                 onClick={() => setIsAddOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-500 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
               </button>

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useEffect } from 'react';
 import { KeyRound, ShieldCheck, Phone, Home, User, X, Clock, RefreshCw, CheckCircle2, ChevronUp, AlertCircle, Wrench } from 'lucide-react';
 import type { OpsTicket } from '../../types/operations';
@@ -48,6 +49,7 @@ export const TechnicianMobileOtpSheet: React.FC<TechnicianMobileOtpSheetProps> =
     }
   }, [isOpen, selectedTicketId]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const currentTicket = activeTickets.find(t => t.id === selectedTicketId);
@@ -107,7 +109,7 @@ export const TechnicianMobileOtpSheet: React.FC<TechnicianMobileOtpSheetProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
       <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[85vh]">
         {/* Top Handle / Header */}
         <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
@@ -158,23 +160,23 @@ export const TechnicianMobileOtpSheet: React.FC<TechnicianMobileOtpSheetProps> =
                 <div className="p-3 bg-slate-50 border border-gray-200 rounded-xl space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-slate-800 text-xs">{currentTicket.ticketNumber}</span>
-                    <span className="font-bold text-[10px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
+                    <span className="font-bold text-[11px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
                       {currentTicket.priority} Priority
                     </span>
                   </div>
                   <h4 className="font-bold text-gray-900 text-xs">{currentTicket.title}</h4>
                   <div className="flex items-center gap-3 text-gray-500 text-[11px] pt-1">
                     <span className="flex items-center gap-1 font-semibold text-gray-700">
-                      <Home className="w-3.5 h-3.5 text-gray-400" />
+                      <Home className="w-3.5 h-3.5 text-gray-500" />
                       {currentTicket.unitNumber || 'Common Area'}
                     </span>
                     <span className="flex items-center gap-1">
-                      <User className="w-3.5 h-3.5 text-gray-400" />
+                      <User className="w-3.5 h-3.5 text-gray-500" />
                       {currentTicket.residentName || 'Resident'}
                     </span>
                     {currentTicket.residentPhone && (
                       <span className="flex items-center gap-1">
-                        <Phone className="w-3.5 h-3.5 text-gray-400" />
+                        <Phone className="w-3.5 h-3.5 text-gray-500" />
                         {currentTicket.residentPhone}
                       </span>
                     )}

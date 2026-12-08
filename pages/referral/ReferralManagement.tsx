@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -33,14 +34,14 @@ const StatCard: React.FC<StatCardProps> = ({ icon, label, value, color, sub }) =
         <div style={{ color }}>{icon}</div>
       </div>
       <div className="min-w-0">
-        <p className="text-[9px] text-muted font-black uppercase tracking-widest truncate max-md:text-white/40">{label}</p>
+        <p className="text-[11px] text-muted font-black uppercase tracking-widest truncate max-md:text-white/40">{label}</p>
         <p className="text-lg font-black text-primary-text mt-0.5 max-md:text-white">{value}</p>
       </div>
     </div>
     {sub && (
       <div className="flex items-center gap-1.5">
         <div className="w-1 h-1 rounded-full animate-pulse" style={{ backgroundColor: color }} />
-        <p className="text-[8px] font-black text-muted uppercase tracking-tighter max-md:text-white/20">{sub}</p>
+        <p className="text-[11px] font-black text-muted uppercase tracking-tighter max-md:text-white/20">{sub}</p>
       </div>
     )}
   </div>
@@ -349,7 +350,7 @@ const ReferralManagement: React.FC = () => {
             <Users className="w-8 h-8 text-muted/30 max-md:text-white/10" />
           </div>
           <p className="text-lg font-black text-primary-text max-md:text-white">No referrals found</p>
-          <p className="text-[10px] text-muted font-bold uppercase tracking-widest mt-2 max-md:text-white/30">
+          <p className="text-[11px] text-muted font-bold uppercase tracking-widest mt-2 max-md:text-white/30">
             Try adjusting your search
           </p>
         </div>
@@ -377,18 +378,18 @@ const ReferralManagement: React.FC = () => {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-page max-md:bg-white/5 max-md:border-white/5">
-                  <th className="text-left px-4 md:px-6 py-5 font-black text-muted uppercase tracking-widest text-[10px] max-md:text-white/40">
+                  <th className="text-left px-4 md:px-6 py-5 font-black text-muted uppercase tracking-widest text-[11px] max-md:text-white/40">
                     {referralType === 'candidate' ? 'Candidate' : 'Community / Business'}
                   </th>
-                  <th className="hidden md:table-cell text-left px-6 py-5 font-black text-muted uppercase tracking-widest text-[10px]">
+                  <th className="hidden md:table-cell text-left px-6 py-5 font-black text-muted uppercase tracking-widest text-[11px]">
                     {referralType === 'candidate' ? 'Contact' : 'Client Contact'}
                   </th>
-                  <th className="text-left px-4 md:px-6 py-5 font-black text-muted uppercase tracking-widest text-[10px] max-md:text-white/40">Referred By</th>
-                  <th className="hidden md:table-cell text-left px-6 py-5 font-black text-muted uppercase tracking-widest text-[10px]">
+                  <th className="text-left px-4 md:px-6 py-5 font-black text-muted uppercase tracking-widest text-[11px] max-md:text-white/40">Referred By</th>
+                  <th className="hidden md:table-cell text-left px-6 py-5 font-black text-muted uppercase tracking-widest text-[11px]">
                     {referralType === 'candidate' ? 'Role' : 'Service Type'}
                   </th>
-                  <th className="text-left px-4 md:px-6 py-5 font-black text-muted uppercase tracking-widest text-[10px] max-md:text-white/40">Status</th>
-                  <th className="text-right px-4 md:px-6 py-5 font-black text-muted uppercase tracking-widest text-[10px] max-md:text-white/40">Actions</th>
+                  <th className="text-left px-4 md:px-6 py-5 font-black text-muted uppercase tracking-widest text-[11px] max-md:text-white/40">Status</th>
+                  <th className="text-right px-4 md:px-6 py-5 font-black text-muted uppercase tracking-widest text-[11px] max-md:text-white/40">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border max-md:divide-white/5">
@@ -413,7 +414,7 @@ const ReferralManagement: React.FC = () => {
                         </div>
                         {(referral.candidateRole || referral.communityNature) && (
                           <div className="mt-1.5">
-                            <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest bg-accent/8 text-accent border border-accent/15 max-md:bg-emerald-500/10 max-md:text-emerald-400 max-md:border-emerald-500/10">
+                            <span className="px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-widest bg-accent/8 text-accent border border-accent/15 max-md:bg-emerald-500/10 max-md:text-emerald-400 max-md:border-emerald-500/10">
                               {referralType === 'candidate' ? referral.candidateRole : referral.communityNature}
                             </span>
                           </div>
@@ -429,7 +430,7 @@ const ReferralManagement: React.FC = () => {
                           </div>
                         )}
                         {(referral.referredPersonRole || referral.contactPersonName || referral.contactPerson) && (
-                          <div className="flex items-center gap-1.5 text-[10px] text-muted font-semibold mt-1">
+                          <div className="flex items-center gap-1.5 text-[11px] text-muted font-semibold mt-1">
                             <Briefcase className="w-3 h-3" />
                             {referralType === 'candidate' ? referral.referredPersonRole : (referral.contactPersonName || referral.contactPerson)}
                           </div>
@@ -440,13 +441,13 @@ const ReferralManagement: React.FC = () => {
                       <td className="px-4 md:px-6 py-5">
                         <div className="flex items-center gap-2">
                           <div className="w-7 h-7 rounded-full bg-accent/10 flex items-center justify-center border border-accent/20 flex-shrink-0 max-md:bg-emerald-500/10 max-md:border-emerald-500/20">
-                            <span className="text-[10px] font-black text-accent max-md:text-emerald-400">{initials}</span>
+                            <span className="text-[11px] font-black text-accent max-md:text-emerald-400">{initials}</span>
                           </div>
                           <div>
                             <div className="text-xs font-black text-primary-text uppercase max-md:text-white/70">
                               {referral.referrerName}
                             </div>
-                            <div className="flex items-center gap-1 text-[10px] text-muted font-bold mt-0.5 max-md:text-white/30">
+                            <div className="flex items-center gap-1 text-[11px] text-muted font-bold mt-0.5 max-md:text-white/30">
                               <Calendar className="w-3 h-3" />
                               {formattedDate}
                             </div>
@@ -458,12 +459,12 @@ const ReferralManagement: React.FC = () => {
                       <td className="hidden md:table-cell px-6 py-5">
                         <div className="flex flex-col gap-1.5">
                           {(referral.referrerRole || referral.serviceInterested || referral.serviceRequired) && (
-                            <span className="inline-block px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-page border border-border text-muted truncate max-w-[150px]" title={referralType === 'candidate' ? referral.referrerRole : (referral.serviceInterested || referral.serviceRequired)}>
+                            <span className="inline-block px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest bg-page border border-border text-muted truncate max-w-[150px]" title={referralType === 'candidate' ? referral.referrerRole : (referral.serviceInterested || referral.serviceRequired)}>
                               {referralType === 'candidate' ? referral.referrerRole : (referral.serviceInterested || referral.serviceRequired)}
                             </span>
                           )}
                           {referral.isParadigmEmployee && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-blue-50 border border-blue-100 text-blue-600">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-widest bg-blue-50 border border-blue-100 text-blue-600">
                               <ShieldCheck className="w-3 h-3" />
                               AP Group Employee
                             </span>
@@ -474,7 +475,7 @@ const ReferralManagement: React.FC = () => {
                       {/* Status */}
                       <td className="px-4 md:px-6 py-5">
                         <div className="flex flex-col gap-1.5">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter w-fit ${
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-tighter w-fit ${
                             isVerified
                               ? 'bg-emerald-50 border border-emerald-100 text-emerald-700 max-md:bg-emerald-500/10 max-md:border-emerald-500/10 max-md:text-emerald-400'
                               : 'bg-page border border-border text-muted max-md:bg-white/5 max-md:border-white/5 max-md:text-white/30'
@@ -589,7 +590,7 @@ const ReferralCard: React.FC<{
             {displayName}
           </h3>
           {(referral.candidateRole || referral.communityNature) && (
-            <span className="inline-block px-2.5 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest bg-accent/8 text-accent border border-accent/15 max-md:bg-emerald-500/10 max-md:text-emerald-400 max-md:border-emerald-500/10">
+            <span className="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-black uppercase tracking-widest bg-accent/8 text-accent border border-accent/15 max-md:bg-emerald-500/10 max-md:text-emerald-400 max-md:border-emerald-500/10">
               {type === 'candidate' ? referral.candidateRole : referral.communityNature}
             </span>
           )}
@@ -656,13 +657,13 @@ const ReferralCard: React.FC<{
               <span className="text-[11px] font-black text-accent max-md:text-emerald-400">{initials}</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[9px] font-black uppercase tracking-tighter text-muted max-md:text-white/30">Referred By</span>
+              <span className="text-[11px] font-black uppercase tracking-tighter text-muted max-md:text-white/30">Referred By</span>
               <span className="text-xs font-black uppercase text-primary-text max-md:text-white/70">{referral.referrerName}</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 text-muted max-md:text-white/30">
             <Calendar className="h-3 w-3" />
-            <span className="text-[10px] font-black uppercase">{formattedDate}</span>
+            <span className="text-[11px] font-black uppercase">{formattedDate}</span>
           </div>
         </div>
 
@@ -670,18 +671,18 @@ const ReferralCard: React.FC<{
         <div className="flex items-center gap-2 flex-wrap">
           {referral.isParadigmEmployee && (
             <div className="w-full space-y-2 mt-1">
-              <span className="flex items-center gap-1 text-[9px] font-black uppercase py-1.5 px-3 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 max-md:bg-blue-500/10 max-md:border-blue-500/10 max-md:text-blue-400">
+              <span className="flex items-center gap-1 text-[11px] font-black uppercase py-1.5 px-3 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 max-md:bg-blue-500/10 max-md:border-blue-500/10 max-md:text-blue-400">
                 <ShieldCheck className="h-3 w-3" />
                 AP Group Employee
               </span>
               <div className="flex items-center gap-2 px-1">
                 {referral.employeeId && (
-                  <span className="text-[9px] font-black text-muted uppercase tracking-widest max-md:text-white/40">
+                  <span className="text-[11px] font-black text-muted uppercase tracking-widest max-md:text-white/40">
                     ID: {referral.employeeId}
                   </span>
                 )}
                 {referral.siteLocation && (
-                  <span className="text-[9px] font-black text-muted uppercase tracking-widest truncate max-md:text-white/40">
+                  <span className="text-[11px] font-black text-muted uppercase tracking-widest truncate max-md:text-white/40">
                     • {referral.siteLocation}
                   </span>
                 )}
@@ -689,14 +690,14 @@ const ReferralCard: React.FC<{
             </div>
           )}
           {!referral.isParadigmEmployee && referral.referrerRole && (
-            <span className="text-[9px] font-black uppercase py-1.5 px-3 rounded-xl bg-page border border-border text-muted max-md:bg-white/5 max-md:border-white/5 max-md:text-white/40">
+            <span className="text-[11px] font-black uppercase py-1.5 px-3 rounded-xl bg-page border border-border text-muted max-md:bg-white/5 max-md:border-white/5 max-md:text-white/40">
               {referral.referrerRole}
             </span>
           )}
         </div>
 
         {/* Status */}
-        <div className={`flex items-center justify-between text-[9px] font-black uppercase py-2 px-3 rounded-xl ${
+        <div className={`flex items-center justify-between text-[11px] font-black uppercase py-2 px-3 rounded-xl ${
           isVerified
             ? 'bg-emerald-50 border border-emerald-100 text-emerald-700 max-md:bg-emerald-500/10 max-md:border-emerald-500/10 max-md:text-emerald-400'
             : 'bg-page border border-border text-muted max-md:bg-white/5 max-md:border-white/5 max-md:text-white/30'
@@ -709,7 +710,7 @@ const ReferralCard: React.FC<{
         </div>
 
         {type === 'candidate' && (
-          <div className="flex items-center justify-between text-[9px] font-black uppercase py-2 px-3 rounded-xl bg-slate-50 border border-border">
+          <div className="flex items-center justify-between text-[11px] font-black uppercase py-2 px-3 rounded-xl bg-slate-50 border border-border">
             <span>Recruitment Stage</span>
             <StageBadge stage={referral.currentStage || referral.current_stage || 'new'} />
           </div>
@@ -737,6 +738,7 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
   onDelete,
   onNavigateCrm
 }) => {
+  const dialogRef = useDialog(true, onClose);
   const isVerified = business.status === 'yes';
   const formattedDate = business.createdAt
     ? new Date(business.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -749,7 +751,7 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
   const service = business.serviceInterested || business.serviceRequired || 'General Facilities Management';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
       <div 
         className="bg-white rounded-3xl border border-border shadow-2xl w-full max-w-2xl my-8 overflow-hidden animate-scale-up"
         onClick={(e) => e.stopPropagation()}
@@ -765,7 +767,7 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
                 <h2 className="text-xl font-black text-primary-text uppercase tracking-tight truncate">
                   {name}
                 </h2>
-                <span className={`inline-flex items-center gap-1 text-[9px] font-black px-2.5 py-0.5 rounded-md border ${
+                <span className={`inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-md border ${
                   isVerified
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                     : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -798,15 +800,15 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-page p-4 rounded-2xl border border-border">
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Community Nature</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Community Nature</span>
                 <p className="text-sm font-bold text-primary-text mt-0.5">{business.communityNature || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Total Units / Area</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Total Units / Area</span>
                 <p className="text-sm font-bold text-primary-text mt-0.5">{business.totalUnits ? `${business.totalUnits} Units` : 'N/A'}</p>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Interested Service</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Interested Service</span>
                 <p className="text-sm font-bold text-emerald-700 mt-0.5">{service}</p>
               </div>
             </div>
@@ -820,15 +822,15 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-page p-4 rounded-2xl border border-border">
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Contact Person</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Contact Person</span>
                 <p className="text-sm font-bold text-primary-text mt-0.5">{contactPerson}</p>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Designation</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Designation</span>
                 <p className="text-sm font-bold text-primary-text mt-0.5">{designation}</p>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Phone / Mobile</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Phone / Mobile</span>
                 {contactPhone !== 'N/A' ? (
                   <a href={`tel:${contactPhone}`} className="text-sm font-bold text-emerald-600 hover:underline flex items-center gap-1 mt-0.5">
                     <Phone className="w-3.5 h-3.5" />
@@ -839,7 +841,7 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
                 )}
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Email</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Email</span>
                 {contactEmail !== 'N/A' ? (
                   <a href={`mailto:${contactEmail}`} className="text-sm font-bold text-blue-600 hover:underline flex items-center gap-1 mt-0.5 truncate">
                     <Mail className="w-3.5 h-3.5 flex-shrink-0" />
@@ -860,11 +862,11 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-page p-4 rounded-2xl border border-border">
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Referrer Name</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Referrer Name</span>
                 <p className="text-sm font-bold text-primary-text mt-0.5">{business.referrerName || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Referrer Mobile</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Referrer Mobile</span>
                 {business.referrerMobile ? (
                   <a href={`tel:${business.referrerMobile}`} className="text-sm font-bold text-emerald-600 hover:underline flex items-center gap-1 mt-0.5">
                     <Phone className="w-3.5 h-3.5" />
@@ -875,24 +877,24 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
                 )}
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Role / Designation</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Role / Designation</span>
                 <p className="text-sm font-bold text-primary-text mt-0.5">{business.referrerRole || 'N/A'}</p>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-muted tracking-wider">Staff Affiliation</span>
+                <span className="text-[11px] font-black uppercase text-muted tracking-wider">Staff Affiliation</span>
                 <p className="text-sm font-bold text-primary-text mt-0.5">
                   {business.isParadigmEmployee ? 'AP Group Employee' : 'External / Partner'}
                 </p>
               </div>
               {business.employeeId && (
                 <div>
-                  <span className="text-[10px] font-black uppercase text-muted tracking-wider">Employee ID</span>
+                  <span className="text-[11px] font-black uppercase text-muted tracking-wider">Employee ID</span>
                   <p className="text-sm font-bold text-primary-text mt-0.5">{business.employeeId}</p>
                 </div>
               )}
               {business.siteLocation && (
                 <div>
-                  <span className="text-[10px] font-black uppercase text-muted tracking-wider">Site Location</span>
+                  <span className="text-[11px] font-black uppercase text-muted tracking-wider">Site Location</span>
                   <p className="text-sm font-bold text-primary-text mt-0.5">{business.siteLocation}</p>
                 </div>
               )}
@@ -972,8 +974,9 @@ const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   onConfirm,
   onCancel
 }) => {
+  const dialogRef = useDialog(true, onCancel);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
       <div 
         className="bg-white rounded-3xl border border-border shadow-2xl w-full max-w-md p-6 animate-scale-up space-y-5"
         onClick={(e) => e.stopPropagation()}

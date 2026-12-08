@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Shield } from 'lucide-react';
 import Button from './Button';
@@ -13,6 +14,7 @@ interface SecurityWarningModalProps {
  * Responsive: Full-screen on mobile, centered modal on desktop.
  */
 const SecurityWarningModal: React.FC<SecurityWarningModalProps> = ({ issues, onDismiss }) => {
+    const dialogRef = useDialog(true, onDismiss);
     const [isMobile, setIsMobile] = useState(false);
 
     useEffect(() => {
@@ -94,7 +96,7 @@ const SecurityWarningModal: React.FC<SecurityWarningModalProps> = ({ issues, onD
 
     // Desktop/Web Layout
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
             <div className="relative bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full mx-4 animate-in fade-in zoom-in duration-300">
                 {/* Icon */}
                 <div className="flex justify-center mb-6">

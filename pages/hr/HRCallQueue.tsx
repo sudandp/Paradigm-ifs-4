@@ -135,11 +135,11 @@ const CandidateRow = React.memo<{
         <div className={`font-black leading-tight transition-colors ${isMobile ? 'text-white group-hover:text-emerald-400' : 'text-primary-text group-hover:text-accent'}`}>
           {cand.candidateName}
         </div>
-        <div className={`text-[10px] font-bold mt-1.5 uppercase tracking-wider ${isMobile ? 'text-white/30' : 'text-muted'}`}>
+        <div className={`text-[11px] font-bold mt-1.5 uppercase tracking-wider ${isMobile ? 'text-white/30' : 'text-muted'}`}>
           {cand.candidateRole} · {cand.candidateMobile}
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider ${
+          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider ${
             cand.locationCluster === 'Hyderabad'
               ? (isMobile ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' : 'bg-sky-50 text-sky-700 border border-sky-200')
               : (isMobile ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-emerald-50 text-emerald-700 border border-emerald-200')
@@ -149,14 +149,14 @@ const CandidateRow = React.memo<{
           </span>
         </div>
         {isMobile && cand.assignedHr?.name ? (
-          <div className="mt-1.5 flex items-center gap-1.5 text-[10px] font-bold text-emerald-400">
+          <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>{cand.assignedHr.name}</span>
             {isAssignedToCurrentUser && (
-              <span className="px-1.5 py-0.5 text-[8px] bg-blue-500/20 text-blue-300 rounded font-black uppercase">You</span>
+              <span className="px-1.5 py-0.5 text-[11px] bg-blue-500/20 text-blue-300 rounded font-black uppercase">You</span>
             )}
             {assignedDateFormatted && (
-              <span className="text-[9px] text-white/40 font-normal">({assignedDateFormatted})</span>
+              <span className="text-[11px] text-white/40 font-normal">({assignedDateFormatted})</span>
             )}
           </div>
         ) : isMobile && !cand.assignedHr?.name && (
@@ -164,27 +164,27 @@ const CandidateRow = React.memo<{
             <button
               type="button"
               onClick={() => onSelfAssign?.(cand.id)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-[10px] font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-[11px] font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer"
             >
               <UserCheck className="w-3 h-3" />
               <span>Assign to Me</span>
             </button>
-            <span className="text-[9px] text-amber-400/80 font-bold uppercase tracking-wider">Unassigned</span>
+            <span className="text-[11px] text-amber-400/80 font-bold uppercase tracking-wider">Unassigned</span>
           </div>
         )}
         {isMobile && cand.isOverdue && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded-md border border-red-500/20 w-fit">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded-md border border-red-500/20 w-fit">
             <AlertTriangle className="w-3 h-3 text-red-400 shrink-0" />
             <span>SLA Overdue ({cand.slaDetails?.statusText || '48h+'})</span>
             {cand.slaDetails?.reportingManagerName && (
-              <span className="text-[9px] text-amber-300/80 font-medium">· Esc: {cand.slaDetails.reportingManagerName}</span>
+              <span className="text-[11px] text-amber-300/80 font-medium">· Esc: {cand.slaDetails.reportingManagerName}</span>
             )}
           </div>
         )}
       </td>
       <td className="py-5 px-4 md:px-5 hidden md:table-cell">
         <div className={`text-[11px] font-bold ${isMobile ? 'text-white/60' : 'text-primary-text'}`}>{cand.referrerName}</div>
-        <div className={`flex items-center gap-1.5 text-[10px] font-semibold mt-1 ${isMobile ? 'text-white/30' : 'text-muted'}`}>
+        <div className={`flex items-center gap-1.5 text-[11px] font-semibold mt-1 ${isMobile ? 'text-white/30' : 'text-muted'}`}>
           <Calendar className="w-3 h-3" />
           {createdDate}
         </div>
@@ -195,13 +195,13 @@ const CandidateRow = React.memo<{
             <div className={`text-[12px] font-black tracking-tight leading-tight flex items-center gap-1.5 ${isMobile ? 'text-white' : 'text-primary-text'}`}>
               <span>{cand.assignedHr.name}</span>
               {isAssignedToCurrentUser && (
-                <span className="px-1.5 py-0.5 rounded text-[8px] font-black bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 uppercase tracking-wider">
+                <span className="px-1.5 py-0.5 rounded text-[11px] font-black bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 uppercase tracking-wider">
                   You
                 </span>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider ${
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider ${
                 isMobile 
                   ? 'bg-[#44D62C]/15 text-[#44D62C] border border-[#44D62C]/30' 
                   : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -209,7 +209,7 @@ const CandidateRow = React.memo<{
                 {(cand.assignedHr.roleId || cand.assignedHr.role_id || 'recruiter').replace(/_/g, ' ')}
               </span>
             </div>
-            <div className={`flex items-center gap-1.5 text-[10px] font-medium ${isMobile ? 'text-white/40' : 'text-muted'}`}>
+            <div className={`flex items-center gap-1.5 text-[11px] font-medium ${isMobile ? 'text-white/40' : 'text-muted'}`}>
               <Calendar className="w-3 h-3 text-emerald-500/70 shrink-0" />
               <span>{assignedDateFormatted || createdDate}</span>
             </div>
@@ -261,11 +261,11 @@ const CandidateRow = React.memo<{
                 <span className="truncate">{cand.latestFollowup.changedBy || cand.assignedHr?.name || 'Recruiter'}</span>
               </div>
               {cand.latestFollowup.reason && (
-                <div className={`text-[10px] italic line-clamp-1 max-w-[150px] ${isMobile ? 'text-white/50' : 'text-slate-500'}`} title={cand.latestFollowup.reason}>
+                <div className={`text-[11px] italic line-clamp-1 max-w-[150px] ${isMobile ? 'text-white/50' : 'text-slate-500'}`} title={cand.latestFollowup.reason}>
                   "{cand.latestFollowup.reason}"
                 </div>
               )}
-              <div className={`text-[9px] font-medium ${isMobile ? 'text-white/30' : 'text-muted'}`}>
+              <div className={`text-[11px] font-medium ${isMobile ? 'text-white/30' : 'text-muted'}`}>
                 {new Date(cand.latestFollowup.changedAt).toLocaleDateString('en-IN', {
                   day: '2-digit',
                   month: 'short'
@@ -273,12 +273,12 @@ const CandidateRow = React.memo<{
               </div>
             </div>
           ) : cand.assignedHr?.name ? (
-            <div className={`text-[10px] flex items-center gap-1 font-medium ${isMobile ? 'text-white/40' : 'text-muted'}`}>
+            <div className={`text-[11px] flex items-center gap-1 font-medium ${isMobile ? 'text-white/40' : 'text-muted'}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
               <span className="truncate">{cand.assignedHr.name}</span>
             </div>
           ) : (
-            <div className={`text-[9px] font-semibold ${isMobile ? 'text-amber-400/70' : 'text-amber-600'}`}>
+            <div className={`text-[11px] font-semibold ${isMobile ? 'text-amber-400/70' : 'text-amber-600'}`}>
               Needs assignment
             </div>
           )}
@@ -287,17 +287,17 @@ const CandidateRow = React.memo<{
       <td className="py-5 px-4 md:px-5 hidden lg:table-cell">
         {cand.lastCall ? (
           <div className="space-y-1">
-            <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter shadow-sm inline-block ${
+            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-tighter shadow-sm inline-block ${
               isMobile ? 'bg-white/5 text-white/70' : 'bg-slate-100 text-slate-800'
             }`}>
               {cand.lastCall.outcome.replace(/_/g, ' ')}
             </span>
             {cand.lastCall.calledBy && (
-              <div className={`text-[10px] font-bold ${isMobile ? 'text-white/60' : 'text-primary-text'}`}>
+              <div className={`text-[11px] font-bold ${isMobile ? 'text-white/60' : 'text-primary-text'}`}>
                 by {cand.lastCall.calledBy}
               </div>
             )}
-            <div className={`text-[10px] font-medium ${isMobile ? 'text-white/20' : 'text-muted'}`}>
+            <div className={`text-[11px] font-medium ${isMobile ? 'text-white/20' : 'text-muted'}`}>
               {new Date(cand.lastCall.calledAt).toLocaleDateString('en-IN', {
                 day: '2-digit',
                 month: 'short',
@@ -312,7 +312,7 @@ const CandidateRow = React.memo<{
       <td className="py-5 px-4 md:px-5 hidden lg:table-cell">
         {cand.isOverdue ? (
           <div className="space-y-1.5">
-            <span className={`inline-flex items-center gap-1.5 text-[10px] font-black px-2.5 py-1 rounded-xl w-fit ${
+            <span className={`inline-flex items-center gap-1.5 text-[11px] font-black px-2.5 py-1 rounded-xl w-fit ${
               isMobile 
                 ? 'bg-red-500/15 text-red-400 border border-red-500/30' 
                 : 'bg-red-50 text-red-600 border border-red-200 shadow-sm'
@@ -322,15 +322,15 @@ const CandidateRow = React.memo<{
             </span>
             <div className="space-y-0.5">
               <div className={`text-[11px] font-black leading-tight flex items-center gap-1 ${isMobile ? 'text-white' : 'text-slate-900'}`}>
-                <span className="text-[10px] font-semibold text-red-500">Responsible:</span>
+                <span className="text-[11px] font-semibold text-red-500">Responsible:</span>
                 <span className="truncate">{cand.slaDetails?.responsibleName || cand.assignedHr?.name || 'Unassigned'}</span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] font-semibold text-red-500/90">
+              <div className="flex items-center gap-1 text-[11px] font-semibold text-red-500/90">
                 <Clock className="w-3 h-3 shrink-0" />
                 <span>{cand.slaDetails?.statusText || '48h+ Inactive'}</span>
               </div>
               {(cand.slaDetails?.reportingManagerName || cand.reportingManager?.name) && (
-                <div className={`text-[10px] font-medium leading-tight flex items-center gap-1 ${isMobile ? 'text-amber-400/90' : 'text-amber-700'}`}>
+                <div className={`text-[11px] font-medium leading-tight flex items-center gap-1 ${isMobile ? 'text-amber-400/90' : 'text-amber-700'}`}>
                   <span className="font-bold">Escalated:</span>
                   <span className="truncate">{cand.slaDetails?.reportingManagerName || cand.reportingManager?.name}</span>
                 </div>
@@ -339,7 +339,7 @@ const CandidateRow = React.memo<{
           </div>
         ) : cand.lastCall?.nextCallAt ? (
           <div className="space-y-1">
-            <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg ${
+            <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg ${
               isMobile ? 'bg-white/10 text-white/80' : 'bg-slate-100 text-slate-700'
             }`}>
               <Calendar className="w-3 h-3 text-emerald-500" />
@@ -351,19 +351,19 @@ const CandidateRow = React.memo<{
                 month: 'short'
               })}
             </div>
-            <div className={`text-[10px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>
+            <div className={`text-[11px] ${isMobile ? 'text-white/40' : 'text-muted'}`}>
               {cand.slaDetails?.responsibleName || cand.assignedHr?.name || 'Assigned HR'}
             </div>
           </div>
         ) : (
           <div className="space-y-1">
-            <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg ${
+            <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg ${
               isMobile ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
             }`}>
               <Clock className="w-3 h-3 text-emerald-600" />
               <span>{cand.slaDetails?.statusText || 'Within SLA'}</span>
             </span>
-            <div className={`text-[10px] font-medium truncate max-w-[140px] ${isMobile ? 'text-white/50' : 'text-muted'}`}>
+            <div className={`text-[11px] font-medium truncate max-w-[140px] ${isMobile ? 'text-white/50' : 'text-muted'}`}>
               {cand.slaDetails?.responsibleName || cand.assignedHr?.name || 'Pending contact'}
             </div>
           </div>
@@ -736,8 +736,8 @@ const HRCallQueue: React.FC = () => {
               >
                 <div className="min-w-0">
                   <p className={`text-xs font-bold truncate group-hover:text-[#44D62C] transition-colors ${isMobile ? 'text-white' : 'text-primary-text'}`}>{cand.candidateName}</p>
-                  <p className={`text-[10px] uppercase font-bold tracking-widest mt-0.5 ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{cand.candidateRole}</p>
-                  <p className={`text-[9px] font-mono mt-1 ${isMobile ? 'text-amber-400/80' : 'text-amber-600 font-bold'}`}>
+                  <p className={`text-[11px] uppercase font-bold tracking-widest mt-0.5 ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{cand.candidateRole}</p>
+                  <p className={`text-[11px] font-mono mt-1 ${isMobile ? 'text-amber-400/80' : 'text-amber-600 font-bold'}`}>
                     Due: {new Date(cand.lastCall!.nextCallAt!).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
@@ -776,7 +776,7 @@ const HRCallQueue: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setFilterType(tab.id as any)}
-                className={`whitespace-nowrap px-4 py-2.5 rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all ${
+                className={`whitespace-nowrap px-4 py-2.5 rounded-xl text-[11px] md:text-[11px] font-black uppercase tracking-widest transition-all ${
                   filterType === tab.id
                     ? (isMobile ? 'bg-[#065f46] text-white font-bold shadow-md shadow-[#065f46]/30 border border-white/10' : 'bg-emerald-500 text-white md:bg-accent md:text-white shadow-lg shadow-emerald-500/20')
                     : (isMobile ? 'text-[#7D967B] hover:text-white' : 'text-muted md:text-muted hover:text-primary-text md:hover:text-primary-text max-md:text-white/40')
@@ -797,7 +797,7 @@ const HRCallQueue: React.FC = () => {
               <button
                 key={locTab.id}
                 onClick={() => setLocationFilter(locTab.id as any)}
-                className={`whitespace-nowrap px-3 py-2 rounded-xl text-[9px] md:text-[10px] font-bold uppercase tracking-wider transition-all ${
+                className={`whitespace-nowrap px-3 py-2 rounded-xl text-[11px] md:text-[11px] font-bold uppercase tracking-wider transition-all ${
                   locationFilter === locTab.id
                     ? (isMobile ? 'bg-[#44D62C]/20 text-[#44D62C] border border-[#44D62C]/40 font-black' : 'bg-white text-emerald-700 border border-emerald-300 shadow-sm font-black')
                     : (isMobile ? 'text-white/40 hover:text-white' : 'text-muted hover:text-primary-text')
@@ -1041,13 +1041,13 @@ const HRCallQueue: React.FC = () => {
                       )}
                     </button>
                   </th>
-                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Candidate / Role</th>
-                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[10px] hidden md:table-cell ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Referrer</th>
-                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[10px] hidden md:table-cell ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Assigned To & Role</th>
-                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Stage & Follow-Up</th>
-                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[10px] hidden lg:table-cell ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Last Contact</th>
-                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[10px] hidden lg:table-cell ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Timeline</th>
-                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[10px] ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}></th>
+                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Candidate / Role</th>
+                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[11px] hidden md:table-cell ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Referrer</th>
+                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[11px] hidden md:table-cell ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Assigned To & Role</th>
+                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Stage & Follow-Up</th>
+                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[11px] hidden lg:table-cell ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Last Contact</th>
+                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[11px] hidden lg:table-cell ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Timeline</th>
+                  <th className={`text-left px-4 md:px-5 py-5 font-black uppercase tracking-widest text-[11px] ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}></th>
                 </tr>
               </thead>
               <tbody className={`divide-y ${isMobile ? 'divide-[#134426]' : 'divide-border'}`}>
@@ -1086,14 +1086,14 @@ const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: number; 
         <div style={{ color }}>{icon}</div>
       </div>
       <div className="min-w-0">
-        <p className={`text-[9px] md:text-xs font-black uppercase tracking-widest truncate ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{label}</p>
+        <p className={`text-[11px] md:text-xs font-black uppercase tracking-widest truncate ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{label}</p>
         <p className={`text-lg md:text-2xl font-black mt-0.5 ${isMobile ? 'text-white' : 'text-primary-text'}`}>{value}</p>
       </div>
     </div>
     {trend && (
       <div className="flex items-center gap-1.5 relative z-10">
         <div className="w-1 h-1 rounded-full animate-pulse" style={{ backgroundColor: color }} />
-        <p className={`text-[8px] md:text-[10px] font-black uppercase tracking-tighter ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{trend}</p>
+        <p className={`text-[11px] md:text-[11px] font-black uppercase tracking-tighter ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>{trend}</p>
       </div>
     )}
   </div>

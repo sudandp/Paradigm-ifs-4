@@ -271,7 +271,7 @@
 }
 
 .status-badge-active-request {
-    font-size: 10px !important;
+    font-size: 11px !important;
     font-weight: 800 !important;
     color: var(--color-accent) !important;
     text-transform: uppercase !important;
@@ -283,7 +283,7 @@
     display: flex !important;
     align-items: center !important;
     gap: 4px !important;
-    font-size: 10px !important;
+    font-size: 11px !important;
     font-weight: 800 !important;
     padding: 3px 8px !important;
     border-radius: 9999px !important;

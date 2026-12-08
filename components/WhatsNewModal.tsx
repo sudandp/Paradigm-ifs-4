@@ -1,6 +1,7 @@
 // components/WhatsNewModal.tsx
 // A sleek and optimized "What's New" modal showcasing updates
 // to the user when they launch the app after an update.
+import { useDialog } from '../hooks/useDialog';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Check, ArrowRight, Clock } from 'lucide-react';
@@ -12,11 +13,13 @@ interface WhatsNewModalProps {
 }
 
 export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ onClose, onSkip }) => {
+  const dialogRef = useDialog(true, onClose);
   const notesList = RELEASE_NOTES.notes || [];
 
   return (
     <AnimatePresence>
       <motion.div
+        ref={dialogRef}
         key="whats-new-overlay"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

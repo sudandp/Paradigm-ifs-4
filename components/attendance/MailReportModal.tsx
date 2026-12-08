@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import { format } from 'date-fns';
 import { Mail, FileDown, Loader2, Send } from 'lucide-react';
@@ -165,6 +166,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
         return () => document.removeEventListener('mousedown', handler);
     }, [isDropdownOpen]);
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     // Filter users: has email, not already selected
@@ -229,7 +231,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
     const attachedLabels = [attachPdf && 'PDF', attachExcel && 'Excel'].filter(Boolean).join(' & ');
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="bg-white dark:bg-[#0b291a] w-full max-w-lg rounded-2xl shadow-2xl border border-gray-200 dark:border-[#1a3d2c] overflow-hidden animate-in fade-in zoom-in duration-200">
                 {/* Header */}
                 <div className="p-5 border-b border-gray-100 dark:border-[#1a3d2c] flex items-center justify-between">
@@ -246,7 +248,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-[#1a3d2c] transition-all cursor-pointer"
+                        className="p-1.5 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-[#1a3d2c] transition-all cursor-pointer"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -280,14 +282,14 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                     {/* Format Selector: PDF & Excel */}
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-                            Attached Document Formats <span className="normal-case font-normal text-gray-400">(select at least one)</span>
+                            Attached Document Formats <span className="normal-case font-normal text-gray-500">(select at least one)</span>
                         </label>
                         <div className="grid grid-cols-2 gap-3">
                             <label
                                 className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer select-none transition-all ${
                                     attachPdf
                                         ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-100 shadow-sm'
-                                        : 'bg-gray-50 dark:bg-[#041b0f] border-gray-200 dark:border-[#1a3d2c] text-gray-400 opacity-60'
+                                        : 'bg-gray-50 dark:bg-[#041b0f] border-gray-200 dark:border-[#1a3d2c] text-gray-500 opacity-60'
                                 }`}
                             >
                                 <input
@@ -310,7 +312,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer select-none transition-all ${
                                         attachExcel
                                             ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100 shadow-sm'
-                                            : 'bg-gray-50 dark:bg-[#041b0f] border-gray-200 dark:border-[#1a3d2c] text-gray-400 opacity-60'
+                                            : 'bg-gray-50 dark:bg-[#041b0f] border-gray-200 dark:border-[#1a3d2c] text-gray-500 opacity-60'
                                     }`}
                                 >
                                     <input
@@ -334,7 +336,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                     {/* Multi-Recipient Selector */}
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-                            Recipients <span className="normal-case font-normal text-gray-400">({selectedRecipients.length} selected)</span>
+                            Recipients <span className="normal-case font-normal text-gray-500">({selectedRecipients.length} selected)</span>
                         </label>
 
                         {/* Selected Recipient Chips */}
@@ -362,7 +364,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                         {/* Search Dropdown */}
                         <div className="relative" ref={dropdownRef}>
                             <div className="relative">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
                                 <input
@@ -379,7 +381,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                                 <div className="absolute z-10 w-full mt-1 bg-white dark:bg-[#0e2318] border border-gray-200 dark:border-[#1a3d2c] rounded-xl shadow-xl overflow-hidden">
                                     <div className="max-h-48 overflow-y-auto">
                                         {filteredUsers.length === 0 && (
-                                            <div className="px-4 py-3 text-sm text-gray-400 dark:text-gray-500 text-center">No users found</div>
+                                            <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-500 text-center">No users found</div>
                                         )}
                                         {filteredUsers.map(u => (
                                             <button
@@ -396,7 +398,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                                                     <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{u.email}</p>
                                                 </div>
                                                 {u.role && (
-                                                    <span className="ml-auto flex-shrink-0 text-xs text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-[#1a3d2c] px-1.5 py-0.5 rounded-md">{u.role}</span>
+                                                    <span className="ml-auto flex-shrink-0 text-xs text-gray-500 dark:text-gray-500 bg-gray-100 dark:bg-[#1a3d2c] px-1.5 py-0.5 rounded-md">{u.role}</span>
                                                 )}
                                             </button>
                                         ))}
@@ -440,7 +442,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                     {/* Message */}
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-                            Additional Message <span className="normal-case font-normal text-gray-400">(Optional)</span>
+                            Additional Message <span className="normal-case font-normal text-gray-500">(Optional)</span>
                         </label>
                         <textarea
                             value={message}
@@ -449,7 +451,7 @@ export const MailReportModal: React.FC<MailReportModalProps> = ({
                             placeholder="e.g. Dear Management, Please review the attached report for discrepancies."
                             className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-[#1a3d2c] bg-gray-50 dark:bg-[#041b0f] text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all resize-none text-sm"
                         />
-                        <p className="mt-1.5 text-xs text-gray-400">A professional HTML email with the filter summary will be auto-generated. Your message is prepended at the top.</p>
+                        <p className="mt-1.5 text-xs text-gray-500">A professional HTML email with the filter summary will be auto-generated. Your message is prepended at the top.</p>
                     </div>
                 </div>
 

@@ -115,7 +115,7 @@ const Stepper: React.FC<StepperProps> = ({ steps, currentStepIndex, onStepClick,
                     <div className={`relative flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300 border-2 z-10
                       ${isComplete ? 'bg-green-600 border-green-600 text-white' : ''}
                       ${isCurrent ? 'bg-transparent border-green-500 text-white scale-110' : ''}
-                      ${!isComplete && !isCurrent ? `bg-transparent ${canClick ? 'border-gray-500 text-gray-400 group-hover:border-emerald-400' : 'border-gray-700 text-gray-600 opacity-50'}` : ''}`}
+                      ${!isComplete && !isCurrent ? `bg-transparent ${canClick ? 'border-gray-500 text-gray-500 group-hover:border-emerald-400' : 'border-gray-700 text-gray-600 opacity-50'}` : ''}`}
                     >
                       {isComplete ? <Check className="w-6 h-6 text-white" /> : React.createElement(step.icon, { className: 'w-6 h-6' })}
                     </div>

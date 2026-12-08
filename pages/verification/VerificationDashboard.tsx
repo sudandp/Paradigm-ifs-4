@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { getFullName } from '../../utils/personName';
 import {
@@ -78,7 +79,7 @@ const getSubmissionDesignation = (s: OnboardingData) =>
 const SyncStatusBadge: React.FC<{ pending?: boolean; failed?: boolean }> = ({ pending, failed }) => {
   if (failed) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-300 whitespace-nowrap">
         <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
         Sync Failed
       </span>
@@ -86,14 +87,14 @@ const SyncStatusBadge: React.FC<{ pending?: boolean; failed?: boolean }> = ({ pe
   }
   if (pending) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
         <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
         Not Synced
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
       <CheckCircle2 size={10} className="text-emerald-600" />
       Synced
     </span>
@@ -167,13 +168,14 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
     }
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const failedItems = items.filter(i => i.status === 'failed');
   const pendingItems = items.filter(i => i.status === 'pending');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in">
       <div className="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
         <div className="p-5 bg-gradient-to-r from-gray-900 to-gray-800 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -208,7 +210,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
 
         <div className="p-5 overflow-y-auto flex-1 space-y-3">
           {items.length === 0 ? (
-            <div className="text-center py-10 text-gray-400">
+            <div className="text-center py-10 text-gray-500">
               <CheckCircle2 size={40} className="mx-auto mb-2 text-emerald-500" />
               <p className="font-medium text-gray-600">Outbox is completely clear!</p>
               <p className="text-xs mt-1">All offline records have been synced to the database.</p>
@@ -233,7 +235,7 @@ const SyncDebugModal: React.FC<SyncDebugModalProps> = ({ isOpen, onClose, onRefr
                     <span className="text-xs font-mono font-semibold text-gray-700">
                       {item.tableName}
                     </span>
-                    <span className="text-xs text-gray-400">ID: {item.id}</span>
+                    <span className="text-xs text-gray-500">ID: {item.id}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -361,7 +363,7 @@ const VerificationChecks: React.FC<{ submission: OnboardingData; isSyncing: bool
     }
 
     if (isSyncing) {
-        return <div className="flex items-center gap-2 text-sm text-gray-400 md:text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Syncing...</div>;
+        return <div className="flex items-center gap-2 text-sm text-gray-500 md:text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Syncing...</div>;
     }
 
     const isUanApplicable = submission.uan?.hasPreviousPf;
@@ -1394,7 +1396,7 @@ const VerificationDashboard: React.FC = () => {
                                     : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            All <span className="text-[10px] opacity-75 ml-0.5 tabular-nums">({baseFilteredSubmissions.length})</span>
+                            All <span className="text-[11px] opacity-75 ml-0.5 tabular-nums">({baseFilteredSubmissions.length})</span>
                         </button>
                         {onboardingScope !== 'paradigm' && (
                         <button
@@ -1406,7 +1408,7 @@ const VerificationDashboard: React.FC = () => {
                                     : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            SouthWall <span className="text-[10px] opacity-80 ml-0.5 tabular-nums">({baseFilteredSubmissions.filter(s => isSubmissionForSouthWall(s)).length})</span>
+                            SouthWall <span className="text-[11px] opacity-80 ml-0.5 tabular-nums">({baseFilteredSubmissions.filter(s => isSubmissionForSouthWall(s)).length})</span>
                         </button>
                         )}
                         {onboardingScope !== 'southwall' && (
@@ -1419,7 +1421,7 @@ const VerificationDashboard: React.FC = () => {
                                     : 'text-slate-600 dark:text-white/70 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            Paradigm <span className="text-[10px] opacity-80 ml-0.5 tabular-nums">({baseFilteredSubmissions.filter(s => !isSubmissionForSouthWall(s)).length})</span>
+                            Paradigm <span className="text-[11px] opacity-80 ml-0.5 tabular-nums">({baseFilteredSubmissions.filter(s => !isSubmissionForSouthWall(s)).length})</span>
                         </button>
                         )}
                     </div>
@@ -1447,7 +1449,7 @@ const VerificationDashboard: React.FC = () => {
                         </div>
 
                         <div className="relative">
-                            <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <MapPin className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <select
                                 value={siteFilter}
                                 onChange={(e) => setSiteFilter(e.target.value)}
@@ -1460,7 +1462,7 @@ const VerificationDashboard: React.FC = () => {
                         </div>
 
                         <div className="relative">
-                            <Briefcase className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <Briefcase className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <select
                                 value={designationFilter}
                                 onChange={(e) => setDesignationFilter(e.target.value)}
@@ -1485,8 +1487,8 @@ const VerificationDashboard: React.FC = () => {
 
                 {departmentStats.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 bg-slate-50/70 dark:bg-[#041b0f]/40 border-t border-slate-100 dark:border-[#134426]">
-                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 dark:text-white/50 uppercase tracking-wider mr-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-[#44D62C]" /> Dept
+                        <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 dark:text-white/50 uppercase tracking-wider mr-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-slate-500 dark:text-[#44D62C]" /> Dept
                         </span>
                         {[allDepartmentsCard, ...departmentStats].map(d => {
                             const selected = departmentFilter === d.key;
@@ -1505,7 +1507,7 @@ const VerificationDashboard: React.FC = () => {
                                         <span className={`w-1.5 h-1.5 rounded-full ${selected ? 'bg-amber-300' : 'bg-amber-500'}`} />
                                     )}
                                     <span>{d.label}</span>
-                                    <span className={`min-w-[20px] text-center px-1.5 py-0.2 rounded-md text-[10px] font-bold tabular-nums ${
+                                    <span className={`min-w-[20px] text-center px-1.5 py-0.2 rounded-md text-[11px] font-bold tabular-nums ${
                                         selected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-[#092c19] text-slate-600 dark:text-white/70'
                                     }`}>{d.total}</span>
                                 </button>
@@ -1553,7 +1555,7 @@ const VerificationDashboard: React.FC = () => {
                     <div className="flex items-baseline justify-between mt-2">
                         <span className="text-xl font-black text-slate-900 dark:text-white">{counts.draft}</span>
                         {counts.draft > 0 && (
-                            <span className="text-[10px] font-bold text-slate-700 dark:text-white/80 bg-slate-100 dark:bg-[#041b0f] border border-slate-200 dark:border-[#134426] px-2 py-0.5 rounded-full">In Progress</span>
+                            <span className="text-[11px] font-bold text-slate-700 dark:text-white/80 bg-slate-100 dark:bg-[#041b0f] border border-slate-200 dark:border-[#134426] px-2 py-0.5 rounded-full">In Progress</span>
                         )}
                     </div>
                 </div>
@@ -1575,7 +1577,7 @@ const VerificationDashboard: React.FC = () => {
                     <div className="flex items-baseline justify-between mt-2">
                         <span className="text-xl font-black text-slate-900 dark:text-white">{counts.pending}</span>
                         {counts.pending > 0 && (
-                            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-800/80 px-2 py-0.5 rounded-full animate-pulse">Action Needed</span>
+                            <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-800/80 px-2 py-0.5 rounded-full animate-pulse">Action Needed</span>
                         )}
                     </div>
                 </div>
@@ -1628,7 +1630,7 @@ const VerificationDashboard: React.FC = () => {
                         </div>
                         <div className="relative w-full lg:max-w-md">
                             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                                <Search className="h-4 w-4 text-slate-400 dark:text-white/40" />
+                                <Search className="h-4 w-4 text-slate-500 dark:text-white/40" />
                             </div>
                             <input
                                 id="onboarding-search"
@@ -1653,7 +1655,7 @@ const VerificationDashboard: React.FC = () => {
                             ))
                         ) : filteredSubmissions.length === 0 ? (
                             <div className="text-center py-16 bg-slate-50/50 dark:bg-[#092c19] rounded-2xl border border-slate-200/80 dark:border-[#134426]">
-                                <div className="flex flex-col items-center justify-center text-slate-400 dark:text-white/40">
+                                <div className="flex flex-col items-center justify-center text-slate-500 dark:text-white/40">
                                     <Search className="h-10 w-10 mb-3 opacity-30 text-emerald-600 dark:text-[#44D62C]" />
                                     <p className="text-sm font-semibold text-slate-700 dark:text-white">
                                         {companyFilter === 'southwall' 
@@ -1662,7 +1664,7 @@ const VerificationDashboard: React.FC = () => {
                                                 ? 'No Paradigm onboarding submissions found' 
                                                 : 'No submissions found'}
                                     </p>
-                                    <p className="text-xs text-slate-400 dark:text-white/50 mt-1">
+                                    <p className="text-xs text-slate-500 dark:text-white/50 mt-1">
                                         {scopedSubmissions.length > 0 && companyFilter !== 'all'
                                             ? `There are ${scopedSubmissions.length} submission(s) in other company views.`
                                             : 'Try adjusting your search or filters'}
@@ -1764,7 +1766,7 @@ const VerificationDashboard: React.FC = () => {
                                                         {creator.photo ? (
                                                             <img src={creator.photo} alt={creator.name} className="h-5 w-5 rounded-full object-cover border border-slate-300 dark:border-[#134426]" />
                                                         ) : (
-                                                            <div className="h-5 w-5 rounded-full bg-slate-700 dark:bg-[#092c19] text-white dark:text-[#44D62C] font-black text-[8.5px] flex items-center justify-center uppercase border border-transparent dark:border-[#134426]">
+                                                            <div className="h-5 w-5 rounded-full bg-slate-700 dark:bg-[#092c19] text-white dark:text-[#44D62C] font-black text-[10px] flex items-center justify-center uppercase border border-transparent dark:border-[#134426]">
                                                                 {creator.initials}
                                                             </div>
                                                         )}
@@ -1793,7 +1795,7 @@ const VerificationDashboard: React.FC = () => {
                                                             {s.verifiedByPhoto ? (
                                                                 <img src={s.verifiedByPhoto} alt={s.verifiedBy || 'HR'} className="h-5 w-5 rounded-full object-cover border border-emerald-500" />
                                                             ) : (
-                                                                <div className="h-5 w-5 rounded-full bg-emerald-600 text-white font-bold text-[9px] flex items-center justify-center">
+                                                                <div className="h-5 w-5 rounded-full bg-emerald-600 text-white font-bold text-[10px] flex items-center justify-center">
                                                                     {s.verifiedBy ? s.verifiedBy.split(' ').map(n => n[0]).join('').slice(0, 2) : 'HR'}
                                                                 </div>
                                                             )}
@@ -1808,14 +1810,14 @@ const VerificationDashboard: React.FC = () => {
                                                         const fcuSt = (s as any).fcuStatus || (s as any).fcu_status;
                                                         if (fcuSt === 'verified') {
                                                             return (
-                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                                                                     <CheckCircle2 size={10} className="text-emerald-600 dark:text-emerald-400" /> Verified
                                                                 </span>
                                                             );
                                                         }
                                                         if (fcuSt === 'failed') {
                                                             return (
-                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 dark:bg-rose-950/60 text-red-700 dark:text-rose-300 border border-red-200 dark:border-rose-800">
+                                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 dark:bg-rose-950/60 text-red-700 dark:text-rose-300 border border-red-200 dark:border-rose-800">
                                                                     <XCircle size={10} className="text-red-600 dark:text-rose-400" /> Failed
                                                                 </span>
                                                             );
@@ -1823,18 +1825,18 @@ const VerificationDashboard: React.FC = () => {
                                                         if (fcuSt === 'pending') {
                                                             return (
                                                                 <div className="flex items-center gap-1">
-                                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                                                                         <Clock size={10} className="text-amber-600 dark:text-amber-400 animate-pulse" /> Pending
                                                                     </span>
                                                                     <button
                                                                         onClick={() => s.id && api.updateFcuStatus(s.id, 'verified').then(() => fetchSubmissions())}
-                                                                        className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                                                                        className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 cursor-pointer"
                                                                     >
                                                                         Done
                                                                     </button>
                                                                     <button
                                                                         onClick={() => s.id && api.updateFcuStatus(s.id, 'failed', 'FCU failed').then(() => fetchSubmissions())}
-                                                                        className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-50 dark:bg-rose-950/60 text-red-700 dark:text-rose-300 border border-red-200 dark:border-rose-800 hover:bg-red-100 cursor-pointer"
+                                                                        className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-red-50 dark:bg-rose-950/60 text-red-700 dark:text-rose-300 border border-red-200 dark:border-rose-800 hover:bg-red-100 cursor-pointer"
                                                                     >
                                                                         Fail
                                                                     </button>
@@ -1844,7 +1846,7 @@ const VerificationDashboard: React.FC = () => {
                                                         return (
                                                             <button
                                                                 onClick={() => s.id && api.acknowledgeOnboardingVerification(s.id).then(() => fetchSubmissions())}
-                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 dark:bg-[#041b0f] text-slate-600 dark:text-white/70 border border-slate-200 dark:border-[#134426] hover:bg-teal-50 dark:hover:bg-[#134426] hover:text-teal-700 dark:hover:text-[#44D62C] cursor-pointer"
+                                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-50 dark:bg-[#041b0f] text-slate-600 dark:text-white/70 border border-slate-200 dark:border-[#134426] hover:bg-teal-50 dark:hover:bg-[#134426] hover:text-teal-700 dark:hover:text-[#44D62C] cursor-pointer"
                                                             >
                                                                 <Play size={9} /> Start FCU
                                                             </button>
@@ -2012,10 +2014,10 @@ const VerificationDashboard: React.FC = () => {
                                 <TableSkeleton rows={6} cols={colSpan} />
                             ) : filteredSubmissions.length === 0 ? (
                                 <tr><td colSpan={colSpan} className="text-center py-16">
-                                    <div className="flex flex-col items-center justify-center text-slate-400">
+                                    <div className="flex flex-col items-center justify-center text-slate-500">
                                         <Search className="h-10 w-10 mb-3 opacity-30 text-emerald-600" />
                                         <p className="text-sm font-semibold text-slate-700 dark:text-white/80">No onboarding submissions match these filters</p>
-                                        <p className="text-xs text-slate-400 mt-1">Try another month, company, department or status.</p>
+                                        <p className="text-xs text-slate-500 mt-1">Try another month, company, department or status.</p>
                                         {(hasActiveDataFilters || companyFilter !== 'all' || departmentFilter !== 'all' || statusFilter !== 'all' || searchTerm) && (
                                             <button
                                                 type="button"
@@ -2183,7 +2185,7 @@ const VerificationDashboard: React.FC = () => {
                                             <div className="flex items-center gap-1.5 flex-wrap">
                                                 <StatusChip status={s.status} />
                                                 {s.status === 'verified' && fcuSt && (
-                                                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold ${
                                                         fcuSt === 'verified' ? 'bg-emerald-50 text-emerald-700' : fcuSt === 'failed' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'
                                                     }`}>
                                                         FCU {fcuSt === 'verified' ? '✓' : fcuSt === 'failed' ? 'failed' : 'pending'}

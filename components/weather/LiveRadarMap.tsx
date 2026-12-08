@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -82,6 +83,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
   const [baseStyle, setBaseStyle] = useState<BaseMapStyle>('dark');
   const [radarOpacity, setRadarOpacity] = useState<number>(0.75);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  useDialog(isFullscreen, () => setIsFullscreen(false));
 
   // Recalculate Leaflet map dimensions when toggling Full Map + support Escape key
   useEffect(() => {
@@ -332,7 +334,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
           >
             Live Doppler Radar & Satellite
           </span>
-          <span className="text-xs text-slate-400">•</span>
+          <span className="text-xs text-slate-500">•</span>
           <span className={`text-xs font-semibold ${isMobile ? 'text-emerald-200' : 'text-slate-600'}`}>
             {locationName} ({lat.toFixed(3)}°N, {lon.toFixed(3)}°E)
           </span>
@@ -406,7 +408,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
         {/* Check Before Data: Past / Live / Forecast Time Filter */}
         <div className="flex items-center gap-1 flex-wrap">
           <span
-            className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider mr-1 ${
+            className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider mr-1 ${
               isMobile ? 'text-emerald-400/70' : 'text-slate-500'
             }`}
           >
@@ -451,7 +453,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
         {/* Layer Filter */}
         <div className="flex items-center gap-1 flex-wrap">
           <span
-            className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider mr-1 ${
+            className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider mr-1 ${
               isMobile ? 'text-emerald-400/70' : 'text-slate-500'
             }`}
           >
@@ -574,7 +576,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
               {formattedFrameTime}
             </span>
 
-            <label className="hidden sm:inline-flex items-center gap-1 text-[10px] text-slate-300">
+            <label className="hidden sm:inline-flex items-center gap-1 text-[11px] text-slate-300">
               <span>Opacity</span>
               <input
                 type="range"
@@ -600,7 +602,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
       >
         <div className="flex items-center gap-2 font-semibold flex-wrap">
           <span>Precipitation Reflectivity:</span>
-          <div className="flex items-center gap-1 text-[10px] font-mono flex-wrap">
+          <div className="flex items-center gap-1 text-[11px] font-mono flex-wrap">
             <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Light (0.1mm)</span>
             <span>→</span>
             <span className="px-1.5 py-0.5 rounded bg-sky-200 text-sky-900 font-bold">Moderate (2.5mm)</span>
@@ -610,7 +612,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
             <span className="px-1.5 py-0.5 rounded bg-rose-500 text-white font-bold">Storm / Cloudburst</span>
           </div>
         </div>
-        <span className="text-[10px] opacity-75">
+        <span className="text-[11px] opacity-75">
           Source: RainViewer Tile API (2h Past + 30m Forecast + IR Clouds)
         </span>
       </div>

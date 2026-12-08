@@ -469,7 +469,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
             {/* Weekday headers */}
             <div className="grid grid-cols-7 gap-1 text-center mb-1">
               {WEEK_DAYS.map(day => (
-                <span key={day} className="text-[10px] font-bold text-emerald-500/60 uppercase tracking-wider py-0.5">
+                <span key={day} className="text-[11px] font-bold text-emerald-500/60 uppercase tracking-wider py-0.5">
                   {day}
                 </span>
               ))}
@@ -526,7 +526,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
         )}
       </div>
 
-      {error && <p className="mt-1.5 text-[10px] font-medium text-red-500 tracking-wide">{error}</p>}
+      {error && <p className="mt-1.5 text-[11px] font-medium text-red-500 tracking-wide">{error}</p>}
     </div>
   );
 };

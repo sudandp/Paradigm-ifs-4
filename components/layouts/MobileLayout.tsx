@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from './Header';
@@ -35,6 +36,7 @@ const MobileLayout: React.FC = () => {
         }
     };
     const { fetchNotifications, isPanelOpen, setIsPanelOpen } = useNotificationStore();
+    const panelDialogRef = useDialog(isPanelOpen, () => setIsPanelOpen(false));
     const { user } = useAuthStore();
     const isMobileHome = location.pathname === '/mobile-home' || location.pathname === '/';
     const [isHeaderVisible, setIsHeaderVisible] = useState(!isMobileHome);
@@ -279,12 +281,12 @@ const MobileLayout: React.FC = () => {
                     <div className="h-[1px] w-8 bg-gradient-to-r from-transparent via-white/40 to-transparent mb-1.5" />
                     <p 
                         onClick={handleVersionTap}
-                        className="text-[9px] text-white font-semibold tracking-[0.1em] uppercase mb-0.5 cursor-pointer active:scale-95 transition-transform"
+                        className="text-[11px] text-white font-semibold tracking-[0.1em] uppercase mb-0.5 cursor-pointer active:scale-95 transition-transform"
                         title="App version (tap 5 times for offline diagnostics)"
                     >
                         Paradigm FMS Services v{appVersion}
                     </p>
-                    <p className="text-[8px] text-white/70 tracking-normal leading-relaxed">
+                    <p className="text-[11px] text-white/70 tracking-normal leading-relaxed">
                         © All rights reserved. Developed by Sudhan<br />
                         <a href="mailto:sudhan@paradigmfms.com" className="active:text-emerald-400">sudhan@paradigmfms.com</a>
                     </p>
@@ -327,7 +329,7 @@ const MobileLayout: React.FC = () => {
 
             {/* Notification Panel Overlay */}
             {isPanelOpen && (
-                <div className="fixed inset-0 z-[100] animate-slide-in-right">
+                <div ref={panelDialogRef} className="fixed inset-0 z-[100] animate-slide-in-right">
                     <NotificationPanel isOpen={isPanelOpen} onClose={() => setIsPanelOpen(false)} isMobile={true} />
                 </div>
             )}

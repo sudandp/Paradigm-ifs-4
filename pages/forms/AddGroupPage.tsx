@@ -51,7 +51,7 @@ const AddGroupPage: React.FC = () => {
                                 <Building className="h-8 w-8 text-accent-dark" />
                             </div>
                             <h2 className="text-xl font-bold text-primary-text">Add New Group</h2>
-                            <p className="text-sm text-gray-400">Create a new organizational group.</p>
+                            <p className="text-sm text-gray-500">Create a new organizational group.</p>
                         </div>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div>

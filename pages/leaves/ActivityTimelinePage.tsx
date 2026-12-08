@@ -220,7 +220,7 @@ export const ActivityTimelinePage: React.FC = () => {
                                             <div className="flex-1 space-y-2">
                                                 <div className="flex items-start gap-2">
                                                     <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                                        <span className="text-[10px] font-bold text-blue-600">IN</span>
+                                                        <span className="text-[11px] font-bold text-blue-600">IN</span>
                                                     </div>
                                                     <div>
                                                         <p className="font-semibold text-primary-text">{record.startTime ? format(new Date(record.startTime), 'hh:mm a') : 'N/A'}</p>
@@ -234,7 +234,7 @@ export const ActivityTimelinePage: React.FC = () => {
                                             <div className="flex-1 space-y-2">
                                                 <div className="flex items-start gap-2">
                                                     <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                                        <span className="text-[10px] font-bold text-purple-600">OUT</span>
+                                                        <span className="text-[11px] font-bold text-purple-600">OUT</span>
                                                     </div>
                                                     <div>
                                                         <p className="font-semibold text-primary-text">{record.endTime ? format(new Date(record.endTime), 'hh:mm a') : 'N/A'}</p>
@@ -273,7 +273,7 @@ export const ActivityTimelinePage: React.FC = () => {
                                                 </>
                                             ) : (
                                                 <div className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200">
-                                                    <MapPin className="w-4 h-4 text-gray-400" />
+                                                    <MapPin className="w-4 h-4 text-gray-500" />
                                                     <span className="text-gray-500 text-sm italic">No GPS route data captured for this day</span>
                                                 </div>
                                             )
@@ -296,7 +296,7 @@ export const ActivityTimelinePage: React.FC = () => {
                                             </div>
                                         ) : (
                                             <div className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200">
-                                                <Footprints className="w-4 h-4 text-gray-400" />
+                                                <Footprints className="w-4 h-4 text-gray-500" />
                                                 <span className="text-gray-500 text-sm italic">Step data not captured by app for this day</span>
                                             </div>
                                         )}
@@ -311,7 +311,7 @@ export const ActivityTimelinePage: React.FC = () => {
                                                     Loading GPS trail...
                                                 </div>
                                             ) : routeCoords.length === 0 ? (
-                                                <div className="h-[120px] flex items-center justify-center text-gray-400 text-xs font-semibold">
+                                                <div className="h-[120px] flex items-center justify-center text-gray-500 text-xs font-semibold">
                                                     No route history coordinates recorded for this date.
                                                 </div>
                                             ) : (

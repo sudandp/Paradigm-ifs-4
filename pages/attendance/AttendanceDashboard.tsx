@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useRef, useMemo, useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAdmin } from '../../utils/auth';
@@ -934,6 +935,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
         return () => document.removeEventListener('mousedown', handler);
     }, [isDropdownOpen]);
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     // Filter users: has email, not already selected
@@ -998,7 +1000,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
     const attachedLabels = [attachPdf && 'PDF', attachExcel && 'Excel'].filter(Boolean).join(' & ');
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="bg-white dark:bg-[#0b291a] w-full max-w-lg rounded-2xl shadow-2xl border border-gray-200 dark:border-[#1a3d2c] overflow-hidden animate-in fade-in zoom-in duration-200">
                 {/* Header */}
                 <div className="p-5 border-b border-gray-100 dark:border-[#1a3d2c] flex items-center justify-between">
@@ -1013,7 +1015,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
                             </p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-[#1a3d2c] transition-all">
+                    <button onClick={onClose} className="p-1.5 rounded-lg text-gray-500 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-[#1a3d2c] transition-all">
                         <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                 </div>
@@ -1044,14 +1046,14 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
                     {/* Format Selector: PDF & Excel */}
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-                            Attached Document Formats <span className="normal-case font-normal text-gray-400">(select at least one)</span>
+                            Attached Document Formats <span className="normal-case font-normal text-gray-500">(select at least one)</span>
                         </label>
                         <div className="grid grid-cols-2 gap-3">
                             <label
                                 className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer select-none transition-all ${
                                     attachPdf
                                         ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-100 shadow-sm'
-                                        : 'bg-gray-50 dark:bg-[#041b0f] border-gray-200 dark:border-[#1a3d2c] text-gray-400 opacity-60'
+                                        : 'bg-gray-50 dark:bg-[#041b0f] border-gray-200 dark:border-[#1a3d2c] text-gray-500 opacity-60'
                                 }`}
                             >
                                 <input
@@ -1073,7 +1075,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
                                 className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer select-none transition-all ${
                                     attachExcel
                                         ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100 shadow-sm'
-                                        : 'bg-gray-50 dark:bg-[#041b0f] border-gray-200 dark:border-[#1a3d2c] text-gray-400 opacity-60'
+                                        : 'bg-gray-50 dark:bg-[#041b0f] border-gray-200 dark:border-[#1a3d2c] text-gray-500 opacity-60'
                                 }`}
                             >
                                 <input
@@ -1096,7 +1098,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
                     {/* Multi-Recipient Selector */}
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">
-                            Recipients <span className="normal-case font-normal text-gray-400">({selectedRecipients.length} selected)</span>
+                            Recipients <span className="normal-case font-normal text-gray-500">({selectedRecipients.length} selected)</span>
                         </label>
 
                         {/* Selected Recipient Chips */}
@@ -1121,7 +1123,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
                         {/* Search Dropdown */}
                         <div className="relative" ref={dropdownRef}>
                             <div className="relative">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                                 <input
                                     type="text"
                                     value={recipientSearch}
@@ -1136,7 +1138,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
                                 <div className="absolute z-10 w-full mt-1 bg-white dark:bg-[#0e2318] border border-gray-200 dark:border-[#1a3d2c] rounded-xl shadow-xl overflow-hidden">
                                     <div className="max-h-48 overflow-y-auto">
                                         {filteredUsers.length === 0 && (
-                                            <div className="px-4 py-3 text-sm text-gray-400 dark:text-gray-500 text-center">No users found</div>
+                                            <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-500 text-center">No users found</div>
                                         )}
                                         {filteredUsers.map(u => (
                                             <button
@@ -1153,7 +1155,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
                                                     <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{u.email}</p>
                                                 </div>
                                                 {u.role && (
-                                                    <span className="ml-auto flex-shrink-0 text-xs text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-[#1a3d2c] px-1.5 py-0.5 rounded-md">{u.role}</span>
+                                                    <span className="ml-auto flex-shrink-0 text-xs text-gray-500 dark:text-gray-500 bg-gray-100 dark:bg-[#1a3d2c] px-1.5 py-0.5 rounded-md">{u.role}</span>
                                                 )}
                                             </button>
                                         ))}
@@ -1196,7 +1198,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
 
                     {/* Message */}
                     <div>
-                        <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">Additional Message <span className="normal-case font-normal text-gray-400">(Optional)</span></label>
+                        <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">Additional Message <span className="normal-case font-normal text-gray-500">(Optional)</span></label>
                         <textarea
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
@@ -1204,7 +1206,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
                             placeholder="e.g. Dear Management, Please review the attached report for discrepancies."
                             className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-[#1a3d2c] bg-gray-50 dark:bg-[#041b0f] text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none text-sm"
                         />
-                        <p className="mt-1.5 text-xs text-gray-400">A professional HTML email with the filter summary will be auto-generated. Your message is prepended at the top.</p>
+                        <p className="mt-1.5 text-xs text-gray-500">A professional HTML email with the filter summary will be auto-generated. Your message is prepended at the top.</p>
                     </div>
                 </div>
 
@@ -1266,13 +1268,13 @@ const DashboardStatCard: React.FC<{
                 
                 {/* Labels and Value */}
                 <div className="min-w-0">
-                    <p className="text-[9px] md:text-xs font-black md:font-bold uppercase tracking-widest truncate text-gray-400 md:text-muted max-md:text-white/40">
+                    <p className="text-[11px] md:text-xs font-black md:font-bold uppercase tracking-widest truncate text-gray-400 md:text-muted max-md:text-white/40">
                         {label}
                     </p>
                     <p className="text-lg md:text-2xl font-black mt-0.5 text-white md:text-primary-text max-md:text-white">
                         {value}
                         {suffix && (
-                            <span className="text-[10px] md:text-sm font-bold ml-1 md:ml-1.5 text-gray-400 md:text-muted max-md:text-white/30">
+                            <span className="text-[11px] md:text-sm font-bold ml-1 md:ml-1.5 text-gray-400 md:text-muted max-md:text-white/30">
                                 {suffix}
                             </span>
                         )}
@@ -1284,7 +1286,7 @@ const DashboardStatCard: React.FC<{
             {trend && (
                 <div className="flex items-center gap-1.5">
                     <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: color }} />
-                    <p className="text-[8px] md:text-[10px] font-black md:font-bold uppercase tracking-tighter text-gray-400 md:text-muted max-md:text-white/20">
+                    <p className="text-[11px] md:text-[11px] font-black md:font-bold uppercase tracking-tighter text-gray-400 md:text-muted max-md:text-white/20">
                         {trend}
                     </p>
                 </div>
@@ -2069,7 +2071,7 @@ const AttendanceDashboard: React.FC = () => {
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl font-semibold text-sm">
                             <Clock className="h-4 w-4 animate-spin" /> Pending Admin Approval
                         </div>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-500">
                             Submitted on {new Date(latestRequest.created_at).toLocaleString('en-IN')}. Please wait or notify your admin.
                         </p>
                         <button
@@ -4409,7 +4411,7 @@ const AttendanceDashboard: React.FC = () => {
                                 <div key={`view-${monthKey}`} className="space-y-4">
                                     <div className="flex items-center gap-4 px-2">
                                         <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
-                                        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-[0.2em]">
+                                        <h3 className="text-sm font-bold text-gray-500 uppercase tracking-[0.2em]">
                                             {format(m, 'MMMM yyyy')}
                                         </h3>
                                         <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
@@ -4430,7 +4432,7 @@ const AttendanceDashboard: React.FC = () => {
                                             usersPool={users}
                                         />
                                     ) : (
-                                        <div className="p-12 flex flex-col items-center justify-center text-gray-400 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+                                        <div className="p-12 flex flex-col items-center justify-center text-gray-500 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
                                             <Loader2 className="h-6 w-6 animate-spin text-emerald-500 mb-3" />
                                             <p className="text-xs font-medium uppercase tracking-wider">Loading {format(m, 'MMMM')} data...</p>
                                         </div>
@@ -5525,7 +5527,7 @@ const AttendanceDashboard: React.FC = () => {
         else if (reportType === 'audit') rows = auditLogs || [];
         else if (reportType === 'site_ot') rows = site_otReportData || [];
 
-        if (!rows || rows.length === 0) return <div className="text-center py-10 text-gray-400">No report data available</div>;
+        if (!rows || rows.length === 0) return <div className="text-center py-10 text-gray-500">No report data available</div>;
 
         return (
             <div className="space-y-4 pt-4">
@@ -5535,12 +5537,12 @@ const AttendanceDashboard: React.FC = () => {
                              <div className="font-bold text-white flex items-center gap-1.5 flex-wrap">
                                  <span>{row.userName || 'Unknown'}</span>
                                  {(row.leftDate || row.employeeStatus === 'left') && (
-                                     <span className="text-[10px] text-rose-400 bg-rose-500/15 px-1.5 py-0.5 rounded border border-rose-500/30 font-semibold">
+                                     <span className="text-[11px] text-rose-400 bg-rose-500/15 px-1.5 py-0.5 rounded border border-rose-500/30 font-semibold">
                                          Left{row.leftDate && row.leftDate !== 'Left' ? `: ${row.leftDate}` : ''}
                                      </span>
                                  )}
                              </div>
-                             <div className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                             <div className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                                  row.status === 'P' || row.type === 'punch-in' ? 'bg-emerald-500/20 text-emerald-400' : 
                                  row.status === 'A' || row.type === 'punch-out' ? 'bg-rose-500/20 text-rose-400' : 
                                  row.status === 'W/H' ? 'bg-teal-500/20 text-teal-400' :
@@ -5617,7 +5619,7 @@ const AttendanceDashboard: React.FC = () => {
                                          <div className="text-gray-300 font-medium flex items-center">
                                              {row.duration || row.time || row.checkIn || '-'}
                                              {row.isAutoCheckout && !row.checkOut && (
-                                                 <span className="ml-1.5 px-1.5 py-0.5 text-[8px] uppercase tracking-wider font-bold bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 flex items-center" title="Punched out by AI System">
+                                                 <span className="ml-1.5 px-1.5 py-0.5 text-[11px] uppercase tracking-wider font-bold bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 flex items-center" title="Punched out by AI System">
                                                      🤖 AI
                                                  </span>
                                              )}
@@ -5629,7 +5631,7 @@ const AttendanceDashboard: React.FC = () => {
                                              <div className="text-gray-300 font-medium flex items-center">
                                                  {row.checkOut}
                                                  {row.isAutoCheckout && (
-                                                     <span className="ml-1.5 px-1.5 py-0.5 text-[8px] uppercase tracking-wider font-bold bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 flex items-center" title="Punched out by AI System">
+                                                     <span className="ml-1.5 px-1.5 py-0.5 text-[11px] uppercase tracking-wider font-bold bg-amber-500/20 text-amber-400 rounded border border-amber-500/30 flex items-center" title="Punched out by AI System">
                                                          🤖 AI
                                                      </span>
                                                  )}
@@ -5707,7 +5709,7 @@ const AttendanceDashboard: React.FC = () => {
                     >
                         <Zap className="w-4 h-4 text-emerald-300" />
                         <span>FMS Productivity Command Center (30 Items)</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${dashboardViewMode === 'productivity' ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-100 text-[#006B3F]'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${dashboardViewMode === 'productivity' ? 'bg-emerald-900/60 text-emerald-200' : 'bg-emerald-100 text-[#006B3F]'}`}>
                             Live
                         </span>
                     </button>
@@ -5971,7 +5973,7 @@ const AttendanceDashboard: React.FC = () => {
                 {/* Dropdowns Grid */}
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 items-end gap-x-3 gap-y-3.5">
                     <div className="col-span-1">
-                        <label htmlFor={reportTypeId} className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Report Type</label>
+                        <label htmlFor={reportTypeId} className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Report Type</label>
                         <div className="relative">
                             <select
                                 id={reportTypeId}
@@ -6004,7 +6006,7 @@ const AttendanceDashboard: React.FC = () => {
                                     </>
                                 )}
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
@@ -6013,7 +6015,7 @@ const AttendanceDashboard: React.FC = () => {
                     {!isEmployeeView && (isAdmin(user?.role) || user?.role?.toLowerCase().replace(/_/g, ' ') === 'hr ops') && (
                         <>
                             <div className="col-span-1">
-                                <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Location</label>
+                                <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Location</label>
                                 <div className="relative">
                                     <select
                                         className="w-full border border-[#1a3d2c] md:border-gray-200 rounded-lg pl-3 pr-10 py-2 text-sm bg-[#041b0f] md:bg-white text-white md:text-gray-900 focus:ring-2 focus:ring-[#22c55e] outline-none appearance-none transition-all"
@@ -6030,14 +6032,14 @@ const AttendanceDashboard: React.FC = () => {
                                             <option key={loc} value={loc}>{loc}</option>
                                         ))}
                                     </select>
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                         <Filter className="h-3.5 w-3.5 opacity-50" />
                                     </div>
                                 </div>
                             </div>
 
                             <div className="col-span-1">
-                                <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Company</label>
+                                <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Company</label>
                                 <div className="relative">
                                     <select
                                         className="w-full border border-[#1a3d2c] md:border-gray-200 rounded-lg pl-3 pr-10 py-2 text-sm bg-[#041b0f] md:bg-white text-white md:text-gray-900 focus:ring-2 focus:ring-[#22c55e] outline-none appearance-none transition-all"
@@ -6053,13 +6055,13 @@ const AttendanceDashboard: React.FC = () => {
                                             <option key={org.id} value={org.id}>{org.name}</option>
                                         ))}
                                     </select>
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                         <Filter className="h-3.5 w-3.5 opacity-50" />
                                     </div>
                                 </div>
                             </div>
                             <div className="col-span-1">
-                                <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Site</label>
+                                <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Site</label>
                                 <div className="relative">
                                     <select
                                         className="w-full border border-[#1a3d2c] md:border-gray-200 rounded-lg pl-3 pr-10 py-2 text-sm bg-[#041b0f] md:bg-white text-white md:text-gray-900 focus:ring-2 focus:ring-[#22c55e] outline-none appearance-none transition-all"
@@ -6077,13 +6079,13 @@ const AttendanceDashboard: React.FC = () => {
                                             ))
                                         }
                                     </select>
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                         <Filter className="h-3.5 w-3.5 opacity-50" />
                                     </div>
                                 </div>
                             </div>
                             <div className="col-span-1 relative" ref={staffCategoryRef}>
-                                <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Staff Category</label>
+                                <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Staff Category</label>
                                 <button
                                     type="button"
                                     onClick={() => setIsStaffCategoryOpen(prev => !prev)}
@@ -6154,7 +6156,7 @@ const AttendanceDashboard: React.FC = () => {
                                 )}
                             </div>
                             <div className="col-span-1">
-                                <label className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Role</label>
+                                <label className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Role</label>
                                 <div className="relative">
                                     <select
                                         id={roleId}
@@ -6173,7 +6175,7 @@ const AttendanceDashboard: React.FC = () => {
                                             </option>
                                         ))}
                                     </select>
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                         <Filter className="h-3.5 w-3.5 opacity-50" />
                                     </div>
                                 </div>
@@ -6183,7 +6185,7 @@ const AttendanceDashboard: React.FC = () => {
 
                     {(isAdmin(user?.role) || isReportingManager || user?.role?.toLowerCase().replace(/_/g, ' ') === 'hr ops') && (
                         <div className="col-span-1 xl:col-span-2">
-                            <label htmlFor={employeeId} className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Employee</label>
+                            <label htmlFor={employeeId} className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Employee</label>
                             <div className="relative">
                                 <select
                                     id={employeeId}
@@ -6210,7 +6212,7 @@ const AttendanceDashboard: React.FC = () => {
                                         ))
                                     }
                                 </select>
-                                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                     <Filter className="h-3.5 w-3.5 opacity-50" />
                                 </div>
                             </div>
@@ -6218,7 +6220,7 @@ const AttendanceDashboard: React.FC = () => {
                     )}
 
                     <div className="col-span-1">
-                        <label htmlFor={statusId} className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Status</label>
+                        <label htmlFor={statusId} className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Status</label>
                         <div className="relative">
                             <select
                                 id={statusId}
@@ -6260,14 +6262,14 @@ const AttendanceDashboard: React.FC = () => {
                                     <option value="RC">RC — Request Correction</option>
                                 </optgroup>
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
                     </div>
 
                     <div className="col-span-2 md:col-span-1">
-                        <label htmlFor={recordTypeId} className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Record Type</label>
+                        <label htmlFor={recordTypeId} className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Record Type</label>
                         <div className="relative">
                             <select
                                 id={recordTypeId}
@@ -6283,14 +6285,14 @@ const AttendanceDashboard: React.FC = () => {
                                 <option value="incomplete">Incomplete (Any Missing)</option>
                                 <option value="auto_checkout">Auto Punch-out</option>
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
                     </div>
 
                     <div className="col-span-1">
-                        <label htmlFor="pageSize-select" className="block text-xs font-medium text-gray-400 md:text-gray-500 mb-1">Show Records</label>
+                        <label htmlFor="pageSize-select" className="block text-xs font-medium text-gray-500 md:text-gray-500 mb-1">Show Records</label>
                         <div className="relative">
                             <select
                                 id="pageSize-select"
@@ -6303,7 +6305,7 @@ const AttendanceDashboard: React.FC = () => {
                                 <option value={50}>50 Records</option>
                                 <option value={100}>100 Records</option>
                             </select>
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
                                 <Filter className="h-3.5 w-3.5 opacity-50" />
                             </div>
                         </div>
@@ -6866,7 +6868,7 @@ const AttritionRatioChart: React.FC<{ active: number; inactive: number }> = ({ a
             <canvas ref={canvasRef}></canvas>
             <div className="absolute flex flex-col items-center justify-center translate-y-[-15px]">
                 <span className="text-2xl font-black text-gray-900 md:text-gray-800">{rate}%</span>
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Turnover Rate</span>
+                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Turnover Rate</span>
             </div>
         </div>
     );

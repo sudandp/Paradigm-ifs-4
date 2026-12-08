@@ -9,6 +9,7 @@
  * - Discard invalid or duplicate mutations with safety confirmation.
  */
 
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -38,6 +39,7 @@ export const SyncReview: React.FC = () => {
   const [syncing, setSyncing] = useState(false);
   const [filter, setFilter] = useState<'all' | 'attention' | 'pending' | 'conflicts'>('all');
   const [selectedItemForDiscard, setSelectedItemForDiscard] = useState<OutboxItem | null>(null);
+  const selectedItemForDiscardDialogRef = useDialog(!!selectedItemForDiscard, () => setSelectedItemForDiscard(null));
   const [diffModalItem, setDiffModalItem] = useState<OutboxItem | null>(null);
 
   const loadItems = useCallback(async () => {
@@ -394,7 +396,7 @@ export const SyncReview: React.FC = () => {
 
       {/* Discard Confirmation Modal */}
       {selectedItemForDiscard && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div ref={selectedItemForDiscardDialogRef} className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-400">
               <AlertTriangle className="w-6 h-6" />

@@ -1,3 +1,4 @@
+import { useDialog } from '../../../hooks/useDialog';
 import React, { useState, useMemo } from 'react';
 import { 
   Bell, 
@@ -95,6 +96,7 @@ export const BroadcastNoticesBoard: React.FC<{
 
   const [activeCategory, setActiveCategory] = useState<'all' | 'safety' | 'operational' | 'statutory' | 'general'>('all');
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
+  const isPublishModalOpenDialogRef = useDialog(!!isPublishModalOpen, () => setIsPublishModalOpen(false));
 
   const saveNotices = (newNotices: FacilityNotice[]) => {
     setNotices(newNotices);
@@ -182,7 +184,7 @@ export const BroadcastNoticesBoard: React.FC<{
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
                 Digital Notice Board & Circulars
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#006B3F]">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#006B3F]">
                 Live Board
               </span>
             </div>
@@ -221,8 +223,8 @@ export const BroadcastNoticesBoard: React.FC<{
       {/* Notices Stream */}
       <div className="divide-y divide-slate-100 overflow-y-auto max-h-[420px] flex-1">
         {filteredNotices.length === 0 ? (
-          <div className="p-8 text-center text-slate-400">
-            <Bell className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
+          <div className="p-8 text-center text-slate-500">
+            <Bell className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-500" />
             <p className="text-sm font-medium text-slate-600">No active circulars in this category.</p>
           </div>
         ) : (
@@ -240,28 +242,28 @@ export const BroadcastNoticesBoard: React.FC<{
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       {notice.isPinned && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
                           <Pin className="w-3 h-3 fill-amber-700 text-amber-700" /> Pinned
                         </span>
                       )}
 
                       {notice.category === 'safety' && (
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 flex items-center gap-1">
+                        <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 flex items-center gap-1">
                           <AlertTriangle className="w-3 h-3" /> Safety Alert
                         </span>
                       )}
                       {notice.category === 'statutory' && (
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 border border-purple-200">
+                        <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 border border-purple-200">
                           Statutory
                         </span>
                       )}
                       {notice.category === 'operational' && (
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 border border-blue-200">
+                        <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 border border-blue-200">
                           Operations
                         </span>
                       )}
 
-                      <span className="text-[11px] font-medium text-slate-400">
+                      <span className="text-[11px] font-medium text-slate-500">
                         {new Date(notice.publishedAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                       </span>
                     </div>
@@ -274,13 +276,13 @@ export const BroadcastNoticesBoard: React.FC<{
                       {notice.content}
                     </p>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-slate-500">
                       <span className="text-slate-500 font-medium">
                         By {notice.publishedBy}
                       </span>
 
                       <div className="flex items-center gap-3">
-                        <span className="text-slate-400 text-[10px]">
+                        <span className="text-slate-500 text-[11px]">
                           Audience: <strong className="text-slate-600 capitalize">{notice.targetAudience}</strong>
                         </span>
 
@@ -308,7 +310,7 @@ export const BroadcastNoticesBoard: React.FC<{
 
       {/* Publish Modal */}
       {isPublishModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+        <div ref={isPublishModalOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
@@ -316,7 +318,7 @@ export const BroadcastNoticesBoard: React.FC<{
               </h3>
               <button 
                 onClick={() => setIsPublishModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                className="text-slate-500 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
               </button>

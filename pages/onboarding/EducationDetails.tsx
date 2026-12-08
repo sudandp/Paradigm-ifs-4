@@ -158,7 +158,7 @@ const EducationDetails = () => {
         return (
             <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="education-form">
                 <CorrectionsBanner step="education" />
-                <p className="text-sm text-gray-400 mb-6">List educational qualifications, starting with the most recent.</p>
+                <p className="text-sm text-gray-500 mb-6">List educational qualifications, starting with the most recent.</p>
                 <div className="space-y-4">
                     {fields.map((field, index) => (
                         <div key={field.id} className="p-4 border border-border rounded-xl relative space-y-4">

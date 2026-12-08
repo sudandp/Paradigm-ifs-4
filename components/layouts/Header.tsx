@@ -114,7 +114,7 @@ const Header: React.FC<HeaderProps> = ({ setIsMobileMenuOpen }) => {
                                     }`}
                                     title="Modern View: Enterprise 2-Tier Pillar Sidebar"
                                 >
-                                    <Layers className={`w-3.5 h-3.5 ${sidebarStyle === 'modern' ? 'text-[#006B3F]' : 'text-gray-400'}`} />
+                                    <Layers className={`w-3.5 h-3.5 ${sidebarStyle === 'modern' ? 'text-[#006B3F]' : 'text-gray-500'}`} />
                                     <span>Modern</span>
                                 </button>
                                 <button
@@ -127,7 +127,7 @@ const Header: React.FC<HeaderProps> = ({ setIsMobileMenuOpen }) => {
                                     }`}
                                     title="Classic View: Single-Tier Accordion Category Sidebar"
                                 >
-                                    <LayoutList className={`w-3.5 h-3.5 ${sidebarStyle === 'classic' ? 'text-[#006B3F]' : 'text-gray-400'}`} />
+                                    <LayoutList className={`w-3.5 h-3.5 ${sidebarStyle === 'classic' ? 'text-[#006B3F]' : 'text-gray-500'}`} />
                                     <span>Classic</span>
                                 </button>
                             </div>
@@ -157,10 +157,10 @@ const Header: React.FC<HeaderProps> = ({ setIsMobileMenuOpen }) => {
                                 >
                                     <div className="relative inline-flex items-center rounded-lg border border-white/80 overflow-hidden shadow-md group-hover:scale-105 transition-all duration-300">
                                         <div className="bg-black py-1 px-2.5 flex items-center">
-                                            <span className="text-white font-[900] text-[10px] tracking-tighter italic">REFERRAL</span>
+                                            <span className="text-white font-[900] text-[11px] tracking-tighter italic">REFERRAL</span>
                                         </div>
                                         <div className="bg-[#ff0000] py-1 px-3 -ml-1 rounded-l-lg flex items-center relative z-10">
-                                            <span className="text-white font-[900] text-[10px] tracking-tighter italic">PROGRAM</span>
+                                            <span className="text-white font-[900] text-[11px] tracking-tighter italic">PROGRAM</span>
                                         </div>
                                     </div>
                                 </button>
@@ -184,9 +184,9 @@ const Header: React.FC<HeaderProps> = ({ setIsMobileMenuOpen }) => {
                                         </div>
                                         <div className="text-left hidden sm:block overflow-hidden ml-1">
                                             <span className="text-sm font-semibold truncate block whitespace-nowrap text-gray-900 leading-tight">{user.name}</span>
-                                            <span className="text-[10px] truncate block whitespace-nowrap uppercase tracking-wider text-gray-500 leading-none mt-0.5">{getRoleName(user.role)}</span>
+                                            <span className="text-[11px] truncate block whitespace-nowrap uppercase tracking-wider text-gray-500 leading-none mt-0.5">{getRoleName(user.role)}</span>
                                         </div>
-                                        <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-gray-400" />
+                                        <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-gray-500" />
                                     </button>
 
                                     {isUserMenuOpen && (

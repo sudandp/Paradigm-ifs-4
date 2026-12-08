@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { 
   X, 
@@ -138,6 +139,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
     }
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   // AMC Expiry calculation
@@ -185,7 +187,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
     : '100.0';
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-2xl h-full shadow-2xl border-l border-gray-200 flex flex-col animate-in slide-in-from-right duration-300">
         
         {/* Drawer Header */}
@@ -262,29 +264,29 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
           {/* Top Quick Compliance Stats */}
           <div className="grid grid-cols-4 gap-2.5">
             <div className="bg-slate-50 border border-gray-200 rounded-xl p-3 text-center">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Inspections</span>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Inspections</span>
               <span className="text-base font-extrabold text-slate-900">{totalInspections}</span>
-              <span className="text-[10px] text-gray-500 block">Past 30 Days</span>
+              <span className="text-[11px] text-gray-500 block">Past 30 Days</span>
             </div>
 
             <div className="bg-slate-50 border border-gray-200 rounded-xl p-3 text-center">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Compliance</span>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Compliance</span>
               <span className="text-base font-extrabold text-emerald-600">{complianceRate}%</span>
-              <span className="text-[10px] text-gray-500 block">OEM Standards</span>
+              <span className="text-[11px] text-gray-500 block">OEM Standards</span>
             </div>
 
             <div className="bg-slate-50 border border-gray-200 rounded-xl p-3 text-center">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Deviations</span>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Deviations</span>
               <span className={`text-base font-extrabold ${abnormalCount > 0 ? 'text-red-600' : 'text-slate-900'}`}>
                 {abnormalCount}
               </span>
-              <span className="text-[10px] text-gray-500 block">Alarms Logged</span>
+              <span className="text-[11px] text-gray-500 block">Alarms Logged</span>
             </div>
 
             <div className="bg-slate-50 border border-gray-200 rounded-xl p-3 text-center">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">QR Scanned</span>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">QR Scanned</span>
               <span className="text-base font-extrabold text-blue-600">100%</span>
-              <span className="text-[10px] text-gray-500 block">Presence Verified</span>
+              <span className="text-[11px] text-gray-500 block">Presence Verified</span>
             </div>
           </div>
 
@@ -303,14 +305,14 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                       </h4>
                       <p className="text-[11px] text-gray-500">Permissible PCB Standard: 6.5 to 8.5 pH</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
                       Optimal Stability
                     </span>
                   </div>
 
                   {/* Visual Bar representation */}
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[10px] font-bold text-gray-400">
+                    <div className="flex justify-between text-[11px] font-bold text-gray-500">
                       <span>30 Days Ago</span>
                       <span>Target: 7.0 - 7.5 pH</span>
                       <span>Latest Check</span>
@@ -329,7 +331,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                               }`}
                             />
                             {/* Hover Tooltip */}
-                            <div className="opacity-0 group-hover:opacity-100 transition absolute -top-7 bg-slate-900 text-white text-[9px] font-mono font-bold px-1.5 py-0.5 rounded pointer-events-none whitespace-nowrap z-10">
+                            <div className="opacity-0 group-hover:opacity-100 transition absolute -top-7 bg-slate-900 text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded pointer-events-none whitespace-nowrap z-10">
                               {val} pH
                             </div>
                           </div>
@@ -350,13 +352,13 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                       </h4>
                       <p className="text-[11px] text-gray-500">Threshold: Min 12.4V Cranking Charge, 50% Tank</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
                       Ready For Failover
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[10px] font-bold text-gray-400">
+                    <div className="flex justify-between text-[11px] font-bold text-gray-500">
                       <span>Historical Logs</span>
                       <span>Target: 12.8V Lead-Acid Charge</span>
                       <span>Current</span>
@@ -374,7 +376,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                                 isLow ? 'bg-red-500' : 'bg-amber-500 hover:bg-amber-600'
                               }`}
                             />
-                            <div className="opacity-0 group-hover:opacity-100 transition absolute -top-7 bg-slate-900 text-white text-[9px] font-mono font-bold px-1.5 py-0.5 rounded pointer-events-none whitespace-nowrap z-10">
+                            <div className="opacity-0 group-hover:opacity-100 transition absolute -top-7 bg-slate-900 text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded pointer-events-none whitespace-nowrap z-10">
                               {val}V
                             </div>
                           </div>
@@ -395,13 +397,13 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                       </h4>
                       <p className="text-[11px] text-gray-500">Design Range: 3.5 to 5.5 bar continuous</p>
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
                       Balanced Pressure
                     </span>
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[10px] font-bold text-gray-400">
+                    <div className="flex justify-between text-[11px] font-bold text-gray-500">
                       <span>30 Days Ago</span>
                       <span>Optimal: 4.5 bar</span>
                       <span>Latest Check</span>
@@ -419,7 +421,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                                 isAbnormal ? 'bg-red-500' : 'bg-blue-500 hover:bg-blue-600'
                               }`}
                             />
-                            <div className="opacity-0 group-hover:opacity-100 transition absolute -top-7 bg-slate-900 text-white text-[9px] font-mono font-bold px-1.5 py-0.5 rounded pointer-events-none whitespace-nowrap z-10">
+                            <div className="opacity-0 group-hover:opacity-100 transition absolute -top-7 bg-slate-900 text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded pointer-events-none whitespace-nowrap z-10">
                               {val} bar
                             </div>
                           </div>
@@ -477,7 +479,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                           })}
                         </span>
                         {log.qrScanned && (
-                          <span className="flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">
+                          <span className="flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">
                             <ShieldCheck className="w-2.5 h-2.5" /> QR Scanned
                           </span>
                         )}
@@ -487,7 +489,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                       </p>
                     </div>
 
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                    <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
                       log.hasAbnormalities 
                         ? 'bg-red-100 text-red-800 border-red-300' 
                         : 'bg-emerald-100 text-emerald-800 border-emerald-200'
@@ -497,7 +499,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                   </div>
 
                   {/* Parameter Readings List */}
-                  <div className="mt-2.5 pt-2 border-t border-gray-100 flex flex-wrap gap-2 text-[10px]">
+                  <div className="mt-2.5 pt-2 border-t border-gray-100 flex flex-wrap gap-2 text-[11px]">
                     {Object.entries(log.parameterReadings || {}).map(([key, val]) => (
                       <span key={key} className="bg-slate-100 px-2 py-0.5 rounded font-mono text-gray-700">
                         {key.replace(/^(stp_|dg_|lift_|pmp_)/, '')}: <strong>{String(val)}</strong>
@@ -543,19 +545,19 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
                 
                 <div className="grid grid-cols-2 gap-3 text-gray-600">
                   <div>
-                    <span className="text-gray-400 block text-[10px] uppercase font-bold">OEM Vendor Name</span>
+                    <span className="text-gray-500 block text-[11px] uppercase font-bold">OEM Vendor Name</span>
                     <span className="font-bold text-gray-900">{asset.amcVendorName || 'In-House Maintenance'}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block text-[10px] uppercase font-bold">Contract Expiry Date</span>
+                    <span className="text-gray-500 block text-[11px] uppercase font-bold">Contract Expiry Date</span>
                     <span className="font-bold text-gray-900">{asset.amcExpiryDate || 'Not Configured'}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block text-[10px] uppercase font-bold">Equipment Capacity</span>
+                    <span className="text-gray-500 block text-[11px] uppercase font-bold">Equipment Capacity</span>
                     <span className="font-bold text-gray-900">{asset.capacity || 'Standard Operational'}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block text-[10px] uppercase font-bold">Make & Model</span>
+                    <span className="text-gray-500 block text-[11px] uppercase font-bold">Make & Model</span>
                     <span className="font-bold text-gray-900">{asset.makeModel || 'N/A'}</span>
                   </div>
                 </div>

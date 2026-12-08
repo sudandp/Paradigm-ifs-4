@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useMemo, useRef } from "react";
 import {
   format, startOfMonth, endOfMonth, eachDayOfInterval,
@@ -919,10 +920,11 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
     setMergeMode("merge"); setSavedMsg(""); setExcelFile(null); setExcelRows([]);
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/70 backdrop-blur-xs">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/70 backdrop-blur-xs">
       <div className="relative w-full max-w-3xl bg-white dark:bg-[#072415] rounded-3xl border border-slate-200 dark:border-[#134426] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
 
         {/* Header */}
@@ -934,7 +936,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
             <div>
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                 Bulk Roster & Shift Assignment
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold">
                   {activeMode === "wizard" ? "Interactive Mode" : "Excel Spreadsheet Mode"}
                 </span>
               </h3>
@@ -943,7 +945,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-[#134426] cursor-pointer transition-all">
+          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-[#134426] cursor-pointer transition-all">
             <X size={18} />
           </button>
         </div>
@@ -991,10 +993,10 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
               const done = step > num;
               return (
                 <div key={label} className="flex items-center gap-1.5">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${done ? "bg-emerald-500 text-white" : active ? "bg-[#006B3F] text-white" : "bg-slate-100 dark:bg-[#134426] text-slate-400"}`}>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${done ? "bg-emerald-500 text-white" : active ? "bg-[#006B3F] text-white" : "bg-slate-100 dark:bg-[#134426] text-slate-500"}`}>
                     {done ? <Check size={10} /> : num}
                   </div>
-                  <span className={`text-[11px] font-bold ${active ? "text-slate-800 dark:text-white" : "text-slate-400 dark:text-emerald-400/50"}`}>{label}</span>
+                  <span className={`text-[11px] font-bold ${active ? "text-slate-800 dark:text-white" : "text-slate-500 dark:text-emerald-400/50"}`}>{label}</span>
                   {i < 2 && <ChevronRight size={10} className="text-slate-300" />}
                 </div>
               );
@@ -1039,7 +1041,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                               <span className="text-base">{cat.emoji}</span>
                               <span className={`text-[11px] font-bold ${isSel ? "" : cat.color}`}>{cat.label}</span>
                             </div>
-                            <p className={`text-[10px] mt-1 font-semibold ${isSel ? "text-white/80" : "text-slate-400"}`}>{count} employees</p>
+                            <p className={`text-[11px] mt-1 font-semibold ${isSel ? "text-white/80" : "text-slate-500"}`}>{count} employees</p>
                           </button>
                         );
                       })}
@@ -1058,7 +1060,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                           <button key={site} onClick={() => setSelectedSite(site)}
                             className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between cursor-pointer transition-all ${isSel ? "bg-[#006B3F] text-white border-transparent shadow-xs" : "bg-white dark:bg-[#0c2e1c] border-slate-200 dark:border-[#134426] text-slate-700 dark:text-emerald-100 hover:border-emerald-400"}`}>
                             <span className="truncate">{site === "all" ? "🌐 All Sites (Global)" : site}</span>
-                            <span className={`ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${isSel ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-[#134426] text-slate-600 dark:text-emerald-300"}`}>
+                            <span className={`ml-2 text-[11px] font-bold px-2 py-0.5 rounded-full ${isSel ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-[#134426] text-slate-600 dark:text-emerald-300"}`}>
                               {count}
                             </span>
                           </button>
@@ -1092,7 +1094,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                     <button onClick={() => setCurrentMonth(p => subMonths(p, 1))} className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] text-slate-700 dark:text-emerald-200 hover:bg-slate-100 cursor-pointer">← Prev</button>
                     <div className="text-center">
                       <p className="text-sm font-black text-slate-800 dark:text-white">{format(currentMonth, "MMMM yyyy")}</p>
-                      <p className="text-[10px] text-slate-400">{monthDays.length} days in cycle</p>
+                      <p className="text-[11px] text-slate-500">{monthDays.length} days in cycle</p>
                     </div>
                     <button onClick={() => setCurrentMonth(p => addMonths(p, 1))} className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] text-slate-700 dark:text-emerald-200 hover:bg-slate-100 cursor-pointer">Next →</button>
                   </div>
@@ -1104,7 +1106,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                         <Clock size={16} className="text-emerald-600 dark:text-emerald-400" />
                         <h4 className="text-xs font-bold text-slate-900 dark:text-white">Shift Assignment</h4>
                       </div>
-                      <span className="text-[10px] text-slate-400">Applies to all {scopedEmployees.length} staff</span>
+                      <span className="text-[11px] text-slate-500">Applies to all {scopedEmployees.length} staff</span>
                     </div>
 
                     <select
@@ -1119,7 +1121,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                         </option>
                       ))}
                     </select>
-                    <p className="text-[10px] text-slate-500 dark:text-emerald-300/70">
+                    <p className="text-[11px] text-slate-500 dark:text-emerald-300/70">
                       Selecting a shift will re-assign this shift to all {scopedEmployees.length} employees in the selected scope.
                     </p>
                   </div>
@@ -1133,7 +1135,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                         </button>
                         <span className="text-xs font-bold text-slate-800 dark:text-slate-100">Weekly Off (W/O) Assignment</span>
                       </div>
-                      {woEnabled && <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[10px] font-bold">{woDateStrings.size} dates</span>}
+                      {woEnabled && <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[11px] font-bold">{woDateStrings.size} dates</span>}
                     </div>
 
                     {woEnabled && (
@@ -1154,14 +1156,14 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                         {/* Calendar visualizer */}
                         <div className="grid grid-cols-7 gap-1 text-center bg-white dark:bg-[#072415] p-2 rounded-xl border border-amber-200/60 dark:border-amber-900/30">
                           {WEEKDAY_SHORT.map((d, i) => (
-                            <div key={d} className={`text-[9px] font-bold py-1 ${i === 0 ? "text-amber-500" : "text-slate-400"}`}>{d}</div>
+                            <div key={d} className={`text-[11px] font-bold py-1 ${i === 0 ? "text-amber-500" : "text-slate-500"}`}>{d}</div>
                           ))}
                           {padDays.map((_, i) => <div key={"p"+i} className="h-6" />)}
                           {monthDays.map(d => {
                             const ds = format(d, "yyyy-MM-dd");
                             const isWO = woDateStrings.has(ds);
                             return (
-                              <div key={ds} className={`h-6 rounded flex items-center justify-center text-[10px] font-bold ${isWO ? "bg-amber-500 text-white" : "bg-slate-50 dark:bg-[#0c2e1c] text-slate-500 dark:text-emerald-300/60"}`}>
+                              <div key={ds} className={`h-6 rounded flex items-center justify-center text-[11px] font-bold ${isWO ? "bg-amber-500 text-white" : "bg-slate-50 dark:bg-[#0c2e1c] text-slate-500 dark:text-emerald-300/60"}`}>
                                 {d.getDate()}
                               </div>
                             );
@@ -1188,7 +1190,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                         <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${holidayEnabled ? "translate-x-5" : "translate-x-0.5"}`} />
                       </button>
                       <span className="text-xs font-bold text-slate-800 dark:text-slate-100">Site Holidays (Optional)</span>
-                      {holidayEnabled && holidayList.length > 0 && <span className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-[10px] font-bold">{holidayList.length}</span>}
+                      {holidayEnabled && holidayList.length > 0 && <span className="px-1.5 py-0.5 rounded bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 text-[11px] font-bold">{holidayList.length}</span>}
                     </div>
 
                     {holidayEnabled && (
@@ -1282,7 +1284,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                     >
                       <FileSpreadsheet size={16} />
                       Download Excel (.xlsx)
-                      <span className="text-[10px] bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.5 rounded-full">⭐ Dropdowns</span>
+                      <span className="text-[11px] bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.5 rounded-full">⭐ Dropdowns</span>
                     </button>
                     <button
                       type="button"
@@ -1340,7 +1342,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                     {excelFile ? excelFile.name : "Click to select or drag and drop completed Excel file"}
                   </p>
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     Supports Microsoft Excel (.xlsx, .xls) and CSV files
                   </p>
                 </div>
@@ -1371,7 +1373,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                     <button
                       type="button"
                       onClick={() => { setExcelFile(null); setExcelRows([]); }}
-                      className="text-slate-400 hover:text-red-600 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                      className="text-slate-500 hover:text-red-600 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw size={11} /> Clear
                     </button>
@@ -1379,7 +1381,7 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
 
                   <div className="max-h-48 overflow-y-auto border border-slate-200 dark:border-[#134426] rounded-xl text-xs">
                     <table className="w-full text-left">
-                      <thead className="bg-slate-100 dark:bg-[#0c2e1c] text-slate-700 dark:text-emerald-200 sticky top-0 font-bold text-[10px]">
+                      <thead className="bg-slate-100 dark:bg-[#0c2e1c] text-slate-700 dark:text-emerald-200 sticky top-0 font-bold text-[11px]">
                         <tr>
                           <th className="p-2">Code</th>
                           <th className="p-2">Name</th>
@@ -1399,11 +1401,11 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
                             <td className="p-2 font-semibold text-amber-700 dark:text-amber-300">{r.weeklyOffText || "-"}</td>
                             <td className="p-2">
                               {r.isMatched ? (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-[9px] font-bold">
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-[11px] font-bold">
                                   ✓ Ready
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-[9px] font-bold">
+                                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-[11px] font-bold">
                                   Not Found
                                 </span>
                               )}

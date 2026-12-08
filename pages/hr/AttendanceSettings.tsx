@@ -2,6 +2,7 @@
 
 
 
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSettingsStore } from '../../store/settingsStore';
 import Button from '../../components/ui/Button';
@@ -89,6 +90,7 @@ const AttendanceSettings: React.FC = () => {
         affectedMonths: [],
         isLoadingImpact: false,
     });
+    const ruleVersionDialogRef = useDialog(ruleVersionModal.open, () => setRuleVersionModal(prev => ({ ...prev, open: false })));
 
     const { user: currentUser } = useAuthStore();
 
@@ -610,7 +612,7 @@ const AttendanceSettings: React.FC = () => {
 
             {/* ── Rule Version Impact Modal ───────────────────────────────────────── */}
             {ruleVersionModal.open && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+                <div ref={ruleVersionDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-gray-200">
                         {/* Header */}
                         <div className="bg-amber-50 border-b border-amber-200 p-5 flex items-start gap-3">
@@ -637,7 +639,7 @@ const AttendanceSettings: React.FC = () => {
                                     onChange={e => setRuleVersionModal(prev => ({ ...prev, effectiveFrom: e.target.value }))}
                                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
                                 />
-                                <p className="text-[10px] text-gray-500 mt-1">
+                                <p className="text-[11px] text-gray-500 mt-1">
                                     New rule applies from the 1st of this month. Previous rule stays active for dates before this.
                                 </p>
                             </div>
@@ -656,20 +658,20 @@ const AttendanceSettings: React.FC = () => {
 
                             {/* Impact Preview */}
                             <div className="bg-gray-50 rounded-xl border border-gray-200 p-3">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Past 6 Months Impact</p>
+                                <p className="text-[11px] font-black uppercase tracking-widest text-gray-500 mb-2">Past 6 Months Impact</p>
                                 {ruleVersionModal.isLoadingImpact ? (
-                                    <p className="text-xs text-gray-400 animate-pulse">Checking locked months...</p>
+                                    <p className="text-xs text-gray-500 animate-pulse">Checking locked months...</p>
                                 ) : (
                                     <div className="space-y-1.5">
                                         {ruleVersionModal.affectedMonths.map(m => (
                                             <div key={m.label} className="flex items-center justify-between">
                                                 <span className="text-xs text-gray-700">{m.label}</span>
                                                 {m.locked ? (
-                                                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2 py-0.5 rounded-full">
                                                         <Lock className="h-2.5 w-2.5" /> Protected
                                                     </span>
                                                 ) : (
-                                                    <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                                    <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-full">
                                                         <AlertTriangle className="h-2.5 w-2.5" /> Will recalculate
                                                     </span>
                                                 )}
@@ -679,7 +681,7 @@ const AttendanceSettings: React.FC = () => {
                                 )}
                             </div>
 
-                            <p className="text-[10px] text-gray-500 bg-gray-50 rounded-lg p-2 border border-gray-100">
+                            <p className="text-[11px] text-gray-500 bg-gray-50 rounded-lg p-2 border border-gray-100">
                                 💡 Lock past months first to freeze their data before saving this rule change.
                             </p>
                         </div>
@@ -1084,7 +1086,7 @@ const AttendanceSettings: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
                         <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-3">
-                            <label className="block text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1">Full Day (P)</label>
+                            <label className="block text-[11px] font-bold text-emerald-600 uppercase tracking-wider mb-1">Full Day (P)</label>
                             <p className="text-xs text-muted mb-1">Uses "Min Hours for Full Day" above</p>
                             <div className="text-lg font-black text-emerald-600">{currentRules.minimumHoursFullDay || 8}h+</div>
                         </div>
@@ -1099,7 +1101,7 @@ const AttendanceSettings: React.FC = () => {
                             description={`Hours needed for 3/4 day status (0.75P). Default: ${Math.round((currentRules.minimumHoursFullDay || 8) * 0.75 * 10) / 10}h`}
                         />
                         <div className="bg-blue-500/5 border border-blue-500/20 rounded-lg p-3">
-                            <label className="block text-[10px] font-bold text-blue-600 uppercase tracking-wider mb-1">Half Day (0.5P)</label>
+                            <label className="block text-[11px] font-bold text-blue-600 uppercase tracking-wider mb-1">Half Day (0.5P)</label>
                             <p className="text-xs text-muted mb-1">Uses "Min Hours for Half Day" above</p>
                             <div className="text-lg font-black text-blue-600">{currentRules.minimumHoursHalfDay || 4}h+</div>
                         </div>
@@ -1196,7 +1198,7 @@ const AttendanceSettings: React.FC = () => {
                                         <option value="1">1 (4 per month)</option>
                                         <option value="2">2 (8 per month)</option>
                                     </Select>
-                                    <p className="text-[10px] text-muted mt-1">Weekly off days configured in contract</p>
+                                    <p className="text-[11px] text-muted mt-1">Weekly off days configured in contract</p>
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-primary-text mb-1">Earned Leaves per Annum (Y)</label>
@@ -1208,7 +1210,7 @@ const AttendanceSettings: React.FC = () => {
                                         <option value="0">0</option>
                                         <option value="18">18</option>
                                     </Select>
-                                    <p className="text-[10px] text-muted mt-1">Annual EL quota</p>
+                                    <p className="text-[11px] text-muted mt-1">Annual EL quota</p>
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-primary-text mb-1">NFH per Annum (Z)</label>
@@ -1221,7 +1223,7 @@ const AttendanceSettings: React.FC = () => {
                                         <option value="10">10</option>
                                         <option value="12">12</option>
                                     </Select>
-                                    <p className="text-[10px] text-muted mt-1">Annual National/Festival Holidays</p>
+                                    <p className="text-[11px] text-muted mt-1">Annual National/Festival Holidays</p>
                                 </div>
                             </div>
                         </div>
@@ -1373,7 +1375,7 @@ const AttendanceSettings: React.FC = () => {
                                             <option value="D">Shift D</option>
                                             <option value="E">Shift E</option>
                                         </Select>
-                                        <p className="text-[10px] text-muted mt-1">Default assigned shift identifier.</p>
+                                        <p className="text-[11px] text-muted mt-1">Default assigned shift identifier.</p>
                                     </div>
                                     <div>
                                         <label className="block text-xs font-semibold text-primary-text mb-1">Standard Shift Hours</label>
@@ -1386,7 +1388,7 @@ const AttendanceSettings: React.FC = () => {
                                             <option value="10">10 Hours</option>
                                             <option value="12">12 Hours</option>
                                         </Select>
-                                        <p className="text-[10px] text-muted mt-1">Daily hours configured for standard shift.</p>
+                                        <p className="text-[11px] text-muted mt-1">Daily hours configured for standard shift.</p>
                                     </div>
                                 </div>
                             </div>
@@ -1415,7 +1417,7 @@ const AttendanceSettings: React.FC = () => {
                                         value={currentRules.shiftGraceMinutes ?? 15}
                                         onChange={(e) => handleSettingChange('shiftGraceMinutes', parseInt(e.target.value) || 0)}
                                     />
-                                    <p className="text-[10px] text-muted mt-1">Shortage minutes allowed for full present (P) status.</p>
+                                    <p className="text-[11px] text-muted mt-1">Shortage minutes allowed for full present (P) status.</p>
                                 </div>
                             )}
                         </div>
@@ -1812,7 +1814,7 @@ const AttendanceSettings: React.FC = () => {
                                     onChange={(date) => handleSettingChange('earnedLeavesExpiryDate', date)}
                                 />
                                 {(!currentRules.earnedLeavesValidFrom && !currentRules.earnedLeavesExpiryDate) ? (
-                                    <p className="text-xs text-gray-400 mt-1">No Validity Range</p>
+                                    <p className="text-xs text-gray-500 mt-1">No Validity Range</p>
                                 ) : (
                                     (() => {
                                         const now = new Date().toISOString().split('T')[0];
@@ -1850,7 +1852,7 @@ const AttendanceSettings: React.FC = () => {
                                     onChange={(date) => handleSettingChange('sickLeavesExpiryDate', date)}
                                 />
                                 {(!currentRules.sickLeavesValidFrom && !currentRules.sickLeavesExpiryDate) ? (
-                                    <p className="text-xs text-gray-400 mt-1">No Validity Range</p>
+                                    <p className="text-xs text-gray-500 mt-1">No Validity Range</p>
                                 ) : (
                                     (() => {
                                         const now = new Date().toISOString().split('T')[0];
@@ -2059,7 +2061,7 @@ const AttendanceSettings: React.FC = () => {
                             />
                             <div className="flex items-end pb-2">
                                 {(!currentRules.childCareLeavesValidFrom && !currentRules.childCareLeavesExpiryDate) ? (
-                                    <p className="text-xs text-gray-400">No Validity Range</p>
+                                    <p className="text-xs text-gray-500">No Validity Range</p>
                                 ) : (
                                     (() => {
                                         const now = new Date().toISOString().split('T')[0];
@@ -2099,7 +2101,7 @@ const AttendanceSettings: React.FC = () => {
                                     onChange={(date) => handleSettingChange('compOffLeavesExpiryDate', date)}
                                 />
                                 {(!currentRules.compOffLeavesValidFrom && !currentRules.compOffLeavesExpiryDate) ? (
-                                    <p className="text-xs text-gray-400 mt-1">No Validity Range</p>
+                                    <p className="text-xs text-gray-500 mt-1">No Validity Range</p>
                                 ) : (
                                     (() => {
                                         const now = new Date().toISOString().split('T')[0];
@@ -2201,7 +2203,7 @@ const AttendanceSettings: React.FC = () => {
                         <div className="mb-4">
                             <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2">
                                 Eligible Roles
-                                <span className="ml-1 text-[10px] font-normal normal-case text-muted/70">(leave empty = all roles in this category)</span>
+                                <span className="ml-1 text-[11px] font-normal normal-case text-muted/70">(leave empty = all roles in this category)</span>
                             </label>
                             <div className="flex flex-wrap gap-2 p-3 bg-white/5 rounded-lg border border-border/50 max-h-36 overflow-y-auto">
                                 {allRoles
@@ -2273,18 +2275,18 @@ const AttendanceSettings: React.FC = () => {
                                         {/* Eligible role pills */}
                                         {(rule.eligibleRoles && rule.eligibleRoles.length > 0) ? (
                                             <div className="flex flex-wrap gap-1.5 mt-1">
-                                                <span className="text-[10px] font-bold text-amber-500 self-center">Only:</span>
+                                                <span className="text-[11px] font-bold text-amber-500 self-center">Only:</span>
                                                 {rule.eligibleRoles.map(roleId => {
                                                     const roleMeta = allRoles.find(r => r.id === roleId);
                                                     return (
-                                                        <span key={roleId} className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-accent/10 text-accent-dark border border-accent/20">
+                                                        <span key={roleId} className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-accent/10 text-accent-dark border border-accent/20">
                                                             {toTitleCase(roleMeta?.displayName || roleId)}
                                                         </span>
                                                     );
                                                 })}
                                             </div>
                                         ) : (
-                                            <span className="inline-block mt-1 text-[10px] font-semibold text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">
+                                            <span className="inline-block mt-1 text-[11px] font-semibold text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">
                                                 All roles eligible
                                             </span>
                                         )}
@@ -2364,7 +2366,7 @@ const AttendanceSettings: React.FC = () => {
                             <h5 className="text-xs font-bold text-muted uppercase flex items-center gap-2">
                                 <Plus className="h-3 w-3" /> Quick Select from Master Pool
                             </h5>
-                            <span className="text-[10px] bg-accent/20 text-accent-dark px-2 py-0.5 rounded-full font-bold">
+                            <span className="text-[11px] bg-accent/20 text-accent-dark px-2 py-0.5 rounded-full font-bold">
                                 {currentHolidays.length} / {currentRules.maxHolidaysPerCategory || 10}
                             </span>
                         </div>
@@ -2502,7 +2504,7 @@ const AttendanceSettings: React.FC = () => {
                                         </div>
                                         <div className="ml-4 shrink-0">
                                             {FIXED_HOLIDAYS.some(fh => fh.name === holiday.name) ? (
-                                                <span className="text-[10px] bg-primary/10 text-primary px-2 py-1 rounded uppercase font-semibold">Common</span>
+                                                <span className="text-[11px] bg-primary/10 text-primary px-2 py-1 rounded uppercase font-semibold">Common</span>
                                             ) : (
                                                 <Button variant="outline" size="sm" onClick={() => handleRemoveHoliday(holiday.id)} className="p-2 border-red-500/20 hover:bg-red-500/10 rounded-full transition-colors">
                                                     <Trash2 className="h-4 w-4 text-red-500" />
@@ -2619,7 +2621,7 @@ const AttendanceSettings: React.FC = () => {
                                             <div key={group} className="bg-page rounded-lg border border-border/50 flex flex-col h-full">
                                                 <div className="p-3 border-b border-border/30 bg-white/5 flex justify-between items-center">
                                                     <span className="text-sm font-semibold uppercase tracking-tight">{group} Staff Roles</span>
-                                                    <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded-full">{groupRoles.length}</span>
+                                                    <span className="text-[11px] bg-primary/20 text-primary px-2 py-0.5 rounded-full">{groupRoles.length}</span>
                                                 </div>
                                                 <div className="p-3 flex-1 space-y-2 max-h-[300px] overflow-y-auto text-primary-text">
                                                     {groupRoles.map(roleId => {

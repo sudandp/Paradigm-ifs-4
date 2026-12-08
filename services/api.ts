@@ -2075,6 +2075,51 @@ export const api = {
   },
 
   /**
+   * Pre-computed per-day travel KM / minutes / footsteps (daily_activity_summary).
+   * Returns null when the RPC is unavailable (migration not applied, offline,
+   * error) so callers fall back to live calculation from route points.
+   */
+  getDailyActivity: async (
+    userId: string,
+    fromDate: string,
+    toDate: string
+  ): Promise<Array<{
+    activityDate: string;
+    travelKm: number;
+    vehicleKm: number;
+    travelMinutes: number;
+    rawSteps: number;
+    steps: number;
+  }> | null> => {
+    const { data, error } = await supabase.rpc('get_daily_activity', {
+      p_user_id: userId,
+      p_from: fromDate,
+      p_to: toDate,
+    });
+    if (error || !Array.isArray(data)) return null;
+    return data.map((r: any) => ({
+      activityDate: r.activity_date,
+      travelKm: Number(r.travel_km) || 0,
+      vehicleKm: Number(r.vehicle_km) || 0,
+      travelMinutes: Number(r.travel_minutes) || 0,
+      rawSteps: Number(r.raw_steps) || 0,
+      steps: Number(r.steps) || 0,
+    }));
+  },
+
+  /**
+   * Ask the server to (re)compute daily_activity_summary for past days of one user.
+   * Fire-and-forget; failures are ignored.
+   */
+  refreshMyDailyActivity: async (userId: string, fromDate: string, toDate: string): Promise<void> => {
+    await supabase.rpc('refresh_my_daily_activity', {
+      p_user_id: userId,
+      p_from: fromDate,
+      p_to: toDate,
+    });
+  },
+
+  /**
    * Fetch locked snapshots for multiple employees in a single month (bulk).
    */
   getMonthSnapshotsBulk: async (
@@ -6195,30 +6240,33 @@ export const api = {
     if (status.connected) {
       try {
         const allData: any[] = [];
-        let from = 0;
         const pageSize = 1000;
-        let hasMore = true;
-        while (hasMore) {
-          const { data, error } = await supabase
-            .from('route_history')
-            .select('*')
-            .in('user_id', userIds)
-            .gte('timestamp', start)
-            .lte('timestamp', end)
-            .order('timestamp', { ascending: true })
-            .range(from, from + pageSize - 1);
-          
-          if (error) throw error;
-          if (!data || data.length === 0) {
-            hasMore = false;
-            break;
+        // Chunk user ids: a single .in() with hundreds of UUIDs overflows the
+        // request URL, and a shared row cap starved most users of route points
+        // (monthly travel KM / footstep deductions came out as 0 in snapshots).
+        const userChunkSize = 25;
+        const maxRowsPerChunk = 100000;
+        for (let i = 0; i < userIds.length; i += userChunkSize) {
+          const chunkIds = userIds.slice(i, i + userChunkSize);
+          let from = 0;
+          let chunkRows = 0;
+          while (true) {
+            const { data, error } = await supabase
+              .from('route_history')
+              .select('*')
+              .in('user_id', chunkIds)
+              .gte('timestamp', start)
+              .lte('timestamp', end)
+              .order('timestamp', { ascending: true })
+              .range(from, from + pageSize - 1);
+
+            if (error) throw error;
+            if (!data || data.length === 0) break;
+            allData.push(...data);
+            chunkRows += data.length;
+            if (data.length < pageSize || chunkRows >= maxRowsPerChunk) break;
+            from += pageSize;
           }
-          allData.push(...data);
-          if (data.length < pageSize || allData.length >= 25000) {
-            hasMore = false;
-            break;
-          }
-          from += pageSize;
         }
         remotePoints = allData.map(toCamelCase) as RoutePoint[];
       } catch (err) {

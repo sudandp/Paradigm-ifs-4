@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
@@ -94,14 +95,13 @@ const SheetShell: React.FC<{
   onClose: () => void;
   footer: React.ReactNode;
   children: React.ReactNode;
-}> = ({ title, subtitle, onClose, footer, children }) =>
+}> = ({ title, subtitle, onClose, footer, children }) => {
+  // Escape / Android back close the sheet; focus is trapped in the panel.
+  const dialogRef = useDialog(true, onClose);
   // Portal: the drawer panel is animated (transform), which would otherwise trap position:fixed
-  createPortal(
+  return createPortal(
   <div
     data-ticket-action-sheet
-    onKeyDown={e => {
-      if (e.key === 'Escape') onClose();
-    }}
     className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 animate-in fade-in duration-150"
     onClick={e => {
       e.stopPropagation();
@@ -109,6 +109,7 @@ const SheetShell: React.FC<{
     }}
   >
     <div
+      ref={dialogRef}
       className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col max-h-[90vh] pb-[env(safe-area-inset-bottom)]"
       onClick={e => e.stopPropagation()}
       role="dialog"
@@ -120,7 +121,7 @@ const SheetShell: React.FC<{
           <h3 className="font-bold text-gray-900 text-base">{title}</h3>
           {subtitle && <p className="text-xs text-gray-500 mt-0.5 truncate">{subtitle}</p>}
         </div>
-        <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100" title="Close">
+        <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100" title="Close">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -130,6 +131,7 @@ const SheetShell: React.FC<{
   </div>,
     document.body
   );
+};
 
 const EtaPicker: React.FC<{ value: Date | null; onChange: (d: Date | null) => void }> = ({ value, onChange }) => {
   const [picked, setPicked] = useState<string | null>(null);
@@ -411,7 +413,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
   if (isFinal) return null;
   if (!permLoaded) {
     return (
-      <div className="px-4 sm:px-6 py-3 border-t border-gray-100 bg-white flex items-center gap-2 text-xs text-gray-400">
+      <div className="px-4 sm:px-6 py-3 border-t border-gray-100 bg-white flex items-center gap-2 text-xs text-gray-500">
         <Loader2 className="w-4 h-4 animate-spin" /> Checking permissions…
       </div>
     );
@@ -579,7 +581,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
           }
         >
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
             <input
               type="text"
               className="form-input w-full pl-9 text-sm"
@@ -598,7 +600,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 mb-1.5">On site now</p>
                 {filteredPresent.length === 0 ? (
-                  <p className="text-xs text-gray-400">Nobody is punched in at this site.</p>
+                  <p className="text-xs text-gray-500">Nobody is punched in at this site.</p>
                 ) : (
                   <ul className="border border-gray-100 rounded-xl divide-y divide-gray-100 overflow-hidden">
                     {filteredPresent.map(p => (
@@ -613,7 +615,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
                           <span className="min-w-0">
                             <span className="block text-sm font-semibold text-gray-800 truncate">
                               {p.name}
-                              {p.userId === ticket.assignedTo && <span className="ml-1 text-[10px] text-gray-400">(current)</span>}
+                              {p.userId === ticket.assignedTo && <span className="ml-1 text-[11px] text-gray-500">(current)</span>}
                             </span>
                             <span className="block text-[11px] text-gray-500">
                               {[p.tier ? p.tier.charAt(0).toUpperCase() + p.tier.slice(1) : p.roleId, p.lastInAt && `on site since ${fmtTime(p.lastInAt)}`]
@@ -622,7 +624,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
                             </span>
                           </span>
                           <span
-                            className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
                               p.openTickets > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
                             }`}
                           >
@@ -638,7 +640,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1.5">Not on site</p>
                 {otherUsers.length === 0 ? (
-                  <p className="text-xs text-gray-400">No matching users.</p>
+                  <p className="text-xs text-gray-500">No matching users.</p>
                 ) : (
                   <ul className="border border-gray-100 rounded-xl divide-y divide-gray-100 overflow-hidden max-h-60 overflow-y-auto">
                     {otherUsers.map(u => (
@@ -652,16 +654,16 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
                         >
                           <span className="text-sm text-gray-800 truncate">
                             {u.name}
-                            {u.id === ticket.assignedTo && <span className="ml-1 text-[10px] text-gray-400">(current)</span>}
+                            {u.id === ticket.assignedTo && <span className="ml-1 text-[11px] text-gray-500">(current)</span>}
                           </span>
-                          {u.roleId && <span className="shrink-0 text-[10px] text-gray-400">{u.roleId.replace(/_/g, ' ')}</span>}
+                          {u.roleId && <span className="shrink-0 text-[11px] text-gray-500">{u.roleId.replace(/_/g, ' ')}</span>}
                         </button>
                       </li>
                     ))}
                   </ul>
                 )}
                 {!userSearch && allUsers.length > 50 && (
-                  <p className="text-[11px] text-gray-400 mt-1">Showing 50 — search to find others.</p>
+                  <p className="text-[11px] text-gray-500 mt-1">Showing 50 — search to find others.</p>
                 )}
               </div>
             </>

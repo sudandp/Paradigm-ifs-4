@@ -75,14 +75,14 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                     {/* Date Range */}
                     {showDateRange && (
                         <div className="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-1.5 border border-slate-200">
-                            <Calendar className="h-4 w-4 text-slate-400" />
+                            <Calendar className="h-4 w-4 text-slate-500" />
                             <input
                                 type="date"
                                 value={format(startDate, 'yyyy-MM-dd')}
                                 onChange={e => onStartDateChange(new Date(e.target.value + 'T00:00:00'))}
                                 className="bg-transparent text-sm text-slate-700 border-0 outline-none w-[120px]"
                             />
-                            <span className="text-slate-400 text-xs">to</span>
+                            <span className="text-slate-500 text-xs">to</span>
                             <input
                                 type="date"
                                 value={format(endDate, 'yyyy-MM-dd')}

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState } from 'react';
 import { useForm, Controller, useFieldArray, SubmitHandler, Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -176,10 +177,11 @@ export const SiteConfigurationForm: React.FC<SiteConfigurationFormProps> = ({ is
         </button>
     );
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 p-4 flex items-center justify-center" onClick={onClose}>
+        <div ref={dialogRef} className="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 p-4 flex items-center justify-center" onClick={onClose}>
             <div className="bg-card rounded-xl shadow-card w-full max-w-4xl my-8 animate-fade-in-scale" onClick={e => e.stopPropagation()}>
                 <form onSubmit={handleSubmit(onSubmit)} className="p-6">
                     <h3 className="text-xl font-bold text-primary-text">Site Configuration</h3>

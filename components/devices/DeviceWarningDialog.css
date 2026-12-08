@@ -78,7 +78,7 @@
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    font-size: 10px !important;
+    font-size: 11px !important;
     font-weight: 800 !important;
     padding: 5px 12px !important;
     border-radius: 9999px !important;
@@ -159,7 +159,7 @@
 }
 
 .current-device-label {
-    font-size: 9px !important;
+    font-size: 11px !important;
     font-weight: 800 !important;
     color: var(--color-accent) !important;
     letter-spacing: 0.05em !important;
@@ -219,7 +219,7 @@
 }
 
 .side-panel-limit-badge {
-    font-size: 10px !important;
+    font-size: 11px !important;
     font-weight: 750 !important;
     color: var(--color-accent) !important;
     background-color: var(--color-accent-light) !important;

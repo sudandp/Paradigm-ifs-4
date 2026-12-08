@@ -330,7 +330,7 @@ const FamilyDetails = () => {
         return (
             <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="family-form">
                 <CorrectionsBanner step="family" />
-                <p className="text-sm text-gray-400 mb-6">List your immediate family members.</p>
+                <p className="text-sm text-gray-500 mb-6">List your immediate family members.</p>
                 <div className="space-y-4">
                     {fields.map((field, index) => {
                         const rel = watch(`family.${index}.relation`);
@@ -465,7 +465,7 @@ const FamilyDetails = () => {
                                             <span className="flex items-center gap-2">
                                                 Date of Birth
                                                 {age !== null && (
-                                                    <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                                    <span className="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                                                         Age: {age} yrs
                                                     </span>
                                                 )}

@@ -223,7 +223,7 @@ const BusinessReferralForm: React.FC = () => {
                                     <h2 className={`text-lg font-black tracking-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>Your Details (Referrer)</h2>
                                 </div>
                                 {user && (
-                                    <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${isMobile ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700'}`}>
+                                    <div className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest ${isMobile ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700'}`}>
                                         Auto-Filled
                                     </div>
                                 )}
@@ -347,7 +347,7 @@ const BusinessReferralForm: React.FC = () => {
                                                 <div className={`mt-6 p-4 rounded-xl border ${
                                                     isMobile ? 'bg-[#092c19] border-[#134426] text-[#44D62C]' : 'bg-emerald-50 border-emerald-100 text-emerald-700'
                                                 }`}>
-                                                    <p className="text-[10px] font-bold leading-relaxed">
+                                                    <p className="text-[11px] font-bold leading-relaxed">
                                                         * Please provide either Bank or UPI details to receive your referral reward after successful verification.
                                                     </p>
                                                 </div>

@@ -283,7 +283,7 @@ const OrganizationDetails = () => {
             <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="organization-form">
                  <CorrectionsBanner step="organization" />
                  <div className="space-y-4">
-                    <p className="text-sm text-gray-400">Employment details for the new employee within the organization.</p>
+                    <p className="text-sm text-gray-500">Employment details for the new employee within the organization.</p>
                     
                     {/* Confirmed Selection Banner if chosen at SelectOrganization */}
                     {isPreSelected && (
@@ -293,22 +293,22 @@ const OrganizationDetails = () => {
                                     <Building className="h-4 w-4 text-emerald-400" />
                                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">Selected Client & Role</span>
                                 </div>
-                                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                                <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                                     <CheckCircle2 className="h-3 w-3" /> Confirmed
                                 </span>
                             </div>
                             <div className="bg-[#03130a]/60 rounded-xl p-3 border border-emerald-900/40 space-y-2">
                                 <div className="flex justify-between items-center text-xs">
-                                    <span className="text-gray-400">Client / Site:</span>
+                                    <span className="text-gray-500">Client / Site:</span>
                                     <span className="font-semibold text-white text-right max-w-[200px] truncate">{data.organization.organizationName || data.organization.site || 'Site Selected'}</span>
                                 </div>
                                 <div className="flex justify-between items-center text-xs">
-                                    <span className="text-gray-400">Designation:</span>
+                                    <span className="text-gray-500">Designation:</span>
                                     <span className="font-semibold text-emerald-400">{data.organization.designation}</span>
                                 </div>
                                 {data.organization.department && (
                                     <div className="flex justify-between items-center text-xs">
-                                        <span className="text-gray-400">Department:</span>
+                                        <span className="text-gray-500">Department:</span>
                                         <span className="font-medium text-gray-300">{data.organization.department}</span>
                                     </div>
                                 )}
@@ -325,7 +325,7 @@ const OrganizationDetails = () => {
                     {!isPreSelected && (
                         <>
                             <div className="space-y-1.5">
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Organization / Site</label>
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">Organization / Site</label>
                                 <select {...register('organizationId')} className="pro-select pro-select-arrow w-full">
                                     <option value="">Select Organization</option>
                                     {dropdownOptions.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}
@@ -334,13 +334,13 @@ const OrganizationDetails = () => {
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Designation</label>
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">Designation</label>
                                 <input placeholder="Designation" {...register('designation')} className="form-input w-full" />
                                 {errors.designation && <p className="mt-1 text-xs text-red-500">{errors.designation.message}</p>}
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Department</label>
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">Department</label>
                                 <input placeholder="Department" {...register('department')} className="form-input w-full" />
                                 {errors.department && <p className="mt-1 text-xs text-red-500">{errors.department.message}</p>}
                             </div>
@@ -348,12 +348,12 @@ const OrganizationDetails = () => {
                     )}
 
                     <div className="space-y-1.5">
-                        <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Reporting Manager (Optional)</label>
+                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">Reporting Manager (Optional)</label>
                         <input placeholder="Reporting Manager" {...register('reportingManager')} className="form-input w-full" />
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Joining Date</label>
+                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">Joining Date</label>
                         <Controller name="joiningDate" control={control} render={({ field }) => (
                             <input type="date" {...field} className="form-input w-full" />
                         )} />
@@ -361,7 +361,7 @@ const OrganizationDetails = () => {
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Work Type</label>
+                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">Work Type</label>
                         <select {...register('workType')} className="pro-select pro-select-arrow w-full">
                             <option value="">Select Work Type</option>
                             <option value="Full-time">Full-time</option>

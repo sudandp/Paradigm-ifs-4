@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect } from 'react';
 import { useForm, Controller, SubmitHandler, Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -21,6 +22,7 @@ interface InsuranceFormProps {
 }
 
 const InsuranceForm: React.FC<InsuranceFormProps> = ({ onSave, onClose, initialData }) => {
+    const dialogRef = useDialog(true, onClose);
     const { register, handleSubmit, control, formState: { errors }, reset } = useForm<Omit<Insurance, 'id'>>({
         resolver: yupResolver(schema) as Resolver<Omit<Insurance, 'id'>>,
     });
@@ -34,7 +36,7 @@ const InsuranceForm: React.FC<InsuranceFormProps> = ({ onSave, onClose, initialD
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
             <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-lg m-4" onClick={e => e.stopPropagation()}>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <h3 className="text-lg font-bold mb-4">{initialData ? 'Edit' : 'Add'} Insurance</h3>

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -144,6 +145,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
     }
   }, [isOpen, asset.id, asset.category]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   // Active checklist parameters
@@ -240,7 +242,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
 
   if (createdTicket) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+      <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
         <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="px-6 py-4 bg-gradient-to-r from-red-950 via-slate-900 to-slate-900 text-white flex items-center justify-between">
@@ -253,7 +255,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
                 <p className="text-[11px] text-amber-200/80">Asset PPM Abnormality Protocol</p>
               </div>
             </div>
-            <button onClick={() => { onClose(); onSuccess(); }} className="text-slate-400 hover:text-white transition p-1">
+            <button onClick={() => { onClose(); onSuccess(); }} className="text-slate-500 hover:text-white transition p-1">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -375,7 +377,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
                 {asset.assetCode}
               </span>
               <h4 className="font-bold text-gray-900">{asset.name}</h4>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
                 {asset.category}
               </span>
             </div>
@@ -445,7 +447,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
           {/* Checklist Parameters Grid */}
           <div className="space-y-3.5">
             <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4 text-gray-400" />
+              <Layers className="w-4 h-4 text-gray-500" />
               Operating Parameters & Readings ({activeParams.length} checkpoints)
             </h4>
 
@@ -469,12 +471,12 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
                     <div className="flex justify-between items-start mb-1">
                       <label className="text-xs font-bold text-gray-800">{param.label}</label>
                       {param.unit && (
-                        <span className="text-[10px] font-bold text-gray-500 bg-gray-200 px-1.5 py-0.2 rounded">
+                        <span className="text-[11px] font-bold text-gray-500 bg-gray-200 px-1.5 py-0.2 rounded">
                           {param.unit}
                         </span>
                       )}
                     </div>
-                    {param.desc && <p className="text-[10px] text-gray-500 mb-2">{param.desc}</p>}
+                    {param.desc && <p className="text-[11px] text-gray-500 mb-2">{param.desc}</p>}
 
                     {param.type === 'NUMBER' ? (
                       <div className="relative">
@@ -545,7 +547,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
                     Parameter Abnormalities Detected ({outOfRangeParams.length})
                   </h5>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
                   Auto-Dispatch: {computedPriority} SLA
                 </span>
               </div>

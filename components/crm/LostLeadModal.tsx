@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import type { CrmLead } from '../../types/crm';
@@ -27,6 +28,7 @@ export const LostLeadModal: React.FC<LostLeadModalProps> = ({ lead, isOpen, onCl
     dealValue: lead.dealValue || 0,
   });
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -58,7 +60,7 @@ export const LostLeadModal: React.FC<LostLeadModalProps> = ({ lead, isOpen, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white dark:bg-page rounded-2xl shadow-xl w-full max-w-lg overflow-hidden animate-fade-in-up">
         <div className="flex items-center justify-between p-6 border-b border-border/50">
           <h2 className="text-xl font-bold text-red-500">Mark Lead as Lost</h2>

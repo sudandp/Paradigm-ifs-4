@@ -82,14 +82,14 @@ const ShortfallCalendar: React.FC<ShortfallCalendarProps> = ({ viewingDate, onDa
                     <h3 className="text-xs font-semibold text-primary-text">Shortfall</h3>
                     <div className="group relative">
                         <AlertCircle className="h-4 w-4 text-muted cursor-help" />
-                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-gray-900 text-white text-[10px] rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-gray-900 text-white text-[11px] rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
                             Shortfall based on 8h net work goal. 8h total shortfall = 1 day salary deduction.
                         </div>
                     </div>
                 </div>
                 <div className="flex items-center gap-1">
                     <Button variant="secondary" size="sm" className="btn-icon !p-0.5 h-5 w-5" onClick={() => onDateChange(subMonths(viewingDate, 1))}><ChevronLeft className="h-3 w-3" /></Button>
-                    <span className="font-medium min-w-[70px] text-center text-[10px]">{format(viewingDate, 'MMM yyyy')}</span>
+                    <span className="font-medium min-w-[70px] text-center text-[11px]">{format(viewingDate, 'MMM yyyy')}</span>
                     <Button variant="secondary" size="sm" className="btn-icon !p-0.5 h-5 w-5" onClick={() => onDateChange(addMonths(viewingDate, 1))}><ChevronRight className="h-3 w-3" /></Button>
                 </div>
             </div>
@@ -99,7 +99,7 @@ const ShortfallCalendar: React.FC<ShortfallCalendarProps> = ({ viewingDate, onDa
             ) : (
                 <div className="grid grid-cols-7 gap-0.5 flex-1">
                     {weekDays.map(d => (
-                        <div key={d} className="text-center text-[8px] font-bold text-muted uppercase tracking-wider py-0.5">{d}</div>
+                        <div key={d} className="text-center text-[11px] font-bold text-muted uppercase tracking-wider py-0.5">{d}</div>
                     ))}
                     {Array.from({ length: startDay }).map((_, i) => (
                         <div key={`empty-${i}`} className="h-7" />
@@ -110,13 +110,13 @@ const ShortfallCalendar: React.FC<ShortfallCalendarProps> = ({ viewingDate, onDa
 
                         const bgClass = hasShortfall 
                             ? 'bg-red-50 text-red-600 border-red-100'
-                            : 'bg-gray-50 text-gray-400 border-gray-100';
+                            : 'bg-gray-50 text-gray-500 border-gray-100';
 
                         return (
                             <div key={date.toISOString()} className={`h-7 rounded flex flex-col items-center justify-center transition-colors ${bgClass}`}>
-                                <span className="text-[10px] font-bold">{format(date, 'd')}</span>
+                                <span className="text-[11px] font-bold">{format(date, 'd')}</span>
                                 {hasShortfall && (
-                                    <span className="text-[7.5px] font-bold mt-0.5 tracking-tighter">
+                                    <span className="text-[11px] font-bold mt-0.5 tracking-tighter">
                                         -{formatShortfall(h!, m!)}
                                     </span>
                                 )}
@@ -128,10 +128,10 @@ const ShortfallCalendar: React.FC<ShortfallCalendarProps> = ({ viewingDate, onDa
 
             <div className="mt-auto pt-3 border-t border-border space-y-1.5 flex-shrink-0">
                 <div className="flex items-center justify-between text-red-600">
-                    <span className="text-[10px] font-medium">Monthly Shortfall</span>
+                    <span className="text-[11px] font-medium">Monthly Shortfall</span>
                     <span className="text-xs font-bold">{monthlySummary.h}h {monthlySummary.m}m</span>
                 </div>
-                <div className="flex items-center justify-between text-muted text-[9px]">
+                <div className="flex items-center justify-between text-muted text-[11px]">
                     <span>Est. Salary Deduction</span>
                     <span className="font-bold">{monthlySummary.estimatedDeduction} Days</span>
                 </div>

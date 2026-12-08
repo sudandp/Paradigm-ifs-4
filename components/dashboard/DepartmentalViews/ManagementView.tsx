@@ -100,15 +100,15 @@ export const ManagementView: React.FC<{
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center border-t border-slate-100 pt-3 text-[11px]">
             <div>
-              <span className="text-slate-400 block">PPM Rate</span>
+              <span className="text-slate-500 block">PPM Rate</span>
               <strong className="text-slate-700">{portfolioHealth.ppmScore}%</strong>
             </div>
             <div>
-              <span className="text-slate-400 block">Manpower</span>
+              <span className="text-slate-500 block">Manpower</span>
               <strong className="text-slate-700">{portfolioHealth.manpowerFulfillment}%</strong>
             </div>
             <div>
-              <span className="text-slate-400 block">CSAT</span>
+              <span className="text-slate-500 block">CSAT</span>
               <strong className="text-emerald-700 font-bold">{portfolioHealth.csatScore}/5</strong>
             </div>
           </div>
@@ -216,12 +216,12 @@ export const ManagementView: React.FC<{
               <div key={esc.id} className="p-4 hover:bg-slate-50/70 transition-colors space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200">
+                    <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200">
                       {esc.severity}
                     </span>
                     <span className="text-xs font-bold text-slate-800">{esc.site}</span>
                   </div>
-                  <span className="text-[11px] font-mono text-slate-400">{esc.time}</span>
+                  <span className="text-[11px] font-mono text-slate-500">{esc.time}</span>
                 </div>
 
                 <h4 className="text-sm font-semibold text-slate-900">
@@ -232,7 +232,7 @@ export const ManagementView: React.FC<{
                   <strong className="text-slate-700">Directive Status:</strong> {esc.actionNeeded}
                 </p>
 
-                <div className="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+                <div className="flex items-center justify-between pt-1 text-[11px] text-slate-500">
                   <span>Logged by: {esc.raisedBy}</span>
                   <button className="text-[#006B3F] font-semibold hover:underline flex items-center gap-1">
                     <span>Incident Room</span>
@@ -296,7 +296,7 @@ export const ManagementView: React.FC<{
                     />
                   </div>
 
-                  <div className="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+                  <div className="flex items-center justify-between mt-2 text-[11px] text-slate-500">
                     <span>Deficit Department: <strong className="text-slate-600">{site.criticalDept}</strong></span>
                     <span className="font-semibold text-slate-700">{percentage}% deployment</span>
                   </div>

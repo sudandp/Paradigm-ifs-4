@@ -165,7 +165,7 @@ const ReportingStructure: React.FC = () => {
                     <p className={`font-bold truncate ${selectedManager?.id === m.id ? 'text-emerald-600' : 'text-primary-text'}`}>
                       {m.name}
                     </p>
-                    <p className="text-[10px] text-muted uppercase tracking-wider font-semibold">
+                    <p className="text-[11px] text-muted uppercase tracking-wider font-semibold">
                       {m.role.replace('_', ' ')}
                     </p>
                   </div>
@@ -273,7 +273,7 @@ const ReportingStructure: React.FC = () => {
                     <ProfilePlaceholder seed={u.id} className="w-8 h-8 rounded-full" />
                     <div>
                       <p className="text-sm font-bold text-primary-text leading-none">{u.name}</p>
-                      <p className="text-[10px] text-muted mt-1 uppercase tracking-wider">{u.role}</p>
+                      <p className="text-[11px] text-muted mt-1 uppercase tracking-wider">{u.role}</p>
                     </div>
                   </div>
                   <button

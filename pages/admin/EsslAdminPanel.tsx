@@ -930,7 +930,7 @@ export default function EsslAdminPanel() {
               <Users className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Workforce</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Workforce</p>
               <h4 className="text-2xl font-black text-slate-900 mt-0.5">
                 {employees.length.toLocaleString()}
               </h4>
@@ -942,7 +942,7 @@ export default function EsslAdminPanel() {
               <CalendarCheck2 className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Weekly Off Rules</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Weekly Off Rules</p>
               <h4 className="text-2xl font-black text-slate-900 mt-0.5">
                 {categories.length} Categories
               </h4>
@@ -954,7 +954,7 @@ export default function EsslAdminPanel() {
               <Calendar className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">2026 Holidays</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">2026 Holidays</p>
               <h4 className="text-2xl font-black text-slate-900 mt-0.5">
                 {holidays.length} Days
               </h4>
@@ -966,7 +966,7 @@ export default function EsslAdminPanel() {
               <Building2 className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Sites</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Active Sites</p>
               <h4 className="text-2xl font-black text-slate-900 mt-0.5">
                 {departments.length} Sites
               </h4>
@@ -996,7 +996,7 @@ export default function EsslAdminPanel() {
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
             >
-              <Icon className={`h-4 w-4 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`} />
+              <Icon className={`h-4 w-4 ${isActive ? 'text-emerald-600' : 'text-slate-500'}`} />
               <span>{t.label}</span>
               <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black transition-colors ${
                 isActive
@@ -1019,7 +1019,7 @@ export default function EsslAdminPanel() {
           <div className="bg-white p-4 md:p-5 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col xl:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 w-full xl:w-auto flex-wrap">
               <div className="relative w-full sm:w-80">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                 <input
                   type="text"
                   placeholder="Search name or emp code..."
@@ -1031,7 +1031,7 @@ export default function EsslAdminPanel() {
                 {empSearch && (
                   <button
                     onClick={() => { setEmpSearch(''); setTimeout(loadEmployees, 50); }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1092,7 +1092,7 @@ export default function EsslAdminPanel() {
             <div className="py-28 text-center bg-white rounded-3xl border border-slate-200/90 shadow-xs">
               <RefreshCw className="h-10 w-10 text-emerald-600 animate-spin mx-auto mb-3" />
               <p className="text-sm font-bold text-slate-800">Querying eSSL live records...</p>
-              <p className="text-xs text-slate-400 mt-1">Fetching biometric profiles from MS SQL</p>
+              <p className="text-xs text-slate-500 mt-1">Fetching biometric profiles from MS SQL</p>
             </div>
           ) : filteredEmployees.length === 0 ? (
             <div className="py-24 text-center bg-white rounded-3xl border border-dashed border-slate-200 p-8 shadow-xs">
@@ -1130,7 +1130,7 @@ export default function EsslAdminPanel() {
                                 <p className="font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors text-sm">
                                   {emp.EmployeeName}
                                 </p>
-                                <p className="text-[11px] text-slate-400 font-medium">
+                                <p className="text-[11px] text-slate-500 font-medium">
                                   {emp.Designation || 'Staff'}
                                 </p>
                               </div>
@@ -1143,7 +1143,7 @@ export default function EsslAdminPanel() {
                           </td>
                           <td className="py-3 px-4 text-slate-700 font-semibold whitespace-nowrap">
                             <div className="flex items-center gap-1.5">
-                              <Building2 className="h-3.5 w-3.5 text-slate-400" />
+                              <Building2 className="h-3.5 w-3.5 text-slate-500" />
                               <span>{emp.DepartmentName || departments.find(d => d.DepartmentId === emp.DepartmentId)?.DepartmentName || 'General'}</span>
                             </div>
                           </td>
@@ -1157,7 +1157,7 @@ export default function EsslAdminPanel() {
                           </td>
                           <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
                             <div className="flex items-center gap-1.5">
-                              <Clock className="h-3.5 w-3.5 text-slate-400" />
+                              <Clock className="h-3.5 w-3.5 text-slate-500" />
                               <span className="text-xs font-semibold text-slate-700">
                                 {emp.ShiftGroupName || 'General Shift'}
                               </span>
@@ -1389,7 +1389,7 @@ export default function EsslAdminPanel() {
                 {selectedEmpCodes.size === filteredEmployees.length && filteredEmployees.length > 0 ? (
                   <CheckSquare className="h-4 w-4 text-emerald-600" />
                 ) : (
-                  <Square className="h-4 w-4 text-slate-400" />
+                  <Square className="h-4 w-4 text-slate-500" />
                 )}
                 <span>Select All Visible ({selectedEmpCodes.size})</span>
               </button>
@@ -1452,7 +1452,7 @@ export default function EsslAdminPanel() {
                         {selectedEmpCodes.size === filteredEmployees.length && filteredEmployees.length > 0 ? (
                           <CheckSquare className="h-4 w-4 text-emerald-600" />
                         ) : (
-                          <Square className="h-4 w-4 text-slate-400" />
+                          <Square className="h-4 w-4 text-slate-500" />
                         )}
                       </button>
                     </th>
@@ -1621,14 +1621,14 @@ export default function EsslAdminPanel() {
               <div className="hidden sm:flex items-center gap-1 border-l border-slate-200 pl-3">
                 <button
                   onClick={() => setHolidaysViewMode('cards')}
-                  className={`p-2 rounded-xl transition-colors ${holidaysViewMode === 'cards' ? 'bg-emerald-50 text-emerald-700 font-bold border border-emerald-200/80 shadow-2xs' : 'text-slate-400 hover:text-slate-600'}`}
+                  className={`p-2 rounded-xl transition-colors ${holidaysViewMode === 'cards' ? 'bg-emerald-50 text-emerald-700 font-bold border border-emerald-200/80 shadow-2xs' : 'text-slate-500 hover:text-slate-600'}`}
                   title="Card view"
                 >
                   <LayoutGrid className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setHolidaysViewMode('table')}
-                  className={`p-2 rounded-xl transition-colors ${holidaysViewMode === 'table' ? 'bg-emerald-50 text-emerald-700 font-bold border border-emerald-200/80 shadow-2xs' : 'text-slate-400 hover:text-slate-600'}`}
+                  className={`p-2 rounded-xl transition-colors ${holidaysViewMode === 'table' ? 'bg-emerald-50 text-emerald-700 font-bold border border-emerald-200/80 shadow-2xs' : 'text-slate-500 hover:text-slate-600'}`}
                   title="Table view"
                 >
                   <List className="h-4 w-4" />
@@ -1685,7 +1685,7 @@ export default function EsslAdminPanel() {
                     <div className="flex items-start gap-4">
                       {/* Calendar date tile */}
                       <div className="w-14 h-16 rounded-2xl border border-emerald-200/90 overflow-hidden text-center shrink-0 shadow-2xs flex flex-col">
-                        <div className="bg-emerald-600 text-white font-black text-[10px] py-0.5 tracking-wider">
+                        <div className="bg-emerald-600 text-white font-black text-[11px] py-0.5 tracking-wider">
                           {monthName}
                         </div>
                         <div className="bg-emerald-50/60 flex-1 flex items-center justify-center font-black text-slate-900 text-xl">
@@ -1700,7 +1700,7 @@ export default function EsslAdminPanel() {
                         <p className="text-xs font-bold text-emerald-600">
                           {dayOfWeek}
                         </p>
-                        <p className="text-[11px] text-slate-400 font-medium">
+                        <p className="text-[11px] text-slate-500 font-medium">
                           {h.CompanyId
                             ? (companies.find(c => c.CompanyId === h.CompanyId)?.CompanyName || `Company ${h.CompanyId}`)
                             : 'Universal (All Sites)'}
@@ -1709,7 +1709,7 @@ export default function EsslAdminPanel() {
                     </div>
 
                     <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[11px] font-mono text-slate-400 font-medium">
+                      <span className="text-[11px] font-mono text-slate-500 font-medium">
                         {h.HolidayDate?.slice(0, 10)}
                       </span>
                       <button
@@ -1783,7 +1783,7 @@ export default function EsslAdminPanel() {
           <div className="bg-white p-4 md:p-5 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col xl:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3 w-full xl:w-auto flex-wrap">
               <div className="relative flex-1 sm:w-80">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                 <Input
                   value={cmdSearch}
                   onChange={e => setCmdSearch(e.target.value)}
@@ -1844,7 +1844,7 @@ export default function EsslAdminPanel() {
                 <Terminal className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Tracked</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Tracked</p>
                 <h5 className="text-xl font-black text-slate-900">{commands.length}</h5>
               </div>
             </div>
@@ -1891,7 +1891,7 @@ export default function EsslAdminPanel() {
             <div className="py-24 text-center bg-white rounded-3xl border border-slate-200/90 shadow-xs">
               <RefreshCw className="h-10 w-10 text-emerald-600 animate-spin mx-auto mb-3" />
               <p className="text-sm font-bold text-slate-800">Reading hardware queue from dbo.DeviceCommands...</p>
-              <p className="text-xs text-slate-400 mt-1">Polling real-time machine telemetry</p>
+              <p className="text-xs text-slate-500 mt-1">Polling real-time machine telemetry</p>
             </div>
           ) : filteredCommands.length === 0 ? (
             <div className="py-24 text-center bg-white rounded-3xl border border-dashed border-slate-200 p-8 shadow-xs">
@@ -1964,7 +1964,7 @@ export default function EsslAdminPanel() {
                                 <p className="font-mono font-bold text-slate-800 text-xs">
                                   {cmd.serialNumber || 'Universal Broadcast'}
                                 </p>
-                                <p className="text-[10px] text-slate-400">
+                                <p className="text-[11px] text-slate-500">
                                   {matchedDevice ? matchedDevice.deviceName : 'Terminal Serial'}
                                 </p>
                               </div>
@@ -1996,7 +1996,7 @@ export default function EsslAdminPanel() {
                                 {new Date(cmd.executionDate).toLocaleString()}
                               </span>
                             ) : (
-                              <span className="text-slate-400 italic font-sans text-xs">Awaiting Machine</span>
+                              <span className="text-slate-500 italic font-sans text-xs">Awaiting Machine</span>
                             )}
                           </td>
 
@@ -2054,7 +2054,7 @@ export default function EsslAdminPanel() {
               {companies.map(c => (
                 <div key={c.CompanyId} className="py-3 flex justify-between items-center text-xs">
                   <span className="font-bold text-slate-800 text-sm">{c.CompanyName}</span>
-                  <span className="font-mono text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 font-semibold">
+                  <span className="font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 font-semibold">
                     ID: {c.CompanyId}
                   </span>
                 </div>
@@ -2079,7 +2079,7 @@ export default function EsslAdminPanel() {
               {departments.map(d => (
                 <div key={d.DepartmentId} className="py-3 flex justify-between items-center text-xs">
                   <span className="font-bold text-slate-800 text-sm">{d.DepartmentName}</span>
-                  <span className="font-mono text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 font-semibold">
+                  <span className="font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 font-semibold">
                     ID: {d.DepartmentId}
                   </span>
                 </div>
@@ -2104,7 +2104,7 @@ export default function EsslAdminPanel() {
               {categories.map(c => (
                 <div key={c.CategoryId} className="py-3 flex justify-between items-center text-xs">
                   <span className="font-bold text-slate-800 text-sm">{c.CategoryName}</span>
-                  <span className="font-mono text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 font-semibold">
+                  <span className="font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 font-semibold">
                     ID: {c.CategoryId}
                   </span>
                 </div>
@@ -2130,9 +2130,9 @@ export default function EsslAdminPanel() {
                 <div key={sg.ShiftGroupId} className="py-3 flex justify-between items-center text-xs">
                   <div>
                     <span className="font-bold text-slate-800 block text-sm">{sg.ShiftGroupName}</span>
-                    <span className="text-xs text-slate-400 font-medium">{sg.Shifts || 'Regular timing'}</span>
+                    <span className="text-xs text-slate-500 font-medium">{sg.Shifts || 'Regular timing'}</span>
                   </div>
-                  <span className="font-mono text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 font-semibold">
+                  <span className="font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70 font-semibold">
                     ID: {sg.ShiftGroupId}
                   </span>
                 </div>
@@ -2580,7 +2580,7 @@ export default function EsslAdminPanel() {
                   </div>
                   <div>
                     <strong className="block text-xs font-extrabold">Face Recognition</strong>
-                    <span className="text-[10px] text-slate-500 font-medium">Camera Terminal</span>
+                    <span className="text-[11px] text-slate-500 font-medium">Camera Terminal</span>
                   </div>
                 </button>
 
@@ -2601,7 +2601,7 @@ export default function EsslAdminPanel() {
                   </div>
                   <div>
                     <strong className="block text-xs font-extrabold">Fingerprint Sensor</strong>
-                    <span className="text-[10px] text-slate-500 font-medium">Optical Scanner</span>
+                    <span className="text-[11px] text-slate-500 font-medium">Optical Scanner</span>
                   </div>
                 </button>
               </div>
@@ -2615,7 +2615,7 @@ export default function EsslAdminPanel() {
                     Hardware Queue Telemetry
                   </span>
                   {enrollActiveCmdId && (
-                    <span className="bg-slate-800 px-2 py-0.5 rounded text-[10px] text-slate-300">
+                    <span className="bg-slate-800 px-2 py-0.5 rounded text-[11px] text-slate-300">
                       ID: #{enrollActiveCmdId}
                     </span>
                   )}

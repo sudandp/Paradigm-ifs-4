@@ -175,19 +175,19 @@ export const SiteOpsView: React.FC<{
                     <span className="text-[11px] text-slate-500">({member.role})</span>
                   </div>
                   <p className="text-[11px] text-slate-600 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-slate-400" />
+                    <MapPin className="w-3 h-3 text-slate-500" />
                     <strong>{member.site}</strong> • {member.location}
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                     member.status === 'On-Site' 
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                       : 'bg-blue-50 text-blue-700 border border-blue-200'
                   }`}>
                     {member.status}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400 block mt-1">
+                  <span className="text-[11px] font-mono text-slate-500 block mt-1">
                     {member.phone}
                   </span>
                 </div>
@@ -221,11 +221,11 @@ export const SiteOpsView: React.FC<{
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-slate-900">{task.equip}</span>
-                    <span className="text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                    <span className="text-[11px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
                       {task.site}
                     </span>
                   </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                     task.status === 'Completed'
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : task.status === 'In Progress'
@@ -236,7 +236,7 @@ export const SiteOpsView: React.FC<{
                   </span>
                 </div>
                 <p className="text-xs text-slate-600">{task.checkType}</p>
-                <div className="text-[11px] text-slate-400 pt-0.5">
+                <div className="text-[11px] text-slate-500 pt-0.5">
                   Technician: <strong className="text-slate-600">{task.tech}</strong>
                 </div>
               </div>

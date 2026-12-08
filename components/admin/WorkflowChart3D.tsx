@@ -610,7 +610,7 @@ const WorkflowChart3D: React.FC<WorkflowChart3DProps> = ({ users }) => {
                 {/* Search */}
                 <div className="bg-white/90 backdrop-blur-md border border-slate-200 rounded-xl shadow-xl p-3 min-w-[280px]">
                     <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-500" />
                         <input
                             type="text"
                             placeholder="Search employees..."
@@ -774,7 +774,7 @@ const WorkflowChart3D: React.FC<WorkflowChart3DProps> = ({ users }) => {
                         <span>Reports To</span>
                     </div>
                     <div className="flex items-center gap-3 text-xs text-slate-600">
-                        <div className="w-5 h-5 rounded-full bg-emerald-500 text-white text-[8px] font-bold flex items-center justify-center flex-shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">
                             L2
                         </div>
                         <span>Level Badge</span>

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { X, Camera, ArrowLeft, Loader2, RefreshCw } from 'lucide-react';
@@ -23,6 +24,7 @@ interface AadhaarQrScannerProps {
 }
 
 const AadhaarQrScanner: React.FC<AadhaarQrScannerProps> = ({ onScanSuccess, onClose }) => {
+    const dialogRef = useDialog(true, onClose);
     const [isInitializing, setIsInitializing] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const scannerRef = useRef<Html5Qrcode | null>(null);
@@ -170,7 +172,7 @@ const AadhaarQrScanner: React.FC<AadhaarQrScannerProps> = ({ onScanSuccess, onCl
     };
 
     return (
-        <div className="fixed inset-0 z-[250] flex flex-col bg-black text-white">
+        <div ref={dialogRef} className="fixed inset-0 z-[250] flex flex-col bg-black text-white">
             {/* Header - Styled like CameraCaptureModal */}
             <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-black/70 to-transparent z-50 flex justify-between items-center">
                 <Button variant="icon" className="!text-white hover:!bg-white/20 !p-2" onClick={onClose}>

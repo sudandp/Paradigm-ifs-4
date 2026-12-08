@@ -248,11 +248,11 @@ const WorkflowManagerGrid: React.FC<WorkflowManagerGridProps> = ({
                                         <WorkflowUserAvatar user={user} size="w-7 h-7" rounded="rounded-full" />
                                         <div className="min-w-0">
                                             <p className="font-bold text-xs text-primary-text truncate">{user.name}</p>
-                                            <p className="text-[10px] text-muted truncate">{getRoleDisplayName(user.role)}</p>
+                                            <p className="text-[11px] text-muted truncate">{getRoleDisplayName(user.role)}</p>
                                         </div>
                                     </div>
                                     {user.location && (
-                                        <span className="text-[10px] text-muted whitespace-nowrap">📍 {user.location}</span>
+                                        <span className="text-[11px] text-muted whitespace-nowrap">📍 {user.location}</span>
                                     )}
                                 </div>
 
@@ -313,7 +313,7 @@ const WorkflowManagerGrid: React.FC<WorkflowManagerGridProps> = ({
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-2">
                                                     <h4 className="font-bold text-primary-text text-sm truncate">{manager.name}</h4>
-                                                    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${roleBadgeCls}`}>
+                                                    <span className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${roleBadgeCls}`}>
                                                         {getRoleDisplayName(manager.role)}
                                                     </span>
                                                 </div>
@@ -347,15 +347,15 @@ const WorkflowManagerGrid: React.FC<WorkflowManagerGridProps> = ({
                                                             <WorkflowUserAvatar user={member} size="w-7 h-7" textSize="text-[11px]" rounded="rounded-full" />
                                                             <div className="min-w-0">
                                                                 <p className="font-semibold text-xs text-primary-text truncate">{member.name}</p>
-                                                                <p className="text-[10px] text-muted truncate">{getRoleDisplayName(member.role)}</p>
+                                                                <p className="text-[11px] text-muted truncate">{getRoleDisplayName(member.role)}</p>
                                                             </div>
                                                         </div>
 
                                                         <div className="flex items-center gap-2 flex-shrink-0">
                                                             {member.location && (
-                                                                <span className="text-[10px] text-muted hidden sm:inline">📍 {member.location}</span>
+                                                                <span className="text-[11px] text-muted hidden sm:inline">📍 {member.location}</span>
                                                             )}
-                                                            <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getRoleBadgeStyle(member.role)}`}>
+                                                            <span className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${getRoleBadgeStyle(member.role)}`}>
                                                                 {getRoleDisplayName(member.role)}
                                                             </span>
                                                         </div>
