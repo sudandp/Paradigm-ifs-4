@@ -426,28 +426,35 @@ export function getISTDateString(now: Date = new Date()): string {
  */
 export function isLeaveApprovalLocked(
   startDate?: string | null,
-  now: Date = new Date()
-): { locked: boolean; cutoffDate: string | null; reason?: string } {
-  if (!startDate) return { locked: false, cutoffDate: null };
+  now: Date = new Date(),
+  /** Months (YYYY-MM-01) the current approver has an active 48h unlock for. */
+  unlockedMonths?: ReadonlySet<string> | null
+): { locked: boolean; cutoffDate: string | null; lockMonth: string | null; unlocked?: boolean; reason?: string } {
+  if (!startDate) return { locked: false, cutoffDate: null, lockMonth: null };
   const match = String(startDate).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (!match) return { locked: false, cutoffDate: null };
+  if (!match) return { locked: false, cutoffDate: null, lockMonth: null };
 
   const year = Number(match[1]);
   const month = Number(match[2]);
-  if (!year || month < 1 || month > 12) return { locked: false, cutoffDate: null };
+  if (!year || month < 1 || month > 12) return { locked: false, cutoffDate: null, lockMonth: null };
 
+  const lockMonth = `${year}-${String(month).padStart(2, '0')}-01`;
   const lastDayOfMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const cutoffDay = Math.min(30, lastDayOfMonth);
   const cutoffDate = `${year}-${String(month).padStart(2, '0')}-${String(cutoffDay).padStart(2, '0')}`;
   const todayIST = getISTDateString(now);
 
   if (todayIST > cutoffDate) {
+    if (unlockedMonths?.has(lockMonth)) {
+      return { locked: false, unlocked: true, cutoffDate, lockMonth };
+    }
     return {
       locked: true,
       cutoffDate,
+      lockMonth,
       reason: `Approval locked: requests for this month must be approved on or before ${formatDisplayDate(cutoffDate)}.`,
     };
   }
 
-  return { locked: false, cutoffDate };
+  return { locked: false, cutoffDate, lockMonth };
 }

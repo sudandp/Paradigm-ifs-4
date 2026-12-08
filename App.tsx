@@ -19,7 +19,7 @@ import { closeTopDialog } from './hooks/useDialog';
 import { supabase, reconnectSupabaseRealtime, initAuthStateMonitor, ensureSupabaseAuthSession } from './services/supabase';
 import type { Session } from '@supabase/supabase-js';
 import { authService } from './services/authService';
-import { GOOGLE_CONFIG } from './config/authConfig';
+import { GOOGLE_CONFIG, socialLoginGoogleOptions } from './config/authConfig';
 // Import the API client under an alias to avoid name collisions.  Renaming
 // to `apiService` prevents conflicts with other variables or globals named `api`.
 import { api as apiService } from './services/api';
@@ -727,9 +727,11 @@ const App: React.FC = () => {
     const syncData = async () => {
       try {
         await withTimeout((async () => {
-          const { settings: rawSyncSettings, roles, holidays } = await apiService.getInitialAppData();
+          const [{ settings: rawSyncSettings, roles, holidays }, recurringHolidays] = await Promise.all([
+            apiService.getInitialAppData(),
+            apiService.getRecurringHolidays(),
+          ]);
           const settings = rawSyncSettings || {};
-          const recurringHolidays = await apiService.getRecurringHolidays();
           if (settings.enrollmentRules) initEnrollmentRules(settings.enrollmentRules);
           if (roles) initRoles(roles);
           if (settings.attendanceSettings && holidays) {
@@ -1357,9 +1359,7 @@ const App: React.FC = () => {
 
       if (webClientId && !webClientId.includes('your-web-id')) {
         SocialLogin.initialize({
-          google: {
-            webClientId: webClientId, 
-          }
+          google: socialLoginGoogleOptions(Capacitor.getPlatform()),
         }).catch(err => console.warn('SocialLogin failed to initialize:', err));
       } else {
         console.warn('Native Google Sign-In: Web Client ID is missing or using placeholder.');
@@ -2024,9 +2024,11 @@ const App: React.FC = () => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const { settings: rawSettings, roles, holidays } = await apiService.getInitialAppData();
+        const [{ settings: rawSettings, roles, holidays }, recurringHolidays] = await Promise.all([
+          apiService.getInitialAppData(),
+          apiService.getRecurringHolidays(),
+        ]);
         const settings = rawSettings || {};
-        const recurringHolidays = await apiService.getRecurringHolidays();
 
         if (settings.enrollmentRules) {
           initEnrollmentRules(settings.enrollmentRules);

@@ -100,11 +100,29 @@ Always open `App.xcworkspace` (not `App.xcodeproj`) so the Pods are linked.
 
 ### **Push notifications**
 
-`@capacitor/push-notifications` returns an **APNs** token on iOS, while the
-Android app registers an **FCM** token. iOS push therefore needs either an APNs
-key uploaded to Firebase plus the Firebase Messaging SDK (to exchange the APNs
-token for an FCM token), or a backend that sends to APNs directly. Add your
-real `GoogleService-Info.plist` to `ios/App/App/` when you set this up.
+The code is in place: the `FirebaseMessaging` pod is in the `Podfile`, and
+`AppDelegate.swift` exchanges the APNs token for an FCM token (the backend sends
+through FCM for both platforms). Until the steps below are done the app runs, but
+without push. To turn it on:
+
+1. Firebase Console > Project settings > add an **iOS app** with bundle ID
+   `com.paradigm.ifs`; download `GoogleService-Info.plist`.
+2. Drag it into Xcode under `App/App` with **Copy items if needed** and the
+   **App** target ticked (it must be in the app bundle, not just the folder).
+3. Apple Developer > Keys > create an **APNs key** (.p8); upload it in Firebase
+   Console > Project settings > Cloud Messaging > Apple app configuration.
+4. `npx cap sync ios` (runs `pod install`), build, sign in, allow notifications:
+   a row with `platform = ios` appears in `fcm_tokens`.
+
+### **Google sign-in**
+
+1. Google Cloud Console > Credentials > **Create OAuth client ID** > iOS,
+   bundle ID `com.paradigm.ifs`.
+2. Put the client ID in `VITE_GOOGLE_IOS_CLIENT_ID` (or `iosClientId` in
+   `config/authConfig.ts`) and rebuild the web app.
+3. In `ios/App/App/Info.plist` > `CFBundleURLTypes`, add a second URL scheme:
+   the reversed client ID, `com.googleusercontent.apps.<id>` (the part before
+   `.apps.googleusercontent.com`).
 
 ---
 

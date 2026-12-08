@@ -20,7 +20,7 @@ const TemplateInstructionsModal: React.FC<TemplateInstructionsModalProps> = ({ i
   if (!isOpen) return null;
 
   return (
-    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div className="bg-card rounded-xl shadow-card w-full max-w-3xl my-8 animate-fade-in-scale flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="p-4 border-b flex items-center gap-3">
           <FileText className="h-6 w-6 text-accent"/>

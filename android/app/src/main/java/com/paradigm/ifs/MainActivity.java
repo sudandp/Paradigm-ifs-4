@@ -365,8 +365,14 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private static final String EXTRA_NOTIFICATION_HANDLED = "paradigm_notification_handled";
+
     private void handleNotificationIntent(android.content.Intent intent) {
         if (intent == null) return;
+        // onNewIntent and every later onResume see the same intent. FCM extras such as
+        // "type", "link" and "url" stay on it, so without this marker the tap would be
+        // delivered again each time the app came back to the foreground.
+        if (intent.getBooleanExtra(EXTRA_NOTIFICATION_HANDLED, false)) return;
 
         boolean fromBadge = intent.getBooleanExtra("from_badge_notification", false);
         String route = intent.getStringExtra("route");
@@ -403,6 +409,7 @@ public class MainActivity extends BridgeActivity {
             intent.removeExtra("section");
             intent.removeExtra("notification_action");
             intent.removeExtra("google.message_id");
+            intent.putExtra(EXTRA_NOTIFICATION_HANDLED, true);
 
             final String payloadJson = payload.toString();
             Log.i(TAG, "Notification tapped. Delivering payload to JS: " + payloadJson);

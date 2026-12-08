@@ -10,6 +10,7 @@ import { api } from '../services/api';
 import { HOLIDAY_SELECTION_POOL } from '../utils/constants';
 import { APP_VERSION } from '../src/config/appVersion';
 import { DEFAULT_THIRD_SATURDAY_POLICY, setRuntimeThirdSaturdayPolicy } from '../utils/date';
+import { withoutSecretFields } from '../utils/settingsSecrets';
 
 interface SettingsState {
   address: AddressSettings;
@@ -417,6 +418,15 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: 'paradigm_app_settings',
       storage: createJSONStorage(() => localStorage),
+      // Never write API keys / client secrets to localStorage; admins get them again from
+      // get_app_settings() on the next load.
+      partialize: (state) => ({
+        ...state,
+        geminiApi: withoutSecretFields(state.geminiApi),
+        perfiosApi: withoutSecretFields(state.perfiosApi),
+        kycApi: withoutSecretFields(state.kycApi),
+        esignApi: withoutSecretFields(state.esignApi),
+      }),
     }
   )
 );

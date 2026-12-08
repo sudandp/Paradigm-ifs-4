@@ -533,7 +533,9 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
               } else if (['backoffice_heads', 'gmc_policy'].includes(template.id)) {
                 // Settings singleton update
                 const settingKey = template.id === 'backoffice_heads' ? 'back_office_id_series' : 'gmc_policy';
-                const { data: settings } = await supabase.from('settings').select('*').eq('id', 'singleton').single();
+                // Only the column being changed: the rest of the row holds credentials (not
+                // readable here, and must not end up in the audit log's previousState).
+                const { data: settings } = await supabase.from('settings').select(`id, ${settingKey}`).eq('id', 'singleton').single() as { data: Record<string, any> | null };
                 if (settings) previousStates[template.id].push({ table: 'settings', data: settings });
                 
                 const currentData = settings?.[settingKey] || [];

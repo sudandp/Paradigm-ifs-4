@@ -34,6 +34,7 @@ import { calculateEligibleOptionalHolidays, getAnnualOptionalPoolCap } from '../
 import LoadingScreen from '../../components/ui/LoadingScreen';
 import EditLeaveTypeModal from '../../components/hr/EditLeaveTypeModal';
 import LeaveDetailsModal from '../../components/modals/LeaveDetailsModal';
+import { useLeaveApprovalUnlockPrompt } from '../../components/hr/LeaveApprovalUnlockModal';
 import { exportGenericReportToExcel, GenericReportColumn } from '../../utils/excelExport';
 import { exportLeaveReportToPDF, PDFReportColumn } from '../../utils/pdfExport';
 
@@ -232,6 +233,9 @@ const LeaveManagement: React.FC = () => {
         }
     };
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+    // Months this approver has a 48h unlock for (approved by an admin/director)
+    const [unlockedMonths, setUnlockedMonths] = useState<Set<string>>(new Set());
+    const { handleLockError, openUnlockPrompt, unlockModal } = useLeaveApprovalUnlockPrompt();
     const [actioningId, setActioningId] = useState<string | null>(null);
     const [teamIds, setTeamIds] = useState<string[]>([]);
     const isMobile = useMediaQuery('(max-width: 767px)');
@@ -454,13 +458,18 @@ const LeaveManagement: React.FC = () => {
         fetchData();
     }, [fetchData]);
 
+    useEffect(() => {
+        if (!user?.id) return;
+        api.getActiveLeaveApprovalUnlockMonths(user.id).then(setUnlockedMonths).catch(() => {});
+    }, [user?.id, requests]);
+
     const handleAction = async (id: string, action: 'approve' | 'reject' | 'confirm') => {
         if (!user) return;
         if (action === 'approve' || action === 'confirm') {
             const targetReq = requests.find(r => r.id === id);
-            const lockStatus = isLeaveApprovalLocked(targetReq?.startDate);
-            if (lockStatus.locked) {
-                setToast({ message: lockStatus.reason || 'Approval locked after the 30th of the month.', type: 'error' });
+            const lockStatus = isLeaveApprovalLocked(targetReq?.startDate, undefined, unlockedMonths);
+            if (lockStatus.locked && lockStatus.lockMonth) {
+                openUnlockPrompt(lockStatus.lockMonth, id, lockStatus.reason);
                 return;
             }
         }
@@ -511,6 +520,7 @@ const LeaveManagement: React.FC = () => {
             setRequests(prevRequests);
             setChartRequests(prevChartRequests);
             setTotalItems(prevTotalItems);
+            if (handleLockError(error)) return;
             setToast({ message: error instanceof Error && error.message ? error.message : 'Failed to update request.', type: 'error' });
         } finally {
             setActioningId(null);
@@ -997,7 +1007,7 @@ const LeaveManagement: React.FC = () => {
         const isAuthorizedToManage = isGlobalHR || isManagerWithControl;
         const isMyTurn = request.currentApproverId === user.id || isSuperAdmin || (isManagerWithControl && (request.status === 'pending_manager_approval' || request.status === 'pending_hr_confirmation'));
 
-        const approvalLock = isLeaveApprovalLocked(request.startDate);
+        const approvalLock = isLeaveApprovalLocked(request.startDate, undefined, unlockedMonths);
 
         if (isSuperAdmin || isAuthorizedToManage || isMyTurn) {
             return (
@@ -1008,8 +1018,8 @@ const LeaveManagement: React.FC = () => {
                             {request.status === 'pending_manager_approval' && (
                                 <div className="flex gap-2 items-center">
                                     {approvalLock.locked ? (
-                                        <Button size="sm" variant="icon" disabled title={approvalLock.reason || 'Locked after 30th of the month'} aria-label="Approval locked after 30th">
-                                            <Lock className="h-4 w-4 text-amber-600 opacity-75" />
+                                        <Button size="sm" variant="icon" onClick={() => approvalLock.lockMonth && openUnlockPrompt(approvalLock.lockMonth, request.id, approvalLock.reason)} title={`${approvalLock.reason || 'Locked after 30th of the month'} Click to request an unlock.`} aria-label="Approval locked. Request unlock">
+                                            <Lock className="h-4 w-4 text-amber-600" />
                                         </Button>
                                     ) : (
                                         <Button size="sm" variant="icon" onClick={() => handleAction(request.id, 'approve')} disabled={actioningId === request.id} title="Approve" aria-label="Approve request"><Check className="h-4 w-4 text-green-600" /></Button>
@@ -1020,8 +1030,8 @@ const LeaveManagement: React.FC = () => {
                             {request.status === 'pending_hr_confirmation' && (
                                 <div className="flex gap-2 items-center">
                                     {approvalLock.locked ? (
-                                        <Button size="sm" variant="icon" disabled title={approvalLock.reason || 'Locked after 30th of the month'} aria-label="Approval locked after 30th">
-                                            <Lock className="h-4 w-4 text-amber-600 opacity-75" />
+                                        <Button size="sm" variant="icon" onClick={() => approvalLock.lockMonth && openUnlockPrompt(approvalLock.lockMonth, request.id, approvalLock.reason)} title={`${approvalLock.reason || 'Locked after 30th of the month'} Click to request an unlock.`} aria-label="Approval locked. Request unlock">
+                                            <Lock className="h-4 w-4 text-amber-600" />
                                         </Button>
                                     ) : (
                                         <Button size="sm" variant="icon" onClick={() => handleAction(request.id, 'confirm')} disabled={actioningId === request.id} title="Confirm & Finalize" aria-label="Confirm and finalize request"><Check className="h-4 w-4 text-blue-600" /></Button>
@@ -1251,6 +1261,7 @@ const LeaveManagement: React.FC = () => {
     return (
         <div className="p-4 border-0 shadow-none md:bg-card md:p-6 md:rounded-xl md:shadow-card">
             {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
+            {unlockModal}
             <RejectClaimModal
                 isOpen={isRejectModalOpen}
                 onClose={() => { setIsRejectModalOpen(false); setClaimToReject(null); }}

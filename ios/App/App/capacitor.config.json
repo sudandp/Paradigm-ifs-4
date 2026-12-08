@@ -7,13 +7,16 @@
 		"allowNavigation": [
 			"app.paradigmfms.com",
 			"*.supabase.co",
-			"https://api.qrserver.com/**"
+			"api.qrserver.com"
 		]
 	},
 	"android": {
 		"allowMixedContent": false
 	},
 	"plugins": {
+		"CapacitorUpdater": {
+			"autoUpdate": false
+		},
 		"PushNotifications": {
 			"presentationOptions": [
 				"badge",

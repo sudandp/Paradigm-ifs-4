@@ -80,8 +80,8 @@ const ClaimExtraWorkModal: React.FC<ClaimExtraWorkModalProps> = ({ isOpen, onClo
     if (!isOpen) return null;
 
     return (
-        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4" onClick={onClose}>
-            <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-lg m-4 animate-fade-in-scale" onClick={e => e.stopPropagation()}>
+        <div ref={dialogRef} data-sheet className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+            <div data-sheet-panel className="bg-card rounded-xl shadow-card p-6 w-full max-w-lg m-4 animate-fade-in-scale" onClick={e => e.stopPropagation()}>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <h3 className="text-lg font-bold text-primary-text mb-4">Claim Overtime / Comp-off</h3>
                     <div className="space-y-4">

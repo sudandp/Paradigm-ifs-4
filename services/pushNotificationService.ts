@@ -6,13 +6,15 @@ import { messaging } from '../config/firebase';
 import { supabase } from './supabase';
 import { APP_VERSION, APP_BUILD_NUMBER } from '../src/config/appVersion';
 
+let listenersAttached = false;
+
 export const pushNotificationService = {
   /**
    * Request permission and initialize push notifications
    */
   init: async () => {
     if (Capacitor.isNativePlatform()) {
-      return initNative();
+      return initNativeOnce();
     } else {
       return initWeb();
     }
@@ -22,6 +24,9 @@ export const pushNotificationService = {
    * Listen for incoming messages
    */
   listen: () => {
+    // Listeners stack up if attached twice, so every push would be handled twice.
+    if (listenersAttached) return;
+    listenersAttached = true;
     if (Capacitor.isNativePlatform()) {
       // When the app is in the FOREGROUND, Capacitor intercepts push notifications
       // and they do NOT appear in the system tray. We must manually post a local
@@ -134,10 +139,34 @@ export const pushNotificationService = {
  * Routes user to the exact target page (Approvals, Leaves, Unlocks, Tasks, etc.)
  * or opens the sliding NotificationPanel for general/summary notifications.
  */
+// One FCM tap on Android reaches handleNotificationTap up to four times: Capacitor's
+// pushNotificationActionPerformed, plus MainActivity's event, its 600 ms retry and the
+// cold-boot window.__PENDING_NOTIFICATION_TAP__. Each tap must be handled once.
+let lastTapKey = '';
+let lastTapAt = 0;
+const TAP_DEDUPE_MS = 5000;
+
+function notificationTapKey(actionPayload: any): string {
+  const notif = actionPayload.notification || {};
+  const data = notif.data || notif.extra || actionPayload.data || actionPayload.extra || {};
+  // Capacitor puts google.message_id in notification.id; MainActivity keeps it in data.
+  const id = data['google.message_id'] ?? notif.id ?? JSON.stringify(data);
+  const action = actionPayload.actionId && actionPayload.actionId !== 'tap' ? `${actionPayload.actionId}:` : '';
+  return action + String(id);
+}
+
 export async function handleNotificationTap(actionPayload: any) {
   try {
-    console.log('[NotificationRouter] Action performed with payload:', actionPayload);
     if (!actionPayload) return;
+    const key = notificationTapKey(actionPayload);
+    const now = Date.now();
+    if (key === lastTapKey && now - lastTapAt < TAP_DEDUPE_MS) {
+      console.log('[NotificationRouter] Duplicate tap ignored');
+      return;
+    }
+    lastTapKey = key;
+    lastTapAt = now;
+    console.log('[NotificationRouter] Action performed with payload:', actionPayload);
 
     // Delegate break action buttons directly to break alarm handler in App.tsx
     if (actionPayload.actionId === 'RESUME_WORK' || actionPayload.actionId === 'CONTINUE_BREAK') {
@@ -403,16 +432,33 @@ async function initNative() {
     return;
   }
 
+  // Listeners must be attached BEFORE register(): the token event can fire as soon as
+  // register() resolves, and an event with no listener is lost. Attach them only once;
+  // init() is called again after sign-in, and that second register() re-emits the token
+  // so it is saved against the signed-in user.
+  if (!nativeRegistrationListenersAdded) {
+    nativeRegistrationListenersAdded = true;
+    await PushNotifications.addListener('registration', async (token) => {
+      console.log('[Push] Native registration token received');
+      await saveTokenToDatabase(token.value, Capacitor.getPlatform());
+    });
+    await PushNotifications.addListener('registrationError', (err) => {
+      console.error('[Push] Native registration error:', err.error);
+    });
+  }
+
   await PushNotifications.register();
+}
 
-  PushNotifications.addListener('registration', async (token) => {
-    console.log('[Push] Native registration token:', token.value);
-    await saveTokenToDatabase(token.value, Capacitor.getPlatform());
-  });
+let nativeRegistrationListenersAdded = false;
+let nativeInitPromise: Promise<void> | null = null;
 
-  PushNotifications.addListener('registrationError', (err) => {
-    console.error('[Push] Native registration error:', err.error);
-  });
+/** Runs initNative, sharing one run between overlapping callers. */
+function initNativeOnce(): Promise<void> {
+  if (!nativeInitPromise) {
+    nativeInitPromise = initNative().finally(() => { nativeInitPromise = null; });
+  }
+  return nativeInitPromise;
 }
 
 let webInitPromise: Promise<void> | null = null;
@@ -495,9 +541,15 @@ async function saveTokenToDatabase(token: string, platform: string) {
 
 // ─── Native Notification Shade Tap Listener & Cold Boot Processor ──────────────
 if (typeof window !== 'undefined') {
+  // Repeats of the same tap are dropped inside handleNotificationTap.
+  const handleNativeTapOnce = (payload: any) => {
+    if (!payload) return;
+    handleNotificationTap({ data: payload });
+  };
+
   window.addEventListener('native-notification-tap', (e: any) => {
     console.log('[Push] native-notification-tap event received:', e.detail);
-    handleNotificationTap({ data: e.detail });
+    handleNativeTapOnce(e.detail);
   });
 
   const checkPendingNotificationTap = () => {
@@ -505,7 +557,7 @@ if (typeof window !== 'undefined') {
     if (pending) {
       (window as any).__PENDING_NOTIFICATION_TAP__ = null;
       console.log('[Push] Processing boot pending notification tap:', pending);
-      handleNotificationTap({ data: pending });
+      handleNativeTapOnce(pending);
     }
   };
 

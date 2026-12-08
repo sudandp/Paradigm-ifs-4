@@ -87,8 +87,11 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
     };
   }, []);
 
-  // Fetch full celebrant profile details if ID is available
+  // Fetch full celebrant profile details if ID is available.
+  // Only while the modal is open: it is always mounted (App.tsx), so fetching on mount ran
+  // on every app start, even on the login screen before anyone was signed in.
   useEffect(() => {
+    if (!isOpen) return;
     const targetId = celebrantId || DEFAULT_CELEBRANT_ID;
 
     let isMounted = true;
@@ -96,7 +99,8 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
       try {
         const { data } = await supabase
           .from('users')
-          .select('id, name, role_id, photo_url, location, location_name')
+          // users has no location / location_name columns (asking for them returned HTTP 400)
+          .select('id, name, role_id, photo_url')
           .eq('id', targetId)
           .maybeSingle();
 
@@ -104,7 +108,6 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
         if (data.name) setCelebrantName(data.name);
         if (data.role_id) setCelebrantRole(data.role_id.replace(/_/g, ' ').toUpperCase());
         if (data.photo_url) setCelebrantPhoto(data.photo_url);
-        if (data.location_name || data.location) setCelebrantSite(data.location_name || data.location);
       } catch (err) {
         console.warn('[SendBirthdayWishModal] Error loading celebrant:', err);
       }
@@ -114,7 +117,7 @@ export const SendBirthdayWishModal: React.FC<SendBirthdayWishModalProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [celebrantId]);
+  }, [celebrantId, isOpen]);
 
   const handleClose = useCallback(() => {
     setIsOpen(false);

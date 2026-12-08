@@ -9,6 +9,7 @@ import { api } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import { useNavigate } from 'react-router-dom';
 import { isAdmin } from '../../utils/auth';
+import { useLeaveApprovalUnlockPrompt } from '../hr/LeaveApprovalUnlockModal';
 
 interface LeaveDetailsModalProps {
     isOpen: boolean;
@@ -24,6 +25,7 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
     const [leaveBalance, setLeaveBalance] = useState<any | null>(null);
     const [isLoadingBalance, setIsLoadingBalance] = useState(false);
     const [isActioning, setIsActioning] = useState(false);
+    const { handleLockError, unlockModal } = useLeaveApprovalUnlockPrompt();
 
     const { user: currentUser } = useAuthStore();
     const isManagerOrAdmin = currentUser && (
@@ -151,6 +153,7 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
             onStatusChanged?.();
             onClose();
         } catch (error) {
+            if (handleLockError(error)) return;
             console.error(`Failed to ${action} leave request:`, error);
             alert(`Failed to perform action: ${error instanceof Error ? error.message : String(error)}`);
         } finally {
@@ -261,6 +264,8 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                        ['.jpg', '.jpeg', '.png', '.webp'].some(ext => request.doctorCertificate?.preview?.toLowerCase().endsWith(ext) || request.doctorCertificate?.url?.toLowerCase().endsWith(ext));
 
     return (
+        <>
+        {unlockModal}
         <Modal
             isOpen={isOpen}
             onClose={onClose}
@@ -592,6 +597,7 @@ const LeaveDetailsModal: React.FC<LeaveDetailsModalProps> = ({ isOpen, onClose, 
                 </div>
             </div>
         </Modal>
+        </>
     );
 };
 

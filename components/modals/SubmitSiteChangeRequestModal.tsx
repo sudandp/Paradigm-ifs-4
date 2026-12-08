@@ -111,10 +111,10 @@ const SubmitSiteChangeRequestModal: React.FC<SubmitSiteChangeRequestModalProps> 
   };
 
   return (
-    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+    <div ref={dialogRef} data-sheet className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
 
-      <div className="relative w-full max-w-lg bg-[#06251c] md:bg-white border border-white/10 md:border-gray-200 rounded-2xl shadow-2xl overflow-hidden p-6 space-y-5">
+      <div data-sheet-panel className="relative w-full max-w-lg bg-[#06251c] md:bg-white border border-white/10 md:border-gray-200 rounded-2xl shadow-2xl overflow-hidden p-6 space-y-5">
         
         {/* Header */}
         <div className="flex items-start justify-between">

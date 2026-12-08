@@ -47,7 +47,7 @@ const AgreementForm: React.FC<AgreementFormProps> = ({ onSave, onClose, initialD
     };
 
     return (
-        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
             <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-3xl m-4 animate-fade-in-scale" onClick={e => e.stopPropagation()}>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <h3 className="text-lg font-bold mb-4">{initialData ? 'Edit' : 'Add'} Agreement</h3>

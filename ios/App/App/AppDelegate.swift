@@ -1,5 +1,7 @@
 import UIKit
 import Capacitor
+import FirebaseCore
+import FirebaseMessaging
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -10,6 +12,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Register the BGTaskScheduler identifier for background attendance sync.
         // Must happen before the app finishes launching.
         BackgroundTrackingService.registerBackgroundTasks()
+
+        // Firebase is needed for push (FCM). Only configure it when GoogleService-Info.plist
+        // is in the app bundle, so the app still runs (without push) before it is added.
+        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+            FirebaseApp.configure()
+        } else {
+            NSLog("[Push] GoogleService-Info.plist missing: push notifications disabled")
+        }
 
         // Restore native route tracking if the user was checked in when iOS killed the app.
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
@@ -25,7 +35,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // MARK: - Push notifications (forward APNs registration to @capacitor/push-notifications)
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+        // The server sends pushes through FCM, so hand Capacitor the FCM token (a String;
+        // the plugin accepts either). Without Firebase configured, fall back to the APNs token.
+        guard FirebaseApp.app() != nil else {
+            NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+            return
+        }
+        Messaging.messaging().apnsToken = deviceToken
+        Messaging.messaging().token { token, error in
+            if let error = error {
+                NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+            } else if let token = token {
+                NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: token)
+            }
+        }
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {

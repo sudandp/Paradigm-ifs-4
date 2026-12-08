@@ -1,4 +1,5 @@
 import { createClient, type Session } from '@supabase/supabase-js';
+import { withSupabaseReadCache } from './supabaseReadCache';
 import { Preferences } from '@capacitor/preferences';
 
 // The application was unable to load Supabase credentials from environment variables,
@@ -198,7 +199,8 @@ export const supabase = createClient(resolvedUrl, resolvedAnonKey, {
         // The 5000ms lock warning is acceptable; bypassing locks risks race conditions.
     },
     global: {
-        fetch: customFetch,
+        // Identical reads within a few seconds share one request (see supabaseReadCache.ts).
+        fetch: withSupabaseReadCache(customFetch),
     },
 });
 

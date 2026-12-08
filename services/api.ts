@@ -33,6 +33,7 @@ import { getObjectDiff } from '../utils/diff';
 import { buildTrackerOrgMatcher, normName, TRACKER_ONLY_PREFIX } from './invoiceTrackerMatch';
 import { getBillingMonthKey, getBillingMonthKeyFromRow, getCurrentBillingPeriod } from '../utils/billingPeriod';
 import { isLeaveApprovalLocked } from '../utils/date';
+import { LeaveApprovalLockedError, formatLockMonth, type LeaveApprovalUnlockRequest } from '../utils/leaveApprovalUnlock';
 
 /**
  * Alerts HR Recruitment about a candidate referral: every active hr_recruitment user
@@ -258,9 +259,30 @@ import { calculateSiteTravelTime, validateFieldStaffAttendance } from '../utils/
 import { isTechnicalRole, calculateWorkingHours, isBangaloreLocation, getStaffCategory, isAttendanceExemptRole, hasApprovedHolidayWork } from '../utils/attendanceCalculations';
 import { buildAttendanceDayKeyByEventId } from '../utils/attendanceDayGrouping';
 import { FIXED_HOLIDAYS } from '../utils/constants';
-import { GoogleGenAI, Type, Modality } from '@google/genai';
+// @google/genai (~260 KB) is loaded on first AI call, not at app start.
+import type { GoogleGenAI } from '@google/genai';
+let genAiModulePromise: Promise<typeof import('@google/genai')> | null = null;
+const loadGenAI = () => (genAiModulePromise ??= import('@google/genai'));
 import { withTimeout } from '../utils/async';
 import { getProxyUrl } from '../utils/fileUrl';
+import { stripSettingsSecrets } from '../utils/settingsSecrets';
+
+/**
+ * Saves one of the settings columns that hold credentials (gemini/perfios/kyc/esign API
+ * settings, email_config). App users cannot SELECT these columns (migration
+ * 20261208120000_protect_settings_secrets) and an upsert reads the column back through
+ * EXCLUDED, which Postgres refuses without SELECT, so this is a plain UPDATE of the existing
+ * singleton row. RLS silently skips the row for non-admins, so check that it was updated.
+ */
+const saveProtectedSetting = async (column: string, value: unknown): Promise<void> => {
+  const { data, error } = await supabase
+    .from('settings')
+    .update({ [column]: value })
+    .eq('id', 'singleton')
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('You do not have permission to change these settings.');
+};
 import {
   saveRoutePointLocally,
   getLocalRoutePoints,
@@ -314,14 +336,16 @@ const msUntilMidnightIST = (): number => {
 };
 
 interface KeyState {
-  client: GoogleGenAI;
+  apiKey: string;
+  client: GoogleGenAI | null; // created on first use (see callWithFallback)
   dailyCount: number;     // requests used today
   dailyResetAt: number;   // timestamp when dailyCount was last zeroed (midnight IST)
   cooldownUntil: number;  // timestamp until which this key must not be used
 }
 
 const keyPool: KeyState[] = rawKeys.map(k => ({
-  client: new GoogleGenAI({ apiKey: k }),
+  apiKey: k,
+  client: null,
   dailyCount: 0,
   dailyResetAt: Date.now(),
   cooldownUntil: 0,
@@ -345,7 +369,7 @@ if (keyPool.length === 0) {
 }
 
 // Convenience alias for legacy `if (!ai)` guards
-const ai: GoogleGenAI | null = keyPool[0]?.client ?? null;
+const ai: boolean = keyPool.length > 0;
 
 /**
  * Returns the first key (by index 0→4) that:
@@ -387,6 +411,10 @@ const callWithFallback = async <T>(fn: (client: GoogleGenAI) => Promise<T>): Pro
     state.cooldownUntil = Date.now() + 200; // brief lock while in-flight
 
     try {
+      if (!state.client) {
+        const { GoogleGenAI } = await loadGenAI();
+        state.client = new GoogleGenAI({ apiKey: state.apiKey });
+      }
       const result = await fn(state.client);
       state.cooldownUntil = 0;
       state.dailyCount++;
@@ -889,7 +917,15 @@ export const api = {
       try {
         const [settingsRes, rolesRes, holidaysRes] = await withTimeout(
           Promise.allSettled([
-            supabase.from('settings').select('*').eq('id', 'singleton').maybeSingle(),
+            // The settings row through get_app_settings(): credential fields (API keys, client
+            // secrets, SMTP password) are only included for admins. A plain select('*') is
+            // refused for everyone since migration 20261208120000_protect_settings_secrets.
+            supabase.rpc('get_app_settings').then(res =>
+              // Until the migration is applied the function does not exist (PGRST202); the old
+              // query still works then, so app updates can ship before or after it.
+              res.error?.code === 'PGRST202'
+                ? supabase.from('settings').select('*').eq('id', 'singleton').maybeSingle()
+                : res),
             supabase.from('roles').select('*'),
             supabase.from('holidays').select('*')
           ]),
@@ -913,8 +949,8 @@ export const api = {
             roles: rolesData,
             holidays: holidaysData,
           };
-          // Cache for offline use
-          await offlineDb.setCache('initial_app_data', result);
+          // Cache for offline use, without credentials (admins get them again when online).
+          await offlineDb.setCache('initial_app_data', { ...result, settings: stripSettingsSecrets(settingsData) });
           return result;
         }
       } catch (err) {
@@ -6903,22 +6939,13 @@ export const api = {
     }
   },
   saveGeminiApiSettings: async (settings: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', gemini_api_settings: toSnakeCase(settings) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('gemini_api_settings', toSnakeCase(settings));
   },
   saveKycApiSettings: async (settings: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', kyc_api_settings: toSnakeCase(settings) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('kyc_api_settings', toSnakeCase(settings));
   },
   saveEsignApiSettings: async (settings: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', esign_api_settings: toSnakeCase(settings) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('esign_api_settings', toSnakeCase(settings));
   },
   saveOfflineOcrSettings: async (settings: any): Promise<void> => {
     const { error } = await supabase
@@ -6927,10 +6954,7 @@ export const api = {
     if (error) throw error;
   },
   savePerfiosApiSettings: async (settings: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', perfios_api_settings: toSnakeCase(settings) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('perfios_api_settings', toSnakeCase(settings));
   },
   saveOtpSettings: async (settings: any): Promise<void> => {
     const { error } = await supabase
@@ -6960,21 +6984,16 @@ export const api = {
   // ═══ Email Configuration APIs ═══════════════════════════════════════════
 
   getEmailConfig: async (): Promise<any> => {
-    const { data, error } = await supabase
-      .from('settings')
-      .select('email_config')
-      .eq('id', 'singleton')
-      .single();
+    // email_config can't be selected directly (it holds the SMTP password); get_app_settings()
+    // includes the password only for admins, who are also the only ones allowed to save it.
+    const { data, error } = await supabase.rpc('get_app_settings');
     if (error) throw error;
     if (!data?.email_config) return null;
     return toCamelCase(data.email_config);
   },
 
   saveEmailConfig: async (config: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', email_config: toSnakeCase(config) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('email_config', toSnakeCase(config));
   },
 
   // ═══ Enrollment & Onboarding Policy Rules APIs ═════════════════════════
@@ -7036,13 +7055,11 @@ export const api = {
   },
 
   sendTestEmail: async (testEmail: string): Promise<void> => {
-    // First get the email config to pass along
-    const { data: settings } = await supabase
-      .from('settings')
-      .select('email_config')
-      .eq('id', 'singleton')
-      .single();
-    
+    // Read the saved config only to check it and show the sender in the message; the server
+    // loads the SMTP credentials itself, so the password is not sent from the browser.
+    const { data: settings, error: settingsError } = await supabase.rpc('get_app_settings');
+    if (settingsError) throw settingsError;
+
     const config = settings?.email_config;
     if (!config?.user || !config?.pass) {
       throw new Error('SMTP not configured. Please save your email configuration first.');
@@ -7077,19 +7094,9 @@ export const api = {
             <p style="margin: 0; font-size: 11px; color: #9ca3af;">Sent by Paradigm FMS — ${new Date().toLocaleString()}</p>
           </div>
         </div>`,
-        smtpConfig: {
-          host: config.host || 'smtp.gmail.com',
-          port: config.port || 587,
-          secure: config.secure || false,
-          user: config.user,
-          pass: config.pass,
-          fromEmail: config.from_email || config.user,
-          fromName: config.from_name || 'Paradigm FMS',
-          replyTo: config.reply_to,
-        }
       })
     });
-    
+
     if (!response.ok) {
       const err = await response.json();
       throw new Error(err.error || 'Test email failed');
@@ -7097,31 +7104,9 @@ export const api = {
   },
 
   sendReportEmail: async (payload: ReportEmailPayload): Promise<void> => {
-    // Fetch configuration if not provided
-    let smtpConfig = payload.smtpConfig;
-    if (!smtpConfig) {
-      const { data: settings } = await supabase
-        .from('settings')
-        .select('email_config')
-        .eq('id', 'singleton')
-        .single();
-      
-      const config = settings?.email_config;
-      if (!config?.user || !config?.pass) {
-        throw new Error('SMTP not configured. Please save your email configuration first.');
-      }
-      
-      smtpConfig = {
-        host: config.host || 'smtp.gmail.com',
-        port: config.port || 587,
-        secure: config.secure || false,
-        user: config.user,
-        pass: config.pass,
-        fromEmail: config.from_email || config.user,
-        fromName: config.from_name || 'Paradigm FMS',
-        replyTo: config.reply_to,
-      };
-    }
+    // Without smtpConfig the server loads the saved SMTP settings itself (getSmtpConfig in
+    // api/send-email.ts), so the SMTP password never has to reach the browser.
+    const smtpConfig = payload.smtpConfig;
 
     const { data: { session } } = await supabase.auth.getSession();
     const response = await fetch(getApiUrl('/api/send-email'), {
@@ -7439,9 +7424,8 @@ export const api = {
   },
 
   sendEmail: async (params: { to: string | string[]; cc?: string[]; subject: string; html: string; attachments?: any[] }): Promise<void> => {
-    // Fetch config to pass along
-    const config = await api.getEmailConfig();
-
+    // No smtpConfig: the server uses the saved SMTP settings (the password is not readable
+    // from the browser for non-admins).
     const { data: { session } } = await supabase.auth.getSession();
     const response = await fetch(getApiUrl('/api/send-email'), {
       method: 'POST',
@@ -7449,19 +7433,7 @@ export const api = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${session?.access_token || ''}`,
       },
-      body: JSON.stringify({
-        ...params,
-        smtpConfig: config ? {
-          host: config.host || 'smtp.gmail.com',
-          port: config.port || 587,
-          secure: config.secure || false,
-          user: config.user,
-          pass: config.pass,
-          fromEmail: config.fromEmail || config.user,
-          fromName: config.fromName || 'Paradigm FMS',
-          replyTo: config.replyTo,
-        } : undefined
-      })
+      body: JSON.stringify(params)
     });
     if (!response.ok) {
       const text = await response.text();
@@ -10268,15 +10240,115 @@ export const api = {
     const { error } = await supabase.from('settings').update({ approval_workflow_settings: toSnakeCase({ finalConfirmationRole: role }) }).eq('id', 'singleton');
     if (error) throw error;
   },
+  // ---- Leave approval month-lock unlocks (48h, approved by admin/director) ----
+  /** Months (YYYY-MM-01) the user currently has an active unlock for. */
+  getActiveLeaveApprovalUnlockMonths: async (userId: string): Promise<Set<string>> => {
+    const { data, error } = await supabase
+      .from('leave_approval_unlock_requests')
+      .select('lock_month')
+      .eq('requested_by', userId)
+      .eq('status', 'approved')
+      .gt('unlocked_until', new Date().toISOString());
+    if (error) {
+      console.warn('[LeaveUnlock] Failed to load active unlocks:', error.message);
+      return new Set();
+    }
+    return new Set((data || []).map((r: any) => String(r.lock_month).slice(0, 10)));
+  },
+  /** Latest unlock request of this user for a month (any status), or null. */
+  getMyLeaveApprovalUnlockRequest: async (userId: string, lockMonth: string): Promise<LeaveApprovalUnlockRequest | null> => {
+    const { data, error } = await supabase
+      .from('leave_approval_unlock_requests')
+      .select('*')
+      .eq('requested_by', userId)
+      .eq('lock_month', lockMonth)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? (toCamelCase(data) as LeaveApprovalUnlockRequest) : null;
+  },
+  requestLeaveApprovalUnlock: async (lockMonth: string, reason: string, leaveRequestId?: string | null): Promise<{ request: LeaveApprovalUnlockRequest; alreadyExists: boolean }> => {
+    const { data, error } = await supabase.rpc('request_leave_approval_unlock', {
+      p_lock_month: lockMonth,
+      p_reason: reason,
+      p_leave_request_id: leaveRequestId || null,
+    });
+    if (error) throw error;
+    const result = data as { request: any; notifyUserIds: string[]; alreadyExists: boolean };
+    const request = toCamelCase(result.request) as LeaveApprovalUnlockRequest;
+    if (!result.alreadyExists && result.notifyUserIds?.length) {
+      const { data: me } = await supabase.from('users').select('name').eq('id', request.requestedBy).maybeSingle();
+      supabase.functions.invoke('send-notification', {
+        body: {
+          userIds: result.notifyUserIds,
+          title: 'Leave approval unlock request',
+          message: `${me?.name || 'An approver'} asks to unlock leave approvals for ${formatLockMonth(lockMonth)} (48 hours). Reason: ${reason}`,
+          data: { link: '/hr/leave-management' },
+        },
+      }).catch(err => console.warn('[LeaveUnlock] Push failed:', err));
+    }
+    return { request, alreadyExists: !!result.alreadyExists };
+  },
+  /** Pending unlock requests (RLS returns them only to admins/directors and the requester). */
+  getPendingLeaveApprovalUnlockRequests: async (): Promise<LeaveApprovalUnlockRequest[]> => {
+    const { data, error } = await supabase
+      .from('leave_approval_unlock_requests')
+      .select('*')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    const rows = (data || []).map((r: any) => toCamelCase(r) as LeaveApprovalUnlockRequest);
+    const ids = Array.from(new Set(rows.map(r => r.requestedBy)));
+    if (ids.length) {
+      const { data: users } = await supabase.from('users').select('id, name, photo_url').in('id', ids);
+      const byId = new Map((users || []).map((u: any) => [u.id, u]));
+      rows.forEach(r => {
+        const u: any = byId.get(r.requestedBy);
+        r.requesterName = u?.name || 'Unknown';
+        r.requesterPhotoUrl = u?.photo_url || null;
+      });
+    }
+    return rows;
+  },
+  respondToLeaveApprovalUnlock: async (requestId: string, status: 'approved' | 'rejected', rejectionReason?: string): Promise<void> => {
+    const { data, error } = await supabase.rpc('respond_leave_approval_unlock', {
+      p_request_id: requestId,
+      p_status: status,
+      p_rejection_reason: rejectionReason || null,
+    });
+    if (error) throw error;
+    const result = data as { request: any; message: string };
+    const requesterId = result?.request?.requested_by;
+    if (requesterId) {
+      supabase.functions.invoke('send-notification', {
+        body: {
+          userIds: [requesterId],
+          title: status === 'approved' ? 'Leave approvals unlocked' : 'Unlock request rejected',
+          message: result.message,
+          data: { link: '/hr/leave-management' },
+        },
+      }).catch(err => console.warn('[LeaveUnlock] Push failed:', err));
+    }
+  },
+  /** Throws LeaveApprovalLockedError if the month is locked and this approver has no active unlock. */
+  assertLeaveApprovalNotLocked: async (leaveRequestId: string, startDate: string | null | undefined, approverId: string): Promise<void> => {
+    const lockStatus = isLeaveApprovalLocked(startDate);
+    if (!lockStatus.locked || !lockStatus.lockMonth) return;
+    const unlocked = await api.getActiveLeaveApprovalUnlockMonths(approverId);
+    if (unlocked.has(lockStatus.lockMonth)) return;
+    throw new LeaveApprovalLockedError(
+      lockStatus.reason || 'Leave approval is locked after the 30th of the month.',
+      lockStatus.lockMonth,
+      leaveRequestId,
+    );
+  },
   approveLeaveRequest: async (id: string, approverId: string): Promise<void> => {
     // Fetch request data including user_id, leave_type, dates and correction_details
     const { data: request, error: fetchError } = await supabase.from('leave_requests').select('approval_history, user_id, leave_type, start_date, end_date, day_option, correction_details').eq('id', id).single();
     if (fetchError) throw fetchError;
 
-    const lockStatus = isLeaveApprovalLocked(request.start_date);
-    if (lockStatus.locked) {
-      throw new Error(lockStatus.reason || 'Leave approval is locked after the 30th of the month.');
-    }
+    await api.assertLeaveApprovalNotLocked(id, request.start_date, approverId);
     
     // Check balance - skip for 'Loss of Pay', 'WFH', 'Holiday Work', 'Correction', 'Permission', and 'Blue Leave Work'
     if (!['Loss of Pay', 'WFH', 'Holiday Work', 'Correction', 'Permission', 'Blue Leave Work'].includes(request.leave_type as any)) {
@@ -10926,10 +10998,7 @@ export const api = {
   confirmLeaveByHR: async (id: string, hrId: string): Promise<void> => {
     const { data: request, error: fetchError } = await supabase.from('leave_requests').select('leave_type, user_id, start_date, approval_history').eq('id', id).single();
     if (fetchError) throw fetchError;
-    const lockStatus = isLeaveApprovalLocked(request.start_date);
-    if (lockStatus.locked) {
-      throw new Error(lockStatus.reason || 'Leave approval is locked after the 30th of the month.');
-    }
+    await api.assertLeaveApprovalNotLocked(id, request.start_date, hrId);
     const { data: approverData, error: nameError } = await supabase.from('users').select('name').eq('id', hrId).single();
     if (nameError) throw nameError;
     const newHistoryRecord = { approver_id: hrId, approver_name: approverData.name, status: 'approved', timestamp: new Date().toISOString(), comments: 'Final approval.' };
@@ -11406,6 +11475,7 @@ export const api = {
       return { isMatch: isExact, reason: isExact ? 'Exact match (AI disabled).' : 'No match (AI disabled).' };
     }
     try {
+      const { Type } = await loadGenAI();
       return await callWithFallback(client => client.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: `Are these two names referring to the same person? Name 1: "${name1}", Name 2: "${name2}". Respond in JSON with keys: "isMatch" (boolean) and "reason" (string).`,
@@ -11433,6 +11503,7 @@ export const api = {
       };
     }
     try {
+      const { Type } = await loadGenAI();
       return await callWithFallback(client => client.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: {
@@ -11468,6 +11539,7 @@ export const api = {
       return base64;
     }
     try {
+      const { Modality } = await loadGenAI();
       const response = await callWithFallback(client => client.models.generateContent({
         model: 'gemini-2.5-flash-image',
         contents: {
