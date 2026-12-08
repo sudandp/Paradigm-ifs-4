@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useOutletContext } from 'react-router-dom';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStepHost } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 // Fix: Use inline type import for SubmitHandler
 import { useForm, useFieldArray, Controller, type SubmitHandler, type Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -14,7 +15,6 @@ import { Plus, Trash2 } from 'lucide-react';
 import FormHeader from '../../components/onboarding/FormHeader';
 import UploadDocument from '../../components/UploadDocument';
 import { useEnrollmentRulesStore } from '../../store/enrollmentRulesStore';
-import { useAuthStore } from '../../store/authStore';
 import DatePicker from '../../components/ui/DatePicker';
 import Checkbox from '../../components/ui/Checkbox';
 import { Type } from '@google/genai';
@@ -22,10 +22,6 @@ import { format, parse } from 'date-fns';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { NO_FAMILY_DECLARATION_TITLE, NO_FAMILY_DECLARATION_TEXT } from '../../utils/familyDeclaration';
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
 
 type FormData = {
     family: FamilyMember[];
@@ -51,7 +47,7 @@ const calculateAge = (dobString: string | undefined): number | null => {
 // FIX: Removed React.FC type annotation to fix a type inference issue with React Hooks and functional components.
 // FIX: Changed from named to default export for consistency with other components.
 const FamilyDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
+    const { onValidated, setToast } = useOnboardingStepHost();
     const { data: onboardingData, updateFamily, updatePersonal } = useOnboardingStore();
     const { rulesByDesignation } = useEnrollmentRulesStore();
     const isMobile = useMediaQuery('(max-width: 767px)');
@@ -333,6 +329,7 @@ const FamilyDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit, onInvalid)} id="family-form">
+                <CorrectionsBanner step="family" />
                 <p className="text-sm text-gray-500 mb-6">List your immediate family members.</p>
                 <div className="space-y-4">
                     {fields.map((field, index) => {
@@ -427,6 +424,7 @@ const FamilyDetails = () => {
             </Modal>
 
             <FormHeader title="Family Details" subtitle="List your immediate family members." />
+            <CorrectionsBanner step="family" />
             
             <div className="space-y-6">
                 {fields.map((field, index) => {

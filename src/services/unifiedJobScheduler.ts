@@ -1,6 +1,11 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import { processSchedules } from '../../api/process-email-schedules.js';
 import { checkAndDispatchBirthdayNotifications, getUpcomingBirthdays } from './birthdayNotificationService.js';
+import { runHrmOnboardingAutomation } from '../api/lib/hrmOnboardingAutomation.js';
+
+/** Candidate self-onboarding housekeeping (link expiry, reminders, DPDP purge) runs at most this often. */
+const HRM_ONBOARDING_AUTOMATION_INTERVAL_MS = 15 * 60 * 1000;
+let lastHrmOnboardingAutomationAt = 0;
 
 const IST_OFFSET = 5.5 * 60 * 60 * 1000;
 
@@ -474,6 +479,19 @@ export async function runSchedulerTick(supabase: SupabaseClient) {
     }
   } catch (err: any) {
     console.error('[UnifiedScheduler] Error checking 08:00 AM birthday notifications:', err.message);
+  }
+
+  // 6. HRM candidate onboarding automation — independent of email rules (which also run it via processSchedules).
+  if (Date.now() - lastHrmOnboardingAutomationAt >= HRM_ONBOARDING_AUTOMATION_INTERVAL_MS) {
+    lastHrmOnboardingAutomationAt = Date.now();
+    try {
+      const hrmResult = await runHrmOnboardingAutomation(supabase);
+      if (hrmResult.expired || hrmResult.remindersSent || hrmResult.purged || hrmResult.errors.length) {
+        console.log('[UnifiedScheduler] HRM onboarding automation:', JSON.stringify(hrmResult));
+      }
+    } catch (err: any) {
+      console.error('[UnifiedScheduler] HRM onboarding automation failed:', err?.message || err);
+    }
   }
 }
 

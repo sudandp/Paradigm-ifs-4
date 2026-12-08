@@ -1,24 +1,20 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useOutletContext, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { useOnboardingStore } from '../../store/onboardingStore';
-import { api } from '../../services/api';
+import { useOnboardingStepHost, useOnboardingDataSource } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import type { SiteUniformDetailsConfig, MasterGentsUniforms, MasterLadiesUniforms, EmployeeUniformSelection } from '../../types';
 import FormHeader from '../../components/onboarding/FormHeader';
 import Select from '../../components/ui/Select';
 import Input from '../../components/ui/Input';
 import { Loader2, Shirt, Plus, Edit } from 'lucide-react';
-import { useAuthStore } from '../../store/authStore';
 import Button from '../../components/ui/Button';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import LoadingScreen from '../../components/ui/LoadingScreen';
 import Checkbox from '../../components/ui/Checkbox';
 
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
 
 type FormData = {
     uniforms: {
@@ -33,8 +29,9 @@ type FormData = {
 };
 
 const UniformDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
-    const { user } = useAuthStore();
+    const { onValidated, setToast } = useOnboardingStepHost();
+    const dataSource = useOnboardingDataSource();
+    const isCandidate = dataSource.mode === 'candidate';
     const navigate = useNavigate();
     const { data: onboardingData, updateUniforms } = useOnboardingStore();
     const isMobile = useMediaQuery('(max-width: 767px)');
@@ -56,12 +53,8 @@ const UniformDetails = () => {
         const fetchData = async () => {
             setIsLoading(true);
             try {
-                const [details, gents, ladies] = await Promise.all([
-                    api.getAllSiteUniformDetails(),
-                    api.getMasterGentsUniforms(),
-                    api.getMasterLadiesUniforms(),
-                ]);
-                setConfigs({ details, gents, ladies });
+                const { siteUniforms, gents, ladies } = await dataSource.getUniformLookups();
+                setConfigs({ details: siteUniforms, gents, ladies });
             } catch (error) {
                 setToast({ message: 'Failed to load uniform configuration.', type: 'error' });
             } finally {
@@ -69,7 +62,7 @@ const UniformDetails = () => {
             }
         };
         fetchData();
-    }, [setToast]);
+    }, [setToast, dataSource]);
 
     const requiredItems = useMemo(() => {
         if (!configs || !organizationId || !department || !designation) return [];
@@ -163,6 +156,7 @@ const UniformDetails = () => {
     if (requiredItems.length === 0 && onboardingData.uniforms.length > 0) {
         return (
             <form onSubmit={async (e) => { e.preventDefault(); await onValidated(); }} id="uniform-form">
+                <CorrectionsBanner step="uniform" />
                 {!isMobile && <FormHeader title="Uniform Details" subtitle="The following items have been selected for this employee." />}
                 <div className="space-y-4">
                     {onboardingData.uniforms.map(item => (
@@ -173,10 +167,12 @@ const UniformDetails = () => {
                             </div>
                         </div>
                     ))}
-                    <Button type="button" variant="outline" onClick={() => navigate('/onboarding/uniforms?from=onboarding')}>
-                        <Edit className="mr-2 h-4 w-4" />
-                        Edit Uniform Selection
-                    </Button>
+                    {!isCandidate && (
+                        <Button type="button" variant="outline" onClick={() => navigate('/onboarding/uniforms?from=onboarding')}>
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit Uniform Selection
+                        </Button>
+                    )}
                 </div>
             </form>
         );
@@ -192,11 +188,12 @@ const UniformDetails = () => {
 
         return (
             <form onSubmit={async (e) => { e.preventDefault(); await onValidated(); }} id="uniform-form">
+                <CorrectionsBanner step="uniform" />
                 {!isMobile && <FormHeader title="Uniform Details" subtitle="Provide uniform measurements for the employee." />}
                 <div className={`text-center p-8 rounded-lg ${isMobile ? '' : 'bg-page'}`}>
                     <Shirt className={`h-12 w-12 mx-auto ${isMobile ? 'text-gray-500' : 'text-muted'}`} />
                     <p className={`mt-4 ${isMobile ? 'text-gray-500' : 'text-muted'}`}>{message}</p>
-                     {canCreateRequest && (
+                     {canCreateRequest && !isCandidate && (
                         <div className="mt-6">
                             <p className={`text-sm mb-4 ${isMobile ? 'text-gray-500' : 'text-muted'}`}>You can proceed to the next step, or create a new site-level request if uniforms are needed.</p>
                             <Button type="button" onClick={() => navigate('/onboarding/uniforms?from=onboarding')}>
@@ -215,6 +212,7 @@ const UniformDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit)} id="uniform-form">
+                <CorrectionsBanner step="uniform" />
                 <p className="text-sm text-gray-500 mb-6">Provide uniform measurements for the employee.</p>
                 <div className="space-y-4">
                     {fields.map((field, index) => {
@@ -281,6 +279,7 @@ const UniformDetails = () => {
     return (
         <form onSubmit={handleSubmit(onSubmit)} id="uniform-form">
             <FormHeader title="Uniform Details" subtitle="Provide uniform measurements for the employee." />
+            <CorrectionsBanner step="uniform" />
             <div className="space-y-6">
                 {fields.map((field, index) => {
                     const sizeOptions = field.category === 'Pants' ? masterSizes?.pants : masterSizes?.shirts;

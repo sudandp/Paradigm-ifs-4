@@ -251,6 +251,13 @@ export const moveStage = async (req: Request, res: Response) => {
     const { id } = req.params;
     const { stage, reason } = req.body;
     const actorId = (req as any).user.id;
+    // Server-internal options (set only by in-process callers such as the self-onboarding
+    // mark-joined flow; never read from the HTTP body, so clients cannot set them).
+    const internal: {
+      suppressCandidateWelcome?: boolean;
+      skipOfferDraft?: boolean;
+      joiningDate?: string;
+    } = (req as any).internalOptions || {};
 
     // Get current stage
     const { data: candidate, error: candError } = await supabase
@@ -314,8 +321,9 @@ export const moveStage = async (req: Request, res: Response) => {
     const candRole = candidate.candidate_role || 'Position';
     
     if (stage === 'joined') {
-      // 1. Email to Candidate
-      if (candEmail) {
+      // 1. Email to Candidate (skipped when the candidate already received the
+      //    self-onboarding welcome + password-setup email at verification)
+      if (candEmail && !internal.suppressCandidateWelcome) {
         sendHrmEmailAsync({
           to: candEmail,
           subject: `Welcome to Paradigm Office! - Enrollment Confirmed`,
@@ -334,7 +342,7 @@ export const moveStage = async (req: Request, res: Response) => {
       }
 
       // 2. SMS to Candidate
-      if (candMobile) {
+      if (candMobile && !internal.suppressCandidateWelcome) {
         triggerHrmSmsAsync(candMobile, `Dear ${candidate.candidate_name}, welcome to Paradigm Office! Your onboarding is complete and your joining is confirmed.`);
       }
 
@@ -393,7 +401,7 @@ export const moveStage = async (req: Request, res: Response) => {
     }
 
     // Auto-drafting letters
-    if (stage === 'shortlisted' || stage === 'offer') {
+    if ((stage === 'shortlisted' || stage === 'offer') && !internal.skipOfferDraft) {
       // Check if an offer letter already exists for this candidate to prevent duplicates
       const { count: existingOfferCount } = await supabase
         .from('hrm_letters')
@@ -422,12 +430,20 @@ export const moveStage = async (req: Request, res: Response) => {
         }
       }
     } else if (stage === 'joined') {
-      // Create Appointment Letter Draft
-      const template = await supabase
-        .from('hrm_letter_templates')
-        .select('*')
-        .eq('letter_type', 'appointment')
-        .maybeSingle();
+      // Create Appointment Letter Draft (once — HR reviews and issues it; never auto-sent)
+      const { count: existingAppointmentCount } = await supabase
+        .from('hrm_letters')
+        .select('*', { count: 'exact', head: true })
+        .eq('candidate_id', id)
+        .eq('letter_type', 'appointment');
+
+      const template = existingAppointmentCount
+        ? { data: null }
+        : await supabase
+          .from('hrm_letter_templates')
+          .select('*')
+          .eq('letter_type', 'appointment')
+          .maybeSingle();
 
       if (template.data) {
         const refNumber = `AL/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
@@ -441,9 +457,11 @@ export const moveStage = async (req: Request, res: Response) => {
         });
       }
 
-      // Update probation end date
-      const joiningDate = new Date();
-      const probationEnd = new Date();
+      // Update probation end date (from the candidate-confirmed joining date when provided)
+      const joiningDate = internal.joiningDate && !isNaN(new Date(internal.joiningDate).getTime())
+        ? new Date(internal.joiningDate)
+        : new Date();
+      const probationEnd = new Date(joiningDate);
       probationEnd.setDate(joiningDate.getDate() + 90);
 
       await supabase
@@ -563,16 +581,21 @@ export const getFeed = async (req: Request, res: Response) => {
 // Only shows candidates that need HR action (excludes joined/rejected)
 export const getQueue = async (req: Request, res: Response) => {
   try {
-    const { assignedTo, status = 'all', page = 1 } = req.query;
+    const { assignedTo, status = 'all', page = 1, includeOnboarding } = req.query;
     const limit = 20;
     const fromIndex = (Number(page) - 1) * limit;
     const toIndex = fromIndex + limit - 1;
 
-    // Call Queue = candidates needing HR follow-up (new + contacted stages)
+    // Call Queue = candidates needing HR follow-up (new + contacted stages).
+    // includeOnboarding=1 (onboarding filter active) also lists later pipeline stages so HR can
+    // send / track candidate self-onboarding links from the queue.
+    const queueStages = String(includeOnboarding || '') === '1'
+      ? ['new', 'contacted', 'shortlisted', 'interview', 'offer']
+      : ['new', 'contacted'];
     let query = supabase
       .from('candidate_referrals')
       .select('*, assigned_hr:users!candidate_referrals_assigned_hr_id_fkey(id, name, role_id, reporting_manager_id)')
-      .in('current_stage', ['new', 'contacted']);
+      .in('current_stage', queueStages);
 
     // Filter by assigned HR
     if (status === 'mine' && (req as any).user.id) {

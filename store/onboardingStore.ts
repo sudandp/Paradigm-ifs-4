@@ -203,10 +203,26 @@ const stripHeavyData = (obj: any): any => {
   return clean;
 };
 
+/**
+ * Browser persistence switch. Internal ERP enrollment keeps its localStorage draft (offline
+ * safety). The public candidate self-onboarding page turns persistence OFF: the server is the
+ * source of truth (autosave), so a candidate's personal data is never written to this device's
+ * long-term storage (DPDP — shared phones / cyber-cafe PCs).
+ */
+const ONBOARDING_DRAFT_STORAGE_KEY = 'paradigm_onboarding_draft';
+let browserPersistenceEnabled = true;
+
+// While disabled, nothing is read from or written to localStorage. An existing internal ERP draft
+// on the same device is left untouched (not overwritten, not deleted).
+export const setOnboardingBrowserPersistence = (enabled: boolean): void => {
+  browserPersistenceEnabled = enabled;
+};
+
 // Safe storage wrapper that gracefully catches QuotaExceededError and prevents state crashes
 const safeLocalStorage = {
   getItem: (name: string): string | null => {
     try {
+      if (!browserPersistenceEnabled) return null;
       if (typeof localStorage === 'undefined') return null;
       return localStorage.getItem(name);
     } catch (err) {
@@ -216,6 +232,7 @@ const safeLocalStorage = {
   },
   setItem: (name: string, value: string): void => {
     try {
+      if (!browserPersistenceEnabled) return;
       if (typeof localStorage === 'undefined') return;
       localStorage.setItem(name, value);
     } catch (err) {
@@ -499,7 +516,7 @@ export const useOnboardingStore = create<OnboardingState>()(
     }),
     }),
     {
-      name: 'paradigm_onboarding_draft',
+      name: ONBOARDING_DRAFT_STORAGE_KEY,
       storage: createJSONStorage(() => safeLocalStorage),
       partialize: (state: any) => ({
         data: stripHeavyData(state.data),

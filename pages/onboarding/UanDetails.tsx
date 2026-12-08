@@ -2,17 +2,17 @@ import React, { useEffect, useState, useRef } from 'react';
 import { getFullName } from '../../utils/personName';
 // Fix: Use inline type import for SubmitHandler
 import { useForm, useWatch, type SubmitHandler, Controller, type Resolver } from 'react-hook-form';
-import { useOutletContext } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useOnboardingStore } from '../../store/onboardingStore';
+import { useOnboardingStepHost, useIsCandidateMode } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import type { UanDetails, UploadedFile } from '../../types';
 import Input from '../../components/ui/Input';
 import FormHeader from '../../components/onboarding/FormHeader';
 import UploadDocument from '../../components/UploadDocument';
 import VerifiedInput from '../../components/ui/VerifiedInput';
 import { Type } from '@google/genai';
-import { useAuthStore } from '../../store/authStore';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Loader2, CheckCircle2, XCircle, Send, UserPlus } from 'lucide-react';
 import { kycGateway } from '../../services/kyc/kycGateway';
@@ -35,17 +35,13 @@ export const uanDetailsSchema = yup.object({
     verifiedStatus: yup.object().optional(),
 }).defined();
 
-interface OutletContext {
-  onValidated: () => Promise<void>;
-  setToast: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
 
 type UANVerifyState = 'idle' | 'otp_sent' | 'verifying' | 'verified' | 'error';
 type UANGenState = 'idle' | 'generating' | 'done' | 'error';
 
 const UanDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
-    const { user } = useAuthStore();
+    const { onValidated, setToast } = useOnboardingStepHost();
+    const isCandidate = useIsCandidateMode();
     const { data, updateUan, setUanVerifiedStatus } = useOnboardingStore();
     const isMobile = useMediaQuery('(max-width: 767px)');
     const [uanVerifyState, setUanVerifyState] = useState<UANVerifyState>('idle');
@@ -221,6 +217,7 @@ const UanDetails = () => {
     if (isMobile) {
         return (
             <form onSubmit={handleSubmit(onSubmit)} id="uan-form">
+                <CorrectionsBanner step="uan" />
                 <p className="text-sm text-gray-500 mb-6">Provide your Universal Account Number if you have one.</p>
                 <div className="space-y-4">
                     <label className="flex items-center gap-3 p-4 bg-[#243524] rounded-lg border border-[#374151]">
@@ -244,6 +241,7 @@ const UanDetails = () => {
     return (
         <form onSubmit={handleSubmit(onSubmit)} id="uan-form">
             <FormHeader title="UAN / PF Details" subtitle="Provide your Universal Account Number if you have one." />
+            <CorrectionsBanner step="uan" />
             
             <div className="space-y-6">
                 <div className="flex items-center">
@@ -284,8 +282,8 @@ const UanDetails = () => {
                                 error={errors.pfNumber?.message}
                             />
 
-                            {/* ── EPFO OTP Verification ── */}
-                            <div className="flex flex-col gap-2 pt-2 border-t">
+                            {/* ── EPFO OTP Verification (paid lookup — HR runs it during review) ── */}
+                            {!isCandidate && <div className="flex flex-col gap-2 pt-2 border-t">
                                 {uanVerifyState === 'idle' && (
                                     <button
                                         id="uan-send-otp-btn"
@@ -332,7 +330,7 @@ const UanDetails = () => {
                                         <XCircle className="h-4 w-4" /> Verification failed — retry or check OTP.
                                     </div>
                                 )}
-                            </div>
+                            </div>}
                         </div>
                         <Controller name="document" control={control} render={({ field }) => (
                             <UploadDocument
@@ -345,6 +343,12 @@ const UanDetails = () => {
                                 costingItemName="EPF UAN Lookup"
                             />
                         )}/>
+                    </div>
+                ) : isCandidate ? (
+                    <div className="animate-fade-in-down p-4 rounded-lg border border-dashed border-accent/40 bg-accent/5">
+                        <p className="text-sm text-muted">
+                            No problem — if you do not have a previous PF account, HR will create a new UAN for you after joining.
+                        </p>
                     </div>
                 ) : (
                     /* ── First-Time Formal Worker: Generate new UAN ── */

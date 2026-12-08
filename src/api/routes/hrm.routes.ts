@@ -22,6 +22,18 @@ import {
   getLeaderboardReport,
   getKpisReport
 } from '../controllers/hrm.controller.js';
+import {
+  getCandidateOnboarding,
+  sendOffer,
+  sendOnboardingLink,
+  resendOnboardingLink,
+  revokeOnboardingLink,
+  requestOnboardingChanges,
+  verifyOnboarding,
+  getAssignableRoles,
+  markCandidateJoined,
+  bulkSendOnboardingLinks
+} from '../controllers/hrmOnboarding.controller.js';
 
 const router = Router();
 
@@ -31,6 +43,18 @@ router.use(authMiddleware);
 // Call logs
 router.post('/calls', logCall);
 router.get('/calls', getCalls);
+
+// Candidate self-onboarding (bulk route registered before /candidates/:id/* param routes)
+router.post('/candidates/bulk-send-onboarding-links', bulkSendOnboardingLinks);
+router.get('/candidates/:id/onboarding', getCandidateOnboarding);
+router.post('/candidates/:id/send-offer', sendOffer);
+router.post('/candidates/:id/send-onboarding-link', sendOnboardingLink);
+router.post('/candidates/:id/resend-onboarding-link', resendOnboardingLink);
+router.delete('/candidates/:id/onboarding-link', revokeOnboardingLink);
+router.post('/candidates/:id/mark-joined', markCandidateJoined);
+router.post('/onboarding/:submissionId/request-changes', requestOnboardingChanges);
+router.get('/onboarding/assignable-roles', getAssignableRoles);
+router.post('/onboarding/:submissionId/verify', verifyOnboarding);
 
 // Candidate Stage transitions
 router.patch('/candidates/:id/stage', moveStage);

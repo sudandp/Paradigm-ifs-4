@@ -7,11 +7,19 @@ import StageBadge from '../../components/hr/StageBadge';
 import Button from '../../components/ui/Button';
 import {
   Phone, Users, UserPlus, Search, RefreshCw, AlertTriangle, CheckSquare, Square, UserCheck, Calendar, Clock,
-  Target, TrendingUp, ChevronRight, Flame, Zap, UserX, Sparkles, MapPin
+  Target, TrendingUp, ChevronRight, Flame, Zap, UserX, Sparkles, MapPin, Send, X
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
+import OnboardingStatusBadge, {
+  ONBOARDING_STATUS_LABELS, ONBOARDING_STATUS_ORDER, normalizeOnboardingStatus
+} from '../../components/hr/onboarding/OnboardingStatusBadge';
+
+// Stages at which HR can send the candidate a self-onboarding link from the queue
+const ONBOARDING_SENDABLE_STAGES = ['shortlisted', 'offer'];
+// Onboarding statuses where a link is already live / the flow is past link-sending
+const ONBOARDING_LINK_ACTIVE_STATUSES = ['invited', 'opened', 'in_progress', 'submitted', 'changes_requested', 'verified', 'joined'];
 
 interface Candidate {
   id: string;
@@ -19,6 +27,8 @@ interface Candidate {
   candidateMobile: string;
   candidateRole: string;
   currentStage: string;
+  onboardingStatus?: string | null;
+  candidateEmail?: string | null;
   referrerName: string;
   createdAt: string;
   siteLocation?: string;
@@ -68,7 +78,9 @@ const CandidateRow = React.memo<{
   onSelect: (id: string) => void;
   onNavigate: (id: string) => void;
   onSelfAssign?: (id: string) => void;
-}>(({ cand, isSelected, isMobile, currentUserId, onSelect, onNavigate, onSelfAssign }) => {
+  onSendOnboarding?: (cand: Candidate) => void;
+  sendingOnboarding?: boolean;
+}>(({ cand, isSelected, isMobile, currentUserId, onSelect, onNavigate, onSelfAssign, onSendOnboarding, sendingOnboarding }) => {
   const createdDate = useMemo(() => {
     return cand.createdAt
       ? new Date(cand.createdAt).toLocaleDateString('en-IN', {
@@ -222,7 +234,25 @@ const CandidateRow = React.memo<{
       </td>
       <td className="py-5 px-4 md:px-5">
         <div className="space-y-1.5">
-          <StageBadge stage={cand.currentStage as any} />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StageBadge stage={cand.currentStage as any} />
+            <OnboardingStatusBadge status={cand.onboardingStatus} isMobile={isMobile} />
+          </div>
+          {ONBOARDING_SENDABLE_STAGES.includes(cand.currentStage) &&
+            !ONBOARDING_LINK_ACTIVE_STATUSES.includes(normalizeOnboardingStatus(cand.onboardingStatus)) && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onSendOnboarding?.(cand); }}
+              disabled={sendingOnboarding}
+              className={`whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all active:scale-95 cursor-pointer disabled:opacity-50 ${
+                isMobile ? 'bg-[#006b3f] text-white shadow-md' : 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm'
+              }`}
+              title="Email the candidate a secure self-onboarding link"
+            >
+              {sendingOnboarding ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+              <span>Send onboarding link</span>
+            </button>
+          )}
 
           {cand.latestFollowup ? (
             <div className="space-y-0.5">
@@ -360,6 +390,12 @@ const HRCallQueue: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [filterType, setFilterType] = useState<'all' | 'mine' | 'unassigned' | 'overdue' | 'today'>('all');
   const [locationFilter, setLocationFilter] = useState<'all' | 'Bangalore' | 'Hyderabad'>('all');
+  const [onboardingFilter, setOnboardingFilter] = useState<string>('all');
+
+  // Onboarding link sending
+  const [sendingOnboardingId, setSendingOnboardingId] = useState<string | null>(null);
+  const [bulkSending, setBulkSending] = useState<boolean>(false);
+  const [bulkResult, setBulkResult] = useState<{ sent: string[]; skipped: { id: string; reason: string }[] } | null>(null);
   
   // Bulk selection state
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -426,7 +462,9 @@ const HRCallQueue: React.FC = () => {
     setLoading(true);
     try {
       const data = await hrmApi.getQueue({
-        status: filterType
+        status: filterType,
+        // With an onboarding filter active, also load shortlisted/interview/offer candidates.
+        ...(onboardingFilter !== 'all' ? { includeOnboarding: 1 } : {}),
       });
       setCandidates(data || []);
       setSelectedIds([]);
@@ -446,9 +484,11 @@ const HRCallQueue: React.FC = () => {
     });
   }, []);
 
+  const onboardingFilterActive = onboardingFilter !== 'all';
   useEffect(() => {
     fetchQueue();
-  }, [filterType]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterType, onboardingFilterActive]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -518,6 +558,57 @@ const HRCallQueue: React.FC = () => {
     }
   };
 
+  const handleSendOnboarding = useCallback(async (cand: Candidate) => {
+    if (!cand.candidateEmail) {
+      toast.error(`${cand.candidateName} has no email on file. Open the candidate to enter one and send the link.`);
+      navigate(`/hrm/candidate/${cand.id}`);
+      return;
+    }
+    setSendingOnboardingId(cand.id);
+    const t = toast.loading(`Sending onboarding link to ${cand.candidateName}...`);
+    try {
+      const res = await hrmApi.sendOnboardingLink(cand.id, {});
+      toast.success(`Onboarding link sent${res?.invite?.email ? ` to ${res.invite.email}` : ''}`, { id: t });
+      setCandidates(prev => prev.map(c => (c.id === cand.id ? { ...c, onboardingStatus: 'invited' } : c)));
+    } catch (error: any) {
+      if (error?.status === 409 && error?.code === 'offer_not_accepted') {
+        toast.error('Offer not accepted yet. Open the candidate to send with an override reason.', { id: t, duration: 5000 });
+      } else {
+        toast.error(error?.message || 'Failed to send onboarding link', { id: t });
+      }
+    } finally {
+      setSendingOnboardingId(null);
+    }
+  }, [navigate]);
+
+  const handleBulkSendOnboarding = async () => {
+    if (selectedIds.length === 0) {
+      toast.error('Please select at least one candidate');
+      return;
+    }
+    setBulkSending(true);
+    setBulkResult(null);
+    const t = toast.loading(`Sending onboarding links to ${selectedIds.length} candidate(s)...`);
+    try {
+      const res = await hrmApi.bulkSendOnboardingLinks(selectedIds);
+      const sent = res?.sent || [];
+      const skipped = res?.skipped || [];
+      setBulkResult({ sent, skipped });
+      if (sent.length > 0) {
+        toast.success(`Sent ${sent.length} link(s)${skipped.length ? `, skipped ${skipped.length}` : ''}`, { id: t });
+      } else {
+        toast.error(`No links sent; ${skipped.length} skipped`, { id: t });
+      }
+      const sentSet = new Set(sent);
+      setCandidates(prev => prev.map(c => (sentSet.has(c.id) ? { ...c, onboardingStatus: 'invited' } : c)));
+      setSelectedIds([]);
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to send onboarding links', { id: t });
+    } finally {
+      setBulkSending(false);
+    }
+  };
+
   const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -555,9 +646,10 @@ const HRCallQueue: React.FC = () => {
         c.siteLocation?.toLowerCase().includes(term)
       );
       const matchesLocation = locationFilter === 'all' || (c.locationCluster || 'Bangalore') === locationFilter;
-      return matchesSearch && matchesLocation;
+      const matchesOnboarding = onboardingFilter === 'all' || normalizeOnboardingStatus(c.onboardingStatus) === onboardingFilter;
+      return matchesSearch && matchesLocation && matchesOnboarding;
     });
-  }, [candidates, searchTerm, locationFilter, filterType, user?.id]);
+  }, [candidates, searchTerm, locationFilter, onboardingFilter, filterType, user?.id]);
 
   const toggleSelectAll = useCallback(() => {
     setSelectedIds((prev) =>
@@ -715,8 +807,56 @@ const HRCallQueue: React.FC = () => {
               </button>
             ))}
           </div>
+
+          {/* Onboarding Status Filter */}
+          <select
+            value={onboardingFilter}
+            onChange={(e) => setOnboardingFilter(e.target.value)}
+            aria-label="Filter by onboarding status"
+            className={`h-10 px-3 rounded-2xl text-[10px] md:text-xs font-bold uppercase tracking-wider outline-none ${isMobile ? 'bg-[#041b0f] border border-[#134426] text-white' : 'bg-page border border-border text-primary-text'}`}
+          >
+            <option value="all">All Onboarding</option>
+            {ONBOARDING_STATUS_ORDER.map((st) => (
+              <option key={st} value={st}>{ONBOARDING_STATUS_LABELS[st]}</option>
+            ))}
+          </select>
         </div>
       </div>
+
+      {/* Bulk onboarding-link result summary */}
+      {bulkResult && (
+        <div className={`p-4 rounded-2xl flex items-start gap-3 ${isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-white border border-border shadow-sm'}`}>
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isMobile ? 'bg-[#44D62C]/20' : 'bg-emerald-500/10'}`}>
+            <Send className={`w-4 h-4 ${isMobile ? 'text-[#44D62C]' : 'text-emerald-600'}`} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className={`text-sm font-bold ${isMobile ? 'text-white' : 'text-primary-text'}`}>
+              Onboarding links: {bulkResult.sent.length} sent, {bulkResult.skipped.length} skipped
+            </p>
+            {bulkResult.skipped.length > 0 && (
+              <ul className={`mt-1.5 space-y-0.5 text-xs ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>
+                {bulkResult.skipped.map((s) => {
+                  const c = candidates.find((x) => x.id === s.id);
+                  return (
+                    <li key={s.id}>
+                      <span className={`font-bold ${isMobile ? 'text-white/80' : 'text-primary-text'}`}>{c?.candidateName || s.id}</span>
+                      {' — '}{s.reason.replace(/_/g, ' ')}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setBulkResult(null)}
+            className={`p-1.5 rounded-lg transition-colors ${isMobile ? 'hover:bg-white/5 text-white/40' : 'hover:bg-page text-muted'}`}
+            aria-label="Dismiss"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Bulk Assignment panel (Highlighted Action Bar) */}
       {selectedIds.length > 0 && (
@@ -729,7 +869,7 @@ const HRCallQueue: React.FC = () => {
               <p className={`text-sm font-bold ${isMobile ? 'text-white' : 'text-primary-text'}`}>
                 {selectedIds.length} candidate(s) selected
               </p>
-              <p className={`text-xs ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Assign to yourself, auto-distribute, or select a team member</p>
+              <p className={`text-xs ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Assign to yourself, auto-distribute, select a team member, or send onboarding links</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
@@ -753,6 +893,17 @@ const HRCallQueue: React.FC = () => {
             >
               {autoAssigning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4 fill-slate-950 text-slate-950" />}
               <span>Auto Assign</span>
+            </button>
+
+            {/* Bulk Send Onboarding Links */}
+            <button
+              onClick={handleBulkSendOnboarding}
+              disabled={bulkSending || assigning || autoAssigning}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold active:scale-95 transition-all whitespace-nowrap cursor-pointer disabled:opacity-50 ${isMobile ? 'bg-white/5 text-white border border-[#134426] hover:bg-white/10' : 'bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 shadow-sm'}`}
+              title="Email secure self-onboarding links to the selected candidates (ineligible ones are skipped)"
+            >
+              {bulkSending ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              <span>Send Onboarding Links</span>
             </button>
 
             <span className={`text-xs font-bold uppercase tracking-wider ${isMobile ? 'text-white/30' : 'text-slate-400'} hidden sm:inline`}>or</span>
@@ -910,6 +1061,8 @@ const HRCallQueue: React.FC = () => {
                     onSelect={toggleSelect}
                     onNavigate={handleNavigateCandidate}
                     onSelfAssign={handleSelfAssign}
+                    onSendOnboarding={handleSendOnboarding}
+                    sendingOnboarding={sendingOnboardingId === cand.id}
                   />
                 ))}
               </tbody>

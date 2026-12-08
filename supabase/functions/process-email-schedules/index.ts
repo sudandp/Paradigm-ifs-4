@@ -1633,8 +1633,11 @@ function getManagerPendingLeaveReminderTemplate(): string {
   return `<!DOCTYPE html>
 <html>
 <body style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f8fafc;margin:0;padding:24px;color:#0f172a;">
-  <div style="max-width:720px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+  <div style="max-width:760px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
     <div style="background:#047857;padding:20px 24px;color:#ffffff;">
+      <div style="background:#ffffff;padding:8px 12px;border-radius:10px;display:inline-block;margin-bottom:12px;">
+        <img src="https://app.paradigmfms.com/paradigm-logo.png" alt="Paradigm Services" style="height:32px;display:block;">
+      </div>
       <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;opacity:0.85;">Paradigm IFS — Month-End Action Required</div>
       <h2 style="margin:6px 0 0;font-size:20px;font-weight:700;">Pending Leave Approvals Reminder</h2>
     </div>
@@ -1647,6 +1650,7 @@ function getManagerPendingLeaveReminderTemplate(): string {
         <thead>
           <tr style="background:#f1f5f9;text-align:left;color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">
             <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Employee</th>
+            <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Organisation</th>
             <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Type</th>
             <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Dates</th>
             <th style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">Raised On</th>
@@ -1684,11 +1688,18 @@ async function generateManagerPendingLeaveReminders(supabase: any, nowIST: Date)
 
   const userIds = [...new Set(leaves.map((l: any) => l.user_id).filter(Boolean))];
   const { data: employees } = userIds.length
-    ? await supabase.from('users').select('id, name, email, reporting_manager_id, is_blocked, status').in('id', userIds)
+    ? await supabase.from('users').select('id, name, email, reporting_manager_id, organization_id, organization_name, is_blocked, status').in('id', userIds)
     : { data: [] };
 
   const empMap: Record<string, any> = {};
   (employees || []).forEach((u: any) => { empMap[u.id] = u; });
+
+  const orgIds = [...new Set((employees || []).map((u: any) => u.organization_id).filter(Boolean))];
+  const { data: orgs } = orgIds.length
+    ? await supabase.from('organizations').select('id, short_name, full_name').in('id', orgIds)
+    : { data: [] };
+  const orgMap: Record<string, string> = {};
+  (orgs || []).forEach((o: any) => { orgMap[o.id] = o.short_name || o.full_name || ''; });
 
   const managerIdsSet = new Set<string>();
   leaves.forEach((l: any) => {
@@ -1727,7 +1738,10 @@ async function generateManagerPendingLeaveReminders(supabase: any, nowIST: Date)
   for (const [mgrId, items] of Object.entries(groupedByManager)) {
     const mgr = mgrMap[mgrId];
     const rows = items.map((l: any, idx: number) => {
-      const empName = empMap[l.user_id]?.name || 'Employee';
+      const emp = empMap[l.user_id];
+      const empName = (emp?.name || 'Employee').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const empOrgRaw = emp?.organization_name || (emp?.organization_id ? orgMap[emp.organization_id] : '') || '—';
+      const empOrg = String(empOrgRaw).replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const dayOpt = l.day_option ? ` (${l.day_option})` : '';
       const datesText = l.start_date === l.end_date ? l.start_date : `${l.start_date} to ${l.end_date}`;
       const raisedOn = l.created_at
@@ -1736,6 +1750,7 @@ async function generateManagerPendingLeaveReminders(supabase: any, nowIST: Date)
       const reasonText = (l.reason || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       return `<tr style="background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
         <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f172a;">${empName}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${empOrg}</td>
         <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;">${l.leave_type || 'Leave'}${dayOpt}</td>
         <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap;">${datesText}</td>
         <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;white-space:nowrap;">${raisedOn}</td>

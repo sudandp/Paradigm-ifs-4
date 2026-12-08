@@ -13,9 +13,21 @@ import Modal from '../../components/ui/Modal';
 import { AadhaarData, formatNameToTitleCase, formatGender, parseAadhaarQR, decodeSecureQR, parseAadhaarSecureText, isAgeAbove18, formatDobToDDMMYYYY } from '../../utils/aadhaarUtils';
 import { captureRecruiterGPS, runAntiFraudGate, type AntiFraudGateResult } from '../../services/antiFraudEngine';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
+import { useIsCandidateMode } from '../../contexts/OnboardingDataSourceContext';
 
-const AadhaarScannerPage: React.FC = () => {
+export interface AadhaarScannerPageProps {
+    /** Called after the scanned data was written to useOnboardingStore. Default: navigate to /onboarding/add/personal. */
+    onComplete?: () => void;
+    /** Called when the user backs out / cancels. Default: navigate(-1). */
+    onCancel?: () => void;
+}
+
+const AadhaarScannerPage: React.FC<AadhaarScannerPageProps> = ({ onComplete, onCancel }) => {
     const navigate = useNavigate();
+    // Candidate self-onboarding: no recruiter session — skip recruiter GPS / anti-fraud face match
+    // (HR re-verifies identity on review).
+    const isCandidate = useIsCandidateMode();
+    const handleCancel = () => (onCancel ? onCancel() : navigate(-1));
     const store = useOnboardingStore();
     const { user } = useAuthStore();
     const [isInitializing, setIsInitializing] = useState(true);
@@ -56,12 +68,16 @@ const AadhaarScannerPage: React.FC = () => {
         setIsReviewOpen(true);
         setAntiFraudResult(null);
         // Log GPS at scan moment (non-blocking)
-        if (user?.id) captureRecruiterGPS('aadhaar_scan_confirm', user.id, store.data.id);
+        if (!isCandidate && user?.id) captureRecruiterGPS('aadhaar_scan_confirm', user.id, store.data.id);
     };
 
     // ── Anti-fraud gate before confirm ──────────────────────────────────────
     const handleConfirmClick = useCallback(async () => {
         if (!scannedData) return;
+        if (isCandidate) {
+            confirmAndFill();
+            return;
+        }
         setIsRunningAntiFraud(true);
         setAntiFraudResult(null);
 
@@ -86,7 +102,7 @@ const AadhaarScannerPage: React.FC = () => {
 
         setIsRunningAntiFraud(false);
         confirmAndFill();
-    }, [scannedData, user, store.data.id]);
+    }, [scannedData, user, store.data.id, isCandidate]);
 
     const confirmAndFill = () => {
         if (!scannedData) return;
@@ -143,7 +159,8 @@ const AadhaarScannerPage: React.FC = () => {
             email: !!aadhaarData.email
         });
 
-        navigate('/onboarding/add/personal');
+        if (onComplete) onComplete();
+        else navigate('/onboarding/add/personal');
     };
 
     const startScanner = async () => {
@@ -639,7 +656,7 @@ const AadhaarScannerPage: React.FC = () => {
                 <Button 
                     variant="icon" 
                     className="!text-white bg-white/5 hover:!bg-white/10 !p-2 !rounded-full" 
-                    onClick={() => navigate(-1)}
+                    onClick={handleCancel}
                 >
                     <ArrowLeft className="h-6 w-6" />
                 </Button>
@@ -676,7 +693,7 @@ const AadhaarScannerPage: React.FC = () => {
                         <p className="mb-6 text-red-400">{error}</p>
                         <div className="flex gap-4">
                             <Button onClick={handleRetry} className="!rounded-full !px-6">Try Again</Button>
-                            <Button onClick={() => navigate(-1)} variant="secondary" className="!rounded-full !px-6">Cancel</Button>
+                            <Button onClick={handleCancel} variant="secondary" className="!rounded-full !px-6">Cancel</Button>
                         </div>
                     </div>
                 )}

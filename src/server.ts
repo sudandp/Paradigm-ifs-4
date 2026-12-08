@@ -14,6 +14,7 @@ import { sendEmailLogic } from '../api/send-email.js';
 import { authenticateViewFileRequest, isPublicViewBucket, isSafeStoragePath, viewFileCacheControl } from '../api/_lib/viewFileAuth.js';
 import { PARADIGM_MC_OUTREACH_TEMPLATE } from '../data/marketingTemplate.js';
 import hrmRouter from './api/routes/hrm.routes.js';
+import publicOnboardingRouter from './api/routes/publicOnboarding.routes.js';
 import usersRouter from './api/routes/users.routes.js';
 import { transcribeAudio, summariseTranscript } from './api/controllers/groq.controller.js';
 import {
@@ -113,6 +114,8 @@ app.use(bodyParser.json({ limit: '10mb' }));
 app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
 
 // API Routes
+// Public, token-gated candidate onboarding endpoints — must be mounted BEFORE the auth-protected hrm router.
+app.use('/api/hrm/public', publicOnboardingRouter);
 app.use('/api/hrm', hrmRouter);
 app.use('/api/users', usersRouter);
 app.post('/api/groq-transcribe', transcribeAudio);

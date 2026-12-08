@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 // Fix: Use inline type import for SubmitHandler
 import { useForm, Controller, type SubmitHandler, type Resolver } from 'react-hook-form';
-import { useOutletContext } from 'react-router-dom';
+import { useOnboardingStepHost, useIsCandidateMode } from '../../contexts/OnboardingDataSourceContext';
+import CorrectionsBanner from './CorrectionsBanner';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useOnboardingStore } from '../../store/onboardingStore';
@@ -66,14 +67,15 @@ const validationSchema = yup.object({
     verifiedStatus: yup.object().optional(),
 }).defined();
 
-
-interface OutletContext {
-    onValidated: () => Promise<void>;
-    setToast?: (toast: { message: string; type: 'success' | 'error' } | null) => void;
-}
+// Candidate self-onboarding: employee ID and salary are HR-owned (CONTRACT §5) — not required from the candidate.
+const candidateValidationSchema = validationSchema.shape({
+    employeeId: yup.string().optional().nullable(),
+    salary: yup.number().transform((v, orig) => (orig === '' || orig === null || orig === undefined ? null : v)).nullable().optional(),
+});
 
 const PersonalDetails = () => {
-    const { onValidated, setToast } = useOutletContext<OutletContext>();
+    const { onValidated, setToast } = useOnboardingStepHost();
+    const isCandidate = useIsCandidateMode();
     const { data, updatePersonal, addOrUpdateEmergencyContactAsFamilyMember, setPersonalVerifiedStatus } = useOnboardingStore();
     const { esiCtcThreshold } = useEnrollmentRulesStore();
 
@@ -138,7 +140,7 @@ const PersonalDetails = () => {
 
     const { register, handleSubmit, formState: { errors }, control, reset, watch, setValue } = useForm<PersonalDetails>({
         // FIX: Cast resolver to resolve type incompatibility between yup and react-hook-form.
-        resolver: yupResolver(validationSchema) as unknown as Resolver<PersonalDetails>,
+        resolver: yupResolver(isCandidate ? candidateValidationSchema : validationSchema) as unknown as Resolver<PersonalDetails>,
         defaultValues: initialPersonal,
     });
     
@@ -340,6 +342,7 @@ const PersonalDetails = () => {
             <div className="text-left">
                 <FormHeader title="Personal Details" subtitle="Please provide your personal information as per your official documents." />
             </div>
+            <CorrectionsBanner step="personal" />
             
             <div className="flex flex-col md:flex-row gap-8 md:items-start">
                 <div className="flex-shrink-0 mx-auto md:mx-0">
@@ -356,9 +359,11 @@ const PersonalDetails = () => {
                 </div>
 
                 <div className="w-full flex-grow grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                    <div className="md:col-span-3">
-                        <Input label="Employee ID" id="employeeId" registration={register('employeeId')} error={errors.employeeId?.message} readOnly className="bg-gray-100" />
-                    </div>
+                    {!isCandidate && (
+                        <div className="md:col-span-3">
+                            <Input label="Employee ID" id="employeeId" registration={register('employeeId')} error={errors.employeeId?.message} readOnly className="bg-gray-100" />
+                        </div>
+                    )}
                     <VerifiedInput label="First Name" requiredIndicator={true} id="firstName" registration={register('firstName')} error={errors.firstName?.message} isVerified={data.personal.verifiedStatus?.name === true} hasValue={!!personalData.firstName} onManualInput={() => setPersonalVerifiedStatus({ name: false })} />
                     <Input label="Middle Name (Optional)" id="middleName" registration={register('middleName')} />
                     <VerifiedInput label="Last Name" requiredIndicator={true} id="lastName" registration={register('lastName')} error={errors.lastName?.message} isVerified={data.personal.verifiedStatus?.name === true} hasValue={!!personalData.lastName} onManualInput={() => setPersonalVerifiedStatus({ name: false })} />
@@ -485,7 +490,7 @@ const PersonalDetails = () => {
                     <Input label="Mobile Number" requiredIndicator={true} id="mobile" type="tel" registration={register('mobile')} error={errors.mobile?.message} description="Onboarding updates and alerts will be sent to this number via WhatsApp." />
                     <Input label="Alternate Mobile (Optional)" id="alternateMobile" type="tel" registration={register('alternateMobile')} />
                     <Input label="Email Address (Optional)" id="email" type="email" registration={register('email')} error={errors.email?.message} />
-                    <div>
+                    {!isCandidate && <div>
                         <Input label="Monthly Salary (Net)" id="salary" type="number" registration={register('salary')} error={errors.salary?.message} />
                         {typeof salaryVal === 'number' && (
                             <p className="mt-1 text-xs flex items-center gap-1">
@@ -500,7 +505,7 @@ const PersonalDetails = () => {
                                 )}
                             </p>
                         )}
-                    </div>
+                    </div>}
 
                     <div className="md:col-span-3 pt-4 border-t">
                          <h4 className="text-md font-semibold text-primary-text mb-4">Emergency Contact</h4>
