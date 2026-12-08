@@ -12,7 +12,7 @@ const config: CapacitorConfig = {
     allowNavigation: [
       'app.paradigmfms.com',
       '*.supabase.co',
-      'https://api.qrserver.com/**'
+      'api.qrserver.com'
     ]
   },
   android: {
@@ -20,6 +20,12 @@ const config: CapacitorConfig = {
     allowMixedContent: false
   },
   plugins: {
+    // No Capgo OTA channel is set up (the app only calls notifyAppReady). With the default
+    // autoUpdate: true the plugin asked Capgo's cloud for updates on every launch and got
+    // 429 rate_limit_exceeded. Turn this back on together with a real update channel.
+    CapacitorUpdater: {
+      autoUpdate: false,
+    },
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
     },
