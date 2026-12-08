@@ -13,6 +13,7 @@ import {
   patchDraft,
   createUploadUrl,
   createDownloadUrl,
+  createFileAccessToken,
   getLookups,
   acknowledgePolicy,
   submitOnboarding,
@@ -49,6 +50,7 @@ router.get('/onboarding/:token/draft', onboardingGuard, getDraft);
 router.patch('/onboarding/:token/draft', onboardingGuard, patchDraft);
 router.post('/onboarding/:token/upload-url', onboardingGuard, createUploadUrl);
 router.post('/onboarding/:token/download-url', onboardingGuard, createDownloadUrl);
+router.post('/onboarding/:token/file-token', onboardingGuard, createFileAccessToken);
 router.get('/onboarding/:token/lookups', onboardingGuard, getLookups);
 router.post('/onboarding/:token/acknowledge', onboardingGuard, acknowledgePolicy);
 router.post('/onboarding/:token/submit', onboardingGuard, submitOnboarding);

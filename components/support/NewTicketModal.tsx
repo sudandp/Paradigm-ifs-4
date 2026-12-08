@@ -143,7 +143,7 @@ const NewTicketModal: React.FC<NewTicketModalProps> = ({ isOpen, onClose, onSucc
             name="attachment"
             control={control}
             render={({ field, fieldState }) => (
-              <UploadDocument
+              <UploadDocument purpose="ops"
                 label="Attach Screenshot or Document (Image only)"
                 file={field.value}
                 onFileChange={field.onChange}
@@ -209,7 +209,7 @@ const NewTicketModal: React.FC<NewTicketModalProps> = ({ isOpen, onClose, onSucc
               name="attachment"
               control={control}
               render={({ field, fieldState }) => (
-                <UploadDocument
+                <UploadDocument purpose="ops"
                   label="Attach Screenshot or Document (Image only)"
                   file={field.value}
                   onFileChange={field.onChange}

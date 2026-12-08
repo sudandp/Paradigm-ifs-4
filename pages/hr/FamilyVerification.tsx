@@ -8,6 +8,7 @@ import { format } from 'date-fns';
 import { useAuthStore } from '../../store/authStore';
 import { exportGenericReportToExcel, GenericReportColumn } from '../../utils/excelExport';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
+import { getProxyUrl } from '../../utils/fileUrl';
 
 const fmtDateTime = (value?: string | null) => {
     if (!value) return null;
@@ -228,7 +229,7 @@ const FamilyVerification: React.FC = () => {
                                     <td data-label="Certificate" className="px-6 py-4">
                                         {child.birthCertificateUrl ? (
                                             <a 
-                                                href={child.birthCertificateUrl} 
+                                                href={getProxyUrl(child.birthCertificateUrl)} 
                                                 target="_blank" 
                                                 rel="noopener noreferrer"
                                                 className="inline-flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-semibold text-sm transition-colors group"

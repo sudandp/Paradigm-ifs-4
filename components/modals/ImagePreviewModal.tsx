@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { X, ZoomIn, ZoomOut, RotateCw, Download, ExternalLink, RefreshCw, Loader2, FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { getProxyUrl, getCleanFilename } from '../../utils/fileUrl';
+import { getProxyUrl, getCleanFilename, toCanonicalStorageUrl } from '../../utils/fileUrl';
 
 interface ImagePreviewModalProps {
   isOpen: boolean;
@@ -80,8 +80,10 @@ const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({ isOpen, onClose, 
 
   const handleOpenViewer = () => {
     const cleanName = getCleanFilename(title || imageUrl);
+    // Pass the token-free canonical URL: the viewer authorizes it with a fresh file-access token.
+    const viewerUrl = toCanonicalStorageUrl(imageUrl);
     const params = new URLSearchParams({
-      url: resolvedUrl,
+      url: viewerUrl,
       title: cleanName
     });
     onClose();

@@ -20,6 +20,7 @@ import ApproveSubmissionModal from '../../components/onboarding/ApproveSubmissio
 import hotToast from 'react-hot-toast';
 import { useEnrollmentRulesStore, getRulesForDesignation } from '../../store/enrollmentRulesStore';
 import { formatDisplayDate } from '../../utils/date';
+import { getProxyUrl } from '../../utils/fileUrl';
 
 
 const DetailItem: React.FC<{ label: string; value?: string | number | null }> = ({ label, value }) => (
@@ -461,7 +462,7 @@ const Review = () => {
                         {data.biometrics.signatureImage && (
                             <div className="mb-4">
                                 <h5 className="fo-section-title mb-2 text-base">Signature</h5>
-                                <img src={data.biometrics.signatureImage.preview} alt="Signature" className="h-24 bg-white border rounded-md mx-auto" />
+                                <img src={getProxyUrl(data.biometrics.signatureImage as any)} alt="Signature" className="h-24 bg-white border rounded-md mx-auto" />
                             </div>
                         )}
                         {uploadedFingerprints.length > 0 && (
@@ -529,7 +530,7 @@ const Review = () => {
                             </p>
                             {esignDocUrl && (
                                 <a 
-                                    href={esignDocUrl} 
+                                    href={getProxyUrl(esignDocUrl)} 
                                     target="_blank" 
                                     rel="noreferrer" 
                                     className="inline-flex items-center gap-1 text-xs text-emerald-400 hover:underline pt-1"
@@ -757,7 +758,7 @@ const Review = () => {
                              <div>
                                 <h5 className="font-semibold text-primary-text">Signature</h5>
                                 <div className="mt-2 p-2 border rounded-lg inline-block bg-page">
-                                    <img src={data.biometrics.signatureImage.preview} alt="Signature" className="h-24" />
+                                    <img src={getProxyUrl(data.biometrics.signatureImage as any)} alt="Signature" className="h-24" />
                                 </div>
                             </div>
                             {uploadedFingerprints.length > 0 && (
@@ -853,7 +854,7 @@ const Review = () => {
                                 </p>
                                 {esignDocUrl && (
                                     <a
-                                        href={esignDocUrl}
+                                        href={getProxyUrl(esignDocUrl)}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-emerald-600 hover:text-emerald-700 underline"

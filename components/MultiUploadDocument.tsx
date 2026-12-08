@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { api } from '../services/api';
 import { useNavigate } from 'react-router-dom';
-import { getProxyUrl, getCleanFilename } from '../utils/fileUrl';
+import { getProxyUrl, getCleanFilename, toCanonicalStorageUrl } from '../utils/fileUrl';
 import type { UploadedFile } from '../types';
 import { 
   UploadCloud, 
@@ -162,7 +162,7 @@ const MultiUploadDocument: React.FC<MultiUploadDocumentProps> = ({
                                 <div className="p-2 bg-accent/10 rounded-lg">
                                     {file.type.startsWith('image/') ? (
                                         <BlurhashImage 
-                                            src={file.preview || (file as any).url} 
+                                            src={getProxyUrl(file as any) || file.preview} 
                                             blurhash={file.blurhash}
                                             seed={file.name}
                                             alt="preview" 
@@ -185,10 +185,11 @@ const MultiUploadDocument: React.FC<MultiUploadDocumentProps> = ({
                                             type="button" 
                                             onClick={() => {
                                                 const rawUrl = file.url || file.preview || '';
-                                                const proxyUrl = getProxyUrl(rawUrl);
+                                                // Token-free canonical URL; the viewer authorizes it with a fresh file-access token.
+                                                const viewerUrl = toCanonicalStorageUrl(rawUrl);
                                                 const cleanName = getCleanFilename(file.name || rawUrl);
                                                 const params = new URLSearchParams({
-                                                    url: proxyUrl,
+                                                    url: viewerUrl,
                                                     title: cleanName
                                                 });
                                                 navigate(`/document-viewer?${params.toString()}`);

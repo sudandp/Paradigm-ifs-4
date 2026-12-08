@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { renderBlurhashToCanvas, generateDeterministicBlurhash, isValidBlurhash } from '../../utils/blurhash';
-import { getProxyUrl } from '../../utils/fileUrl';
+import { getProxyUrl, useFileAccessTokenVersion } from '../../utils/fileUrl';
 
 export interface BlurhashImageProps {
   src?: string | null;
@@ -50,7 +50,10 @@ export const BlurhashImage: React.FC<BlurhashImageProps> = ({
     }
   }, [effectiveBlurhash]);
 
-  // Resolve proxy URL if applicable
+  // Re-resolve when the file-access token rotates so private-bucket proxy URLs stay authorized
+  const fileTokenVersion = useFileAccessTokenVersion();
+
+  // Resolve proxy URL if applicable (private-bucket objects get the authorized proxy URL)
   const resolvedSrc = useMemo(() => {
     if (!src) return null;
     if (
@@ -64,7 +67,8 @@ export const BlurhashImage: React.FC<BlurhashImageProps> = ({
       return getProxyUrl(src);
     }
     return src;
-  }, [src]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, fileTokenVersion]);
 
   // Reset loading state when resolvedSrc changes
   useEffect(() => {

@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
-import { supabase } from '../services/supabase';
 import { isSouthWallEmployee } from '../services/companyScope';
 import { getFullName } from './personName';
+import { fetchStorageFile, getProxyUrl, type StorageFileLike } from './fileUrl';
 
 /**
  * Draws the employee ID card on a canvas at printer resolution.
@@ -78,16 +78,31 @@ const fmtDate = (d?: string | null) => {
   return `${p(dt.getDate())}/${p(dt.getMonth() + 1)}/${dt.getFullYear()}`;
 };
 
-/** Resolve a fresh, CORS-readable photo URL for the employee. */
+const blobToDataUrl = (blob: Blob): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = () => reject(r.error || new Error('read failed'));
+    r.readAsDataURL(blob);
+  });
+
+/**
+ * Load a stored photo (URL, bucket path or UploadedFile-like object) through the authorized storage
+ * proxy and return it as a data: URL, so the canvas can draw it without CORS taint on every platform
+ * (onboarding-documents is private: signed URLs are not available to non-staff users).
+ */
 const resolvePhotoUrl = async (photo: any): Promise<string | null> => {
   if (!photo) return null;
-  if (typeof photo === 'string') return photo;
-  if (photo.path) {
-    const bucket = String(photo.path).startsWith('avatars/') ? 'avatars' : 'onboarding-documents';
-    const { data } = await supabase.storage.from(bucket).createSignedUrl(photo.path, 600);
-    if (data?.signedUrl) return data.signedUrl;
+  if (typeof photo === 'string' && (photo.startsWith('data:') || photo.startsWith('blob:'))) return photo;
+  const ref: string | StorageFileLike = typeof photo === 'string'
+    ? photo
+    : (typeof photo.path === 'string' && photo.path ? { path: photo.path } : photo);
+  try {
+    return await blobToDataUrl(await fetchStorageFile(ref));
+  } catch (err) {
+    console.warn('[idCardRenderer] could not load photo through proxy:', err);
+    return getProxyUrl(photo) || null;
   }
-  return photo.url || photo.preview || null;
 };
 
 export const buildIdCardData = async (job: {

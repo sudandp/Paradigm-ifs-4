@@ -37,7 +37,8 @@ import SalaryLineItemConfig from '../../components/hr/SalaryLineItemConfig';
 import CompanyHolidaySelectionConfig from '../../components/hr/CompanyHolidaySelectionConfig';
 import TemplatesHub from '../../components/hr/TemplatesHub';
 import AutoSiteConfig from '../../components/hr/AutoSiteConfig';
-import { getProxyUrl } from '../../utils/fileUrl';
+import { useFileAccessTokenVersion } from '../../utils/fileUrl';
+import { resolveProfilePhotoUrl } from '../../components/ui/ProfilePlaceholder';
 
 
 const NameInputModal: React.FC<{
@@ -307,6 +308,8 @@ const EntityManagement: React.FC = () => {
         fetchData();
     }, []);
 
+    // Re-resolve staff photo URLs when the file-access token rotates
+    const fileTokenVersion = useFileAccessTokenVersion();
     const getOpsManagerInfo = useCallback((kamName: string | undefined) => {
         if (!kamName || !kamName.trim()) return null;
         const cleanKam = kamName.toLowerCase().replace(/[^a-z0-9]/g, ' ').trim();
@@ -347,12 +350,14 @@ const EntityManagement: React.FC = () => {
         if (highestScore >= 30 && bestMatch) {
             return {
                 displayName: bestMatch.name || kamName,
-                photoUrl: bestMatch.photo_url ? getProxyUrl(bestMatch.photo_url) : null
+                // Authorized proxy URL (bare storage paths resolve to the private bucket)
+                photoUrl: resolveProfilePhotoUrl(bestMatch.photo_url)
             };
         }
 
         return { displayName: kamName, photoUrl: null };
-    }, [staffUsers]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [staffUsers, fileTokenVersion]);
 
     const filteredGroups = useMemo(() => {
         const lowerSearch = searchTerm.toLowerCase().trim();
@@ -465,7 +470,7 @@ const EntityManagement: React.FC = () => {
                         const newFiles = files.filter(f => f.file) as UploadedFile[];
                         const uploadPromises = newFiles.map(f => {
                             const file = f.file!;
-                            return api.uploadDocument(file, 'compliance-documents', undefined, path);
+                            return api.uploadDocument(file, 'compliance-documents', undefined, path, 'ops');
                         });
                         const results = await Promise.all(uploadPromises);
                         const newUrls = results.map(r => r.url);
@@ -494,7 +499,7 @@ const EntityManagement: React.FC = () => {
                         const f = (Array.isArray(fileOrFiles) ? fileOrFiles[0] : fileOrFiles) as UploadedFile;
                         const file = f?.file;
                         if (!file) continue;
-                        const uploadResult = await api.uploadDocument(file, 'onboarding-documents', undefined, path);
+                        const uploadResult = await api.uploadDocument(file, 'onboarding-documents', undefined, path, 'ops');
                         
                         const mapping: Record<string, string> = {
                             cinDoc: 'cinDocUrl',
@@ -530,7 +535,7 @@ const EntityManagement: React.FC = () => {
                         
                         const uploadPromises = newFiles.map(f => {
                             const file = f.file!;
-                            return api.uploadDocument(file, 'onboarding-documents', undefined, path);
+                            return api.uploadDocument(file, 'onboarding-documents', undefined, path, 'ops');
                         });
                         const results = await Promise.all(uploadPromises);
                         const newUrls = results.map(r => r.url);
@@ -669,7 +674,7 @@ const EntityManagement: React.FC = () => {
                     const file = fileObj?.file;
                     if (!file) continue;
                     
-                    const { url } = await api.uploadDocument(file);
+                    const { url } = await api.uploadDocument(file, undefined, undefined, undefined, 'ops');
                     
                     const mapping: Record<string, { field: string; nested?: string }> = {
                         cinDoc: { field: 'cinDocUrl' },
@@ -711,7 +716,7 @@ const EntityManagement: React.FC = () => {
                             const newFiles = (pendingForDoc as UploadedFile[]).filter(f => f.file);
                             const uploadPromises = newFiles.map(f => {
                                 const file = f.file!;
-                                return api.uploadDocument(file, 'compliance-documents', undefined, `doc_${doc.id}`);
+                                return api.uploadDocument(file, 'compliance-documents', undefined, `doc_${doc.id}`, 'ops');
                             });
                             const results = await Promise.all(uploadPromises);
                             doc.documentUrls = [...(doc.documentUrls || []), ...results.map(r => r.url)];
@@ -719,7 +724,7 @@ const EntityManagement: React.FC = () => {
                             // Single file fallback
                             const file = (pendingForDoc as UploadedFile).file;
                             if (!file) continue;
-                            const { url } = await api.uploadDocument(file, 'compliance-documents', undefined, `doc_${doc.id}`);
+                            const { url } = await api.uploadDocument(file, 'compliance-documents', undefined, `doc_${doc.id}`, 'ops');
                             doc.documentUrls = [...(doc.documentUrls || []), url];
                         }
                     }
@@ -735,14 +740,14 @@ const EntityManagement: React.FC = () => {
                             const newFiles = (pendingForIns as UploadedFile[]).filter(f => f.file);
                             const uploadPromises = newFiles.map(f => {
                                 const file = f.file!;
-                                return api.uploadDocument(file, 'compliance-documents', undefined, `ins_${ins.id}`);
+                                return api.uploadDocument(file, 'compliance-documents', undefined, `ins_${ins.id}`, 'ops');
                             });
                             const results = await Promise.all(uploadPromises);
                             ins.documentUrls = [...(ins.documentUrls || []), ...results.map(r => r.url)];
                         } else {
                             const file = (pendingForIns as UploadedFile).file;
                             if (!file) continue;
-                            const { url } = await api.uploadDocument(file, 'compliance-documents', undefined, `ins_${ins.id}`);
+                            const { url } = await api.uploadDocument(file, 'compliance-documents', undefined, `ins_${ins.id}`, 'ops');
                             ins.documentUrls = [...(ins.documentUrls || []), url];
                         }
                     }
@@ -758,14 +763,14 @@ const EntityManagement: React.FC = () => {
                             const newFiles = (pendingForPol as UploadedFile[]).filter(f => f.file);
                             const uploadPromises = newFiles.map(f => {
                                 const file = f.file!;
-                                return api.uploadDocument(file, 'compliance-documents', undefined, `pol_${pol.id}`);
+                                return api.uploadDocument(file, 'compliance-documents', undefined, `pol_${pol.id}`, 'ops');
                             });
                             const results = await Promise.all(uploadPromises);
                             pol.documentUrls = [...(pol.documentUrls || []), ...results.map(r => r.url)];
                         } else {
                             const file = (pendingForPol as UploadedFile).file;
                             if (!file) continue;
-                            const { url } = await api.uploadDocument(file, 'compliance-documents', undefined, `pol_${pol.id}`);
+                            const { url } = await api.uploadDocument(file, 'compliance-documents', undefined, `pol_${pol.id}`, 'ops');
                             pol.documentUrls = [...(pol.documentUrls || []), url];
                         }
                     }

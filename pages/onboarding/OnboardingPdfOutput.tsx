@@ -11,7 +11,7 @@ import { useOnboardingStore } from '../../store/onboardingStore';
 import { useLogoStore } from '../../store/logoStore';
 import { useAuthStore } from '../../store/authStore';
 import LoadingScreen from '../../components/ui/LoadingScreen';
-import { getProxyUrl } from '../../utils/fileUrl';
+import { getProxyUrl, useFileAccessTokenVersion } from '../../utils/fileUrl';
 
 import { generatePifsCompliancePdf, savePifsCompliancePdfToServer, isSouthWallEmployee } from '../../services/pifsCompliancePdfService';
 import { downloadOnboardingAckSlipPdf } from '../../services/pifsAckSlipPdfService';
@@ -28,6 +28,8 @@ const OnboardingPdfOutput: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const { data: storeData, setFormsGenerated } = useOnboardingStore();
     const user = useAuthStore((state) => state.user);
+    // Re-render when the file-access token rotates so proxied document images keep loading.
+    useFileAccessTokenVersion();
     const logo = useLogoStore((state) => state.currentLogo);
     const [isGenerating, setIsGenerating] = useState(false);
     const [isGeneratingAck, setIsGeneratingAck] = useState(false);
@@ -209,12 +211,12 @@ const OnboardingPdfOutput: React.FC = () => {
     const validFamily = d.family?.filter(fam => fam && (fam.name?.trim() || fam.relation?.trim())) || [];
     const validUniforms = d.uniforms?.filter(u => u && (u.itemName || u.quantity)) || [];
     const hasEducationOrFamily = validEducation.length > 0 || validFamily.length > 0;
-    const photoUrl = d.personal.photo?.preview || (d.personal.photo as any)?.url || '';
-    const signatureUrl = d.biometrics?.signatureImage?.preview || (d.biometrics?.signatureImage as any)?.url || '';
-    const aadhaarFrontUrl = d.personal.idProofFront?.preview || (d.personal.idProofFront as any)?.url || '';
-    const aadhaarBackUrl = d.personal.idProofBack?.preview || (d.personal.idProofBack as any)?.url || '';
-    const panCardUrl = d.personal.panCard?.preview || (d.personal.panCard as any)?.url || '';
-    const bankProofUrl = d.bank.bankProof?.preview || (d.bank.bankProof as any)?.url || '';
+    const photoUrl = getProxyUrl(d.personal.photo as any) || '';
+    const signatureUrl = getProxyUrl(d.biometrics?.signatureImage as any) || '';
+    const aadhaarFrontUrl = getProxyUrl(d.personal.idProofFront as any) || '';
+    const aadhaarBackUrl = getProxyUrl(d.personal.idProofBack as any) || '';
+    const panCardUrl = getProxyUrl(d.personal.panCard as any) || '';
+    const bankProofUrl = getProxyUrl(d.bank.bankProof as any) || '';
 
     const isSouthWall = isSouthWallEmployee(employeeData);
     let displayEmpId = d.personal.employeeId || '';
@@ -632,7 +634,7 @@ const OnboardingPdfOutput: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setZoomedDoc({
                                                     title: 'Aadhaar Card (Front Side)',
-                                                    url: getProxyUrl(aadhaarFrontUrl),
+                                                    url: aadhaarFrontUrl,
                                                     details: [
                                                         { label: 'Full Name', value: fullName },
                                                         { label: 'Aadhaar Number', value: d.personal.aadhaarNumber || d.personal.idProofNumber || '—' },
@@ -655,7 +657,7 @@ const OnboardingPdfOutput: React.FC = () => {
                                     className={`p-3 flex items-center justify-center min-h-[220px] max-h-[260px] bg-slate-200/50 overflow-hidden relative ${aadhaarFrontUrl ? 'cursor-pointer group' : ''}`}
                                     onClick={() => aadhaarFrontUrl && setZoomedDoc({
                                         title: 'Aadhaar Card (Front Side)',
-                                        url: getProxyUrl(aadhaarFrontUrl),
+                                        url: aadhaarFrontUrl,
                                         details: [
                                             { label: 'Full Name', value: fullName },
                                             { label: 'Aadhaar Number', value: d.personal.aadhaarNumber || d.personal.idProofNumber || '—' },
@@ -722,7 +724,7 @@ const OnboardingPdfOutput: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setZoomedDoc({
                                                     title: 'Aadhaar Card (Back Side / Address Proof)',
-                                                    url: getProxyUrl(aadhaarBackUrl),
+                                                    url: aadhaarBackUrl,
                                                     details: [
                                                         { label: 'Present Address', value: presentAddressStr },
                                                         { label: 'Permanent Address', value: permanentAddressStr },
@@ -745,7 +747,7 @@ const OnboardingPdfOutput: React.FC = () => {
                                     className={`p-3 flex items-center justify-center min-h-[220px] max-h-[260px] bg-slate-200/50 overflow-hidden relative ${aadhaarBackUrl ? 'cursor-pointer group' : ''}`}
                                     onClick={() => aadhaarBackUrl && setZoomedDoc({
                                         title: 'Aadhaar Card (Back Side / Address Proof)',
-                                        url: getProxyUrl(aadhaarBackUrl),
+                                        url: aadhaarBackUrl,
                                         details: [
                                             { label: 'Present Address', value: presentAddressStr },
                                             { label: 'Permanent Address', value: permanentAddressStr },
@@ -804,7 +806,7 @@ const OnboardingPdfOutput: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setZoomedDoc({
                                                     title: 'Income Tax PAN Card',
-                                                    url: getProxyUrl(panCardUrl),
+                                                    url: panCardUrl,
                                                     details: [
                                                         { label: 'PAN Number', value: d.personal.panNumber || '—' },
                                                         { label: 'Cardholder Name', value: fullName },
@@ -827,7 +829,7 @@ const OnboardingPdfOutput: React.FC = () => {
                                     className={`p-3 flex items-center justify-center min-h-[220px] max-h-[260px] bg-slate-200/50 overflow-hidden relative ${panCardUrl ? 'cursor-pointer group' : ''}`}
                                     onClick={() => panCardUrl && setZoomedDoc({
                                         title: 'Income Tax PAN Card',
-                                        url: getProxyUrl(panCardUrl),
+                                        url: panCardUrl,
                                         details: [
                                             { label: 'PAN Number', value: d.personal.panNumber || '—' },
                                             { label: 'Cardholder Name', value: fullName },
@@ -894,7 +896,7 @@ const OnboardingPdfOutput: React.FC = () => {
                                                 type="button"
                                                 onClick={() => setZoomedDoc({
                                                     title: 'Bank Mandate Proof (Passbook / Cheque)',
-                                                    url: getProxyUrl(bankProofUrl),
+                                                    url: bankProofUrl,
                                                     details: [
                                                         { label: 'Bank Name', value: d.bank.bankName || 'State Bank of India' },
                                                         { label: 'Account Holder', value: d.bank.accountHolderName || fullName },
@@ -918,7 +920,7 @@ const OnboardingPdfOutput: React.FC = () => {
                                     className={`p-3 flex items-center justify-center min-h-[220px] max-h-[260px] bg-slate-200/50 overflow-hidden relative ${bankProofUrl ? 'cursor-pointer group' : ''}`}
                                     onClick={() => bankProofUrl && setZoomedDoc({
                                         title: 'Bank Mandate Proof (Passbook / Cheque)',
-                                        url: getProxyUrl(bankProofUrl),
+                                        url: bankProofUrl,
                                         details: [
                                             { label: 'Bank Name', value: d.bank.bankName || 'State Bank of India' },
                                             { label: 'Account Holder', value: d.bank.accountHolderName || fullName },
@@ -1070,7 +1072,7 @@ const OnboardingPdfOutput: React.FC = () => {
                             </div>
                             <div className="flex items-center gap-2">
                                 <a
-                                    href={zoomedDoc.url}
+                                    href={getProxyUrl(zoomedDoc.url)}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
@@ -1092,7 +1094,7 @@ const OnboardingPdfOutput: React.FC = () => {
                         {/* Modal Body: Crisp High-Resolution Image */}
                         <div className="flex-1 overflow-auto p-4 bg-slate-950/90 flex items-center justify-center min-h-[350px]">
                             <img 
-                                src={zoomedDoc.url} 
+                                src={getProxyUrl(zoomedDoc.url)} 
                                 alt={zoomedDoc.title}
                                 className="max-h-[62vh] w-auto max-w-full object-contain rounded-lg shadow-xl border border-slate-800 bg-white"
                             />

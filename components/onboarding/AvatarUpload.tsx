@@ -2,6 +2,7 @@ import React, { useState, useCallback, useRef } from 'react';
 import type { UploadedFile } from '../../types';
 import { Edit, Trash2, Loader2, AlertTriangle, Camera } from 'lucide-react';
 import { ProfilePlaceholder } from '../ui/ProfilePlaceholder';
+import { getProxyUrl } from '../../utils/fileUrl';
 import Button from '../ui/Button';
 import CameraCaptureModal from '../CameraCaptureModal';
 import { Capacitor } from '@capacitor/core';
@@ -202,7 +203,7 @@ export const AvatarUpload: React.FC<AvatarUploadProps> = ({ file, onFileChange, 
             </div>
           ) : (file?.preview && !hasError) ? (
             <ProfilePlaceholder 
-              photoUrl={file.preview}
+              photoUrl={getProxyUrl(file as any) || file.preview}
               seed={userId}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
             />

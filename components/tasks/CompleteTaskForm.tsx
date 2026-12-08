@@ -74,7 +74,7 @@ const CompleteTaskForm: React.FC<CompleteTaskFormProps> = ({ isOpen, onClose, ta
                 name="completionPhoto"
                 control={control}
                 render={({ field }) => (
-                    <UploadDocument
+                    <UploadDocument purpose="ops"
                         label="Upload Photo Proof"
                         file={field.value}
                         onFileChange={field.onChange}

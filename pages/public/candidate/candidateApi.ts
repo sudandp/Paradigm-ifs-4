@@ -184,6 +184,16 @@ export const candidateApi = {
     getDraft: (token: string, session: string) =>
         request<CandidateDraft>(`/onboarding/${enc(token)}/draft`, { session }),
 
+    /**
+     * File access token (k:'c', sub = submissionId) for viewing this candidate's own uploads through
+     * the private-bucket proxy (`/api/view-file/onboarding-documents/<path>?ft=…`). TTL ~2h.
+     */
+    getFileToken: (token: string, session: string) =>
+        request<{ token: string; expiresAt: string }>(`/onboarding/${enc(token)}/file-token`, {
+            method: 'POST',
+            session,
+        }),
+
     acknowledgePolicy: (token: string, session: string, policyKey: string, policyVersion: string) =>
         request<{ ok: boolean }>(`/onboarding/${enc(token)}/acknowledge`, {
             method: 'POST',

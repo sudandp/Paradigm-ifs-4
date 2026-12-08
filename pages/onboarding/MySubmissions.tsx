@@ -9,6 +9,7 @@ import StatusChip from '@/components/ui/StatusChip';
 import Toast from '@/components/ui/Toast';
 import TableSkeleton from '@/components/skeletons/TableSkeleton';
 import { useAuthStore } from '@/store/authStore';
+import { getProxyUrl, toCanonicalStorageUrl, useFileAccessTokenVersion } from '@/utils/fileUrl';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
     getDocValue, DocumentVerificationBadges, CompactDocSummary, RowActionsMenu, prettyText, type RowMenuItem,
@@ -92,6 +93,8 @@ export const MySubmissions: React.FC = () => {
     const isMobile = useMediaQuery('(max-width: 767px)');
 
     const activeUser = useAuthStore(state => state.user);
+    // Re-render the list when the file-access token rotates so proxied photos keep loading.
+    useFileAccessTokenVersion();
 
     useEffect(() => {
         api.getUsers({ fetchAll: true }).then((usersList: any) => {
@@ -210,20 +213,27 @@ export const MySubmissions: React.FC = () => {
     const getEmployeePhoto = useCallback((s: OnboardingData): string | null => {
         const p = s.personal as any;
         if (!p) return null;
-        if (typeof p.photo === 'string' && p.photo.trim() !== '') return p.photo;
-        if (typeof p.photoUrl === 'string' && p.photoUrl.trim() !== '') return p.photoUrl;
-        if (typeof p.photo_url === 'string' && p.photo_url.trim() !== '') return p.photo_url;
-        if (typeof p.profilePhoto === 'string' && p.profilePhoto.trim() !== '') return p.profilePhoto;
-        if (typeof p.profile_photo === 'string' && p.profile_photo.trim() !== '') return p.profile_photo;
-        if (p.photo && typeof p.photo === 'object') {
-            const url = p.photo.url || p.photo.preview || p.photo.dataUrl;
-            if (url && typeof url === 'string') return url;
-        }
-        if (p.profilePhoto && typeof p.profilePhoto === 'object') {
-            const url = p.profilePhoto.url || p.profilePhoto.preview || p.profilePhoto.dataUrl;
-            if (url && typeof url === 'string') return url;
-        }
-        return null;
+        const pick = (): string | null => {
+            if (typeof p.photo === 'string' && p.photo.trim() !== '') return p.photo;
+            if (typeof p.photoUrl === 'string' && p.photoUrl.trim() !== '') return p.photoUrl;
+            if (typeof p.photo_url === 'string' && p.photo_url.trim() !== '') return p.photo_url;
+            if (typeof p.profilePhoto === 'string' && p.profilePhoto.trim() !== '') return p.profilePhoto;
+            if (typeof p.profile_photo === 'string' && p.profile_photo.trim() !== '') return p.profile_photo;
+            if (p.photo && typeof p.photo === 'object') {
+                const url = p.photo.url || p.photo.preview || p.photo.dataUrl;
+                if (url && typeof url === 'string') return url;
+            }
+            if (p.profilePhoto && typeof p.profilePhoto === 'object') {
+                const url = p.profilePhoto.url || p.profilePhoto.preview || p.profilePhoto.dataUrl;
+                if (url && typeof url === 'string') return url;
+            }
+            // Stored object with only a bucket path: resolve it to the canonical storage URL.
+            if (p.photo && typeof p.photo === 'object' && typeof p.photo.path === 'string' && p.photo.path) return toCanonicalStorageUrl({ path: p.photo.path }) || null;
+            return null;
+        };
+        const raw = pick();
+        // Onboarding photos live in the private onboarding-documents bucket: serve through the authorized proxy.
+        return raw ? getProxyUrl(raw) : null;
     }, []);
 
     const getCreatorInfo = useCallback((s: OnboardingData) => {

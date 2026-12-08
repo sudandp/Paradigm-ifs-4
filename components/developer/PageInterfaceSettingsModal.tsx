@@ -114,7 +114,7 @@ const PageInterfaceSettingsModal: React.FC<PageInterfaceSettingsModalProps> = ({
                                 <div className="p-4 border rounded-lg bg-page flex justify-center items-center min-h-[120px]">
                                     <img src={currentLogo} alt="Current Active Logo" className="max-h-24 w-auto" />
                                 </div>
-                                <UploadDocument
+                                <UploadDocument purpose="ops"
                                     label="Change Active Logo"
                                     file={null}
                                     onFileChange={handleLogoUpload}
@@ -161,7 +161,7 @@ const PageInterfaceSettingsModal: React.FC<PageInterfaceSettingsModalProps> = ({
                             ))}
                         </div>
                         <div className="mt-4">
-                            <UploadDocument
+                            <UploadDocument purpose="ops"
                                 label="Add new background image"
                                 file={null}
                                 onFileChange={handleBgImageUpload}

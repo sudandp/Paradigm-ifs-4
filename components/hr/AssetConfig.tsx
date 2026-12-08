@@ -57,7 +57,7 @@ const PhoneAssetForm: React.FC<{ index: number; control: any }> = ({ index, cont
         <Controller name={`assets.${index}.bodyStatus`} control={control} render={({ field }) => (
             <Select label="Body Condition" {...field}><option value="">Select</option><option>With Damages</option><option>Without Damages</option></Select>
         )} />
-         <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument label="Picture" file={field.value} onFileChange={field.onChange} />} />
+         <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Picture" file={field.value} onFileChange={field.onChange} />} />
     </div>
 );
 
@@ -105,7 +105,7 @@ const ComputerAssetForm: React.FC<{ index: number; control: any }> = ({ index, c
                 <Select label="Antivirus" {...field}><option value="">Select</option><option>With Antivirus</option><option>Without Antivirus</option></Select>
             )} />
         </div>
-        <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument label="Picture" file={field.value} onFileChange={field.onChange} />} />
+        <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Picture" file={field.value} onFileChange={field.onChange} />} />
     </div>
 );
 
@@ -146,9 +146,9 @@ const VehicleAssetForm: React.FC<{ index: number; control: any }> = ({ index, co
             <Controller name={`assets.${index}.pollutionCertValidity`} control={control} render={({ field }) => <Input type="date" label="Pollution Cert. Validity" id={field.name} value={field.value} onChange={field.onChange} />} />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Controller name={`assets.${index}.dlFrontPic`} control={control} render={({ field }) => <UploadDocument label="Picture of DL (Front)" file={field.value} onFileChange={field.onChange} />} />
-            <Controller name={`assets.${index}.dlBackPic`} control={control} render={({ field }) => <UploadDocument label="Picture of DL (Back)" file={field.value} onFileChange={field.onChange} />} />
-            <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument label="Picture of Vehicle" file={field.value} onFileChange={field.onChange} />} />
+            <Controller name={`assets.${index}.dlFrontPic`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Picture of DL (Front)" file={field.value} onFileChange={field.onChange} />} />
+            <Controller name={`assets.${index}.dlBackPic`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Picture of DL (Back)" file={field.value} onFileChange={field.onChange} />} />
+            <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Picture of Vehicle" file={field.value} onFileChange={field.onChange} />} />
         </div>
     </div>
 );
@@ -168,7 +168,7 @@ const ToolsAssetForm: React.FC<{ index: number; control: any }> = ({ index, cont
         <Button type="button" variant="outline" size="sm" onClick={() => append({ id: `tool_${Date.now()}`, name: '', description: '', quantity: 1 })}>
             <Plus className="mr-1 h-4 w-4" /> Add Tool
         </Button>
-         <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument label="Picture of Tools" file={field.value} onFileChange={field.onChange} />} />
+         <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Picture of Tools" file={field.value} onFileChange={field.onChange} />} />
       </div>
     );
 };
@@ -195,7 +195,7 @@ const OtherAssetForm: React.FC<{ index: number; control: any }> = ({ index, cont
                  </>
              )} />
         </div>
-         <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument label="Picture of Asset" file={field.value} onFileChange={field.onChange} />} />
+         <Controller name={`assets.${index}.picture`} control={control} render={({ field }) => <UploadDocument purpose="ops" label="Picture of Asset" file={field.value} onFileChange={field.onChange} />} />
     </div>
 );
 

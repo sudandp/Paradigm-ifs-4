@@ -20,7 +20,8 @@ import { reverseGeocode, calculateDistanceMeters } from '../../utils/locationUti
 import { detectDeviceConnectionStatus } from '../../utils/deviceConnection';
 import Pagination from '../../components/ui/Pagination';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ProfilePlaceholder } from '../../components/ui/ProfilePlaceholder';
+import { ProfilePlaceholder, resolveProfilePhotoUrl } from '../../components/ui/ProfilePlaceholder';
+import { useFileAccessTokenVersion } from '../../utils/fileUrl';
 import { useAuthStore } from '../../store/authStore';
 import { isAdmin } from '../../utils/auth';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
@@ -423,6 +424,8 @@ const MapView: React.FC<{
     userPlatforms?: string[],
     userDevices?: any[]
 }> = ({ events, users, selectedUser, knownLocations, liveRoutePoints, onSelectUser, onShowDevices, userPlatforms = [], userDevices = [] }) => {
+    // Re-render photo markers when the file-access token rotates
+    const fileTokenVersion = useFileAccessTokenVersion();
     const mapRef = useRef<L.Map | null>(null);
     const mapContainerRef = useRef<HTMLDivElement>(null);
     const markersRef = useRef<L.LayerGroup>(L.layerGroup());
@@ -477,23 +480,13 @@ const MapView: React.FC<{
         latestUserLocations.forEach((event) => {
             const user = userMap.get(event.userId);
             if (user && event.latitude && event.longitude) {
-                let resolvedPhotoUrl = user.photoUrl;
-                if (resolvedPhotoUrl && !resolvedPhotoUrl.startsWith('http') && !resolvedPhotoUrl.startsWith('data:') && !resolvedPhotoUrl.startsWith('/')) {
-                    const isAvatar = resolvedPhotoUrl.startsWith('avatars/');
-                    const bucket = isAvatar ? 'avatars' : 'onboarding-documents';
-                    const path = isAvatar ? resolvedPhotoUrl.replace('avatars/', '') : resolvedPhotoUrl;
-                    try {
-                        const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-                        resolvedPhotoUrl = data.publicUrl;
-                    } catch (e) {
-                        console.error('Failed to resolve marker photo:', e);
-                    }
-                }
+                // Authorized proxy URL (with file-access token) for private-bucket photos
+                const resolvedPhotoUrl = resolveProfilePhotoUrl(user.photoUrl);
 
                 const customIcon = L.divIcon({
                     className: '',
                     html: `<div class="surgical-marker">
-                             <div class="marker-avatar" style="background-image: url(${resolvedPhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=random`})"></div>
+                             <div class="marker-avatar" style="background-image: url('${resolvedPhotoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=random`}')"></div>
                            </div>`,
                     iconSize: [40, 40],
                     iconAnchor: [20, 20],
@@ -537,7 +530,7 @@ const MapView: React.FC<{
                 mapRef.current.fitBounds(bounds.pad(0.5));
             }
         }
-    }, [events, users, selectedUser]);
+    }, [events, users, selectedUser, fileTokenVersion]);
 
     return (
         <motion.div 

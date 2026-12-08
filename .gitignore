@@ -106,3 +106,6 @@ sarvam.key
 # ID card print agent secrets
 print-agent/config.json
 print-agent/agent.log
+
+# TypeScript incremental build output
+*.tsbuildinfo

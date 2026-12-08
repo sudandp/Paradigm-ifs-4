@@ -11,6 +11,7 @@
 
 import { getDb, type StoredPhoto } from './db';
 import type { OnboardingData, FamilyMember, UploadedFile } from '../../types';
+import { getProxyUrl, isPrivateStorageReference } from '../../utils/fileUrl';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -171,10 +172,36 @@ export async function saveDraftDocumentsToIndexedDb(
  * Rehydrates document attachments from IndexedDB into an OnboardingData draft.
  * If preview/url was stripped by safeLocalStorage, restores it from the persistent Blob in IndexedDB.
  */
+/**
+ * Re-derives display URLs for stored private-bucket files (`onboarding-documents` is private):
+ * canonical / stale-token URLs become `/api/view-file/…?ft=<current token>`. Local data:/blob:
+ * previews are left untouched. Returns a new structure; the input is not mutated.
+ */
+export function refreshDocumentDisplayUrls<T>(value: T): T {
+  if (value === null || value === undefined || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(refreshDocumentDisplayUrls) as unknown as T;
+  if (typeof Blob !== 'undefined' && value instanceof Blob) return value;
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(value as Record<string, any>)) {
+    if ((k === 'preview' || k === 'url') && typeof v === 'string' && isPrivateStorageReference(v)) {
+      out[k] = getProxyUrl(v);
+    } else {
+      out[k] = refreshDocumentDisplayUrls(v);
+    }
+  }
+  return out as T;
+}
+
 export async function restoreDraftDocumentsFromIndexedDb(
   data: OnboardingData
 ): Promise<OnboardingData> {
   if (!data || !data.id) return data;
+  return refreshDocumentDisplayUrls(await restoreDraftDocumentBlobs(data));
+}
+
+async function restoreDraftDocumentBlobs(
+  data: OnboardingData
+): Promise<OnboardingData> {
   const submissionId = data.id;
 
   try {

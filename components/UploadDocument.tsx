@@ -3,7 +3,7 @@ import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { getFullName } from '../utils/personName';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { getProxyUrl, getCleanFilename } from '../utils/fileUrl';
+import { getProxyUrl, getCleanFilename, fetchStorageFile, toCanonicalStorageUrl, useFileAccessTokenVersion, type UploadPurpose } from '../utils/fileUrl';
 import type { UploadedFile } from '../types';
 import { UploadCloud, Upload, File as FileIcon, X, RefreshCw, Camera, Loader2, AlertTriangle, AlertCircle, CheckCircle, Eye, Trash2, BadgeInfo, CreditCard, User as UserIcon, FileText, FileSignature, IndianRupee, GraduationCap, Fingerprint, XCircle, Maximize2, FileBarChart, FileSpreadsheet, FileArchive, HeartPulse, Crop, RotateCw, Scissors, Copy, Calendar, Phone } from 'lucide-react';
 import SnippingToolModal from './ocr/SnippingToolModal';
@@ -20,7 +20,7 @@ import { compressImageFile, CLIENT_COMPRESSION_PRESETS } from '../utils/imageCom
 import { autoRotateDocumentIfSideways, rotateImage } from '../utils/imageRotation';
 import { formatDobToDDMMYYYY } from '../utils/aadhaarUtils';
 import DigitalIdCardPreview from './onboarding/DigitalIdCardPreview';
-import { useOnboardingDataSource } from '../contexts/OnboardingDataSourceContext';
+import { useOnboardingDataSource, useDefaultUploadPurpose } from '../contexts/OnboardingDataSourceContext';
 
 export const calculateAge = (dobStr?: string | null): number | null => {
     if (!dobStr) return null;
@@ -76,6 +76,11 @@ interface UploadDocumentProps {
   extractedData?: any;
   relation?: string;
   isFamilyDoc?: boolean;
+  /**
+   * Storage classification of the upload (docs/private-documents/DESIGN.md §5).
+   * Defaults to 'identity' inside onboarding steps, otherwise 'ops'. Leave screens pass 'leave'.
+   */
+  purpose?: UploadPurpose;
 }
 
 const UploadDocument: React.FC<UploadDocumentProps> = ({ 
@@ -98,8 +103,13 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
     extractedData: extractedDataProp,
     relation,
     isFamilyDoc: isFamilyDocProp,
+    purpose,
 }) => {
     const navigate = useNavigate();
+    const defaultUploadPurpose = useDefaultUploadPurpose();
+    const uploadPurpose: UploadPurpose = purpose ?? defaultUploadPurpose;
+    // Re-render when the file access token rotates so proxied <img>/<iframe> URLs stay valid.
+    useFileAccessTokenVersion();
     // Candidate self-onboarding (public, no ERP session) routes storage through the token-gated API.
     // Outside an OnboardingDataSourceProvider this is the internal source and behaviour is unchanged.
     const onboardingDataSource = useOnboardingDataSource();
@@ -569,15 +579,16 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
             try {
                 const { url, path } = isCandidateUpload
                     ? await onboardingDataSource.uploadFile(selectedFile, docType || 'document').then(r => ({ path: r.path, url: r.url || '' }))
-                    : await api.uploadDocument(selectedFile, 'onboarding-documents');
+                    : await api.uploadDocument(selectedFile, 'onboarding-documents', undefined, undefined, uploadPurpose);
                 // Revoke the old blob URL to free memory (safe even if already revoked)
                 if (currentPreview.startsWith('blob:')) { try { URL.revokeObjectURL(currentPreview); } catch {} }
                 const storedFileData: UploadedFile = {
                     name: selectedFile.name,
                     type: selectedFile.type,
                     size: selectedFile.size,
-                    preview: getProxyUrl(url),
-                    url: getProxyUrl(url),
+                    // Canonical (token-free) URL — safe to persist. Rendering goes through getProxyUrl().
+                    preview: toCanonicalStorageUrl(url),
+                    url: toCanonicalStorageUrl(url),
                     path,
                     blurhash: clientBlurhash || file?.blurhash,
                     extractedData: (localFileData as any).extractedData || extractedInfo,
@@ -601,7 +612,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
             setIsLoading(false);
         }
 
-    }, [allowedTypes, onFileChange, costingItemName, logVerificationUsage, onOcrComplete, ocrSchema, setToast, docType, onVerification, isCandidateUpload, onboardingDataSource]);
+    }, [allowedTypes, onFileChange, costingItemName, logVerificationUsage, onOcrComplete, ocrSchema, setToast, docType, onVerification, isCandidateUpload, onboardingDataSource, uploadPurpose]);
 
     const handleCapture = useCallback(async (base64Image: string, mimeType: string) => {
         try {
@@ -643,8 +654,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
         // If it's a remote URL or proxy URL
         if (dataUrl) {
             try {
-                const res = await fetch(getProxyUrl(dataUrl));
-                const blob = await res.blob();
+                const blob = await fetchStorageFile(dataUrl);
                 const reader = new FileReader();
                 reader.onloadend = () => {
                     setPendingUploadDataUrl(reader.result as string);
@@ -663,8 +673,12 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
         if (!file || !file.type.startsWith('image/')) return;
         try {
             setIsLoading(true);
-            const source = file.preview || (file as any).file;
-            if (!source) return;
+            const rawSource: string | File | undefined = (file as any).file instanceof File ? (file as any).file : (file.preview || (file as any).url);
+            if (!rawSource) return;
+            // Stored (private-bucket) files are loaded through the authenticated proxy first.
+            const source: string | Blob = typeof rawSource === 'string' && !rawSource.startsWith('data:') && !rawSource.startsWith('blob:')
+                ? await fetchStorageFile(rawSource)
+                : rawSource;
             const filename = file.name || 'document.jpg';
             const { dataUrl, file: rotatedFile } = await rotateImage(source, 90, filename);
 
@@ -746,8 +760,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                 });
             } else if (file.preview) {
                 try {
-                    const res = await fetch(getProxyUrl(file.preview));
-                    const blob = await res.blob();
+                    const blob = await fetchStorageFile(file.preview);
                     base64 = await new Promise<string>((resolve, reject) => {
                         const reader = new FileReader();
                         reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
@@ -805,7 +818,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
 
             try {
                 setIsLoading(true);
-                const fileUrl = file.preview || '';
+                const fileUrl = (file as any).url || file.preview || '';
                 await api.deleteFileFromStorage(fileUrl);
                 if (setToast) setToast({ message: "File deleted from server successfully", type: 'success' });
             } catch (err) {
@@ -1284,8 +1297,8 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                 docType={effectiveDocType || docType}
                                 label={label}
                                 extractedInfo={extractedInfo}
-                                userProfilePhoto={!relation ? (useOnboardingStore.getState().data.personal.photo?.preview || useOnboardingStore.getState().data.personal.photo?.url) : undefined}
-                                photoUrl={file?.preview || (file as any)?.dataUrl || (file as any)?.previewUrl}
+                                userProfilePhoto={!relation ? getProxyUrl(useOnboardingStore.getState().data.personal.photo?.preview || useOnboardingStore.getState().data.personal.photo?.url) : undefined}
+                                photoUrl={getProxyUrl(file?.preview || (file as any)?.dataUrl || (file as any)?.previewUrl)}
                                 relation={relation}
                             />
                         ) : (
@@ -1323,7 +1336,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                 <ImagePreviewModal
                     isOpen={isPreviewOpen}
                     onClose={() => setIsPreviewOpen(false)}
-                    imageUrl={file.preview || (file as any).url || ''}
+                    imageUrl={getProxyUrl(file.preview || (file as any).url) || ''}
                     title={label || file.name}
                 />
             )}
@@ -1380,7 +1393,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                 <SnippingToolModal
                     isOpen={showSnippingModal}
                     onClose={() => setShowSnippingModal(false)}
-                    initialImage={file?.preview}
+                    initialImage={getProxyUrl(file?.preview)}
                     onApplyExtractedData={(data) => {
                         if (onOcrComplete) {
                             onOcrComplete(data, file || undefined);

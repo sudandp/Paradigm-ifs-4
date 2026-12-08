@@ -41,6 +41,7 @@ import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { opsApi } from '../../services/opsApi';
 import { api } from '../../services/api';
+import { getProxyUrl } from '../../utils/fileUrl';
 import type { SnagEntry, Criticality, PurposeOfVisit, Department } from '../../types';
 import { syncEngine } from '../../services/offline/syncEngine';
 import * as outbox from '../../services/offline/outbox';
@@ -498,7 +499,7 @@ const SnagDetailView: React.FC<{ entry: SnagEntry; onBack: () => void; onStatusC
                   {entry.snagPictureUrl.split(',').map((url, idx) => (
                     <a 
                       key={idx} 
-                      href={url.trim()} 
+                      href={getProxyUrl(url.trim())} 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="block rounded-xl overflow-hidden border border-gray-100 bg-gray-100 hover:opacity-90 transition-opacity"

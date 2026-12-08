@@ -13,7 +13,7 @@ import { Plus, Trash2, Calendar, FileText, Sparkles, Search, ChevronDown, Eye, C
 import CompanyProfilePreview from './CompanyProfilePreview';
 import { FIXED_HOLIDAYS, HOLIDAY_SELECTION_POOL } from '../../utils/constants';
 import { useNavigate } from 'react-router-dom';
-import { getProxyUrl, getUploadedFileFromUrl } from '../../utils/fileUrl';
+import { getProxyUrl, getUploadedFileFromUrl, toCanonicalStorageUrl } from '../../utils/fileUrl';
 
 interface CompanyFormProps {
   isOpen: boolean;
@@ -387,7 +387,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                 <div className="space-y-4">
                                     <Input label="CIN Number" id="cinNumber" registration={register('cinNumber')} error={errors.cinNumber?.message} />
                                     <Controller name="cinDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="CIN Document" 
                                             file={(pendingFiles['cinDoc'] as UploadedFile) || getUploadedFileFromUrl(field.value)}
                                             onFileChange={(f) => { setFile('cinDoc', f); if (!f) field.onChange(''); }}
@@ -397,7 +397,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                 <div className="space-y-4">
                                     <Input label="DIN Number" id="dinNumber" registration={register('dinNumber')} error={errors.dinNumber?.message} />
                                     <Controller name="dinDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="DIN Document" 
                                             file={(pendingFiles['dinDoc'] as UploadedFile) || getUploadedFileFromUrl(field.value)}
                                             onFileChange={(f) => { setFile('dinDoc', f); if (!f) field.onChange(''); }}
@@ -407,7 +407,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                 <div className="space-y-4">
                                     <Input label="TAN Number" id="tanNumber" registration={register('tanNumber')} error={errors.tanNumber?.message} />
                                     <Controller name="tanDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="TAN Document" 
                                             file={(pendingFiles['tanDoc'] as UploadedFile) || getUploadedFileFromUrl(field.value)}
                                             onFileChange={(f) => { setFile('tanDoc', f); if (!f) field.onChange(''); }}
@@ -417,7 +417,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                 <div className="space-y-4">
                                     <Input label="GST Number" id="gstNumber" registration={register('gstNumber')} error={errors.gstNumber?.message} requiredIndicator />
                                     <Controller name="gstDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="GST Attachment" 
                                             file={(pendingFiles['gstDoc'] as UploadedFile) || getUploadedFileFromUrl(field.value)}
                                             onFileChange={(f) => { setFile('gstDoc', f); if (!f) field.onChange(''); }}
@@ -427,7 +427,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                 <div className="space-y-4">
                                     <Input label="PAN Number" id="panNumber" registration={register('panNumber')} error={errors.panNumber?.message} requiredIndicator />
                                     <Controller name="panDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="PAN Attachment" 
                                             file={(pendingFiles['panDoc'] as UploadedFile) || getUploadedFileFromUrl(field.value)}
                                             onFileChange={(f) => { setFile('panDoc', f); if (!f) field.onChange(''); }}
@@ -437,7 +437,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                 <div className="space-y-4">
                                     <Input label="Udyog Number" id="udyogNumber" registration={register('udyogNumber')} error={errors.udyogNumber?.message} />
                                     <Controller name="udyogDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="Udyog Document" 
                                             file={(pendingFiles['udyogDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                             onFileChange={(f) => { setFile('udyogDoc', f); if (!f) field.onChange(''); }}
@@ -446,7 +446,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                 </div>
                                 <div className="space-y-4">
                                     <Controller name="msmeDocUrl" control={control} render={({ field }) => (
-                                        <UploadDocument 
+                                        <UploadDocument purpose="ops" 
                                             label="MSME Certificate" 
                                             file={(pendingFiles['msmeDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                             onFileChange={(f) => { setFile('msmeDoc', f); if (!f) field.onChange(''); }}
@@ -471,7 +471,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     <div className="space-y-4">
                                         <Input label="EPFO Code" id="epfo" registration={register('complianceCodes.epfoCode')} error={errors.complianceCodes?.epfoCode?.message} />
                                         <Controller name="complianceCodes.epfoDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="EPFO Document" 
                                                 file={(pendingFiles['epfoDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('epfoDoc', f); if (!f) field.onChange(''); }}
@@ -481,7 +481,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     <div className="space-y-4">
                                         <Input label="ESIC Code" id="esic" registration={register('complianceCodes.esicCode')} error={errors.complianceCodes?.esicCode?.message} />
                                         <Controller name="complianceCodes.esicDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="ESIC Document" 
                                                 file={(pendingFiles['esicDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('esicDoc', f); if (!f) field.onChange(''); }}
@@ -491,7 +491,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     <div className="space-y-4">
                                         <Input label="E-Shram Number" id="shram" registration={register('complianceCodes.eShramNumber')} error={errors.complianceCodes?.eShramNumber?.message} />
                                         <Controller name="complianceCodes.eShramDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="E-Shram Document" 
                                                 file={(pendingFiles['shramDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('shramDoc', f); if (!f) field.onChange(''); }}
@@ -500,7 +500,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     </div>
                                     <div className="space-y-4">
                                         <Controller name="labourRegistrationDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="Labour Registration Certificate" 
                                                 file={(pendingFiles['labourDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('labourDoc', f); if (!f) field.onChange(''); }}
@@ -509,7 +509,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     </div>
                                     <div className="space-y-4">
                                         <Controller name="shopEstablishmentDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="Shop & Establishment Document" 
                                                 file={(pendingFiles['shopDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('shopDoc', f); if (!f) field.onChange(''); }}
@@ -518,7 +518,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     </div>
                                     <div className="space-y-4">
                                         <Controller name="rtecDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="RTEC Certificate" 
                                                 file={(pendingFiles['rtecDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('rtecDoc', f); if (!f) field.onChange(''); }}
@@ -527,7 +527,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     </div>
                                     <div className="space-y-4">
                                         <Controller name="ptecDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="PTEC Certificate" 
                                                 file={(pendingFiles['ptecDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('ptecDoc', f); if (!f) field.onChange(''); }}
@@ -536,7 +536,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     </div>
                                     <div className="space-y-4">
                                         <Controller name="ptpEnrolmentDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="Profession Tax Payer Enrolment Certificate" 
                                                 file={(pendingFiles['ptpEnrolmentDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('ptpEnrolmentDoc', f); if (!f) field.onChange(''); }}
@@ -545,7 +545,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                     </div>
                                     <div className="space-y-4">
                                         <Controller name="ptpRegistrationDocUrl" control={control} render={({ field }) => (
-                                            <UploadDocument 
+                                            <UploadDocument purpose="ops" 
                                                 label="Profession Tax Payer Registration Certificate" 
                                                 file={(pendingFiles['ptpRegDoc'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
                                                 onFileChange={(f) => { setFile('ptpRegDoc', f); if (!f) field.onChange(''); }}
@@ -559,7 +559,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
 
                         <div className="md:col-span-1 mt-4 max-w-sm">
                            <Controller name="logoUrl" control={control} render={({ field }) => (
-                           <UploadDocument 
+                           <UploadDocument purpose="ops" 
                              label="Company Logo" 
                              variant="compact"
                              file={(pendingFiles['logo'] as UploadedFile) || (field.value ? getUploadedFileFromUrl(field.value) : null)}
@@ -779,7 +779,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                                                                        label="Upload Document Capture" 
                                                                                        files={displayFiles}
                                                                                        onFilesChange={(newFileList) => {
-                                                                                           const urlsOnly = newFileList.map(nf => nf.url).filter(Boolean) as string[];
+                                                                                           const urlsOnly = newFileList.map(nf => nf.url && toCanonicalStorageUrl(nf.url)).filter(Boolean) as string[];
                                                                                            setFiles(`doc_${businessId}`, newFileList);
                                                                                            f.onChange(urlsOnly);
                                                                                        }}
@@ -951,7 +951,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                                                             ];
                                                                             return (
                                                                                 <MultiUploadDocument label="Upload Policy Documents" files={displayFiles}
-                                                                                    onFilesChange={(newFileList) => { setFiles(`ins_${businessId}`, newFileList); f.onChange(newFileList.map(nf => nf.url).filter(Boolean)); }} />
+                                                                                    onFilesChange={(newFileList) => { setFiles(`ins_${businessId}`, newFileList); f.onChange(newFileList.map(nf => nf.url && toCanonicalStorageUrl(nf.url)).filter(Boolean)); }} />
                                                                             );
                                                                         }} />
                                                                     </div>
@@ -1054,7 +1054,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({ isOpen, onClose, onSave, init
                                                                             ];
                                                                             return (
                                                                                 <MultiUploadDocument label="Upload Policy Documents" files={displayFiles}
-                                                                                    onFilesChange={(newFileList) => { setFiles(`pol_${businessId}`, newFileList); f.onChange(newFileList.map(nf => nf.url).filter(Boolean)); }} />
+                                                                                    onFilesChange={(newFileList) => { setFiles(`pol_${businessId}`, newFileList); f.onChange(newFileList.map(nf => nf.url && toCanonicalStorageUrl(nf.url)).filter(Boolean)); }} />
                                                                             );
                                                                         }} />
                                                                     </div>

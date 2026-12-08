@@ -14,6 +14,7 @@ import { Search, Eye, FileText, Send, RefreshCw, AlertTriangle, Loader2, CheckSq
 import Toast from '@/components/ui/Toast';
 import TableSkeleton from '@/components/skeletons/TableSkeleton';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { getProxyUrl, toCanonicalStorageUrl, useFileAccessTokenVersion } from '@/utils/fileUrl';
 import { syncEngine } from '@/services/offline/syncEngine';
 import * as outbox from '@/services/offline/outbox';
 import { getDb } from '@/services/offline/db';
@@ -427,6 +428,8 @@ import { ShieldAlert } from 'lucide-react';
 
 const VerificationDashboard: React.FC = () => {
     const { user } = useAuthStore();
+    // Re-render when the file-access token rotates so proxied photos keep loading.
+    useFileAccessTokenVersion();
     const { permissions } = usePermissionsStore();
 
     const hasAccess = useMemo(() => {
@@ -687,7 +690,7 @@ const VerificationDashboard: React.FC = () => {
         return { name, photo, initials, role };
     }, [usersMap]);
 
-    const getEmployeePhoto = useCallback((s: OnboardingData): string | null => {
+    const pickRawEmployeePhoto = useCallback((s: OnboardingData): string | null => {
         const p = s.personal as any;
         if (!p) return null;
 
@@ -721,6 +724,16 @@ const VerificationDashboard: React.FC = () => {
 
         return null;
     }, []);
+
+    // Onboarding photos live in the private onboarding-documents bucket: always serve them through
+    // the authorized proxy (bare storage paths included).
+    const getEmployeePhoto = useCallback((s: OnboardingData): string | null => {
+        const raw = pickRawEmployeePhoto(s)
+            || (typeof (s.personal as any)?.photo?.path === 'string' && (s.personal as any).photo.path
+                ? toCanonicalStorageUrl({ path: (s.personal as any).photo.path }) || null
+                : null);
+        return raw ? getProxyUrl(raw) : null;
+    }, [pickRawEmployeePhoto]);
 
     const updateOutboxCount = useCallback(async () => {
       try {
@@ -1764,7 +1777,7 @@ const VerificationDashboard: React.FC = () => {
                                                 return (
                                                     <div className="flex items-center gap-1.5">
                                                         {creator.photo ? (
-                                                            <img src={creator.photo} alt={creator.name} className="h-5 w-5 rounded-full object-cover border border-slate-300 dark:border-[#134426]" />
+                                                            <img src={getProxyUrl(creator.photo)} alt={creator.name} className="h-5 w-5 rounded-full object-cover border border-slate-300 dark:border-[#134426]" />
                                                         ) : (
                                                             <div className="h-5 w-5 rounded-full bg-slate-700 dark:bg-[#092c19] text-white dark:text-[#44D62C] font-black text-[10px] flex items-center justify-center uppercase border border-transparent dark:border-[#134426]">
                                                                 {creator.initials}
@@ -1793,7 +1806,7 @@ const VerificationDashboard: React.FC = () => {
                                                     ) : (
                                                         <div className="flex items-center gap-1.5">
                                                             {s.verifiedByPhoto ? (
-                                                                <img src={s.verifiedByPhoto} alt={s.verifiedBy || 'HR'} className="h-5 w-5 rounded-full object-cover border border-emerald-500" />
+                                                                <img src={getProxyUrl(s.verifiedByPhoto)} alt={s.verifiedBy || 'HR'} className="h-5 w-5 rounded-full object-cover border border-emerald-500" />
                                                             ) : (
                                                                 <div className="h-5 w-5 rounded-full bg-emerald-600 text-white font-bold text-[10px] flex items-center justify-center">
                                                                     {s.verifiedBy ? s.verifiedBy.split(' ').map(n => n[0]).join('').slice(0, 2) : 'HR'}

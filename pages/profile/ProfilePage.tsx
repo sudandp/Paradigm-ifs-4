@@ -17,6 +17,7 @@ import Select from '../../components/ui/Select';
 import Button from '../../components/ui/Button';
 import Toast from '../../components/ui/Toast';
 import { api } from '../../services/api';
+import { getProxyUrl, toCanonicalStorageUrl } from '../../utils/fileUrl';
 import { registerGateUser, uploadGatePhoto } from '../../services/gateApi';
 import { dispatchNotificationFromRules } from '../../services/notificationService';
 import { User as UserIcon, Loader2, ClipboardList, LogOut, LogIn, Crosshair, CheckCircle, Info, MapPin, AlertTriangle, Clock, Lock, Edit, Camera, Mail, Baby, PlusCircle, Trash2, FileCheck, FileX, Volume2, Coffee, FileText, Shield, Settings, ArrowLeft, Sparkles, QrCode, Footprints, Maximize, Navigation, HelpCircle, RefreshCw, Home, Bike, Car, Bus, Building2, Building, ShieldCheck, BarChart3, CheckCircle2, IndianRupee, Users, ArrowUpRight, Laptop, Award } from 'lucide-react';
@@ -582,7 +583,9 @@ const ProfilePage: React.FC = () => {
         setIsSubmittingVehicle(true);
         try {
             // 1. Upload odometer picture
-            const uploadRes = await api.uploadDocument(vehicleOdoImage, 'onboarding-documents', undefined, 'odometer_picture');
+            const uploadRes = await api.uploadDocument(vehicleOdoImage, 'onboarding-documents', undefined, 'odometer_picture', 'ops');
+            // Persist only the canonical (token-free) storage URL — never a tokenized proxy URL
+            const odometerPictureUrl = toCanonicalStorageUrl(uploadRes.url);
             
             // 2. Check if user already has an approved vehicle
             const activeVehicles = vehiclesList.filter(v => v.status === 'approved');
@@ -610,7 +613,7 @@ const ProfilePage: React.FC = () => {
                 }
 
                 const notificationMsg = `[Vehicle Add Request] ${user.name} requested to add vehicle "${vehicleBrand}". Reason: "${vehicleChangeReason}"`;
-                const reqLink = `/profile?approveVehicleAdd=true&reqUserId=${user.id}&type=${vehicleType}&brand=${encodeURIComponent(vehicleBrand)}&cc=${vehicleCC}&odo=${vehicleOdo}&img=${encodeURIComponent(uploadRes.url)}&reason=${encodeURIComponent(vehicleChangeReason)}`;
+                const reqLink = `/profile?approveVehicleAdd=true&reqUserId=${user.id}&type=${vehicleType}&brand=${encodeURIComponent(vehicleBrand)}&cc=${vehicleCC}&odo=${vehicleOdo}&img=${encodeURIComponent(odometerPictureUrl)}&reason=${encodeURIComponent(vehicleChangeReason)}`;
 
                 const promises = Array.from(notifyTargets).map(targetId => {
                     return api.createNotification({
@@ -631,7 +634,7 @@ const ProfilePage: React.FC = () => {
                     brandName: vehicleBrand,
                     engineCc: vehicleCC ? parseInt(vehicleCC) : null,
                     odometerReading: parseInt(vehicleOdo),
-                    odometerPictureUrl: uploadRes.url,
+                    odometerPictureUrl,
                     status: 'approved'
                 });
 
@@ -4571,7 +4574,7 @@ const ProfilePage: React.FC = () => {
                             {imgParam && (
                                 <div className="mt-2 border border-white/10 rounded-xl overflow-hidden bg-black/40">
                                     <p className="p-2 bg-white/5 font-semibold text-gray-300">Odometer Reading Picture:</p>
-                                    <img src={imgParam} alt="Odometer" className="w-full h-auto object-cover max-h-[200px]" />
+                                    <img src={getProxyUrl(imgParam)} alt="Odometer" className="w-full h-auto object-cover max-h-[200px]" />
                                 </div>
                             )}
                         </div>
@@ -4585,7 +4588,7 @@ const ProfilePage: React.FC = () => {
                                             brandName: brandParam!,
                                             engineCc: ccParam ? parseInt(ccParam) : null,
                                             odometerReading: parseInt(odoParam || '0'),
-                                            odometerPictureUrl: imgParam!,
+                                            odometerPictureUrl: toCanonicalStorageUrl(imgParam!),
                                             status: 'approved'
                                         });
 

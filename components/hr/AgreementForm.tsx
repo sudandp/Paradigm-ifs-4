@@ -66,8 +66,8 @@ const AgreementForm: React.FC<AgreementFormProps> = ({ onSave, onClose, initialD
                         <fieldset className="border p-4 rounded-lg">
                             <legend className="text-md font-semibold px-2">Attachments</legend>
                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                                <Controller name="softCopy" control={control} render={({ field }) => ( <UploadDocument label="Soft Copy in Word Document" file={field.value} onFileChange={field.onChange} /> )} />
-                                <Controller name="scannedCopy" control={control} render={({ field }) => ( <UploadDocument label="Scanned Copy of Signed Document" file={field.value} onFileChange={field.onChange} /> )} />
+                                <Controller name="softCopy" control={control} render={({ field }) => ( <UploadDocument purpose="ops" label="Soft Copy in Word Document" file={field.value} onFileChange={field.onChange} /> )} />
+                                <Controller name="scannedCopy" control={control} render={({ field }) => ( <UploadDocument purpose="ops" label="Scanned Copy of Signed Document" file={field.value} onFileChange={field.onChange} /> )} />
                              </div>
                         </fieldset>
 
