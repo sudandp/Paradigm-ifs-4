@@ -68,7 +68,7 @@ const NameInputModal: React.FC<{
     if (!isOpen) return null;
 
     return (
-        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onClose}>
             <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-md m-4" onClick={e => e.stopPropagation()}>
                 <h3 className="text-lg font-bold">{title}</h3>
                 <div className="mt-4">
@@ -1495,7 +1495,7 @@ const EntityManagement: React.FC = () => {
                 Are you sure you want to delete the {deleteModalState.type} "{deleteModalState.name}"? This action cannot be undone.
             </Modal>
             {viewingClients && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60" onClick={() => setViewingClients(null)}>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setViewingClients(null)}>
                     <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-md m-4 animate-fade-in-scale" onClick={e => e.stopPropagation()}>
                         <h3 className="text-lg font-bold text-primary-text mb-4">Societies in {viewingClients.companyName}</h3>
                         {viewingClients.clients.length > 0 ? (

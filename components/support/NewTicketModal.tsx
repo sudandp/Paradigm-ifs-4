@@ -164,7 +164,7 @@ const NewTicketModal: React.FC<NewTicketModalProps> = ({ isOpen, onClose, onSucc
 
   // Desktop Modal View
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div className="bg-card rounded-xl shadow-card w-full max-w-lg m-4 animate-fade-in-scale flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
         <div className="p-6 border-b flex-shrink-0">
           <h3 className="text-lg font-bold text-primary-text">Create New Post</h3>

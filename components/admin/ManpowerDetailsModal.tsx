@@ -141,7 +141,7 @@ const ManpowerDetailsModal: React.FC<ManpowerDetailsModalProps> = ({
   if (!isOpen) return null;
 
   return createPortal(
-    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
       <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-sm sm:max-w-lg md:max-w-2xl m-4 animate-fade-in-scale flex flex-col" onClick={e => e.stopPropagation()}>
         <h3 className="text-lg font-bold text-primary-text">Allocate Manpower</h3>
         <p className="text-sm text-muted mb-4">For site: {siteName}</p>

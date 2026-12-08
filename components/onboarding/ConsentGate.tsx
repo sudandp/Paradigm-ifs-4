@@ -19,7 +19,7 @@ const ConsentGate: React.FC<ConsentGateProps> = ({ onAccept, onDecline }) => {
     const allAccepted = acceptedTerms && acceptedDataProcessing && acceptedAadhaar && acceptedBackground && acceptedAiProcessing;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
             <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl">
                 <div className="p-6 border-b border-gray-100 flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
