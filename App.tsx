@@ -727,9 +727,11 @@ const App: React.FC = () => {
     const syncData = async () => {
       try {
         await withTimeout((async () => {
-          const { settings: rawSyncSettings, roles, holidays } = await apiService.getInitialAppData();
+          const [{ settings: rawSyncSettings, roles, holidays }, recurringHolidays] = await Promise.all([
+            apiService.getInitialAppData(),
+            apiService.getRecurringHolidays(),
+          ]);
           const settings = rawSyncSettings || {};
-          const recurringHolidays = await apiService.getRecurringHolidays();
           if (settings.enrollmentRules) initEnrollmentRules(settings.enrollmentRules);
           if (roles) initRoles(roles);
           if (settings.attendanceSettings && holidays) {

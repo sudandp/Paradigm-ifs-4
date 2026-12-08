@@ -258,7 +258,10 @@ import { calculateSiteTravelTime, validateFieldStaffAttendance } from '../utils/
 import { isTechnicalRole, calculateWorkingHours, isBangaloreLocation, getStaffCategory, isAttendanceExemptRole, hasApprovedHolidayWork } from '../utils/attendanceCalculations';
 import { buildAttendanceDayKeyByEventId } from '../utils/attendanceDayGrouping';
 import { FIXED_HOLIDAYS } from '../utils/constants';
-import { GoogleGenAI, Type, Modality } from '@google/genai';
+// @google/genai (~260 KB) is loaded on first AI call, not at app start.
+import type { GoogleGenAI } from '@google/genai';
+let genAiModulePromise: Promise<typeof import('@google/genai')> | null = null;
+const loadGenAI = () => (genAiModulePromise ??= import('@google/genai'));
 import { withTimeout } from '../utils/async';
 import { getProxyUrl } from '../utils/fileUrl';
 import {
@@ -314,14 +317,16 @@ const msUntilMidnightIST = (): number => {
 };
 
 interface KeyState {
-  client: GoogleGenAI;
+  apiKey: string;
+  client: GoogleGenAI | null; // created on first use (see callWithFallback)
   dailyCount: number;     // requests used today
   dailyResetAt: number;   // timestamp when dailyCount was last zeroed (midnight IST)
   cooldownUntil: number;  // timestamp until which this key must not be used
 }
 
 const keyPool: KeyState[] = rawKeys.map(k => ({
-  client: new GoogleGenAI({ apiKey: k }),
+  apiKey: k,
+  client: null,
   dailyCount: 0,
   dailyResetAt: Date.now(),
   cooldownUntil: 0,
@@ -345,7 +350,7 @@ if (keyPool.length === 0) {
 }
 
 // Convenience alias for legacy `if (!ai)` guards
-const ai: GoogleGenAI | null = keyPool[0]?.client ?? null;
+const ai: boolean = keyPool.length > 0;
 
 /**
  * Returns the first key (by index 0→4) that:
@@ -387,6 +392,10 @@ const callWithFallback = async <T>(fn: (client: GoogleGenAI) => Promise<T>): Pro
     state.cooldownUntil = Date.now() + 200; // brief lock while in-flight
 
     try {
+      if (!state.client) {
+        const { GoogleGenAI } = await loadGenAI();
+        state.client = new GoogleGenAI({ apiKey: state.apiKey });
+      }
       const result = await fn(state.client);
       state.cooldownUntil = 0;
       state.dailyCount++;
@@ -11406,6 +11415,7 @@ export const api = {
       return { isMatch: isExact, reason: isExact ? 'Exact match (AI disabled).' : 'No match (AI disabled).' };
     }
     try {
+      const { Type } = await loadGenAI();
       return await callWithFallback(client => client.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: `Are these two names referring to the same person? Name 1: "${name1}", Name 2: "${name2}". Respond in JSON with keys: "isMatch" (boolean) and "reason" (string).`,
@@ -11433,6 +11443,7 @@ export const api = {
       };
     }
     try {
+      const { Type } = await loadGenAI();
       return await callWithFallback(client => client.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: {
@@ -11468,6 +11479,7 @@ export const api = {
       return base64;
     }
     try {
+      const { Modality } = await loadGenAI();
       const response = await callWithFallback(client => client.models.generateContent({
         model: 'gemini-2.5-flash-image',
         contents: {

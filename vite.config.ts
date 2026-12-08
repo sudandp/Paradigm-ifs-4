@@ -16,6 +16,31 @@ try {
   // Ignore DNS override errors in environments that restrict custom resolvers
 }
 
+// Which vendor chunk each npm package goes into (see build.rollupOptions.output.manualChunks).
+const VENDOR_CHUNKS: Record<string, string[]> = {
+  'react-vendor': ['react', 'react-dom', 'react-router', 'react-router-dom', 'zustand', 'scheduler'],
+  'ui-vendor': ['lucide-react', 'framer-motion'],
+  'pdf-vendor': ['@react-pdf/*', 'jspdf', 'jspdf-autotable', 'pdf-lib'],
+  'pdf-worker': ['pdfjs-dist'],
+  'excel-vendor': ['exceljs'],
+  'charts-vendor': ['chart.js', 'recharts'],
+  'maps-vendor': ['leaflet'],
+  'database-vendor': ['@supabase/*', '@tanstack/*'],
+  'date-vendor': ['date-fns', 'react-date-range'],
+  'ml-vision': ['@vladmandic/face-api'],
+  'ocr-vendor': ['tesseract.js'],
+  'ai-vendor': ['@google/genai'],
+  'capacitor-core': ['@capacitor/core', '@capacitor/preferences', '@capacitor/app', '@capacitor/browser', '@capacitor/network'],
+  'capacitor-native': ['@capacitor/geolocation', '@capacitor/camera', '@capacitor/filesystem', '@capacitor/status-bar', '@capacitor/keyboard', '@capacitor/local-notifications'],
+  // Small libraries used both at start-up and by the PDF/Excel libraries. Without their
+  // own chunk Rollup puts them inside pdf-vendor (jspdf depends on them), and then
+  // start-up code (utils/secureStorage.ts -> crypto-js, buffer -> base64-js) loads all of it.
+  'shared-vendor': ['crypto-js', 'base64-js', 'buffer', 'ieee754', '@babel/*', '@swc/*', 'tslib', 'events', 'inherits'],
+};
+const VENDOR_CHUNK_BY_PACKAGE: Record<string, string> = Object.fromEntries(
+  Object.entries(VENDOR_CHUNKS).flatMap(([chunk, pkgs]) => pkgs.map(p => [p, chunk])),
+);
+
 // https://vitejs.dev/config/
 export default defineConfig({
   base: '/',
@@ -1929,21 +1954,19 @@ export default defineConfig({
     chunkSizeWarningLimit: 8000,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router', 'react-router-dom', 'zustand'],
-          'ui-vendor': ['lucide-react', 'framer-motion'],
-          'pdf-vendor': ['@react-pdf/renderer', 'jspdf', 'jspdf-autotable', 'pdf-lib'],
-          'pdf-worker': ['pdfjs-dist'],
-          'excel-vendor': ['exceljs', 'jszip'],
-          'charts-vendor': ['chart.js', 'recharts'],
-          'maps-vendor': ['leaflet'],
-          'database-vendor': ['@supabase/supabase-js', '@tanstack/react-query'],
-          'date-vendor': ['date-fns', 'react-date-range'],
-          'ml-vision': ['@vladmandic/face-api'],
-          'ocr-vendor': ['tesseract.js'],
-          'ai-vendor': ['@google/genai'],
-          'capacitor-core': ['@capacitor/core', '@capacitor/preferences', '@capacitor/app', '@capacitor/browser', '@capacitor/network'],
-          'capacitor-native': ['@capacitor/geolocation', '@capacitor/camera', '@capacitor/filesystem', '@capacitor/status-bar', '@capacitor/keyboard', '@capacitor/local-notifications']
+        // Function form on purpose: the object form also moves every dependency of the
+        // listed packages into their chunk, so when start-up code shared one of those
+        // dependencies the whole chunk loaded at start (pdf-vendor 2.3 MB + excel-vendor
+        // 1 MB on every app launch). Here a chunk holds only the packages named below;
+        // shared dependencies are split by Rollup as usual.
+        manualChunks: (id: string) => {
+          // Last node_modules segment = the package that owns the file (handles nested deps).
+          const m = [...id.matchAll(/[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/g)].pop();
+          if (!m) return undefined;
+          const pkg = m[1].replace(/\\/g, '/');
+          // '@scope/*' entries keep a whole package family (e.g. @supabase/auth-js) together.
+          return VENDOR_CHUNK_BY_PACKAGE[pkg]
+            ?? (pkg.startsWith('@') ? VENDOR_CHUNK_BY_PACKAGE[pkg.split('/')[0] + '/*'] : undefined);
         }
       }
     }
