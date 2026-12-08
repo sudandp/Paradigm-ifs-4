@@ -129,8 +129,18 @@ export function decodeStoragePathOnce(raw: string): string | null {
   }
 }
 
-/** Origins allowed to read proxy responses cross-origin (web app + Capacitor WebViews). */
-export const VIEW_FILE_ALLOWED_ORIGINS = ['https://app.paradigmfms.com', 'capacitor://localhost', 'http://localhost'];
+/**
+ * Origins allowed to read proxy responses cross-origin (web app + Capacitor WebViews).
+ * Android's WebView runs at https://localhost (capacitor.config androidScheme: 'https');
+ * iOS runs at capacitor://localhost. Without the Android origin the app can't fetch
+ * /api/file-token, so every private image loads without a token and fails.
+ */
+export const VIEW_FILE_ALLOWED_ORIGINS = [
+  'https://app.paradigmfms.com',
+  'https://localhost',
+  'capacitor://localhost',
+  'http://localhost',
+];
 
 /** CORS headers for the Vercel function (Express uses its global cors middleware instead). */
 export function viewFileCorsHeaders(origin: string | undefined | null): Record<string, string> {
