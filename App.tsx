@@ -1359,9 +1359,7 @@ const App: React.FC = () => {
 
       if (webClientId && !webClientId.includes('your-web-id')) {
         SocialLogin.initialize({
-          google: {
-            webClientId: webClientId, 
-          }
+          google: socialLoginGoogleOptions(Capacitor.getPlatform()),
         }).catch(err => console.warn('SocialLogin failed to initialize:', err));
       } else {
         console.warn('Native Google Sign-In: Web Client ID is missing or using placeholder.');
