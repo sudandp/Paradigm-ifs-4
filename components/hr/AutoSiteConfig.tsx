@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ArrowLeft, Plus, Trash2, Save, Loader2, Zap, Calendar,
@@ -259,6 +260,7 @@ const AutoSiteConfig: React.FC<AutoSiteConfigProps> = ({
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const showResetConfirmDialogRef = useDialog(!!showResetConfirm, () => setShowResetConfirm(false));
 
   useEffect(() => {
     let mounted = true;
@@ -380,7 +382,7 @@ const AutoSiteConfig: React.FC<AutoSiteConfigProps> = ({
 
       {/* Reset confirm overlay */}
       {showResetConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div ref={showResetConfirmDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-card border border-border rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 bg-red-50 rounded-xl text-red-500"><AlertCircle className="h-5 w-5" /></div>

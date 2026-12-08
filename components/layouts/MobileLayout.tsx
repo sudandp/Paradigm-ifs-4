@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from './Header';
@@ -35,6 +36,7 @@ const MobileLayout: React.FC = () => {
         }
     };
     const { fetchNotifications, isPanelOpen, setIsPanelOpen } = useNotificationStore();
+    const panelDialogRef = useDialog(isPanelOpen, () => setIsPanelOpen(false));
     const { user } = useAuthStore();
     const isMobileHome = location.pathname === '/mobile-home' || location.pathname === '/';
     const [isHeaderVisible, setIsHeaderVisible] = useState(!isMobileHome);
@@ -327,7 +329,7 @@ const MobileLayout: React.FC = () => {
 
             {/* Notification Panel Overlay */}
             {isPanelOpen && (
-                <div className="fixed inset-0 z-[100] animate-slide-in-right">
+                <div ref={panelDialogRef} className="fixed inset-0 z-[100] animate-slide-in-right">
                     <NotificationPanel isOpen={isPanelOpen} onClose={() => setIsPanelOpen(false)} isMobile={true} />
                 </div>
             )}

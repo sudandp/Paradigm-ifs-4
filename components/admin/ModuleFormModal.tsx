@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect } from 'react';
 import { useForm, Controller, Resolver } from 'react-hook-form';
 import * as yup from 'yup';
@@ -40,10 +41,11 @@ const TaskGroupFormModal: React.FC<TaskGroupFormModalProps> = ({ isOpen, onClose
     }
   }, [isOpen, initialData, reset]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4" onClick={onClose}>
       <div className="bg-card rounded-xl shadow-card w-full max-w-2xl my-8 animate-fade-in-scale flex flex-col" onClick={e => e.stopPropagation()}>
         <form onSubmit={handleSubmit(onSave)}>
           <div className="p-4 border-b">

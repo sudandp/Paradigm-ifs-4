@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
@@ -157,6 +158,7 @@ const AttendanceActionPage: React.FC = () => {
     const [alarmVolume, setAlarmVolume] = useState(70);
     const [isSnoozeEnabled, setIsSnoozeEnabled] = useState(false);
     const [usePasscodeFallback, setUsePasscodeFallback] = useState(false);
+    const usePasscodeFallbackDialogRef = useDialog(!!usePasscodeFallback, () => setUsePasscodeFallback(false));
     const [passcode, setPasscode] = useState('');
     const [isVerifyingPasscode, setIsVerifyingPasscode] = useState(false);
     const [isVerified, setIsVerified] = useState(false);
@@ -888,7 +890,7 @@ const AttendanceActionPage: React.FC = () => {
                 {/* Passcode Modal */}
                 <AnimatePresence>
                     {usePasscodeFallback && (
-                        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-6">
+                        <div ref={usePasscodeFallbackDialogRef} className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-6">
                             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
                                 className="w-full max-w-xs rounded-3xl p-8 text-center shadow-2xl border border-gray-100 bg-white"
                             >
@@ -1180,7 +1182,7 @@ const AttendanceActionPage: React.FC = () => {
             {/* Passcode Modal */}
             <AnimatePresence>
                 {usePasscodeFallback && (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-6">
+                    <div ref={usePasscodeFallbackDialogRef} className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-md p-6">
                         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
                             className="w-full max-w-xs rounded-3xl p-8 text-center shadow-2xl border border-white/10 backdrop-blur-xl"
                             style={{ background: 'linear-gradient(180deg, rgba(6,30,18,0.97) 0%, rgba(3,18,10,0.99) 100%)' }}>

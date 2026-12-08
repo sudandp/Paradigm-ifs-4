@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { 
   X, 
@@ -49,6 +50,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
     }
   }, [site]);
 
+  const dialogRef = useDialog(!(!isOpen || !formData), onClose);
   if (!isOpen || !formData) return null;
 
   const defaultTiers: EscalationTier[] = [
@@ -89,7 +91,7 @@ export const SiteEscalationDrawer: React.FC<SiteEscalationDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm animate-fade-in flex justify-end" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm animate-fade-in flex justify-end" onClick={onClose}>
       <div 
         className="w-full max-w-2xl bg-white dark:bg-zinc-900 h-full shadow-2xl overflow-y-auto flex flex-col border-l border-gray-200 dark:border-zinc-800 animate-slide-in-right"
         onClick={(e) => e.stopPropagation()}

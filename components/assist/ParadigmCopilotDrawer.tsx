@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   X, Send, Sparkles, Bot, AlertTriangle, ShieldCheck,
@@ -118,10 +119,11 @@ export const ParadigmCopilotDrawer: React.FC<ParadigmCopilotDrawerProps> = ({
     }
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 backdrop-blur-xs transition-opacity duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex justify-end bg-slate-950/30 backdrop-blur-xs transition-opacity duration-200">
       {/* Slide-over Drawer Panel */}
       <div 
         className={`w-full sm:w-[440px] md:w-[460px] h-full shadow-2xl flex flex-col justify-between overflow-hidden transition-all duration-300 ${

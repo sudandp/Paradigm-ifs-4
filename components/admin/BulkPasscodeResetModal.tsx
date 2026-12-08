@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { api } from '../../services/api';
 import type { User } from '../../types';
@@ -86,6 +87,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
     onClose();
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
@@ -129,7 +131,7 @@ export const BulkPasscodeResetModal: React.FC<BulkPasscodeResetModalProps> = ({
           </div>
         </Modal>
       ) : (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div ref={dialogRef} className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[85vh]">
             {/* Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/50">

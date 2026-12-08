@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef } from 'react';
 import ExcelJS from 'exceljs';
 import { saveAsHybrid as saveAs } from '../../utils/fileDownloader';
@@ -71,6 +72,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
   const [syncToEssl, setSyncToEssl] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   /**
@@ -621,7 +623,7 @@ export const BulkEmployeeUploadModal: React.FC<BulkEmployeeUploadModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="bg-white dark:bg-[#072415] border border-slate-200 dark:border-[#134426] rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[#134426] flex items-center justify-between bg-slate-50 dark:bg-[#041b0f]/80">

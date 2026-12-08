@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { api } from '../../services/api';
 import { getUserDevices } from '../../services/deviceService';
@@ -2144,6 +2145,7 @@ const FieldStaffTracking: React.FC = () => {
 
     const [userDevices, setUserDevices] = useState<any[]>([]);
     const [showDevicesModal, setShowDevicesModal] = useState(false);
+    const devicesDialogRef = useDialog(showDevicesModal && selectedUser !== 'all', () => setShowDevicesModal(false));
 
     useEffect(() => {
         if (selectedUser === 'all') {
@@ -2891,7 +2893,7 @@ const FieldStaffTracking: React.FC = () => {
             {/* Devices List Modal */}
             <AnimatePresence>
                 {showDevicesModal && selectedUser !== 'all' && (
-                    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
+                    <div ref={devicesDialogRef} className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
                         <motion.div 
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}

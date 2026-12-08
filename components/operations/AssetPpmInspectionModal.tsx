@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -144,6 +145,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
     }
   }, [isOpen, asset.id, asset.category]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   // Active checklist parameters
@@ -240,7 +242,7 @@ export const AssetPpmInspectionModal: React.FC<AssetPpmInspectionModalProps> = (
 
   if (createdTicket) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+      <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
         <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="px-6 py-4 bg-gradient-to-r from-red-950 via-slate-900 to-slate-900 text-white flex items-center justify-between">

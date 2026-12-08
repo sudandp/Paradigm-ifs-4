@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { getFullName } from '../../utils/personName';
 import { 
@@ -34,6 +35,7 @@ export const ApproveSubmissionModal: React.FC<ApproveSubmissionModalProps> = ({
   const [signedDocUrl, setSignedDocUrl] = useState<string | null>(null);
   const [overrideWithoutSign, setOverrideWithoutSign] = useState(false);
 
+  const dialogRef = useDialog(!(!isOpen || !submission), onClose);
   if (!isOpen || !submission) return null;
 
   const employeeName = `${getFullName(submission.personal)}`.trim() || 'Candidate';
@@ -52,7 +54,7 @@ export const ApproveSubmissionModal: React.FC<ApproveSubmissionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div 
         className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"

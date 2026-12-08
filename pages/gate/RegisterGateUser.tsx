@@ -2,6 +2,7 @@
  * RegisterGateUser.tsx — Admin page to register users for gate attendance
  * Generates QR code and optional passcode.
  */
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -59,16 +60,19 @@ const RegisterGateUser: React.FC = () => {
   const [search, setSearch] = useState('');
   
   const [showForm, setShowForm] = useState(false);
+  const showFormDialogRef = useDialog(!!showForm, () => setShowForm(false));
   const [registering, setRegistering] = useState(false);
   
   const [employees, setEmployees] = useState<any[]>([]);
   const [empSearch, setEmpSearch] = useState('');
   const [selectedEmployee, setSelectedEmployee] = useState<any>(null);
   const [registeredUser, setRegisteredUser] = useState<GateUser | null>(null);
+  const registeredUserDialogRef = useDialog(!!registeredUser, () => setRegisteredUser(null));
 
   // Print ID Card state
   const [printUser, setPrintUser] = useState<GateUser | null>(null);
   const [selectedUserQr, setSelectedUserQr] = useState<GateUser | null>(null);
+  const selectedUserQrDialogRef = useDialog(!!selectedUserQr, () => setSelectedUserQr(null));
   const [printCompanyName, setPrintCompanyName] = useState('PARADIGM OFFICE');
   const [printTerms, setPrintTerms] = useState('1. This card is property of the company.\n2. Loss must be reported immediately.\n3. Return upon termination of employment.');
   const [printAddress, setPrintAddress] = useState('Plot No. 42, Knowledge Park III,\nGreater Noida, UP - 201310');
@@ -495,7 +499,7 @@ const RegisterGateUser: React.FC = () => {
 
       <AnimatePresence>
         {showForm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 md:bg-black/40 backdrop-blur-md md:backdrop-blur-sm p-4">
+          <div ref={showFormDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 md:bg-black/40 backdrop-blur-md md:backdrop-blur-sm p-4">
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -832,7 +836,7 @@ const RegisterGateUser: React.FC = () => {
       {/* Success Modal */}
       <AnimatePresence>
         {registeredUser && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 md:bg-black/40 backdrop-blur-md md:backdrop-blur-sm p-4">
+          <div ref={registeredUserDialogRef} className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 md:bg-black/40 backdrop-blur-md md:backdrop-blur-sm p-4">
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -880,7 +884,7 @@ const RegisterGateUser: React.FC = () => {
 
       <AnimatePresence>
         {selectedUserQr && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md p-6">
+          <div ref={selectedUserQrDialogRef} className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md p-6">
              {/* Backdrop click to close */}
              <div className="absolute inset-0" onClick={() => setSelectedUserQr(null)} />
              

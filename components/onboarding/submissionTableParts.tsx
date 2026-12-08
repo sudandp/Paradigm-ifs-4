@@ -2,6 +2,7 @@
  * Shared building blocks for the onboarding submissions tables
  * (Verification Dashboard + My Submissions).
  */
+import { useDialog } from '../../hooks/useDialog';
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckSquare, XSquare, Square, MoreHorizontal } from 'lucide-react';
@@ -211,6 +212,7 @@ export const useDismissOnScroll = (active: boolean, close: () => void) => {
 /** Compact "4/5" document summary; click to open the full toggle badges in a popover. */
 export const CompactDocSummary: React.FC<{ submission: OnboardingData; onToggleDoc: (key: string) => void }> = ({ submission, onToggleDoc }) => {
     const [anchor, setAnchor] = useState<DOMRect | null>(null);
+    const anchorDialogRef = useDialog(!!anchor, () => setAnchor(null));
     const close = useCallback(() => setAnchor(null), []);
     useDismissOnScroll(!!anchor, close);
 
@@ -239,7 +241,7 @@ export const CompactDocSummary: React.FC<{ submission: OnboardingData; onToggleD
                 <span className={`text-xs font-bold tabular-nums ${tone}`}>{done}/{total}</span>
             </button>
             {anchor && createPortal(
-                <div className="fixed inset-0 z-[90]" onClick={close}>
+                <div ref={anchorDialogRef} className="fixed inset-0 z-[90]" onClick={close}>
                     <div
                         className="fixed bg-white dark:bg-[#092c19] rounded-xl shadow-xl border border-slate-200 dark:border-[#134426] p-3"
                         style={{ top: popTop, left: popLeft }}
@@ -268,6 +270,7 @@ export interface RowMenuItem {
 export const RowActionsMenu: React.FC<{ items: RowMenuItem[] }> = ({ items }) => {
     const [anchor, setAnchor] = useState<DOMRect | null>(null);
     const close = useCallback(() => setAnchor(null), []);
+    const anchorDialogRef = useDialog(!!anchor, close);
     useDismissOnScroll(!!anchor, close);
 
     const menuHeight = items.length * 34 + 12;
@@ -290,7 +293,7 @@ export const RowActionsMenu: React.FC<{ items: RowMenuItem[] }> = ({ items }) =>
                 <MoreHorizontal className="h-4 w-4" />
             </button>
             {anchor && createPortal(
-                <div className="fixed inset-0 z-[90]" onClick={close}>
+                <div ref={anchorDialogRef} className="fixed inset-0 z-[90]" onClick={close}>
                     <div
                         className="fixed w-[200px] bg-white dark:bg-[#092c19] rounded-xl shadow-xl border border-slate-200 dark:border-[#134426] py-1.5"
                         style={{ top, left }}

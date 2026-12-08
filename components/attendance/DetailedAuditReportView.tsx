@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { format } from 'date-fns';
 import { Range } from 'react-date-range';
@@ -453,6 +454,7 @@ const DetailedAuditReportView: React.FC<{
   const [selectedEmpCode, setSelectedEmpCode] = useState<string>('');
   const [viewMode, setViewMode] = useState<'single' | 'all'>('single');
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const showConfirmModalDialogRef = useDialog(!!showConfirmModal, () => setShowConfirmModal(false));
   const [auditDeptFilter, setAuditDeptFilter] = useState<DepartmentKey | 'all'>(
     selectedDeptCard && selectedDeptCard !== 'all' ? selectedDeptCard : 'all'
   );
@@ -2790,7 +2792,7 @@ const DetailedAuditReportView: React.FC<{
     <div className="space-y-6 bg-white dark:bg-[#072415] p-6 rounded-2xl border border-slate-200 dark:border-[#134426] shadow-xs relative">
       {/* ── FRIENDLY CONFIRMATION SAFETY MODAL ────────────────────────────── */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+        <div ref={showConfirmModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white dark:bg-[#072415] border-2 border-amber-500/50 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4">
             <div className="flex items-center gap-3 border-b border-slate-100 dark:border-[#134426] pb-3">
               <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">

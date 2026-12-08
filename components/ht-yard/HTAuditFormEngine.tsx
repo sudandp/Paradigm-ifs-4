@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   CheckCircle2, HelpCircle, Check, Plus, Minus, Pencil, X, Calendar, 
@@ -299,6 +300,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
   // Smart GPS & Catalog States
   const [fetchingGpsKey, setFetchingGpsKey] = useState<string | null>(null);
   const [showCatalogModal, setShowCatalogModal] = useState<boolean>(false);
+  const showCatalogModalDialogRef = useDialog(!!showCatalogModal, () => setShowCatalogModal(false));
   const [catalogSearch, setCatalogSearch] = useState<string>('');
   const [catalogCategoryFilter, setCatalogCategoryFilter] = useState<string>('ALL');
 
@@ -331,6 +333,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
   // Add Field to Section Modal State
   const [showAddFieldModal, setShowAddFieldModal] = useState(false);
+  const showAddFieldModalDialogRef = useDialog(!!showAddFieldModal, () => setShowAddFieldModal(false));
   const [newFieldLabel, setNewFieldLabel] = useState('');
   const [newFieldType, setNewFieldType] = useState('select');
   const [newFieldUnit, setNewFieldUnit] = useState('');
@@ -340,6 +343,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
   // Add Section / Stage Modal State
   const [showAddSectionModal, setShowAddSectionModal] = useState(false);
+  const showAddSectionModalDialogRef = useDialog(!!showAddSectionModal, () => setShowAddSectionModal(false));
   const [newSectionTitle, setNewSectionTitle] = useState('');
   const [isAddingSection, setIsAddingSection] = useState(false);
 
@@ -2333,7 +2337,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
       {/* 40+ OEM EQUIPMENT CATALOG SELECTION MODAL */}
       {showCatalogModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div ref={showCatalogModalDialogRef} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-2xl w-full shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2.5">
@@ -2605,7 +2609,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
       {/* ADD QUESTION TO SECTION MODAL */}
       {showAddFieldModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div ref={showAddFieldModalDialogRef} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2.5">
@@ -2856,7 +2860,7 @@ export const HTAuditFormEngine: React.FC<HTAuditFormEngineProps> = ({
 
       {/* Add New Section / Stage Modal */}
       {showAddSectionModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
+        <div ref={showAddSectionModalDialogRef} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { hrmApi } from '../../services/hrm.api';
 import StageBadge from './StageBadge';
@@ -43,6 +44,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
   const [loading, setLoading] = useState<boolean>(true);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
+  const showCreateModalDialogRef = useDialog(!!showCreateModal, () => setShowCreateModal(false));
   const [selectedType, setSelectedType] = useState<string>('offer');
   const [creating, setCreating] = useState<boolean>(false);
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
@@ -219,7 +221,7 @@ const LettersTab: React.FC<LettersTabProps> = ({ candidateId, candidateName, onL
 
       {/* Draft Creator Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
+        <div ref={showCreateModalDialogRef} className="fixed inset-0 z-[1000] flex items-center justify-center bg-black bg-opacity-40">
           <div className="bg-white border border-border w-full max-w-sm p-6 rounded-[2px] shadow-2xl animate-fade-in-scale">
             <h4 className="text-sm font-bold text-primary-text uppercase tracking-tight mb-4 pb-2 border-b border-slate-50 flex items-center gap-1.5">
               <Mail className="w-4 h-4 text-slate-500" />

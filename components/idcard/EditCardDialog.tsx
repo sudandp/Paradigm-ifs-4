@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useMemo, useState } from 'react';
 import hotToast from 'react-hot-toast';
 import { Camera, Loader2, Save, X } from 'lucide-react';
@@ -37,6 +38,7 @@ const EditCardDialog: React.FC<{
   onClose: () => void;
   onSaved: () => void;
 }> = ({ job: jobProp, adjust, onClose, onSaved }) => {
+  const dialogRef = useDialog(true, onClose);
   const creating = !jobProp;
   const job = useMemo(() => jobProp || blankJob(), [jobProp]);
   const p = job.personal || {};
@@ -125,7 +127,7 @@ const EditCardDialog: React.FC<{
   );
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-3" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-3" onClick={onClose}>
       <div className="bg-white dark:bg-[#041b0f] rounded-2xl shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-slate-100 dark:border-[#134426]">
           <h3 className="font-bold text-slate-900 dark:text-white">

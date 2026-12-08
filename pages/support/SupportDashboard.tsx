@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -184,6 +185,7 @@ const SupportDashboard: React.FC = () => {
     const [showAllScores, setShowAllScores] = useState<boolean>(false);
     const [hasSetDefaultRole, setHasSetDefaultRole] = useState(false);
     const [isScoreInfoModalOpen, setIsScoreInfoModalOpen] = useState(false);
+    const isScoreInfoModalOpenDialogRef = useDialog(!!isScoreInfoModalOpen, () => setIsScoreInfoModalOpen(false));
 
     const [filters, setFilters] = useState({
         status: 'all',
@@ -834,7 +836,7 @@ const SupportDashboard: React.FC = () => {
 
         {/* Score Information Fixed Dialog */}
         {isScoreInfoModalOpen && (
-            <div 
+            <div ref={isScoreInfoModalOpenDialogRef} 
                 className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm shadow-2xl transition-opacity animate-in fade-in duration-200" 
                 onClick={() => setIsScoreInfoModalOpen(false)}
             >

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Search, X, Check, Plus } from 'lucide-react';
@@ -45,6 +46,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
     id,
 }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const sheetDialogRef = useDialog(isOpen, () => setIsOpen(false));
     const [searchTerm, setSearchTerm] = useState('');
     const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -172,7 +174,7 @@ const MobileBottomSheetSelect: React.FC<MobileBottomSheetSelectProps> = ({
             {/* Bottom Sheet Drawer Modal (Rendered via Portal to escape parent containers) */}
             {isOpen &&
                 createPortal(
-                    <div className="fixed inset-0 z-[99999] flex flex-col justify-end">
+                    <div ref={sheetDialogRef} className="fixed inset-0 z-[99999] flex flex-col justify-end">
                         {/* Backdrop with Blur */}
                         <div
                             className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity duration-200"

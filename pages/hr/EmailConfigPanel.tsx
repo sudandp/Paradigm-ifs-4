@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import DOMPurify from 'dompurify';
 import {
@@ -610,6 +611,7 @@ const EmailConfigPanel: React.FC = () => {
     const [designationSearch, setDesignationSearch] = useState('');
     const [locationSearch, setLocationSearch] = useState('');
     const [showSmtpForm, setShowSmtpForm] = useState(false);
+    const showSmtpFormDialogRef = useDialog(!!showSmtpForm, () => setShowSmtpForm(false));
     const [editingSmtp, setEditingSmtp] = useState<any | null>(null);
     const [smtpTestEmail, setSmtpTestEmail] = useState('');
     const [testingSmtpId, setTestingSmtpId] = useState<string | null>(null);
@@ -3108,7 +3110,7 @@ const EmailConfigPanel: React.FC = () => {
 
                         {/* Add/Edit Form */}
                         {showSmtpForm && (
-                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+                            <div ref={showSmtpFormDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
                                 <div className="bg-card rounded-2xl border border-border shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
                                     <div className="flex items-center justify-between p-6 border-b border-border">
                                         <h3 className="font-bold text-base">{editingSmtp ? 'Edit SMTP Account' : 'Add SMTP Account'}</h3>

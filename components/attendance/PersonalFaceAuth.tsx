@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Camera, RefreshCw, Loader2, CheckCircle2, XCircle, Hash, Shield, Zap, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Camera as CapCamera, PermissionStatus } from '@capacitor/camera';
@@ -84,6 +85,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
   isReEnroll = false,
   enrollAndVerify = false,
 }) => {
+  const dialogRef = useDialog(true, onCancel);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -842,7 +844,7 @@ const PersonalFaceAuth: React.FC<PersonalFaceAuthProps> = ({
   // ─── Renders ─────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#041b0f] flex flex-col items-center justify-center p-6 text-center">
+      <div ref={dialogRef} className="fixed inset-0 z-50 bg-[#041b0f] flex flex-col items-center justify-center p-6 text-center">
         <Loader2 className="w-12 h-12 text-emerald-500 animate-spin mb-4" />
         <p className="text-emerald-100 font-bold uppercase tracking-widest text-sm">Initializing Biometrics...</p>
       </div>

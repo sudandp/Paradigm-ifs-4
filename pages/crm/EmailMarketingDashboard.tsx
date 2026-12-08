@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -114,8 +115,10 @@ const EmailMarketingDashboard: React.FC = () => {
   const [testEmailAddress, setTestEmailAddress] = useState<string>('sudhan@paradigmfms.com');
   const [testEmailSubject, setTestEmailSubject] = useState<string>('');
   const [showTestModal, setShowTestModal] = useState<boolean>(false);
+  const showTestModalDialogRef = useDialog(!!showTestModal, () => setShowTestModal(false));
   const [isSendingTest, setIsSendingTest] = useState<boolean>(false);
   const [previewTemplateModal, setPreviewTemplateModal] = useState<StarterTemplate | null>(null);
+  const previewTemplateModalDialogRef = useDialog(!!previewTemplateModal, () => setPreviewTemplateModal(null));
   const [modalPreviewDevice, setModalPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
 
   // Visual Template Content Editor State (User-Friendly Mode)
@@ -1775,7 +1778,7 @@ const EmailMarketingDashboard: React.FC = () => {
 
       {/* Test Email Modal */}
       {showTestModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div ref={showTestModalDialogRef} className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-card w-full max-w-md rounded-3xl border border-border shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2.5">
@@ -1855,7 +1858,7 @@ const EmailMarketingDashboard: React.FC = () => {
 
       {/* TEMPLATE QUICK PREVIEW MODAL */}
       {previewTemplateModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 animate-fade-in">
+        <div ref={previewTemplateModalDialogRef} className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 animate-fade-in">
           <div className="bg-card border border-border rounded-3xl shadow-2xl max-w-4xl w-full h-[92vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between bg-page/40">

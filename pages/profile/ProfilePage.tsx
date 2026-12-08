@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -483,6 +484,11 @@ const ProfilePage: React.FC = () => {
     const [isSavingVehicle, setIsSavingVehicle] = useState(false);
 
     const [isVehicleDetailsOpen, setIsVehicleDetailsOpen] = useState(false);
+    // Android back / Escape close the full-screen profile sheets and the correction modal.
+    const homeLocationDialogRef = useDialog(isHomeLocationOpen, () => setIsHomeLocationOpen(false));
+    const vehicleDialogRef = useDialog(isVehicleDetailsOpen, () => setIsVehicleDetailsOpen(false));
+    const settingsDialogRef = useDialog(isSettingsOpen, () => setIsSettingsOpen(false));
+    const correctionDialogRef = useDialog(!!(showCorrectionModal && previousDaySessionInfo), () => setShowCorrectionModal(false));
     const [vehiclesList, setVehiclesList] = useState<any[]>([]);
     const [isLoadingVehicles, setIsLoadingVehicles] = useState(true);
 
@@ -2273,6 +2279,7 @@ const ProfilePage: React.FC = () => {
                                     initial={{ opacity: 0, y: 100 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: 100 }}
+                                    ref={homeLocationDialogRef}
                                     className="fixed inset-0 z-[110] bg-[#041b0f] flex flex-col overflow-hidden"
                                 >
                                     {/* Header */}
@@ -2420,6 +2427,7 @@ const ProfilePage: React.FC = () => {
                                 initial={{ opacity: 0, y: 100 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: 100 }}
+                                ref={vehicleDialogRef}
                                 className="fixed inset-0 z-[110] bg-[#041b0f] flex flex-col overflow-hidden text-white"
                             >
                                 {/* Header */}
@@ -2699,6 +2707,7 @@ const ProfilePage: React.FC = () => {
                                     initial={{ opacity: 0, y: 100 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: 100 }}
+                                    ref={settingsDialogRef}
                                     className="fixed inset-0 z-[110] bg-[#041b0f] flex flex-col overflow-hidden"
                                 >
                             {/* Premium Mobile Header (Matching Profile Header) */}
@@ -3102,7 +3111,7 @@ const ProfilePage: React.FC = () => {
 
                     {/* Missed Punch-Out Correction Modal */}
                     {showCorrectionModal && previousDaySessionInfo && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+                        <div ref={correctionDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
                             <div className="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
                                 <div className="p-5 border-b border-gray-100 flex items-center gap-3">
                                     <div className="p-2 bg-rose-100 rounded-lg">

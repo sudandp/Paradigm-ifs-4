@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { format, getDaysInMonth, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, isAfter, isSameDay, isWithinInterval, endOfDay, startOfWeek, subDays, isBefore, addDays, startOfToday } from 'date-fns';
 import { Download, Lock, Loader2, Unlock, Mail, Phone } from 'lucide-react';
@@ -72,6 +73,7 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
   const { attendance, officeHolidays: storeOfficeHolidays, fieldHolidays: storeFieldHolidays, siteHolidays: storeSiteHolidays, recurringHolidays: storeRecurringHolidays } = useSettingsStore();
 
   const [showUnlockPrompt, setShowUnlockPrompt] = useState(false);
+  const showUnlockPromptDialogRef = useDialog(!!showUnlockPrompt, () => setShowUnlockPrompt(false));
   const [unlockReason, setUnlockReason] = useState('');
   const [isUnlocking, setIsUnlocking] = useState(false);
 
@@ -1087,7 +1089,7 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
       ))}
 
       {showUnlockPrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
+        <div ref={showUnlockPromptDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
           <div className="w-full max-w-md bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden transform transition-all animate-scale-in">
             <div className="p-6">
               <div className="flex items-center gap-3 mb-4">

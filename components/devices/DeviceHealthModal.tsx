@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ShieldCheck,
@@ -47,6 +48,7 @@ export const DeviceHealthModal: React.FC<DeviceHealthModalProps> = ({ isOpen, on
     }
   }, [isOpen, runAudit]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const mfg = (report?.manufacturer || 'android').toLowerCase();
@@ -58,7 +60,7 @@ export const DeviceHealthModal: React.FC<DeviceHealthModalProps> = ({ isOpen, on
   const isOptimal = (report?.reliabilityScore || 0) >= 90;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in transition-all">
+    <div ref={dialogRef} className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in transition-all">
       <div 
         className="bg-[#0A3D2E] rounded-t-3xl sm:rounded-3xl w-full max-w-lg shadow-2xl border border-white/10 overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-slide-up sm:animate-scale-in text-white"
         onClick={(e) => e.stopPropagation()}

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { X, Zap, HardDrive, ShieldCheck, CheckCircle2, Download, Trash2, Cpu, AlertCircle, WifiOff } from 'lucide-react';
 import { useAssistStore } from '../../store/assistStore';
@@ -30,6 +31,7 @@ export const OfflineBrainModal: React.FC<OfflineBrainModalProps> = ({ isOpen, on
     }
   }, [isOpen]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleStartDownload = async () => {
@@ -58,7 +60,7 @@ export const OfflineBrainModal: React.FC<OfflineBrainModalProps> = ({ isOpen, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
         {/* Header */}

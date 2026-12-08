@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { getFullName, cleanNameTokens } from '../../utils/personName';
 import { useForm, Controller, SubmitHandler, useFieldArray, Resolver } from 'react-hook-form';
@@ -228,6 +229,7 @@ const PreUpload = () => {
     }, [fetchRules]);
 
     const [isProcessing, setIsProcessing] = useState(false);
+    const isProcessingDialogRef = useDialog(!!isProcessing, () => setIsProcessing(false));
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'warning' | 'info' } | null>(null);
     const [mismatchModalState, setMismatchModalState] = useState({ isOpen: false, employeeName: '', bankName: '', reason: '' });
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -1700,7 +1702,7 @@ const PreUpload = () => {
     return (
         <>
             {isProcessing && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center animate-fade-in">
+                <div ref={isProcessingDialogRef} className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center animate-fade-in">
                     <div className="bg-[#0a2518] md:bg-white border border-white/10 md:border-border p-8 rounded-2xl shadow-xl">
                         <Loader2 className="h-12 w-12 animate-spin text-accent mx-auto" />
                         <p className="mt-4 text-lg font-semibold text-white md:text-primary-text">Processing Documents...</p>

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../../services/supabase';
 import { api } from '../../services/api';
@@ -47,6 +48,7 @@ const NGROK_PROXY_FALLBACK = 'https://cctv.cctv.rest';
 // Reads binary stream chunks, finds JPEG FFD8..FFD9 boundaries, paints to canvas.
 const CameraLivePreview: React.FC<{ camera: any; serverHost: string | null; adminPort: number; proxyUrl: string }> = ({ camera, proxyUrl }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFullscreenDialogRef = useDialog(!!isFullscreen, () => setIsFullscreen(false));
   const [isConnected, setIsConnected] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [statusMsg, setStatusMsg] = useState('CONNECTING LIVE STREAM...');
@@ -250,7 +252,7 @@ const CameraLivePreview: React.FC<{ camera: any; serverHost: string | null; admi
 
       {/* ── Fullscreen Modal ── */}
       {isFullscreen && (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col" onClick={() => setIsFullscreen(false)}>
+        <div ref={isFullscreenDialogRef} className="fixed inset-0 z-50 bg-black flex flex-col" onClick={() => setIsFullscreen(false)}>
           <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 flex-shrink-0 font-mono bg-black/80" onClick={e => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-2 px-3 py-1 rounded bg-red-600 text-xs font-bold uppercase tracking-wider text-white">

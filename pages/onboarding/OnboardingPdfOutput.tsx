@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { getFullName } from '../../utils/personName';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -42,6 +43,7 @@ const OnboardingPdfOutput: React.FC = () => {
         url: string;
         details?: { label: string; value: string }[];
     } | null>(null);
+    const zoomDialogRef = useDialog(!!zoomedDoc, () => setZoomedDoc(null));
 
     useEffect(() => {
         const fetchData = async () => {
@@ -1049,6 +1051,7 @@ const OnboardingPdfOutput: React.FC = () => {
             {/* ── Document Full-Resolution Lightbox Zoom Modal ── */}
             {zoomedDoc && (
                 <div 
+                    ref={zoomDialogRef}
                     className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-6 animate-fade-in"
                     onClick={() => setZoomedDoc(null)}
                 >

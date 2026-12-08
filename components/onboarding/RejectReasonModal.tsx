@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { getFullName } from '../../utils/personName';
 import { 
@@ -92,6 +93,7 @@ export const RejectReasonModal: React.FC<RejectReasonModalProps> = ({
   const [selectedPresetId, setSelectedPresetId] = useState<string>('photo_mismatch');
   const [customNotes, setCustomNotes] = useState<string>('');
 
+  const dialogRef = useDialog(!(!isOpen || !submission), onClose);
   if (!isOpen || !submission) return null;
 
   const candidateName = `${getFullName(submission.personal)}`.trim() || 'Candidate';
@@ -114,7 +116,7 @@ export const RejectReasonModal: React.FC<RejectReasonModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
       <div 
         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}

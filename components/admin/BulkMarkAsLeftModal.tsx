@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { api } from '../../services/api';
 import type { User } from '../../types';
@@ -26,6 +27,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,7 +65,7 @@ export const BulkMarkAsLeftModal: React.FC<BulkMarkAsLeftModalProps> = ({
   return (
     <>
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
-      <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" aria-modal="true" role="dialog">
+      <div ref={dialogRef} className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" aria-modal="true" role="dialog">
         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-slate-200 flex flex-col max-h-[90vh]">
           {/* Header */}
           <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">

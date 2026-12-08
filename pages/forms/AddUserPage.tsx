@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, SubmitHandler, Resolver } from 'react-hook-form';
@@ -203,6 +204,7 @@ const AddUserPage: React.FC = () => {
   // Auto-sync: when saving a user with an unmapped role, intercept and prompt for category
   const [pendingSubmitData, setPendingSubmitData] = useState<any>(null);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const categoryDialogRef = useDialog(!!(showCategoryModal && pendingSubmitData), () => { setShowCategoryModal(false); setPendingSubmitData(null); });
 
   const { user: currentUser } = useAuthStore();
 
@@ -1462,7 +1464,7 @@ const AddUserPage: React.FC = () => {
         </footer>
         {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
         {showCategoryModal && pendingSubmitData && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div ref={categoryDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-5">
               <div className="text-center">
                 <div className="text-4xl mb-2">🔔</div>
@@ -1947,7 +1949,7 @@ const AddUserPage: React.FC = () => {
       </div>
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
       {showCategoryModal && pendingSubmitData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div ref={categoryDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 space-y-6">
             <div className="text-center">
               <div className="text-5xl mb-3">🔔</div>

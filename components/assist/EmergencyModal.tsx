@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { Phone, ShieldAlert, AlertTriangle, Flame, Zap, Crosshair, Users, X, ExternalLink } from 'lucide-react';
 import { useAssistStore } from '../../store/assistStore';
@@ -16,6 +17,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
   const { offlineEmergencyContacts } = useAssistStore();
   const [activeTab, setActiveTab] = useState<'contacts' | 'protocols'>('contacts');
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const defaultCentralContacts = [
@@ -79,7 +81,7 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in">
       <div className="bg-white dark:bg-slate-900 border border-red-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl shadow-red-950/20 dark:shadow-red-950/50 overflow-hidden text-slate-900 dark:text-slate-100">
         {/* Modal Header */}
         <div className="p-4 bg-gradient-to-r from-red-50 via-white to-red-50/50 dark:from-red-950/80 dark:to-slate-900 border-b border-red-200 dark:border-red-500/30 flex items-center justify-between">

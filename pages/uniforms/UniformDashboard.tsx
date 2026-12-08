@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { 
@@ -116,12 +117,13 @@ const RequestDetailsModal: React.FC<{
         return { pantsQuantities: pq, shirtsQuantities: sq, pantsCosts: pc, shirtsCosts: sc };
     }, [request?.items]);
 
+    const dialogRef = useDialog(!!request, onClose);
     if (!request) return null;
 
     const currentMaster = request.gender === 'Gents' ? masterUniforms.gents : masterUniforms.ladies;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-primary-text/40 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={onClose}>
+        <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-primary-text/40 backdrop-blur-sm p-4 animate-in fade-in duration-200" onClick={onClose}>
             <div className="bg-card rounded-2xl shadow-2xl w-full max-w-5xl animate-in zoom-in-95 duration-200 border border-border flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
                 <div className="p-6 border-b border-border flex justify-between items-center bg-page/30">
                     <div className="flex items-center gap-4">

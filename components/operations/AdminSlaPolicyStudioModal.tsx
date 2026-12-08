@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { Settings2, Clock, ShieldCheck, X, CheckCircle2, RefreshCw, AlertTriangle, HelpCircle } from 'lucide-react';
 import type { HelpdeskSlaPolicy, TicketPriority } from '../../types/operations';
@@ -76,6 +77,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
     }
   }, [slaPolicies]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleChange = (priority: TicketPriority, field: 'responseMins' | 'resolutionMins', value: number) => {
@@ -115,7 +117,7 @@ export const AdminSlaPolicyStudioModal: React.FC<AdminSlaPolicyStudioModalProps>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between">

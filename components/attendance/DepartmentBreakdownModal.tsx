@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useMemo } from 'react';
 import { 
   X, Fingerprint, Users, Building2, CheckCircle2, Clock, 
@@ -57,6 +58,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
     });
   }, [isOpen, stat, employees, searchQuery, statusFilter]);
 
+  const dialogRef = useDialog(!(!isOpen || !stat), onClose);
   if (!isOpen || !stat) return null;
 
   const { meta } = stat;
@@ -83,7 +85,7 @@ export const DepartmentBreakdownModal: React.FC<DepartmentBreakdownModalProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white dark:bg-[#072415] border-2 border-emerald-500/40 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* ── Modal Header ── */}

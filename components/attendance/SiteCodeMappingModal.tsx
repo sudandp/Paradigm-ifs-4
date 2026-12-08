@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
@@ -86,6 +87,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
     return list.sort((a, b) => a.localeCompare(b));
   }, [availableSites]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const effectiveSite = siteInput === '__custom__' ? customSiteInput.trim() : siteInput;
@@ -171,7 +173,7 @@ export const SiteCodeMappingModal: React.FC<SiteCodeMappingModalProps> = ({
   const testResult = testCodeInput.trim() ? resolveSiteFromCode(testCodeInput.trim()) : null;
 
   return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white dark:bg-[#072415] border-2 border-emerald-500/40 rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Header */}

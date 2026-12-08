@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { X, ZoomIn, ZoomOut, RotateCw, Download, ExternalLink, RefreshCw, Loader2, FileText } from 'lucide-react';
@@ -63,6 +64,7 @@ const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({ isOpen, onClose, 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const resolvedUrl = getProxyUrl(imageUrl);
@@ -171,7 +173,7 @@ const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({ isOpen, onClose, 
   };
 
   const modalContent = (
-    <div 
+    <div ref={dialogRef} 
       className="fixed inset-0 z-[999999] flex flex-col items-center justify-between bg-black/92 backdrop-blur-md select-none animate-in fade-in duration-200" 
       onClick={onClose}
       role="dialog"

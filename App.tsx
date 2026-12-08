@@ -15,6 +15,7 @@ import { usePermissionsStore } from './store/permissionsStore';
 import { useSettingsStore } from './store/settingsStore';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useDevice } from './hooks/useDevice';
+import { closeTopDialog } from './hooks/useDialog';
 import { supabase, reconnectSupabaseRealtime, initAuthStateMonitor, ensureSupabaseAuthSession } from './services/supabase';
 import type { Session } from '@supabase/supabase-js';
 import { authService } from './services/authService';
@@ -1158,6 +1159,8 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const handler = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      // An open popup/sheet takes the back press first, like a native dialog.
+      if (closeTopDialog()) return;
       if (canGoBack) {
         window.history.back();
       } else {

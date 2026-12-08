@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { X, Smartphone, Apple, Monitor, Download, Info, Share, PlusSquare, ExternalLink, ChevronRight, Loader2 } from 'lucide-react';
 import Button from './Button';
@@ -13,6 +14,7 @@ const AppDownloadModal: React.FC<AppDownloadModalProps> = ({ isOpen, onClose }) 
     const [showIosGuide, setShowIosGuide] = useState(false);
     const [loadingPlatform, setLoadingPlatform] = useState<string | null>(null);
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     const handleInstall = async (id: string) => {
@@ -82,7 +84,7 @@ const AppDownloadModal: React.FC<AppDownloadModalProps> = ({ isOpen, onClose }) 
 
     if (showIosGuide) {
         return (
-            <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+            <div ref={dialogRef} className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
                 <div className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-scale-in">
                     <div className="p-6 border-b border-gray-100 dark:border-zinc-800 flex items-center justify-between">
                         <button onClick={() => setShowIosGuide(false)} className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">

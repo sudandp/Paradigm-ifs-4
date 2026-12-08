@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { QrCode, Printer, Download, X, Copy, ExternalLink, Sparkles, Check, Layers, ShieldCheck, Tag } from 'lucide-react';
 import { htAssetQrService, AssetQrTagData } from '../../services/htAssetQrService';
@@ -22,6 +23,7 @@ export const HTAssetQrPrintModal: React.FC<HTAssetQrPrintModalProps> = ({
   const [tagSize, setTagSize] = useState<'MEDIUM' | 'LARGE'>('MEDIUM'); // Medium: 2x3", Large: 4x6"
   const [copied, setCopied] = useState(false);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const itemsToPrint = printLayout === 'A4_SHEET' && allAssetTags.length > 0 ? allAssetTags : [assetTag];
@@ -38,7 +40,7 @@ export const HTAssetQrPrintModal: React.FC<HTAssetQrPrintModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div ref={dialogRef} className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-3xl w-full shadow-2xl space-y-5 my-8">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">

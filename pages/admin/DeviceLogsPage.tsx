@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   FileText,
@@ -99,6 +100,7 @@ export const DeviceLogsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [selectedPunchForModal, setSelectedPunchForModal] = useState<DevicePunchLog | null>(null);
+  const selectedPunchForModalDialogRef = useDialog(!!selectedPunchForModal, () => setSelectedPunchForModal(null));
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string>('');
 
   // ── Attendance Processing States ──
@@ -1137,7 +1139,7 @@ export const DeviceLogsPage: React.FC = () => {
 
       {/* ── Att Photo / Punch Verification Details Modal ── */}
       {selectedPunchForModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+        <div ref={selectedPunchForModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
           <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
             
             {/* Modal Header */}

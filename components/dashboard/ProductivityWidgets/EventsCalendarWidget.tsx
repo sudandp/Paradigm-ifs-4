@@ -1,3 +1,4 @@
+import { useDialog } from '../../../hooks/useDialog';
 import React, { useState, useMemo } from 'react';
 import { 
   Calendar as CalendarIcon, 
@@ -91,6 +92,7 @@ export const EventsCalendarWidget: React.FC<{
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'client_meeting' | 'audit' | 'training' | 'holiday'>('all');
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const isAddOpenDialogRef = useDialog(!!isAddOpen, () => setIsAddOpen(false));
 
   const saveEvents = (newEvents: FacilityEvent[]) => {
     setEvents(newEvents);
@@ -282,7 +284,7 @@ export const EventsCalendarWidget: React.FC<{
 
       {/* Add Event Modal */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+        <div ref={isAddOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">

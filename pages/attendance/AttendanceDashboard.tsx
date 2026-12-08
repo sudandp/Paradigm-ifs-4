@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useRef, useMemo, useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAdmin } from '../../utils/auth';
@@ -934,6 +935,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
         return () => document.removeEventListener('mousedown', handler);
     }, [isDropdownOpen]);
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     // Filter users: has email, not already selected
@@ -998,7 +1000,7 @@ const MailReportModal: React.FC<MailReportModalProps> = ({ isOpen, onClose, onSe
     const attachedLabels = [attachPdf && 'PDF', attachExcel && 'Excel'].filter(Boolean).join(' & ');
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div ref={dialogRef} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="bg-white dark:bg-[#0b291a] w-full max-w-lg rounded-2xl shadow-2xl border border-gray-200 dark:border-[#1a3d2c] overflow-hidden animate-in fade-in zoom-in duration-200">
                 {/* Header */}
                 <div className="p-5 border-b border-gray-100 dark:border-[#1a3d2c] flex items-center justify-between">

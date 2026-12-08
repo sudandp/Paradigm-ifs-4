@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { getFullName } from '../utils/personName';
 import { createPortal } from 'react-dom';
@@ -107,6 +108,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
         extractedDataProp || (file as any)?.extractedData || null
     );
     const [showExtractedModal, setShowExtractedModal] = useState(false);
+    const extractedDialogRef = useDialog(showExtractedModal && !!extractedInfo, () => setShowExtractedModal(false));
     // Crop-on-upload state — holds pending image before user crops & confirms
     const [showUploadCropModal, setShowUploadCropModal] = useState(false);
     const [pendingUploadDataUrl, setPendingUploadDataUrl] = useState<string | null>(null);
@@ -1216,7 +1218,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
 
             {/* User-Friendly Cross-Check Extracted Details Bottom Sheet */}
             {showExtractedModal && extractedInfo && typeof document !== 'undefined' && createPortal(
-                <div className="fixed inset-0 z-[999] flex flex-col justify-end md:justify-center md:items-center bg-black/80 backdrop-blur-sm animate-fade-in p-0 m-0">
+                <div ref={extractedDialogRef} className="fixed inset-0 z-[999] flex flex-col justify-end md:justify-center md:items-center bg-black/80 backdrop-blur-sm animate-fade-in p-0 m-0">
                     {/* Backdrop tap to close */}
                     <div className="fixed inset-0" onClick={() => setShowExtractedModal(false)} />
 

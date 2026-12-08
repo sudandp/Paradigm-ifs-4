@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { getFullName } from '../../utils/personName';
 import { createPortal } from 'react-dom';
@@ -76,6 +77,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
         }
     }, [employeeData]);
 
+    const dialogRef = useDialog(!(!isOpen || !employeeData), onClose);
     if (!isOpen || !employeeData) return null;
 
     const d = employeeData;
@@ -179,7 +181,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-[1000] flex flex-col bg-slate-900/80 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true">
+        <div ref={dialogRef} className="fixed inset-0 z-[1000] flex flex-col bg-slate-900/80 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true">
             {/* Top Modal Navigation Bar */}
             <header className="flex-shrink-0 bg-white border-b border-slate-200 px-4 py-3 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-3 shadow-sm">
                 <div className="flex items-center gap-3 w-full sm:w-auto">

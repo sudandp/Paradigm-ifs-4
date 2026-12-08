@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Lock, Loader2, X, KeyRound, Clock, CheckCircle2, XCircle, Send, History } from 'lucide-react';
 import { ExportAccessLog } from './ExportAccessLog';
@@ -55,6 +56,7 @@ export const OnboardingExportButton: React.FC<Props> = ({ onExport, rowCount, fi
   const [showLog, setShowLog] = useState(false);
 
   const isUnlocked = bypass || unlockedUntil > Date.now();
+  const unlockDialogRef = useDialog(open && !isUnlocked, submitting ? undefined : () => setOpen(false));
 
   // Restore unlock state (valid only while not expired).
   useEffect(() => {
@@ -339,7 +341,7 @@ export const OnboardingExportButton: React.FC<Props> = ({ onExport, rowCount, fi
       </button>
 
       {open && !isUnlocked && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={() => setOpen(false)}>
+        <div ref={unlockDialogRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={() => setOpen(false)}>
           <div className="w-full max-w-md bg-white dark:bg-[#092c19] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#134426] p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-2">

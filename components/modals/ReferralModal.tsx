@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import { useDialog } from '../../hooks/useDialog';
 import { useNavigate } from 'react-router-dom';
 import { useUiSettingsStore } from '../../store/uiSettingsStore';
 import { UserPlus, Building2, ArrowRight, X, Sparkles } from 'lucide-react';
@@ -31,31 +32,13 @@ const ReferralModal: React.FC = () => {
     const { isReferralModalOpen, setReferralModalOpen } = useUiSettingsStore();
     const { isMobile } = useDevice();
     const navigate = useNavigate();
-    const dialogRef = useRef<HTMLDivElement>(null);
+    // Escape, Android back, focus trap and (ref-counted) scroll lock.
+    const dialogRef = useDialog(isReferralModalOpen, () => setReferralModalOpen(false));
 
     // Close on backdrop click
     const handleBackdropClick = (e: React.MouseEvent) => {
         if (e.target === e.currentTarget) setReferralModalOpen(false);
     };
-
-    // Close on Escape key
-    useEffect(() => {
-        const handleKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isReferralModalOpen) setReferralModalOpen(false);
-        };
-        document.addEventListener('keydown', handleKey);
-        return () => document.removeEventListener('keydown', handleKey);
-    }, [isReferralModalOpen, setReferralModalOpen]);
-
-    // Lock body scroll when open
-    useEffect(() => {
-        if (isReferralModalOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
-        return () => { document.body.style.overflow = ''; };
-    }, [isReferralModalOpen]);
 
     if (!isReferralModalOpen) return null;
 

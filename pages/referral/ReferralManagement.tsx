@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -737,6 +738,7 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
   onDelete,
   onNavigateCrm
 }) => {
+  const dialogRef = useDialog(true, onClose);
   const isVerified = business.status === 'yes';
   const formattedDate = business.createdAt
     ? new Date(business.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -749,7 +751,7 @@ const BusinessDetailModal: React.FC<BusinessDetailModalProps> = ({
   const service = business.serviceInterested || business.serviceRequired || 'General Facilities Management';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in overflow-y-auto">
       <div 
         className="bg-white rounded-3xl border border-border shadow-2xl w-full max-w-2xl my-8 overflow-hidden animate-scale-up"
         onClick={(e) => e.stopPropagation()}
@@ -972,8 +974,9 @@ const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   onConfirm,
   onCancel
 }) => {
+  const dialogRef = useDialog(true, onCancel);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
       <div 
         className="bg-white rounded-3xl border border-border shadow-2xl w-full max-w-md p-6 animate-scale-up space-y-5"
         onClick={(e) => e.stopPropagation()}

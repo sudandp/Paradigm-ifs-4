@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useOpsStore } from '../../store/opsStore';
@@ -100,6 +101,7 @@ const HelpdeskTickets: React.FC = () => {
 
   // Material Usage Modal State
   const [activeMaterialTicket, setActiveMaterialTicket] = useState<OpsTicket | null>(null);
+  const activeMaterialTicketDialogRef = useDialog(!!activeMaterialTicket, () => setActiveMaterialTicket(null));
   const [ticketMaterials, setTicketMaterials] = useState<OpsTicketMaterial[]>([]);
   const [availableInventory, setAvailableInventory] = useState<InventoryItem[]>([]);
   const [selectedInventoryId, setSelectedInventoryId] = useState('');
@@ -739,7 +741,7 @@ const HelpdeskTickets: React.FC = () => {
 
       {/* Material Usage Modal */}
       {activeMaterialTicket && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div ref={activeMaterialTicketDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white w-full max-w-xl rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
               <div>

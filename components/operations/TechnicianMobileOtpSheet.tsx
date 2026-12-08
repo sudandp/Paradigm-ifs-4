@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useEffect } from 'react';
 import { KeyRound, ShieldCheck, Phone, Home, User, X, Clock, RefreshCw, CheckCircle2, ChevronUp, AlertCircle, Wrench } from 'lucide-react';
 import type { OpsTicket } from '../../types/operations';
@@ -48,6 +49,7 @@ export const TechnicianMobileOtpSheet: React.FC<TechnicianMobileOtpSheetProps> =
     }
   }, [isOpen, selectedTicketId]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const currentTicket = activeTickets.find(t => t.id === selectedTicketId);
@@ -107,7 +109,7 @@ export const TechnicianMobileOtpSheet: React.FC<TechnicianMobileOtpSheetProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
       <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[85vh]">
         {/* Top Handle / Header */}
         <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">

@@ -1,3 +1,4 @@
+import { useDialog } from '../../../hooks/useDialog';
 import React, { useState } from 'react';
 import { 
   Plus, 
@@ -64,6 +65,7 @@ export const ResidentHelpdeskView: React.FC<ResidentHelpdeskViewProps> = ({
   const { tickets, createTicket, requestClosureOtp, isLoading } = useOpsStore();
 
   const [showNewModal, setShowNewModal] = useState(false);
+  const showNewModalDialogRef = useDialog(!!showNewModal, () => setShowNewModal(false));
   const [ratingTicket, setRatingTicket] = useState<OpsTicket | null>(null);
   const [copiedOtpId, setCopiedOtpId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -367,7 +369,7 @@ export const ResidentHelpdeskView: React.FC<ResidentHelpdeskViewProps> = ({
 
       {/* New Complaint / Request Modal */}
       {showNewModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div ref={showNewModalDialogRef} className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div 
             className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden animate-scale-up"
             onClick={e => e.stopPropagation()}

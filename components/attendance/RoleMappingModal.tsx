@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { 
   X, Settings, Plus, Trash2, CheckCircle2, ShieldCheck, 
@@ -45,6 +46,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
     }
   }, [isOpen, currentSite]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSaveRule = (e: React.FormEvent) => {
@@ -92,7 +94,7 @@ export const RoleMappingModal: React.FC<RoleMappingModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white dark:bg-[#072415] border-2 border-emerald-500/40 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* Header */}

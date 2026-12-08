@@ -1,4 +1,5 @@
 
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -421,6 +422,7 @@ const UserManagement: React.FC = () => {
     const [impersonateTarget, setImpersonateTarget] = useState<User | null>(null);
     const [impersonateReason, setImpersonateReason] = useState('');
     const [isImpersonateModalOpen, setIsImpersonateModalOpen] = useState(false);
+    const impersonateDialogRef = useDialog(!!(isImpersonateModalOpen && impersonateTarget), () => setIsImpersonateModalOpen(false));
     const [isStartingImpersonation, setIsStartingImpersonation] = useState(false);
 
     // Activity status map: userId -> 'active' | 'inactive' | 'unknown'
@@ -1959,7 +1961,7 @@ const UserManagement: React.FC = () => {
             )}
             {/* ── Impersonation Confirmation Modal ── */}
             {isImpersonateModalOpen && impersonateTarget && (
-                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+                <div ref={impersonateDialogRef} className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
                     <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-md p-6 flex flex-col gap-5 border border-slate-200 dark:border-slate-700">
                         {/* Header */}
                         <div className="flex items-start gap-3">

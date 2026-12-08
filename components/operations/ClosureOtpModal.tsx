@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useEffect } from 'react';
 import { KeyRound, ShieldCheck, AlertCircle, Phone, Home, User, Clock, RefreshCw, X, ShieldAlert, CheckCircle2 } from 'lucide-react';
 import type { OpsTicket } from '../../types/operations';
@@ -50,6 +51,7 @@ export const ClosureOtpModal: React.FC<ClosureOtpModalProps> = ({
     }
   }, [isOpen, ticket.id]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSendOtp = async () => {
@@ -149,7 +151,7 @@ export const ClosureOtpModal: React.FC<ClosureOtpModalProps> = ({
   const residentPhone = ticket.residentPhone || ticket.reportedByPhone || '+91 ••••• •••••';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Save, Loader2, Calendar as CalendarIcon, CalendarCheck, User, FileText, Info, Clock, Paperclip, MapPin, Activity, MessageSquare, AlertTriangle, ChevronDown, History, Timer } from 'lucide-react';
 import { supabase } from '../../services/supabase';
@@ -743,10 +744,11 @@ const AssignLeaveModal: React.FC<AssignLeaveModalProps> = ({
     const reasonLength = reason.trim().length;
     const HeaderIcon = isCorrection ? History : isPermission ? Timer : CalendarCheck;
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div
                 role="dialog"
                 aria-modal="true"

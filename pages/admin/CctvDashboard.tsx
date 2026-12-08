@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase, reconnectSupabaseRealtime } from '../../services/supabase';
 import { App as CapApp } from '@capacitor/app';
@@ -97,6 +98,7 @@ const NvrCameraStream: React.FC<{
   onOpenActionZoneModal,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFullscreenDialogRef = useDialog(!!isFullscreen, () => setIsFullscreen(false));
   const [isConnected, setIsConnected] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [statusMsg, setStatusMsg] = useState('CONNECTING LIVE STREAM...');
@@ -306,7 +308,7 @@ const NvrCameraStream: React.FC<{
 
       {/* Fullscreen NVR Monitor */}
       {isFullscreen && (
-        <div className="fixed inset-0 z-50 bg-neutral-950 flex flex-col" onClick={() => setIsFullscreen(false)}>
+        <div ref={isFullscreenDialogRef} className="fixed inset-0 z-50 bg-neutral-950 flex flex-col" onClick={() => setIsFullscreen(false)}>
           <div className="flex items-center justify-between px-6 py-3.5 bg-neutral-900 border-b border-white/10 flex-shrink-0" onClick={e => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-xs font-semibold text-white">

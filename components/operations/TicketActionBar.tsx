@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
@@ -94,14 +95,13 @@ const SheetShell: React.FC<{
   onClose: () => void;
   footer: React.ReactNode;
   children: React.ReactNode;
-}> = ({ title, subtitle, onClose, footer, children }) =>
+}> = ({ title, subtitle, onClose, footer, children }) => {
+  // Escape / Android back close the sheet; focus is trapped in the panel.
+  const dialogRef = useDialog(true, onClose);
   // Portal: the drawer panel is animated (transform), which would otherwise trap position:fixed
-  createPortal(
+  return createPortal(
   <div
     data-ticket-action-sheet
-    onKeyDown={e => {
-      if (e.key === 'Escape') onClose();
-    }}
     className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 animate-in fade-in duration-150"
     onClick={e => {
       e.stopPropagation();
@@ -109,6 +109,7 @@ const SheetShell: React.FC<{
     }}
   >
     <div
+      ref={dialogRef}
       className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col max-h-[90vh] pb-[env(safe-area-inset-bottom)]"
       onClick={e => e.stopPropagation()}
       role="dialog"
@@ -130,6 +131,7 @@ const SheetShell: React.FC<{
   </div>,
     document.body
   );
+};
 
 const EtaPicker: React.FC<{ value: Date | null; onChange: (d: Date | null) => void }> = ({ value, onChange }) => {
   const [picked, setPicked] = useState<string | null>(null);

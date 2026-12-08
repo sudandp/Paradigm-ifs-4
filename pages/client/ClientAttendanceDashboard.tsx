@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import DetailedAuditReportView, { formatMinsToHMM, getShiftBreakTimes, isWoForfeited, getDynamicDayShift } from '../../components/attendance/DetailedAuditReportView';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -2275,6 +2276,10 @@ const ClientAttendanceDashboard: React.FC = () => {
 
   // Supabase SQL Schema Modal State
   const [showSqlSchemaModal, setShowSqlSchemaModal] = useState(false);
+  const editEmpDialogRef = useDialog(!!editingEmpCode, () => setEditingEmpCode(null));
+  const screenshotDialogRef = useDialog(showScreenshotModal, () => setShowScreenshotModal(false));
+  const sqlSchemaDialogRef = useDialog(showSqlSchemaModal, () => setShowSqlSchemaModal(false));
+  const devicePanelDialogRef = useDialog(showDevicePanel, () => setShowDevicePanel(false));
 
   // Searchable Custom User Dropdown State
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -13013,7 +13018,7 @@ function formatShiftDisplay(emp: { shiftCode?: string; shiftName?: string; empCo
         const editingEmp = paginatedEmployees.find(e => e.empCode === editingEmpCode);
         if (!editingEmp) return null;
         return createPortal(
-          <div className="fixed inset-0 z-[999999] bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div ref={editEmpDialogRef} className="fixed inset-0 z-[999999] bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
             <div ref={editModalRef} className="bg-white dark:bg-[#072415] rounded-2xl border border-slate-200 dark:border-[#134426] shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[88vh] overflow-y-auto">
               {/* Header */}
               <div className="flex items-start justify-between border-b border-slate-100 dark:border-[#134426] pb-4">
@@ -13388,6 +13393,7 @@ MSSQL_PORT=1433`}
       {/* ── SCREENSHOT SECURITY AUDIT MODAL ─────────────────────────────── */}
       {showScreenshotModal && createPortal(
         <div
+          ref={screenshotDialogRef}
           className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 z-[999999] animate-in fade-in duration-200"
         >
           <div className="bg-white dark:bg-[#072415] rounded-3xl border border-slate-200/80 dark:border-[#134426] p-6 sm:p-7 max-w-lg w-full shadow-2xl space-y-5 relative overflow-hidden text-slate-900 dark:text-white">
@@ -13487,6 +13493,7 @@ MSSQL_PORT=1433`}
       {/* ── SUPABASE DB MIGRATION SQL MODAL ─────────────────────────────── */}
       {showSqlSchemaModal && createPortal(
         <div
+          ref={sqlSchemaDialogRef}
           className="fixed inset-0 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 z-[999999] animate-in fade-in duration-200"
         >
           <div className="bg-white dark:bg-[#072415] rounded-3xl border border-slate-200 dark:border-[#134426] p-6 sm:p-7 max-w-2xl w-full shadow-2xl space-y-4 text-slate-900 dark:text-white relative overflow-hidden">
@@ -13746,7 +13753,7 @@ MSSQL_PORT=1433`}
 
       {/* ── Biometric Hardware Devices Directory Modal ─────────────────────── */}
       {showDevicePanel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div ref={devicePanelDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white dark:bg-[#072415] rounded-3xl border border-slate-200 dark:border-[#134426] shadow-2xl max-w-3xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#134426] pb-4">
               <div className="flex items-center gap-2.5">

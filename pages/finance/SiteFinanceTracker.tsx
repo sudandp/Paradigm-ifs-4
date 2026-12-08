@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type ExcelJS from 'exceljs';
@@ -1199,6 +1200,7 @@ const SiteFinanceTracker: React.FC = () => {
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
     const [isBulkDeleting, setIsBulkDeleting] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const showDeleteModalDialogRef = useDialog(!!showDeleteModal, () => setShowDeleteModal(false));
 
     const getPageNumbers = (current: number, total: number) => {
         if (total <= 15) {
@@ -2463,7 +2465,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 
             {/* Delete Modal */}
             {showDeleteModal && (
-                <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[110] flex items-center justify-center p-4">
+                <div ref={showDeleteModalDialogRef} className="fixed inset-0 bg-black/70 backdrop-blur-md z-[110] flex items-center justify-center p-4">
                     <div className="bg-[#06251c] rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-in zoom-in-95 duration-200 border border-white/5">
                         <div className="p-8">
                             <div className="flex items-center gap-5 mb-8">

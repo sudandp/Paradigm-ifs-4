@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { 
   X, 
@@ -138,6 +139,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
     }
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   // AMC Expiry calculation
@@ -185,7 +187,7 @@ export const AssetInspectionHistoryDrawer: React.FC<AssetInspectionHistoryDrawer
     : '100.0';
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white w-full max-w-2xl h-full shadow-2xl border-l border-gray-200 flex flex-col animate-in slide-in-from-right duration-300">
         
         {/* Drawer Header */}

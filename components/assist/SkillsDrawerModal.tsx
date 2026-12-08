@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import {
   X, Search, Sparkles, Mail, MessageSquare, FileText, CheckSquare,
@@ -17,6 +18,7 @@ export const SkillsDrawerModal: React.FC<SkillsDrawerModalProps> = ({ isOpen, on
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const categories = [
@@ -56,7 +58,7 @@ export const SkillsDrawerModal: React.FC<SkillsDrawerModalProps> = ({ isOpen, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150">
         
         {/* Header */}

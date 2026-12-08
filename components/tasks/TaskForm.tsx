@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState } from 'react';
 import { useForm, Controller, SubmitHandler, Resolver } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -112,6 +113,7 @@ const TaskForm: React.FC<TaskFormProps> = ({ isOpen, onClose, initialData, setTo
         }
     };
 
+    const dialogRef = useDialog(isOpen, onClose);
     if (!isOpen) return null;
 
     const isDark = theme === 'dark';
@@ -129,7 +131,7 @@ const TaskForm: React.FC<TaskFormProps> = ({ isOpen, onClose, initialData, setTo
     const labelStyle = isDark ? darkLabelStyle : lightLabelStyle;
 
     return (
-        <div className={`fixed inset-0 z-50 ${isDark ? 'bg-[#041b0f]' : 'flex items-center justify-center'}`} onClick={onClose}>
+        <div ref={dialogRef} className={`fixed inset-0 z-50 ${isDark ? 'bg-[#041b0f]' : 'flex items-center justify-center'}`} onClick={onClose}>
             <div
                 className={`${isDark ? 'w-full h-full bg-[#041b0f] p-6 overflow-y-auto scrollbar-hide' : 'bg-card rounded-xl shadow-card p-6 w-full max-w-2xl m-4 animate-fade-in-scale overflow-y-auto max-h-[90vh] scrollbar-hide'}`}
                 style={isDark ? { backgroundColor: '#041b0f' } : {}}

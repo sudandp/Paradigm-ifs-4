@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React from 'react';
 import { 
   X, 
@@ -41,6 +42,7 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
   onClose,
   onRenew
 }) => {
+  const dialogRef = useDialog(!(!isOpen || !contract), onClose);
   if (!isOpen || !contract) return null;
 
   const today = new Date();
@@ -54,7 +56,7 @@ export const ContractDrawer: React.FC<ContractDrawerProps> = ({
   const badgeStyle = STATUS_BADGE_STYLES[contract.status] || STATUS_BADGE_STYLES['Active'];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex justify-end animate-fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex justify-end animate-fade-in">
       <div 
         className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-gray-200 animate-slide-left"
         onClick={(e) => e.stopPropagation()}

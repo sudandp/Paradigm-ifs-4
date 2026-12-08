@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Edit2, Trash2, Box, RefreshCw, RotateCcw, Plus, Eye, X, Layers, List, Check, Tag, ChevronDown, Maximize2, Minimize2, Upload, Download, FileSpreadsheet, AlertCircle, CheckCircle2, FileText, BookOpen, Lock, Settings2, Calendar, QrCode, Copy, Factory, Zap, ZapOff, Cpu, Gauge, Shield, ShieldCheck, ShieldAlert, Camera, MapPin, PenTool, ListFilter, Sliders, Hash, Activity, Boxes, Thermometer, Droplets, ToggleLeft, ToggleRight, Wrench, Sparkles, Building2, CheckSquare, Clock, BatteryCharging, BatteryMedium, ArrowRightLeft, ArrowUpRight, GitFork, Split, BellRing, Radio, DoorClosed, Flame, Wind, Calculator, Scale, Volume2, CircuitBoard, SlidersHorizontal, AlertOctagon, Lightbulb, CheckCheck } from 'lucide-react';
@@ -811,10 +812,15 @@ export const HTMasterDataAdmin: React.FC = () => {
 
   // Modals
   const [showAddModal, setShowAddModal] = useState(false);
+  const showAddModalDialogRef = useDialog(!!showAddModal, () => setShowAddModal(false));
   const [showAddTargetModal, setShowAddTargetModal] = useState(false);
+  const showAddTargetModalDialogRef = useDialog(!!showAddTargetModal, () => setShowAddTargetModal(false));
   const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
+  const showAddCategoryModalDialogRef = useDialog(!!showAddCategoryModal, () => setShowAddCategoryModal(false));
   const [showTemplateInfoModal, setShowTemplateInfoModal] = useState(false);
+  const showTemplateInfoModalDialogRef = useDialog(!!showTemplateInfoModal, () => setShowTemplateInfoModal(false));
   const [showSectionManagerModal, setShowSectionManagerModal] = useState(false);
+  const showSectionManagerModalDialogRef = useDialog(!!showSectionManagerModal, () => setShowSectionManagerModal(false));
   const [newSectionHeaderInput, setNewSectionHeaderInput] = useState('');
   const [editingSectionHeader, setEditingSectionHeader] = useState<{ oldName: string; newName: string } | null>(null);
   const [isSectionOpInProgress, setIsSectionOpInProgress] = useState(false);
@@ -900,7 +906,9 @@ export const HTMasterDataAdmin: React.FC = () => {
 
   // Bulk Upload & Cell Validation States
   const [showBulkUploadModal, setShowBulkUploadModal] = useState(false);
+  const showBulkUploadModalDialogRef = useDialog(!!showBulkUploadModal, () => setShowBulkUploadModal(false));
   const [showBulkPreviewModal, setShowBulkPreviewModal] = useState(false);
+  const showBulkPreviewModalDialogRef = useDialog(!!showBulkPreviewModal, () => setShowBulkPreviewModal(false));
   const [bulkParsedRows, setBulkParsedRows] = useState<Array<{
     id: string;
     rowIndex: number;
@@ -4154,7 +4162,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
       {/* CREATE NEW CATEGORY MODAL */}
       {showAddCategoryModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div ref={showAddCategoryModalDialogRef} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -4203,7 +4211,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
       {/* CREATE QUESTION / FIELD MODAL (100% User-Friendly) */}
       {showAddTargetModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
+        <div ref={showAddTargetModalDialogRef} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-150">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div>
@@ -4591,7 +4599,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
       {/* ADD / EDIT SINGLE OPTION MODAL */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div ref={showAddModalDialogRef} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
               {editingOption.id ? 'Edit Master Option' : `Add New Option to ${activeTab}`}
@@ -4827,7 +4835,7 @@ export const HTMasterDataAdmin: React.FC = () => {
       )}
       {/* TEMPLATE INFO & PRE-FILLED REFERENCE POP-UP MODAL */}
       {showTemplateInfoModal && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div ref={showTemplateInfoModalDialogRef} className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-3xl w-full shadow-2xl max-h-[90vh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 shrink-0">
@@ -4955,7 +4963,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
       {/* BULK UPLOAD FILE SELECTION MODAL */}
       {showBulkUploadModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div ref={showBulkUploadModalDialogRef} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -5008,7 +5016,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
       {/* BULK PRE-IMPORT REVIEW & APPROVAL DRAWER/MODAL */}
       {showBulkPreviewModal && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div ref={showBulkPreviewModalDialogRef} className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-5xl w-full shadow-2xl max-h-[90vh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 shrink-0">
@@ -5210,7 +5218,7 @@ export const HTMasterDataAdmin: React.FC = () => {
 
       {/* SECTION HEADER MANAGEMENT MODAL */}
       {showSectionManagerModal && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
+        <div ref={showSectionManagerModalDialogRef} className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-2xl w-full shadow-2xl max-h-[90vh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4 shrink-0">

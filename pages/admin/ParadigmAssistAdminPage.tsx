@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import {
   BookOpen, HelpCircle, FileText, Users, Sliders, CheckCircle2,
@@ -30,6 +31,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
   // Unanswered Queue
   const [unanswered, setUnanswered] = useState<any[]>([]);
   const [resolveModalItem, setResolveModalItem] = useState<any | null>(null);
+  const resolveModalItemDialogRef = useDialog(!!resolveModalItem, () => setResolveModalItem(null));
   const [resolveAnswer, setResolveAnswer] = useState('');
   const [resolveCategory, setResolveCategory] = useState('FAQ');
   const [publishing, setPublishing] = useState(false);
@@ -38,6 +40,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
   const [knowledgeItems, setKnowledgeItems] = useState<any[]>([]);
   const [searchItem, setSearchItem] = useState('');
   const [createItemModal, setCreateItemModal] = useState(false);
+  const createItemModalDialogRef = useDialog(!!createItemModal, () => setCreateItemModal(false));
   const [newItemTitle, setNewItemTitle] = useState('');
   const [newItemContent, setNewItemContent] = useState('');
   const [newItemCategory, setNewItemCategory] = useState('General');
@@ -696,7 +699,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
 
       {/* ── Resolve Modal ── */}
       {resolveModalItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+        <div ref={resolveModalItemDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -769,7 +772,7 @@ export const ParadigmAssistAdminPage: React.FC = () => {
 
       {/* ── Create Knowledge Item Modal ── */}
       {createItemModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+        <div ref={createItemModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">

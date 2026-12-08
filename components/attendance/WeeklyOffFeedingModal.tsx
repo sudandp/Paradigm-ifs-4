@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   format,
@@ -124,12 +125,13 @@ export const WeeklyOffFeedingModal: React.FC<WeeklyOffFeedingModalProps> = ({
     }
   };
 
+  const dialogRef = useDialog(!(!isOpen || !employee), onClose);
   if (!isOpen || !employee) return null;
 
   const currentMonthSelectedCount = monthDays.filter(d => selectedDates.has(format(d, 'yyyy-MM-dd'))).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-lg bg-white dark:bg-[#072415] rounded-3xl border border-slate-200 dark:border-[#134426] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-5 border-b border-slate-100 dark:border-[#134426] flex items-center justify-between bg-slate-50/70 dark:bg-[#0a2f1c]">

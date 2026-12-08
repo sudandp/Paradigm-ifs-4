@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useCallback } from 'react';
 import {
   Download, Upload, FileSpreadsheet, CheckCircle2, AlertTriangle, X, ChevronDown,
@@ -61,6 +62,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
   const [isUploading, setIsUploading] = useState(false);
   const [isCommitting, setIsCommitting] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const showPreviewDialogRef = useDialog(!!showPreview, () => setShowPreview(false));
   const [showChangeLogs, setShowChangeLogs] = useState(false);
   const [changeLogs, setChangeLogs] = useState<ChangeLogEntry[]>([]);
   const [logsLoading, setLogsLoading] = useState(false);
@@ -69,6 +71,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
   const [isMasterMode, setIsMasterMode] = useState(false);
   const [masterResult, setMasterResult] = useState<MasterParseResult | null>(null);
   const [isPreparing, setIsPreparing] = useState(false);
+  const isPreparingDialogRef = useDialog(!!isPreparing, () => setIsPreparing(false));
   const [displayProgress, setDisplayProgress] = useState(0);
   const [isActualDone, setIsActualDone] = useState(false);
   const [isRestoring, setIsRestoring] = useState<string | null>(null);
@@ -914,7 +917,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
 
       {isPreparing && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div ref={isPreparingDialogRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">
           <div className="bg-card p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full mx-4 animate-in zoom-in-95 duration-200">
             <div className="relative w-20 h-20 mx-auto mb-6">
               <div className="absolute inset-0 border-4 border-[#006b3f]/10 rounded-full"></div>
@@ -1105,7 +1108,7 @@ const TemplatesHub: React.FC<TemplatesHubProps> = ({ initialTemplateId, restrict
       </div>
 
       {showPreview && ((parseResult && activeTemplate) || (isMasterMode && masterResult)) && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { setShowPreview(false); setParseResult(null); setMasterResult(null); }}>
+        <div ref={showPreviewDialogRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => { setShowPreview(false); setParseResult(null); setMasterResult(null); }}>
           <div className="bg-card rounded-2xl shadow-2xl w-full max-w-[95vw] xl:max-w-[85vw] max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200 overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div>

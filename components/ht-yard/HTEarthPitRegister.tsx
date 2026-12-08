@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { HTEquipmentInstance, HTAuditResponse } from '../../types/htYard';
 import { HTPhotoCaptureWidget } from './HTPhotoCaptureWidget.tsx';
@@ -48,11 +49,13 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
 
   // Modal states
   const [editingRow, setEditingRow] = useState<EarthPitRowDef | null>(null);
+  const editingRowDialogRef = useDialog(!!editingRow, () => setEditingRow(null));
   const [editLabel, setEditLabel] = useState('');
   const [editOptions, setEditOptions] = useState<string[]>([]);
   const [newOptionInput, setNewOptionInput] = useState('');
 
   const [isAddingModalOpen, setIsAddingModalOpen] = useState(false);
+  const isAddingModalOpenDialogRef = useDialog(!!isAddingModalOpen, () => setIsAddingModalOpen(false));
   const [newRowLabel, setNewRowLabel] = useState('');
   const [newRowOptions, setNewRowOptions] = useState<string[]>([...DEFAULT_OPTIONS]);
   const [newRowOptionInput, setNewRowOptionInput] = useState('');
@@ -476,7 +479,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
 
       {/* ─── EDIT MODAL ─────────────────────────────────────────────────── */}
       {editingRow && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+        <div ref={editingRowDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -588,7 +591,7 @@ export const HTEarthPitRegister: React.FC<HTEarthPitRegisterProps> = ({
 
       {/* ─── ADD QUESTION MODAL ─────────────────────────────────────────── */}
       {isAddingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+        <div ref={isAddingModalOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">

@@ -2,6 +2,7 @@
 
 
 
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSettingsStore } from '../../store/settingsStore';
 import Button from '../../components/ui/Button';
@@ -89,6 +90,7 @@ const AttendanceSettings: React.FC = () => {
         affectedMonths: [],
         isLoadingImpact: false,
     });
+    const ruleVersionDialogRef = useDialog(ruleVersionModal.open, () => setRuleVersionModal(prev => ({ ...prev, open: false })));
 
     const { user: currentUser } = useAuthStore();
 
@@ -610,7 +612,7 @@ const AttendanceSettings: React.FC = () => {
 
             {/* ── Rule Version Impact Modal ───────────────────────────────────────── */}
             {ruleVersionModal.open && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+                <div ref={ruleVersionDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-gray-200">
                         {/* Header */}
                         <div className="bg-amber-50 border-b border-amber-200 p-5 flex items-start gap-3">

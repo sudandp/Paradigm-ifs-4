@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../services/supabase';
 import { api } from '../../services/api';
@@ -184,6 +185,7 @@ export const CctvQuickMapModal: React.FC<CctvQuickMapModalProps> = ({
     }
   }, [selectedUserId, selectedUserObj?.location, availableLocations]);
 
+  const dialogRef = useDialog(!!(isOpen && targetLog), onClose);
   if (!isOpen || !targetLog) return null;
 
   // Filtered users for search
@@ -395,6 +397,7 @@ export const CctvQuickMapModal: React.FC<CctvQuickMapModalProps> = ({
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 md:p-6 overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >

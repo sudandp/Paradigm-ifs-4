@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Send, Plus, Users, Settings, ThumbsUp, ThumbsDown,
@@ -63,6 +64,7 @@ export const ParadigmAssistPage: React.FC = () => {
   const [input, setInput] = useState('');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  useDialog(mobileSidebarOpen, () => setMobileSidebarOpen(false));
   const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
   const [rosterModalOpen, setRosterModalOpen] = useState(false);
   const [offlineModalOpen, setOfflineModalOpen] = useState(false);

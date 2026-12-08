@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { 
   X, 
@@ -36,7 +37,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
   assets,
   isRenewal = false
 }) => {
-  if (!isOpen) return null;
+  const dialogRef = useDialog(isOpen, onClose);
 
   const [entities, setEntities] = useState<Array<{ id: string; name: string; location?: string }>>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -65,6 +66,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
   });
 
   useEffect(() => {
+    if (!isOpen) return;
     const fetchEntities = async () => {
       try {
         const ents = await opsApi.getContractEntities();
@@ -77,7 +79,8 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
       }
     };
     fetchEntities();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   useEffect(() => {
     if (initialData) {
@@ -88,6 +91,9 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
       }));
     }
   }, [initialData]);
+
+  // All hooks above this line: returning early before a hook breaks React's hook order.
+  if (!isOpen) return null;
 
   const toggleAsset = (assetIdentifier: string) => {
     setFormData(prev => {
@@ -136,7 +142,7 @@ export const ContractFormModal: React.FC<ContractFormModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div ref={dialogRef} className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div 
         className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden animate-scale-up"
         onClick={e => e.stopPropagation()}

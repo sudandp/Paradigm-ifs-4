@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useEnterpriseStore } from '../../store/enterpriseStore';
 import { useAuthStore } from '../../store/authStore';
@@ -305,6 +306,7 @@ const ApprovalsInbox: React.FC = () => {
   
   // Modals
   const [showRejectModal, setShowRejectModal] = useState<OpsApprovalRequest | null>(null);
+  const showRejectModalDialogRef = useDialog(!!showRejectModal, () => setShowRejectModal(null));
   const [rejectReason, setRejectReason] = useState('');
 
   // Historical Site Change Requests State
@@ -312,7 +314,9 @@ const ApprovalsInbox: React.FC = () => {
   const [isLoadingSiteChanges, setIsLoadingSiteChanges] = useState(false);
   const [processingSiteId, setProcessingSiteId] = useState<string | null>(null);
   const [selectedDiffRequest, setSelectedDiffRequest] = useState<SiteChangeRequest | null>(null);
+  const selectedDiffRequestDialogRef = useDialog(!!selectedDiffRequest, () => setSelectedDiffRequest(null));
   const [showSiteRejectModal, setShowSiteRejectModal] = useState<SiteChangeRequest | null>(null);
+  const showSiteRejectModalDialogRef = useDialog(!!showSiteRejectModal, () => setShowSiteRejectModal(null));
   const [siteRejectReason, setSiteRejectReason] = useState('');
 
   const fetchSiteChanges = async () => {
@@ -1238,7 +1242,7 @@ const ApprovalsInbox: React.FC = () => {
 
       {/* Reject Modal */}
       {showRejectModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div ref={showRejectModalDialogRef} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-card w-full max-w-md rounded-2xl shadow-xl border border-border overflow-hidden animate-fade-in-up">
             <div className="p-5 border-b border-border bg-rose-50/50">
               <h3 className="text-base font-black text-rose-700 flex items-center gap-2 uppercase tracking-wide">
@@ -1289,7 +1293,7 @@ const ApprovalsInbox: React.FC = () => {
 
       {/* Site Change Request Diff Modal */}
       {selectedDiffRequest && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div ref={selectedDiffRequestDialogRef} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden animate-fade-in-up">
             <div className="p-5 border-b border-gray-100 bg-[#006b3f]/5 flex items-center justify-between">
               <div>
@@ -1353,7 +1357,7 @@ const ApprovalsInbox: React.FC = () => {
 
       {/* Reject Site Change Modal */}
       {showSiteRejectModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div ref={showSiteRejectModalDialogRef} className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-border overflow-hidden animate-fade-in-up">
             <div className="p-5 border-b border-border bg-rose-50/50">
               <h3 className="text-base font-black text-rose-700 flex items-center gap-2 uppercase tracking-wide">

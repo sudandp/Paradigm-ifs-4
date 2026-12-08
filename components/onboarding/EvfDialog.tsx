@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import hotToast from 'react-hot-toast';
 import { Download, FileText, Loader2, Maximize2, Minus, Paperclip, Plus, Save, Trash2, X } from 'lucide-react';
@@ -43,6 +44,7 @@ const COMPANY = {
 };
 
 const EvfDialog: React.FC<{ data: OnboardingData; onClose: () => void; onSaved?: (evf: EvfData) => void }> = ({ data, onClose, onSaved }) => {
+  const dialogRef = useDialog(true, onClose);
   const user = useAuthStore(s => s.user);
   const [evf, setEvf] = useState<EvfData>(() => {
     const e = evfDefaults(data);
@@ -128,7 +130,7 @@ const EvfDialog: React.FC<{ data: OnboardingData; onClose: () => void; onSaved?:
   const missing = <span className="text-slate-300 italic">not in onboarding</span>;
 
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-3 print:hidden" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-3 print:hidden" onClick={onClose}>
       <div className="bg-slate-100 dark:bg-[#041b0f] rounded-2xl shadow-xl w-full max-w-[1000px] h-[94vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-[#134426] bg-white dark:bg-[#041b0f] rounded-t-2xl">
           <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><FileText className="w-4 h-4 text-emerald-600" /> Employment Verification Form — {app.fullName}</h3>

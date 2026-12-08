@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Shield,
@@ -81,6 +82,7 @@ export const CommunityGateKiosk: React.FC = () => {
 
   // Emergency Modal
   const [showEmergencyModal, setShowEmergencyModal] = useState<boolean>(false);
+  const showEmergencyModalDialogRef = useDialog(!!showEmergencyModal, () => setShowEmergencyModal(false));
   const [pendingSyncCount, setPendingSyncCount] = useState<number>(0);
   const [currentTime, setCurrentTime] = useState<string>('');
 
@@ -703,7 +705,7 @@ export const CommunityGateKiosk: React.FC = () => {
 
       {/* ── 3. EMERGENCY SOS MODAL ── */}
       {showEmergencyModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-6">
+        <div ref={showEmergencyModalDialogRef} className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-6">
           <div className="bg-white border border-red-300 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex items-center space-x-2 text-red-600">
               <Flame className="w-6 h-6 animate-pulse" />

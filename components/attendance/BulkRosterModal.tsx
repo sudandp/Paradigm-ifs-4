@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useMemo, useRef } from "react";
 import {
   format, startOfMonth, endOfMonth, eachDayOfInterval,
@@ -919,10 +920,11 @@ export const BulkRosterModal: React.FC<BulkRosterModalProps> = ({
     setMergeMode("merge"); setSavedMsg(""); setExcelFile(null); setExcelRows([]);
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/70 backdrop-blur-xs">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/70 backdrop-blur-xs">
       <div className="relative w-full max-w-3xl bg-white dark:bg-[#072415] rounded-3xl border border-slate-200 dark:border-[#134426] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
 
         {/* Header */}

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -384,6 +385,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
     setTouchStartX(null);
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const firstName = user?.name ? user.name.split(' ')[0] : 'Champion';
@@ -393,7 +395,7 @@ export const BirthdayCelebrationModal: React.FC<BirthdayCelebrationModalProps> =
   const userSite = (user as any)?.siteName || (user as any)?.site || 'Paradigm Integrated Services';
 
     return (
-    <div 
+    <div ref={dialogRef} 
       className={`fixed inset-0 z-[999999] w-full h-[100dvh] overflow-hidden select-none flex flex-col ${
         viewMode === 'landing-page'
           ? 'bg-gradient-to-br from-[#290457] via-[#200244] to-[#120028] text-white'

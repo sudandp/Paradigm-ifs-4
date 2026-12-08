@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Outlet, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { Bell, ChevronsLeft, ChevronsRight, ChevronDown, ChevronUp, ChevronRight, ShieldCheck, ClipboardCheck, Map as MapIcon, ClipboardList, User, Briefcase, ListTodo, Building, Users, Shirt, Settings, GitBranch, Calendar, CalendarCheck2, ShieldHalf, FileDigit, GitPullRequest, Home, BriefcaseBusiness, UserPlus, UserCheck, IndianRupee, PackagePlus, LifeBuoy, MapPin, ArrowLeft, Navigation, Cpu, FileText, Smartphone, Baby, Grid3X3, LayoutDashboard, Target, Ticket, Wrench, FileSignature, Wallet, LineChart, History, CheckCircle2, Calculator, Badge, HeartPulse, Archive, CalendarDays, BarChart, BarChart3, Mail, UserX, LayoutTemplate, FileSpreadsheet, Sun, Phone, Car, Zap, Camera, Activity, QrCode, Layers, Network, Database, Sparkles, BookOpen, Bot, ShieldAlert, HelpCircle, Sliders, CloudRain, Lock } from 'lucide-react';
@@ -642,6 +643,9 @@ const MainLayout: React.FC = () => {
 
     // Sidebar state: isSidebarExpanded (UI width), isSidebarLocked (Manual lock)
     const [isSidebarExpanded, setIsSidebarExpanded] = useState(isDesktop);
+    // Android back / Escape close the mobile nav drawer and the notification panel.
+    useDialog(isMobile && !isSidebarExpanded, () => setIsSidebarExpanded(true));
+    useDialog(isPanelOpen, () => setIsPanelOpen(false));
     const [isSidebarLocked, setIsSidebarLocked] = useState(isDesktop);
     const [scrollPosition, setScrollPosition] = useState(0);
     const [showScrollButtons, setShowScrollButtons] = useState(false);

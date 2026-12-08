@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -73,6 +74,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
     };
   }, [isOpen]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const conflicts = items.filter((i) => i.status === 'conflict');
@@ -145,7 +147,7 @@ export const SyncReviewModal: React.FC<SyncReviewModalProps> = ({ isOpen, onClos
 
   return createPortal(
     <>
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+      <div ref={dialogRef} className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
         <div 
           className="relative w-full max-w-3xl max-h-[85vh] flex flex-col bg-[#0b1310] border border-emerald-500/30 rounded-2xl shadow-2xl overflow-hidden text-slate-100"
           style={{

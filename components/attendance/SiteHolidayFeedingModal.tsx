@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { format } from 'date-fns';
 import { X, Calendar, Plus, Trash2, PartyPopper, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -31,6 +32,7 @@ export const SiteHolidayFeedingModal: React.FC<SiteHolidayFeedingModalProps> = (
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const currentSiteHolidays = holidays.filter(
@@ -60,7 +62,7 @@ export const SiteHolidayFeedingModal: React.FC<SiteHolidayFeedingModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-lg bg-white dark:bg-[#072415] rounded-3xl border border-slate-200 dark:border-[#134426] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-5 border-b border-slate-100 dark:border-[#134426] flex items-center justify-between bg-slate-50/70 dark:bg-[#0a2f1c]">

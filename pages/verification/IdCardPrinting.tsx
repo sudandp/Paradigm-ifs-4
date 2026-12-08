@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import hotToast from 'react-hot-toast';
@@ -981,13 +982,14 @@ const IconBtn: React.FC<{ title: string; onClick: () => void; busy?: boolean; pr
 );
 
 const Overlay: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }> = ({ title, onClose, children, wide }) => {
+  const dialogRef = useDialog(true, onClose);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-[1000] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
       <div
         className={`bg-white dark:bg-[#041b0f] rounded-2xl shadow-xl w-full ${wide ? 'max-w-xl' : 'max-w-lg'} max-h-[90vh] flex flex-col`}
         onClick={e => e.stopPropagation()}

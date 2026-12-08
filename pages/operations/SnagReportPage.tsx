@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
@@ -528,6 +529,7 @@ const SnagReportPage: React.FC = () => {
   });
 
   const [showDeletedLogsModal, setShowDeletedLogsModal] = useState<boolean>(false);
+  const showDeletedLogsModalDialogRef = useDialog(!!showDeletedLogsModal, () => setShowDeletedLogsModal(false));
   const [deletedLogsTab, setDeletedLogsTab] = useState<'snag' | 'site' | 'ppm'>('snag');
 
   // Delete & Restore Snag handlers
@@ -1761,7 +1763,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 
       {/* ─── DELETED LOGS / RECYCLE BIN MODAL ────────────────────────── */}
       {showDeletedLogsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+        <div ref={showDeletedLogsModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
           <div className="bg-card w-full max-w-4xl rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
             <div className="p-5 border-b border-border bg-slate-900 text-white flex items-center justify-between">

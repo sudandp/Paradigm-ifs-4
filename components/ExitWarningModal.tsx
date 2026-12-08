@@ -2,6 +2,7 @@
 // Custom-styled exit warning modal for when users try to minimize/close
 // the app while clocked in. Replaces the plain window.confirm() dialog
 // with a premium dark modal matching the app's emerald/dark green theme.
+import { useDialog } from '../hooks/useDialog';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, MapPin, IndianRupee, X, ArrowDown } from 'lucide-react';
@@ -13,10 +14,12 @@ interface ExitWarningModalProps {
 }
 
 const ExitWarningModal: React.FC<ExitWarningModalProps> = ({ isOpen, onConfirm, onCancel }) => {
+    const dialogRef = useDialog(isOpen, onCancel);
     return (
         <AnimatePresence>
             {isOpen && (
                 <motion.div
+                    ref={dialogRef}
                     key="exit-warning-overlay"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}

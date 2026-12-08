@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import type { User, Role, Organization } from '../../types';
 import { 
@@ -393,6 +394,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
     // Reassignment Modal State
     const [reassignModalTarget, setReassignModalTarget] = useState<WorkflowNode | null>(null);
+    const reassignModalTargetDialogRef = useDialog(!!reassignModalTarget, () => setReassignModalTarget(null));
     const [selectedNewManagerId, setSelectedNewManagerId] = useState<string>('');
     const [reassignSlot, setReassignSlot] = useState<1 | 2 | 3>(1);
     const [selectedDirectReportIds, setSelectedDirectReportIds] = useState<Set<string>>(new Set());
@@ -415,6 +417,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
     // Delete Inactive User State
     const [userToDelete, setUserToDelete] = useState<WorkflowNode | null>(null);
+    const userToDeleteDialogRef = useDialog(!!userToDelete, () => setUserToDelete(null));
     const [isDeletingUser, setIsDeletingUser] = useState<boolean>(false);
     const [deletedUserIds, setDeletedUserIds] = useState<Set<string>>(new Set());
 
@@ -2285,7 +2288,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
             {/* Reassign Direct Reports Modal */}
             {reassignModalTarget && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+                <div ref={reassignModalTargetDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
                     <div 
                         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] animate-fade-in-scale"
                         onClick={e => e.stopPropagation()}
@@ -2521,7 +2524,7 @@ export const WorkflowChart2D: React.FC<WorkflowChart2DProps> = ({
 
             {/* Delete Inactive User Confirmation Modal */}
             {userToDelete && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+                <div ref={userToDeleteDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
                     <div 
                         className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden flex flex-col animate-fade-in-scale"
                         onClick={e => e.stopPropagation()}

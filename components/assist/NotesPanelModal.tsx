@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Pin, Trash2, Search, Download, Bookmark, FileText, Check } from 'lucide-react';
 import { localNotesService, LocalNote } from '../../services/localNotesService';
@@ -26,6 +27,7 @@ export const NotesPanelModal: React.FC<NotesPanelModalProps> = ({ isOpen, onClos
     }
   }, [isOpen, search]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSaveNote = () => {
@@ -68,7 +70,7 @@ export const NotesPanelModal: React.FC<NotesPanelModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
       <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-150">
         
         {/* Header */}

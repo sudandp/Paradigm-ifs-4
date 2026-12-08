@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { 
   Calendar as CalendarIcon, CheckCircle2, ShieldCheck, 
@@ -29,6 +30,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [activeTaskForExecution, setActiveTaskForExecution] = useState<PPMTaskInstance | null>(null);
   const [activeChecklist, setActiveChecklist] = useState<PPMCategoryChecklist | null>(null);
+  const checklistDialogRef = useDialog(!!(activeTaskForExecution && activeChecklist), () => { setActiveTaskForExecution(null); setActiveChecklist(null); });
   
   // Execution form state
   const [itemResponses, setItemResponses] = useState<Record<string, any>>({});
@@ -349,7 +351,7 @@ export const HTPpmCalendarView = forwardRef<HTPpmCalendarViewHandle, HTPpmCalend
 
       {/* CHECKLIST EXECUTION MODAL DRAWER */}
       {activeTaskForExecution && activeChecklist && (
-        <div className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div ref={checklistDialogRef} className="fixed inset-0 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 overflow-y-auto">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-2xl w-full shadow-2xl space-y-5 my-8 max-h-[90vh] flex flex-col">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">

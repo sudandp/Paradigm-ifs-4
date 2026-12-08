@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -1241,6 +1242,7 @@ const LeaveManagement: React.FC = () => {
         if (!editHolidayUser) return null;
         return calculateEligibleOptionalHolidays(editHolidayUser, currentCalendarYear);
     }, [editHolidayUser, currentCalendarYear]);
+    const editHolidayDialogRef = useDialog(!!(editHolidayUser && editUserAllotment), () => setEditHolidayUser(null));
 
     if (isInitialLoading && requests.length === 0 && claims.length === 0 && otClaims.length === 0 && userHolidays.length === 0) {
         return <LoadingScreen message="Loading approval data..." />;
@@ -2308,7 +2310,7 @@ const LeaveManagement: React.FC = () => {
 
                     {/* Admin Edit Holiday Modal */}
                     {editHolidayUser && editUserAllotment && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                        <div ref={editHolidayDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
                             <div className="bg-card rounded-2xl shadow-2xl border border-border w-full max-w-md max-h-[90vh] flex flex-col">
                                 {/* Modal Header */}
                                 <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-border shrink-0">

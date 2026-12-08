@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -82,6 +83,7 @@ export const LiveRadarMap: React.FC<LiveRadarMapProps> = ({
   const [baseStyle, setBaseStyle] = useState<BaseMapStyle>('dark');
   const [radarOpacity, setRadarOpacity] = useState<number>(0.75);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  useDialog(isFullscreen, () => setIsFullscreen(false));
 
   // Recalculate Leaflet map dimensions when toggling Full Map + support Escape key
   useEffect(() => {

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { createPortal } from 'react-dom';
 import Button from './Button';
+import { useDialog } from '../../hooks/useDialog';
 
 interface ModalProps {
     isOpen: boolean;
@@ -43,18 +44,21 @@ const Modal: React.FC<ModalProps> = ({
     contentClassName,
     backdropClassName
 }) => {
-    if (!isOpen) return null;
-
     // Use isLoading if provided, otherwise fall back to isConfirming
     const loading = isLoading !== undefined ? isLoading : isConfirming;
+    const titleId = useId();
+    // Escape / Android back / focus trap / scroll lock. Don't allow dismissal mid-submit.
+    const dialogRef = useDialog(isOpen, loading ? undefined : onClose);
+
+    if (!isOpen) return null;
 
     return createPortal(
-        <div className={`fixed inset-0 z-[999] flex items-center justify-center ${backdropClassName || 'bg-black bg-opacity-50'}`} aria-modal="true" role="dialog">
+        <div ref={dialogRef} className={`fixed inset-0 z-[999] flex items-center justify-center ${backdropClassName || 'bg-black bg-opacity-50'}`} aria-modal="true" role="dialog" aria-labelledby={titleId}>
             {/* Full screen on mobile, centered modal on desktop */}
             <div className={`shadow-card flex flex-col overflow-hidden w-full max-w-full h-full md:w-full md:h-auto ${maxWidth} md:max-h-[90vh] md:rounded-xl md:animate-fade-in-scale ${containerClassName || 'bg-card'}`}>
                 {/* Header */}
                 <div className={`flex-shrink-0 px-5 modal-header-safe pb-4 md:px-6 md:py-4 flex items-center justify-between ${headerClassName || 'border-b border-border'}`}>
-                    <h3 className={`text-lg font-bold ${titleClassName || 'text-primary-text'}`}>{title}</h3>
+                    <h3 id={titleId} className={`text-lg font-bold ${titleClassName || 'text-primary-text'}`}>{title}</h3>
                     <button
                         type="button"
                         onClick={onClose}

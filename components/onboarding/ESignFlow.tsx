@@ -15,6 +15,7 @@
  * Vendor shown at bottom — switches automatically with VITE_ESIGN_VENDOR env var.
  */
 
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useCallback, useRef } from 'react';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
@@ -55,6 +56,7 @@ const ESignFlow: React.FC<ESignFlowProps> = ({
   const [statusResult, setStatusResult] = useState<ESignStatusResult | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [showSimModal, setShowSimModal] = useState(false);
+  const simDialogRef = useDialog(!!(showSimModal && session), () => setShowSimModal(false));
   const [isSimSigning, setIsSimSigning] = useState(false);
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -329,7 +331,7 @@ const ESignFlow: React.FC<ESignFlowProps> = ({
 
       {/* Sandbox Simulation Modal */}
       {showSimModal && session && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+        <div ref={simDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#041b0f] border border-emerald-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl text-white">
             <div className="flex items-center justify-between pb-4 border-b border-emerald-950/60">
               <div className="flex items-center gap-2.5">

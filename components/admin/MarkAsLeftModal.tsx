@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import type { User } from '../../types/user';
 import Button from '../ui/Button';
@@ -29,6 +30,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
   const [releaseEmail, setReleaseEmail] = useState(true);
   const [notes, setNotes] = useState('');
 
+  const dialogRef = useDialog(!(!isOpen || !user), onClose);
   if (!isOpen || !user) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,7 +44,7 @@ export const MarkAsLeftModal: React.FC<MarkAsLeftModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" aria-modal="true" role="dialog">
+    <div ref={dialogRef} className="fixed inset-0 z-[999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" aria-modal="true" role="dialog">
       <div className="bg-white dark:bg-[#0A2619] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-black/20 flex items-center justify-between">

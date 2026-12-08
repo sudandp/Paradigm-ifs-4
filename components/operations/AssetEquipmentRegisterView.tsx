@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { 
   Layers, 
@@ -104,9 +105,11 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<AssetCategory | 'ALL'>('ALL');
   const [showAddModal, setShowAddModal] = useState(false);
+  const showAddModalDialogRef = useDialog(!!showAddModal, () => setShowAddModal(false));
   const [activeInspectionAsset, setActiveInspectionAsset] = useState<OpsAsset | null>(null);
   const [activeHistoryAsset, setActiveHistoryAsset] = useState<OpsAsset | null>(null);
   const [activeQrModalAsset, setActiveQrModalAsset] = useState<OpsAsset | null>(null);
+  const activeQrModalAssetDialogRef = useDialog(!!activeQrModalAsset, () => setActiveQrModalAsset(null));
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   const getAmcBadge = (expiryDate?: string) => {
@@ -406,7 +409,7 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
 
       {/* Add New Equipment Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+        <div ref={showAddModalDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
           <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
             <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
               <h3 className="font-bold text-sm flex items-center gap-2">
@@ -497,7 +500,7 @@ export const AssetEquipmentRegisterView: React.FC<{ entityId?: string }> = ({ en
 
       {/* QR Code Tag Modal */}
       {activeQrModalAsset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+        <div ref={activeQrModalAssetDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
           <div className="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-gray-100 overflow-hidden text-center p-6 space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-gray-100">
               <span className="text-xs font-bold uppercase text-gray-500">Official Equipment Tag</span>

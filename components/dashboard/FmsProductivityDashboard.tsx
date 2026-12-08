@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Building2, 
@@ -78,6 +79,7 @@ export const FmsProductivityDashboard: React.FC = () => {
 
   // Quick Action Modal states
   const [quickActionModal, setQuickActionModal] = useState<string | null>(null);
+  const quickActionModalDialogRef = useDialog(!!quickActionModal, () => setQuickActionModal(null));
 
   // Sites = entities (ops tables key on entity_id)
   useEffect(() => {
@@ -1237,7 +1239,7 @@ export const FmsProductivityDashboard: React.FC = () => {
       {/* 8. MODAL / DRAWER: FMS QUICK DISPATCH LAUNCHPAD (#29) */}
       {/* ────────────────────────────────────────────────────────────────── */}
       {quickActionModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div ref={quickActionModalDialogRef} className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="font-black text-base text-slate-900">#29 FMS Quick Dispatch Launchpad</h3>

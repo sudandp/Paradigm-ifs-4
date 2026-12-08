@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
@@ -30,10 +31,11 @@ const RoleNameModal: React.FC<RoleNameModalProps> = ({ isOpen, onClose, onSave, 
     onClose();
   };
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
       <div className="bg-card rounded-xl shadow-card p-6 w-full max-w-sm m-4 animate-fade-in-scale" onClick={e => e.stopPropagation()}>
         <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
             <h3 className="text-lg font-bold text-primary-text mb-4">{title}</h3>

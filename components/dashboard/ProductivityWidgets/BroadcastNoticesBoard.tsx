@@ -1,3 +1,4 @@
+import { useDialog } from '../../../hooks/useDialog';
 import React, { useState, useMemo } from 'react';
 import { 
   Bell, 
@@ -95,6 +96,7 @@ export const BroadcastNoticesBoard: React.FC<{
 
   const [activeCategory, setActiveCategory] = useState<'all' | 'safety' | 'operational' | 'statutory' | 'general'>('all');
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
+  const isPublishModalOpenDialogRef = useDialog(!!isPublishModalOpen, () => setIsPublishModalOpen(false));
 
   const saveNotices = (newNotices: FacilityNotice[]) => {
     setNotices(newNotices);
@@ -308,7 +310,7 @@ export const BroadcastNoticesBoard: React.FC<{
 
       {/* Publish Modal */}
       {isPublishModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+        <div ref={isPublishModalOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">

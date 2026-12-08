@@ -1,3 +1,4 @@
+import { useDialog } from '../hooks/useDialog';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
@@ -1979,6 +1980,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
     };
   }, [isOpen, activeMode, isLiveCameraActive, Boolean(capturedImage), showCropper, updateVfBounds]);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const displayImage = croppedImage || capturedImage;
@@ -2004,6 +2006,7 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
 
   const modalContent = (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-[99999] flex flex-col bg-[#0b0f17] text-white select-none overflow-hidden font-sans"
       style={{ touchAction: 'none' }}
     >

@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState } from 'react';
 import {
   X,
@@ -174,10 +175,12 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
   onTicketUpdated,
 }) => {
   const [events, setEvents] = useState<TicketEvent[]>([]);
+  const drawerDialogRef = useDialog(isOpen, onClose);
   const [reporters, setReporters] = useState<TicketReporter[]>([]);
   const [media, setMedia] = useState<TicketMedia[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const previewDialogRef = useDialog(!!previewUrl, () => setPreviewUrl(null));
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   const load = async () => {
@@ -253,6 +256,7 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
 
   return (
     <div
+      ref={drawerDialogRef}
       className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
@@ -500,6 +504,7 @@ export const OpsTicketDetailDrawer: React.FC<OpsTicketDetailDrawerProps> = ({
       {/* Photo preview */}
       {previewUrl && (
         <div
+          ref={previewDialogRef}
           className="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4"
           onClick={e => {
             e.stopPropagation();

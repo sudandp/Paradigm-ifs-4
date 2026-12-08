@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { api } from '../../services/api';
 import {
@@ -237,6 +238,7 @@ export default function UserVehiclesManagement() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [vehicleToDelete, setVehicleToDelete] = useState<any>(null);
     const [previewImage, setPreviewImage] = useState<string | null>(null);
+    const previewImageDialogRef = useDialog(!!previewImage, () => setPreviewImage(null));
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
     const [reportUser, setReportUser] = useState<string>('all');
     const [reportType, setReportType] = useState<string>('all');
@@ -1078,7 +1080,7 @@ export default function UserVehiclesManagement() {
 
             {/* ── Image Preview ── */}
             {previewImage && (
-                <div className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setPreviewImage(null)}>
+                <div ref={previewImageDialogRef} className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setPreviewImage(null)}>
                     <div className="relative max-w-4xl max-h-[90vh] rounded-2xl overflow-hidden bg-black shadow-2xl" onClick={e => e.stopPropagation()}>
                         <img src={previewImage} alt="Odometer" className="w-full h-full object-contain max-h-[90vh]" />
                         <button className="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/80 text-white rounded-full h-10 w-10 flex items-center justify-center"

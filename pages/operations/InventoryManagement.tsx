@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useEffect, useState, useMemo } from 'react';
 import {
   Package, Plus, Search, Filter, AlertTriangle, ArrowUpRight,
@@ -24,6 +25,7 @@ export const InventoryManagement: React.FC = () => {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const isModalOpenDialogRef = useDialog(!!isModalOpen, () => setIsModalOpen(false));
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -357,7 +359,7 @@ export const InventoryManagement: React.FC = () => {
 
       {/* Modal Form */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div ref={isModalOpenDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
               <h3 className="font-bold text-gray-900 text-lg">

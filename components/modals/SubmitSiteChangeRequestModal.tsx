@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState } from 'react';
 import { Lock, ShieldAlert, Send, X, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { api } from '../../services/api';
@@ -49,6 +50,7 @@ const SubmitSiteChangeRequestModal: React.FC<SubmitSiteChangeRequestModalProps> 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
+  const dialogRef = useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -109,7 +111,7 @@ const SubmitSiteChangeRequestModal: React.FC<SubmitSiteChangeRequestModalProps> 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
 
       <div className="relative w-full max-w-lg bg-[#06251c] md:bg-white border border-white/10 md:border-gray-200 rounded-2xl shadow-2xl overflow-hidden p-6 space-y-5">

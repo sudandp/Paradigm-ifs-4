@@ -1,3 +1,4 @@
+import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -306,6 +307,7 @@ const InvoiceSummary: React.FC = () => {
         invoiceData: InvoiceData | null;
         isLoading: boolean;
     }>({ isOpen: false, site: null, invoiceData: null, isLoading: false });
+    const invoiceDialogRef = useDialog(modalState.isOpen, () => closeModal());
 
     const [discount, setDiscount] = useState(0);
     // null = auto (tracker management fee / nearest-rupee round off)
@@ -793,7 +795,7 @@ const InvoiceSummary: React.FC = () => {
             </div>
 
             {modalState.isOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-4" onClick={closeModal}>
+                <div ref={invoiceDialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-4" onClick={closeModal}>
                     <div className="bg-card rounded-xl shadow-card w-full max-w-5xl max-h-[94vh] animate-fade-in-scale flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
                         <div className="px-5 py-3 border-b border-border flex justify-between items-center gap-3 no-print">
                             <div className="min-w-0">
