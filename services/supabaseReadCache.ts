@@ -34,8 +34,10 @@ const tableOf = (url: URL): string | null => {
   return m ? m[1] : null;
 };
 
+// Cached read-only RPCs can return any table's rows (e.g. get_app_settings), so a write to
+// any table drops them too.
 const dropTable = (table: string) => {
-  for (const [k, e] of cache) if (e.table === table) cache.delete(k);
+  for (const [k, e] of cache) if (e.table === table || e.table === 'rpc') cache.delete(k);
 };
 
 export function withSupabaseReadCache(

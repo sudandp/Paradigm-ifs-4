@@ -264,6 +264,24 @@ let genAiModulePromise: Promise<typeof import('@google/genai')> | null = null;
 const loadGenAI = () => (genAiModulePromise ??= import('@google/genai'));
 import { withTimeout } from '../utils/async';
 import { getProxyUrl } from '../utils/fileUrl';
+import { stripSettingsSecrets } from '../utils/settingsSecrets';
+
+/**
+ * Saves one of the settings columns that hold credentials (gemini/perfios/kyc/esign API
+ * settings, email_config). App users cannot SELECT these columns (migration
+ * 20261208120000_protect_settings_secrets) and an upsert reads the column back through
+ * EXCLUDED, which Postgres refuses without SELECT, so this is a plain UPDATE of the existing
+ * singleton row. RLS silently skips the row for non-admins, so check that it was updated.
+ */
+const saveProtectedSetting = async (column: string, value: unknown): Promise<void> => {
+  const { data, error } = await supabase
+    .from('settings')
+    .update({ [column]: value })
+    .eq('id', 'singleton')
+    .select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('You do not have permission to change these settings.');
+};
 import {
   saveRoutePointLocally,
   getLocalRoutePoints,
@@ -898,7 +916,15 @@ export const api = {
       try {
         const [settingsRes, rolesRes, holidaysRes] = await withTimeout(
           Promise.allSettled([
-            supabase.from('settings').select('*').eq('id', 'singleton').maybeSingle(),
+            // The settings row through get_app_settings(): credential fields (API keys, client
+            // secrets, SMTP password) are only included for admins. A plain select('*') is
+            // refused for everyone since migration 20261208120000_protect_settings_secrets.
+            supabase.rpc('get_app_settings').then(res =>
+              // Until the migration is applied the function does not exist (PGRST202); the old
+              // query still works then, so app updates can ship before or after it.
+              res.error?.code === 'PGRST202'
+                ? supabase.from('settings').select('*').eq('id', 'singleton').maybeSingle()
+                : res),
             supabase.from('roles').select('*'),
             supabase.from('holidays').select('*')
           ]),
@@ -922,8 +948,8 @@ export const api = {
             roles: rolesData,
             holidays: holidaysData,
           };
-          // Cache for offline use
-          await offlineDb.setCache('initial_app_data', result);
+          // Cache for offline use, without credentials (admins get them again when online).
+          await offlineDb.setCache('initial_app_data', { ...result, settings: stripSettingsSecrets(settingsData) });
           return result;
         }
       } catch (err) {
@@ -6912,22 +6938,13 @@ export const api = {
     }
   },
   saveGeminiApiSettings: async (settings: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', gemini_api_settings: toSnakeCase(settings) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('gemini_api_settings', toSnakeCase(settings));
   },
   saveKycApiSettings: async (settings: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', kyc_api_settings: toSnakeCase(settings) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('kyc_api_settings', toSnakeCase(settings));
   },
   saveEsignApiSettings: async (settings: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', esign_api_settings: toSnakeCase(settings) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('esign_api_settings', toSnakeCase(settings));
   },
   saveOfflineOcrSettings: async (settings: any): Promise<void> => {
     const { error } = await supabase
@@ -6936,10 +6953,7 @@ export const api = {
     if (error) throw error;
   },
   savePerfiosApiSettings: async (settings: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', perfios_api_settings: toSnakeCase(settings) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('perfios_api_settings', toSnakeCase(settings));
   },
   saveOtpSettings: async (settings: any): Promise<void> => {
     const { error } = await supabase
@@ -6969,21 +6983,16 @@ export const api = {
   // ═══ Email Configuration APIs ═══════════════════════════════════════════
 
   getEmailConfig: async (): Promise<any> => {
-    const { data, error } = await supabase
-      .from('settings')
-      .select('email_config')
-      .eq('id', 'singleton')
-      .single();
+    // email_config can't be selected directly (it holds the SMTP password); get_app_settings()
+    // includes the password only for admins, who are also the only ones allowed to save it.
+    const { data, error } = await supabase.rpc('get_app_settings');
     if (error) throw error;
     if (!data?.email_config) return null;
     return toCamelCase(data.email_config);
   },
 
   saveEmailConfig: async (config: any): Promise<void> => {
-    const { error } = await supabase
-      .from('settings')
-      .upsert({ id: 'singleton', email_config: toSnakeCase(config) }, { onConflict: 'id' });
-    if (error) throw error;
+    await saveProtectedSetting('email_config', toSnakeCase(config));
   },
 
   // ═══ Enrollment & Onboarding Policy Rules APIs ═════════════════════════
@@ -7045,13 +7054,11 @@ export const api = {
   },
 
   sendTestEmail: async (testEmail: string): Promise<void> => {
-    // First get the email config to pass along
-    const { data: settings } = await supabase
-      .from('settings')
-      .select('email_config')
-      .eq('id', 'singleton')
-      .single();
-    
+    // Read the saved config only to check it and show the sender in the message; the server
+    // loads the SMTP credentials itself, so the password is not sent from the browser.
+    const { data: settings, error: settingsError } = await supabase.rpc('get_app_settings');
+    if (settingsError) throw settingsError;
+
     const config = settings?.email_config;
     if (!config?.user || !config?.pass) {
       throw new Error('SMTP not configured. Please save your email configuration first.');
@@ -7086,19 +7093,9 @@ export const api = {
             <p style="margin: 0; font-size: 11px; color: #9ca3af;">Sent by Paradigm FMS — ${new Date().toLocaleString()}</p>
           </div>
         </div>`,
-        smtpConfig: {
-          host: config.host || 'smtp.gmail.com',
-          port: config.port || 587,
-          secure: config.secure || false,
-          user: config.user,
-          pass: config.pass,
-          fromEmail: config.from_email || config.user,
-          fromName: config.from_name || 'Paradigm FMS',
-          replyTo: config.reply_to,
-        }
       })
     });
-    
+
     if (!response.ok) {
       const err = await response.json();
       throw new Error(err.error || 'Test email failed');
@@ -7106,31 +7103,9 @@ export const api = {
   },
 
   sendReportEmail: async (payload: ReportEmailPayload): Promise<void> => {
-    // Fetch configuration if not provided
-    let smtpConfig = payload.smtpConfig;
-    if (!smtpConfig) {
-      const { data: settings } = await supabase
-        .from('settings')
-        .select('email_config')
-        .eq('id', 'singleton')
-        .single();
-      
-      const config = settings?.email_config;
-      if (!config?.user || !config?.pass) {
-        throw new Error('SMTP not configured. Please save your email configuration first.');
-      }
-      
-      smtpConfig = {
-        host: config.host || 'smtp.gmail.com',
-        port: config.port || 587,
-        secure: config.secure || false,
-        user: config.user,
-        pass: config.pass,
-        fromEmail: config.from_email || config.user,
-        fromName: config.from_name || 'Paradigm FMS',
-        replyTo: config.reply_to,
-      };
-    }
+    // Without smtpConfig the server loads the saved SMTP settings itself (getSmtpConfig in
+    // api/send-email.ts), so the SMTP password never has to reach the browser.
+    const smtpConfig = payload.smtpConfig;
 
     const { data: { session } } = await supabase.auth.getSession();
     const response = await fetch(getApiUrl('/api/send-email'), {
@@ -7448,9 +7423,8 @@ export const api = {
   },
 
   sendEmail: async (params: { to: string | string[]; cc?: string[]; subject: string; html: string; attachments?: any[] }): Promise<void> => {
-    // Fetch config to pass along
-    const config = await api.getEmailConfig();
-
+    // No smtpConfig: the server uses the saved SMTP settings (the password is not readable
+    // from the browser for non-admins).
     const { data: { session } } = await supabase.auth.getSession();
     const response = await fetch(getApiUrl('/api/send-email'), {
       method: 'POST',
@@ -7458,19 +7432,7 @@ export const api = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${session?.access_token || ''}`,
       },
-      body: JSON.stringify({
-        ...params,
-        smtpConfig: config ? {
-          host: config.host || 'smtp.gmail.com',
-          port: config.port || 587,
-          secure: config.secure || false,
-          user: config.user,
-          pass: config.pass,
-          fromEmail: config.fromEmail || config.user,
-          fromName: config.fromName || 'Paradigm FMS',
-          replyTo: config.replyTo,
-        } : undefined
-      })
+      body: JSON.stringify(params)
     });
     if (!response.ok) {
       const text = await response.text();
