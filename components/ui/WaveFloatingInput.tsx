@@ -143,7 +143,7 @@ export const WaveFloatingInput: React.FC<WaveFloatingInputProps> = ({
                     } ${isPassword ? 'pr-12' : 'pr-8'} ${
                         isDark
                             ? 'text-white border-white/20 focus:border-[#3eff99] placeholder-transparent [color-scheme:dark]'
-                            : 'text-gray-900 border-gray-200 focus:border-emerald-600 placeholder-transparent [color-scheme:light]'
+                            : 'text-gray-900 border-[#8a8f98] focus:border-emerald-600 placeholder-transparent [color-scheme:light]' /* #8a8f98 ≈ 3.3:1 on white (WCAG 1.4.11 field boundary) */
                     } ${error ? '!border-red-500' : ''} ${className}`}
                 />
 

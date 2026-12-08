@@ -11,25 +11,32 @@ html {
     -webkit-tap-highlight-color: transparent;
 }
 
-@media (min-width: 1024px) {
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE ROOT SIZE (tablet & desktop)
+   Almost all spacing/text is rem-based, so the root size sets the density of
+   every page. It follows the viewport WIDTH and HEIGHT (whichever is tighter):
+   a laptop with 125-150% Windows scaling reports ~1280-1536px wide but only
+   ~600-720px tall, so a width-only rule made it render like a big monitor.
+     1366x590 -> 12.5px   1536x720 -> ~13.7px   1920x900 -> ~15.5px   2560+ -> 16px
+   Phones (<768px) keep their own rule below.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 768px) {
     html {
-        font-size: 14px;
+        font-size: clamp(12.5px, min(0.42vw + 7.5px, 1vh + 6.5px), 16px);
     }
+    /* Keep small Tailwind sizes readable (and in order) when the root shrinks. */
+    :root {
+        --text-xs: max(11px, 0.75rem);
+        --text-sm: max(12px, 0.875rem);
+    }
+}
+@media (min-width: 1024px) {
     body {
         min-height: 100vh;
     }
 }
-@media (min-width: 1440px) {
-    html {
-        font-size: 15px;
-    }
-}
-@media (min-width: 1920px) {
-    html {
-        font-size: 16px;
-    }
-}
-@media (max-width: 1023px) and (min-width: 768px) {
+/* Touch tablets keep a fixed, comfortable size so tap targets don't shrink. */
+@media (min-width: 768px) and (pointer: coarse) {
     html {
         font-size: 14px;
     }
