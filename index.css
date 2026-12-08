@@ -878,25 +878,29 @@ body {
         border: none !important;
     }
 
-    section, [class*="card"], [class*="container"]:not(nav), .bg-card {
+    /* Staggered fade-in of every card/section: website only. In the Android/iOS app it made
+       pages feel slow (≈0.7 s before content settles), fought the native page transitions,
+       and left anything that sets its own animation (e.g. the bottom sheet) stuck at
+       opacity 0. The :where() prefix adds no specificity. */
+    :where(html:not(.native-app)) :is(section, [class*="card"], [class*="container"]:not(nav), .bg-card) {
         animation: fadeInUp 0.6s ease-out forwards;
         opacity: 0;
         animation-delay: 0.1s;
     }
-    section > div, [class*="card"] > div {
+    :where(html:not(.native-app)) :is(section > div, [class*="card"] > div) {
         animation: fadeInUp 0.5s ease-out forwards;
         opacity: 0;
     }
-    section > div:nth-child(1), [class*="card"] > div:nth-child(1) {
+    :where(html:not(.native-app)) :is(section > div:nth-child(1), [class*="card"] > div:nth-child(1)) {
         animation-delay: 0.2s;
     }
-    section > div:nth-child(2), [class*="card"] > div:nth-child(2) {
+    :where(html:not(.native-app)) :is(section > div:nth-child(2), [class*="card"] > div:nth-child(2)) {
         animation-delay: 0.3s;
     }
-    section > div:nth-child(3), [class*="card"] > div:nth-child(3) {
+    :where(html:not(.native-app)) :is(section > div:nth-child(3), [class*="card"] > div:nth-child(3)) {
         animation-delay: 0.4s;
     }
-    section > div:nth-child(4), [class*="card"] > div:nth-child(4) {
+    :where(html:not(.native-app)) :is(section > div:nth-child(4), [class*="card"] > div:nth-child(4)) {
         animation-delay: 0.5s;
     }
     button, input, textarea, select, a {

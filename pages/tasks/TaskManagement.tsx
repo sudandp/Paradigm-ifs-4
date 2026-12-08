@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useId } from 'react';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { useNavigate } from 'react-router-dom';
 import { useTaskStore } from '../../store/taskStore';
 import { useAuthStore } from '../../store/authStore';
@@ -101,6 +102,18 @@ const TaskManagement: React.FC = () => {
             setToast({ message: 'Failed to fetch tasks.', type: 'error' });
         }
     }, [currentPage, pageSize]);
+
+    // Pull-to-refresh (native app): reload the current page of tasks in place, without the
+    // loading state, so the list, page number and scroll position stay.
+    usePullToRefresh(async () => {
+        try {
+            const res = await api.getTasks({ page: currentPage, pageSize });
+            useTaskStore.setState({ tasks: res.data });
+            setTotalTasks(res.total);
+        } catch {
+            setToast({ message: 'Failed to refresh tasks.', type: 'error' });
+        }
+    });
 
     useEffect(() => {
         const init = async () => {

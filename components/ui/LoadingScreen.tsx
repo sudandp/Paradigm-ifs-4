@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import PageSkeleton, { InPageLoadingContext } from './PageSkeleton';
 import { createPortal } from 'react-dom';
 import { useLoadingScreenStore } from '../../store/loadingScreenStore';
 import { useThemeStore } from '../../store/themeStore';
@@ -10,7 +11,14 @@ interface LoadingScreenProps {
     fullScreen?: boolean;
 }
 
-const LoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...', fullScreen = true }) => {
+// In the native app's page area, a page loading its data shows a skeleton in place (the
+// header and tab bar stay); everywhere else the branded loading screen is unchanged.
+const LoadingScreen: React.FC<LoadingScreenProps> = (props) => {
+    const inPage = useContext(InPageLoadingContext);
+    return inPage ? <PageSkeleton /> : <BrandedLoadingScreen {...props} />;
+};
+
+const BrandedLoadingScreen: React.FC<LoadingScreenProps> = ({ message = 'Loading...', fullScreen = true }) => {
     const setFullScreenLoading = useLoadingScreenStore((s) => s.setFullScreenLoading);
     const { theme } = useThemeStore();
     

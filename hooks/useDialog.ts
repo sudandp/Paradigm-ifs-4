@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 
 /**
  * Shared dialog behaviour for any modal / popup / bottom sheet.
@@ -112,8 +113,55 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(
     };
     document.addEventListener('keydown', onKeyDown);
 
+    // Bottom sheets (data-sheet + data-sheet-panel, phone, native app): drag down from the
+    // top of the sheet to close it. Starts only within the top 64px (handle + header) and
+    // only when the sheet is scrolled to the top, so form fields and scrolling still work.
+    let detachSwipe: (() => void) | undefined;
+    const swipeRaf = requestAnimationFrame(() => {
+      const root = ref.current;
+      if (!root || !root.hasAttribute('data-sheet') || !Capacitor.isNativePlatform() || window.innerWidth >= 768) return;
+      const panel = root.querySelector<HTMLElement>(':scope > [data-sheet-panel]');
+      if (!panel) return;
+      let startY: number | null = null;
+      let offset = 0;
+      const onStart = (e: TouchEvent) => {
+        if (!closeRef.current || panel.scrollTop > 0) return;
+        if (e.touches[0].clientY - panel.getBoundingClientRect().top > 64) return;
+        startY = e.touches[0].clientY;
+        offset = 0;
+        panel.style.transition = 'none';
+      };
+      const onMove = (e: TouchEvent) => {
+        if (startY === null) return;
+        offset = Math.max(0, e.touches[0].clientY - startY);
+        panel.style.transform = `translateY(${offset}px)`;
+      };
+      const onEnd = () => {
+        if (startY === null) return;
+        startY = null;
+        panel.style.transition = 'transform 200ms ease-out';
+        if (offset > 110 && closeRef.current) {
+          panel.style.transform = 'translateY(100%)';
+          const close = closeRef.current;
+          setTimeout(() => close(), 180);
+        } else {
+          panel.style.transform = '';
+        }
+      };
+      panel.addEventListener('touchstart', onStart, { passive: true });
+      panel.addEventListener('touchmove', onMove, { passive: true });
+      panel.addEventListener('touchend', onEnd, { passive: true });
+      detachSwipe = () => {
+        panel.removeEventListener('touchstart', onStart);
+        panel.removeEventListener('touchmove', onMove);
+        panel.removeEventListener('touchend', onEnd);
+      };
+    });
+
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(swipeRaf);
+      detachSwipe?.();
       document.removeEventListener('keydown', onKeyDown);
       const i = stack.lastIndexOf(entry);
       if (i !== -1) stack.splice(i, 1);

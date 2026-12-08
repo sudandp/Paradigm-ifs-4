@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useAuthStore } from '../../store/authStore';
@@ -2562,6 +2563,10 @@ const LeaveDashboard: React.FC = () => {
     useEffect(() => {
         fetchData();
     }, [fetchData]);
+
+    // Pull-to-refresh (native app): silent, forced reload of the month on screen. The
+    // selected month, filter and scroll position stay.
+    usePullToRefresh(() => fetchData(true, true));
 
     // Prefetch adjacent PAST months in the background so the ‹ / › arrows are
     // instant. Delayed so it never competes with the current month's requests.

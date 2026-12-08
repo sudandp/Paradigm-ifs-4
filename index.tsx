@@ -30,6 +30,20 @@ import { checkAndHandleAppUpgrade } from './services/appUpgradeManager';
 import { Capacitor } from '@capacitor/core';
 
 /**
+ * Native app look & feel. Marks <html> so CSS can target the Android/iOS apps only
+ * (see "NATIVE APP FEEL" in index.css), and turns off page pinch-zoom there: native
+ * screens don't zoom, and iOS otherwise zooms in when a small input is focused.
+ * The website is unchanged.
+ */
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add('native-app', `platform-${Capacitor.getPlatform()}`);
+  const viewport = document.querySelector('meta[name="viewport"]');
+  if (viewport) {
+    viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+  }
+}
+
+/**
  * PWA service worker: web only.
  * In the native app the bundle is already local; the Workbox SW would intercept
  * requests and serve stale cached chunks, so Android drifts from web/Windows.
@@ -101,7 +115,8 @@ async function bootstrap() {
       <QueryClientProvider client={queryClient}>
         <HashRouter {...{ future: { v7_startTransition: true, v7_relativeSplatPath: true } } as any}>
           <App />
-          <SpeedInsights />
+          {/* Vercel analytics only exist on the hosted site; in the app the script 404s. */}
+          {!Capacitor.isNativePlatform() && <SpeedInsights />}
         </HashRouter>
       </QueryClientProvider>
     </React.StrictMode>
