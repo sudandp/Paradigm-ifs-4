@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 209,
-  "latestVersionName": "29.8.0",
+  "latestVersionCode": 210,
+  "latestVersionName": "29.9.0",
   "whatsappGroupUrl": "https://chat.whatsapp.com/JCwpUeBwX3NKgOTROhY8MZ",
   "apkDownloadUrl": "https://play.google.com/store/apps/details?id=com.paradigm.ifs",
-  "releaseNotes": "feat: add dual-tier sidebar layout and reporting manager route protection\nfeat: add PreUpload onboarding step and offline extraction services\nstyle: add desktop-specific theme styles for education and family sections in PreUpload\nfeat: add verification dashboard and active site synchronization script\nfeat: implement site responsibility matrix and organization selection pages with backend sync services",
+  "releaseNotes": "Merge branch 'feat/private-onboarding-documents'\nchore: stop tracking tsconfig.node.tsbuildinfo\nMerge main into feat/private-onboarding-documents\nchore: normalize line endings in services/authService.ts\nMerge pull request #3 from sudandp/feat/candidate-self-onboarding",
   "isMandatory": false
 }
