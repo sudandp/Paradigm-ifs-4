@@ -18,6 +18,12 @@ import {
   acknowledgePolicy,
   submitOnboarding,
 } from '../controllers/publicOnboarding.controller.js';
+import {
+  listPublicPositions,
+  getPublicPosition,
+  createResumeUploadUrl,
+  submitApplication,
+} from '../controllers/hrmAts.controller.js';
 
 /**
  * Public, unauthenticated, token-gated candidate endpoints (CONTRACT §5).
@@ -54,6 +60,12 @@ router.post('/onboarding/:token/file-token', onboardingGuard, createFileAccessTo
 router.get('/onboarding/:token/lookups', onboardingGuard, getLookups);
 router.post('/onboarding/:token/acknowledge', onboardingGuard, acknowledgePolicy);
 router.post('/onboarding/:token/submit', onboardingGuard, submitOnboarding);
+
+// Job applications (no token: open positions + apply form)
+router.get('/positions', listPublicPositions);
+router.get('/positions/:id', getPublicPosition);
+router.post('/apply/resume-upload-url', createResumeUploadUrl);
+router.post('/apply', submitApplication);
 
 // Never fall through to the authenticated hrm router.
 router.use((_req, res) => {

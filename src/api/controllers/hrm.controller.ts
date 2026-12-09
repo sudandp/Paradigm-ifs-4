@@ -1,10 +1,12 @@
 import { Request, Response } from 'express';
 import { createClient } from '@supabase/supabase-js';
-import fs from 'fs';
-import path from 'path';
-import puppeteer from 'puppeteer';
+import { launchPdfBrowser } from '../lib/pdfBrowser.js';
 import nodemailer from 'nodemailer';
 import { sendEmailLogic } from '../../../api/send-email.js';
+import {
+  HRM_COMPANY_NAME, HRM_COMPANY_ADDRESS, LETTERS_BUCKET, formatLetterDate,
+  letterPdfStoragePath, isPrivateLetterPdf, letterPdfObjectPath,
+} from '../lib/hrmBrand.js';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
@@ -66,7 +68,7 @@ const toSnakeCase = (obj: any): any => {
 };
 
 // Allowed stage transition map
-const LEGAL_TRANSITIONS: Record<string, string[]> = {
+export const LEGAL_TRANSITIONS: Record<string, string[]> = {
   'new': ['contacted'],
   'contacted': ['screened', 'rejected'],
   'screened': ['interview', 'rejected'],
@@ -107,21 +109,14 @@ function resolveTemplate(html: string, vars: Record<string, string>): string {
 }
 
 // Render HTML content to PDF using Puppeteer
-async function generatePdf(htmlContent: string, refNumber: string): Promise<string> {
-  const lettersDir = path.resolve('public/letters');
-  if (!fs.existsSync(lettersDir)) {
-    fs.mkdirSync(lettersDir, { recursive: true });
-  }
-
-  const safeRef = refNumber.replace(/[/\\]/g, '_');
-  const pdfPath = path.join(lettersDir, `${safeRef}.pdf`);
-
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
-  });
-
+/**
+ * Renders the letter HTML to an A4 PDF in memory (local Chrome, or serverless Chromium on Vercel —
+ * see lib/pdfBrowser.ts). Returns null if the browser cannot start so issuing still works.
+ */
+async function generatePdf(htmlContent: string): Promise<Buffer | null> {
+  let browser: Awaited<ReturnType<typeof launchPdfBrowser>> | null = null;
   try {
+    browser = await launchPdfBrowser();
     const page = await browser.newPage();
     const completeHtml = `
       <html>
@@ -139,17 +134,47 @@ async function generatePdf(htmlContent: string, refNumber: string): Promise<stri
       </html>
     `;
     await page.setContent(completeHtml, { waitUntil: 'domcontentloaded' });
-    await page.pdf({
-      path: pdfPath,
+    const pdf = await page.pdf({
       format: 'A4',
       margin: { top: '20mm', right: '20mm', bottom: '20mm', left: '20mm' },
       printBackground: true
     });
+    return Buffer.from(pdf);
+  } catch (err: any) {
+    console.error('[hrm] PDF generation unavailable, issuing without PDF:', err?.message || err);
+    return null;
   } finally {
-    await browser.close();
+    if (browser) await browser.close().catch(() => undefined);
   }
+}
 
-  return `/letters/${safeRef}.pdf`;
+/** Short-lived signed URL for a PDF in the private letters bucket; legacy paths are returned unchanged. */
+export async function resolveLetterPdfUrl(pdfPath: string | null | undefined, expiresInSeconds = 3600): Promise<string | null> {
+  if (!pdfPath) return null;
+  if (!isPrivateLetterPdf(pdfPath)) return pdfPath;
+  const { data } = await supabase.storage.from(LETTERS_BUCKET).createSignedUrl(letterPdfObjectPath(pdfPath), expiresInSeconds);
+  return data?.signedUrl || null;
+}
+
+/** Email attachment for an issued letter's PDF, or null if it has none / cannot be read. */
+export async function letterPdfAttachment(letter: { pdf_path?: string | null; letter_type: string; ref_number: string }) {
+  if (!isPrivateLetterPdf(letter.pdf_path)) return null;
+  const { data, error } = await supabase.storage.from(LETTERS_BUCKET).download(letterPdfObjectPath(letter.pdf_path));
+  if (error || !data) {
+    console.error('[hrm] could not read letter PDF for attachment:', error?.message);
+    return null;
+  }
+  return {
+    filename: `${letter.letter_type.toUpperCase()}_LETTER_${letter.ref_number.replace(/[^A-Za-z0-9_-]/g, '_')}.pdf`,
+    content: Buffer.from(await data.arrayBuffer()).toString('base64'),
+    encoding: 'base64',
+    contentType: 'application/pdf',
+  };
+}
+
+/** API responses expose a signed URL in pdf_path, never the raw storage path. */
+async function withPdfUrl<T extends { pdf_path?: string | null }>(letter: T): Promise<T> {
+  return letter && letter.pdf_path ? { ...letter, pdf_path: await resolveLetterPdfUrl(letter.pdf_path) } : letter;
 }
 
 // ─── ENDPOINTS IMPLEMENTATION ───────────────────────────────────────────────
@@ -284,13 +309,16 @@ export const moveStage = async (req: Request, res: Response) => {
 
     if (updateError) throw updateError;
 
-    // Write stage history
-    await supabase.from('hrm_candidate_stages').insert({
+    // Write stage history (don't fail the transition, but never drop the row silently)
+    const { error: historyError } = await supabase.from('hrm_candidate_stages').insert({
       candidate_id: id,
       stage,
       changed_by: actorId,
       reason
     });
+    if (historyError) {
+      console.error(`[hrm] stage history insert failed for ${id} (${fromStage} -> ${stage}):`, historyError.message);
+    }
 
     // Write activity log
     await supabase.from('hrm_activity_feed').insert({
@@ -326,16 +354,16 @@ export const moveStage = async (req: Request, res: Response) => {
       if (candEmail && !internal.suppressCandidateWelcome) {
         sendHrmEmailAsync({
           to: candEmail,
-          subject: `Welcome to Paradigm Office! - Enrollment Confirmed`,
+          subject: `Welcome to ${HRM_COMPANY_NAME}! - Enrollment Confirmed`,
           html: `
             <div style="font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; color: #333; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
               <h2 style="color: #006B3F; border-bottom: 2px solid #006B3F; padding-bottom: 10px;">Welcome to the Team!</h2>
               <p>Dear <strong>${candidate.candidate_name}</strong>,</p>
-              <p>Congratulations! We are delighted to officially welcome you to <strong>Paradigm Office</strong> as a <strong>${candRole}</strong>.</p>
+              <p>Congratulations! We are delighted to officially welcome you to <strong>${HRM_COMPANY_NAME}</strong> as a <strong>${candRole}</strong>.</p>
               <p>Your onboarding process has completed successfully. We are excited to have you join our team and look forward to your contributions.</p>
               <br>
               <p>Best regards,</p>
-              <p><strong>HR Operations Team</strong><br>Paradigm Office</p>
+              <p><strong>HR Operations Team</strong><br>${HRM_COMPANY_NAME}</p>
             </div>
           `
         });
@@ -343,7 +371,7 @@ export const moveStage = async (req: Request, res: Response) => {
 
       // 2. SMS to Candidate
       if (candMobile && !internal.suppressCandidateWelcome) {
-        triggerHrmSmsAsync(candMobile, `Dear ${candidate.candidate_name}, welcome to Paradigm Office! Your onboarding is complete and your joining is confirmed.`);
+        triggerHrmSmsAsync(candMobile, `Dear ${candidate.candidate_name}, welcome to ${HRM_COMPANY_NAME}! Your onboarding is complete and your joining is confirmed.`);
       }
 
       // 3. Email to Referrer
@@ -362,12 +390,12 @@ export const moveStage = async (req: Request, res: Response) => {
               <div style="font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; color: #333; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
                 <h2 style="color: #006B3F; border-bottom: 2px solid #006B3F; padding-bottom: 10px;">Referral Hired & Joined!</h2>
                 <p>Dear <strong>${referrer.name || 'Referrer'}</strong>,</p>
-                <p>Great news! Your referred candidate, <strong>${candidate.candidate_name}</strong>, has officially completed onboarding and joined <strong>Paradigm Office</strong> as a <strong>${candRole}</strong>.</p>
+                <p>Great news! Your referred candidate, <strong>${candidate.candidate_name}</strong>, has officially completed onboarding and joined <strong>${HRM_COMPANY_NAME}</strong> as a <strong>${candRole}</strong>.</p>
                 <p>As per our policy, your referral bonus processing has been officially initiated and will be credited to your account upon completion of their initial probation period.</p>
-                <p>Thank you for helping us bring great talent to Paradigm Office!</p>
+                <p>Thank you for helping us bring great talent to ${HRM_COMPANY_NAME}!</p>
                 <br>
                 <p>Best regards,</p>
-                <p><strong>HR Operations Team</strong><br>Paradigm Office</p>
+                <p><strong>HR Operations Team</strong><br>${HRM_COMPANY_NAME}</p>
               </div>
             `
           });
@@ -378,17 +406,17 @@ export const moveStage = async (req: Request, res: Response) => {
       if (candEmail) {
         sendHrmEmailAsync({
           to: candEmail,
-          subject: `Paradigm Office - Application Status Update`,
+          subject: `${HRM_COMPANY_NAME} - Application Status Update`,
           html: `
             <div style="font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; color: #333; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
               <h2 style="color: #64748b; border-bottom: 2px solid #64748b; padding-bottom: 10px;">Application Status Update</h2>
               <p>Dear <strong>${candidate.candidate_name}</strong>,</p>
-              <p>Thank you for your interest in employment opportunities with <strong>Paradigm Office</strong> and for taking the time to participate in our recruitment process for the <strong>${candRole}</strong> position.</p>
+              <p>Thank you for your interest in employment opportunities with <strong>${HRM_COMPANY_NAME}</strong> and for taking the time to participate in our recruitment process for the <strong>${candRole}</strong> position.</p>
               <p>We appreciate the opportunity to review your qualifications. While we were impressed by your background, we have decided to proceed with other candidates whose profiles more closely match our current requirements.</p>
               <p>We will keep your details in our database for future opportunities that align with your skillset. We wish you the absolute best in your professional endeavors.</p>
               <br>
               <p>Best regards,</p>
-              <p><strong>HR Operations Team</strong><br>Paradigm Office</p>
+              <p><strong>HR Operations Team</strong><br>${HRM_COMPANY_NAME}</p>
             </div>
           `
         });
@@ -410,23 +438,11 @@ export const moveStage = async (req: Request, res: Response) => {
         .eq('letter_type', 'offer');
 
       if (existingOfferCount === 0) {
-        // Create Offer Letter Draft
-        const template = await supabase
-          .from('hrm_letter_templates')
-          .select('*')
-          .eq('letter_type', 'offer')
-          .maybeSingle();
-
-        if (template.data) {
-          const refNumber = `OL/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
-          await supabase.from('hrm_letters').insert({
-            candidate_id: id,
-            letter_type: 'offer',
-            template_snapshot: template.data.body_html,
-            ref_number: refNumber,
-            status: 'draft',
-            version: 1
-          });
+        // Create Offer Letter Draft (placeholders filled, same as a manual "Create Draft")
+        try {
+          await createLetterDraft('offer', id, null, actorId);
+        } catch (draftErr: any) {
+          console.error(`[hrm] auto offer letter draft failed for ${id}:`, draftErr?.message);
         }
       }
     } else if (stage === 'joined') {
@@ -436,26 +452,6 @@ export const moveStage = async (req: Request, res: Response) => {
         .select('*', { count: 'exact', head: true })
         .eq('candidate_id', id)
         .eq('letter_type', 'appointment');
-
-      const template = existingAppointmentCount
-        ? { data: null }
-        : await supabase
-          .from('hrm_letter_templates')
-          .select('*')
-          .eq('letter_type', 'appointment')
-          .maybeSingle();
-
-      if (template.data) {
-        const refNumber = `AL/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}`;
-        await supabase.from('hrm_letters').insert({
-          candidate_id: id,
-          letter_type: 'appointment',
-          template_snapshot: template.data.body_html,
-          ref_number: refNumber,
-          status: 'draft',
-          version: 1
-        });
-      }
 
       // Update probation end date (from the candidate-confirmed joining date when provided)
       const joiningDate = internal.joiningDate && !isNaN(new Date(internal.joiningDate).getTime())
@@ -471,6 +467,15 @@ export const moveStage = async (req: Request, res: Response) => {
           probation_end_date: probationEnd.toISOString().split('T')[0]
         })
         .eq('id', id);
+
+      // Drafted after the joining date is saved so the letter carries the real date of joining.
+      if (!existingAppointmentCount) {
+        try {
+          await createLetterDraft('appointment', id, null, actorId);
+        } catch (draftErr: any) {
+          console.error(`[hrm] auto appointment letter draft failed for ${id}:`, draftErr?.message);
+        }
+      }
     }
 
     res.status(200).json({ success: true, from_stage: fromStage, to_stage: stage });
@@ -881,8 +886,32 @@ export const assignHr = async (req: Request, res: Response) => {
 export const createLetter = async (req: Request, res: Response) => {
   try {
     const { letter_type, candidate_id, employee_id } = req.body;
-    const actorId = (req as any).user.id;
+    const letter = await createLetterDraft(letter_type, candidate_id, employee_id, (req as any).user.id);
+    res.status(201).json(toCamelCase(letter));
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+};
 
+/**
+ * Creates a draft letter from the type's template with every placeholder filled from the
+ * candidate / screening / employee data. Used by POST /hrm/letters and by the automatic
+ * offer (shortlisted/offer) and appointment (joined) drafts in moveStage.
+ */
+/** "HR Manager" for role id "hr_manager"; admin-type roles read as "Human Resources" on letters. */
+async function roleDisplayName(roleId: string | null | undefined): Promise<string> {
+  if (!roleId) return '';
+  if (/^(admin|super_?admin|developer)$/i.test(roleId)) return 'Human Resources';
+  const { data } = await supabase.from('roles').select('display_name').eq('id', roleId).maybeSingle();
+  return data?.display_name || roleId.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+export async function createLetterDraft(
+  letter_type: string,
+  candidate_id: string | null | undefined,
+  employee_id: string | null | undefined,
+  actorId: string | null | undefined,
+) {
     // 1. Fetch template
     const { data: template, error: tempErr } = await supabase
       .from('hrm_letter_templates')
@@ -893,15 +922,17 @@ export const createLetter = async (req: Request, res: Response) => {
     if (tempErr) throw tempErr;
 
     // 2. Fetch templates mapping data
+    const today = formatLetterDate(new Date());
     let name = '';
     let designation = '';
-    const department = '';
+    let department = 'Operations';
     let ctcAnnual = '0.00';
     let ctcMonthly = '0.00';
-    let joiningDate = new Date().toLocaleDateString('en-IN');
-    let probationDays = '90';
+    // Never default to "today": an offer saying "join on or before <today>" is wrong.
+    let joiningDate = 'the date mutually agreed with HR';
+    const probationDays = '90';
     let reportingManager = 'HR Department';
-    const location = 'Head Office';
+    let location = 'Head Office';
 
     if (candidate_id) {
       const { data: cand } = await supabase
@@ -909,23 +940,43 @@ export const createLetter = async (req: Request, res: Response) => {
         .select('*')
         .eq('id', candidate_id)
         .single();
-      if (cand) {
-        name = cand.candidate_name;
-        designation = cand.candidate_role;
-        joiningDate = cand.joining_date ? new Date(cand.joining_date).toLocaleDateString('en-IN') : joiningDate;
-      }
 
-      // Fetch screening data
       const { data: screening } = await supabase
         .from('hrm_screening_forms')
         .select('*')
         .eq('candidate_id', candidate_id)
         .maybeSingle();
 
+      if (cand) {
+        name = cand.candidate_name;
+        designation = cand.candidate_role;
+
+        // Position the candidate applied for supplies location / department / reporting manager.
+        const { data: position } = cand.position_id
+          ? await supabase.from('hrm_positions').select('location, department, reporting_manager').eq('id', cand.position_id).maybeSingle()
+          : { data: null as any };
+        location = position?.location || cand.site_location || location;
+        department = position?.department || department;
+        reportingManager = position?.reporting_manager || reportingManager;
+
+        // Joining date: confirmed date > recorded joining date > screening availability > today + notice period.
+        const noticeDays = Number(screening?.notice_period_days);
+        const known = cand.confirmed_joining_date || cand.joining_date || screening?.availability_date;
+        if (known) {
+          joiningDate = formatLetterDate(known) || joiningDate;
+        } else if (screening && Number.isFinite(noticeDays) && noticeDays >= 0) {
+          joiningDate = formatLetterDate(new Date(Date.now() + noticeDays * 24 * 3600 * 1000));
+        }
+      }
+
       if (screening) {
-        ctcAnnual = (Number(screening.expected_ctc) * 12).toFixed(2);
-        ctcMonthly = Number(screening.expected_ctc).toFixed(2);
-        probationDays = String(screening.notice_period_days || 90);
+        // expected_ctc is captured as a MONTHLY figure (ScreeningFormPanel: "Expected Monthly CTC").
+        // Probation is company policy (default above), not the candidate's notice period.
+        const monthly = Number(screening.expected_ctc);
+        if (Number.isFinite(monthly) && monthly > 0) {
+          ctcMonthly = monthly.toFixed(2);
+          ctcAnnual = (monthly * 12).toFixed(2);
+        }
       }
     } else if (employee_id) {
       const { data: emp } = await supabase
@@ -935,8 +986,9 @@ export const createLetter = async (req: Request, res: Response) => {
         .single();
       if (emp) {
         name = emp.name;
-        designation = emp.role_id || '';
+        designation = await roleDisplayName(emp.role_id) || '';
         reportingManager = (emp as any).reporting_manager?.name || reportingManager;
+        if (emp.joining_date) joiningDate = formatLetterDate(emp.joining_date) || joiningDate;
       }
     }
 
@@ -944,14 +996,11 @@ export const createLetter = async (req: Request, res: Response) => {
     const typeCode = TYPE_CODES[letter_type] || 'LT';
     const year = new Date().getFullYear();
     
-    // Count existing letters of this type to find sequence
-    const { count } = await supabase
-      .from('hrm_letters')
-      .select('*', { count: 'exact', head: true })
-      .eq('letter_type', letter_type);
-
-    const seq = String((count || 0) + 1).padStart(4, '0');
-    const refNumber = `${typeCode}/${year}/${seq}`;
+    // Atomic per-type/year counter: never repeats after deletes or under concurrent drafting.
+    const { data: refNumber, error: refErr } = await supabase.rpc('next_hrm_letter_ref', {
+      p_type_code: typeCode, p_year: year,
+    });
+    if (refErr || !refNumber) throw refErr || new Error('Could not allocate a letter reference number');
 
     // HR Actor details
     const { data: hr } = await supabase
@@ -964,26 +1013,27 @@ export const createLetter = async (req: Request, res: Response) => {
     const placeholderVars = {
       candidate_name: name,
       designation: designation,
-      department: department || 'Operations',
+      department,
       joining_date: joiningDate,
       ctc_annual: ctcAnnual,
       ctc_monthly: ctcMonthly,
       probation_days: probationDays,
       reporting_manager: reportingManager,
       location: location,
-      company_name: 'Paradigm Services',
-      company_address: 'No. 259, Head Office, Bangalore',
+      company_name: HRM_COMPANY_NAME,
+      company_address: HRM_COMPANY_ADDRESS,
       hr_name: hr?.name || 'HR Team',
-      hr_designation: hr?.role_id || 'HR Head',
-      issue_date: new Date().toLocaleDateString('en-IN'),
+      // Role display name ("HR Manager"), never the raw role id ("admin").
+      hr_designation: (await roleDisplayName(hr?.role_id)) || 'HR Department',
+      issue_date: today,
       ref_number: refNumber,
-      last_working_day: new Date().toLocaleDateString('en-IN'),
+      last_working_day: today,
       old_designation: designation,
       new_designation: designation,
       old_ctc: ctcMonthly,
       new_ctc: ctcMonthly,
       hike_percent: '0',
-      incident_date: new Date().toLocaleDateString('en-IN'),
+      incident_date: today,
       warning_level: 'First Warning',
       tenure_years: '0',
       tenure_months: '0'
@@ -1010,11 +1060,8 @@ export const createLetter = async (req: Request, res: Response) => {
 
     if (insertErr) throw insertErr;
 
-    res.status(201).json(toCamelCase(letter));
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-};
+    return letter;
+}
 
 // 10. GET /hrm/letters/:id - Get resolved letter draft
 export const getLetter = async (req: Request, res: Response) => {
@@ -1027,7 +1074,7 @@ export const getLetter = async (req: Request, res: Response) => {
       .single();
 
     if (error) throw error;
-    res.status(200).json(toCamelCase(letter));
+    res.status(200).json(toCamelCase(await withPdfUrl(letter)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -1054,7 +1101,7 @@ export const getLetters = async (req: Request, res: Response) => {
     const { data: letters, error } = await query;
     if (error) throw error;
 
-    res.status(200).json(toCamelCase(letters));
+    res.status(200).json(toCamelCase(await Promise.all((letters || []).map(withPdfUrl))));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -1084,16 +1131,24 @@ export const issueLetter = async (req: Request, res: Response) => {
       return res.status(403).json({ error: 'Termination letters require admin approval before issuing' });
     }
 
-    // Generate PDF
-    console.log('Generating server-side PDF with Puppeteer...');
-    const pdfRelativePath = await generatePdf(letter.template_snapshot, letter.ref_number);
+    // Generate the PDF in memory and keep it in the private bucket (never in a public folder).
+    let pdfStoragePath: string | null = null;
+    const pdf = await generatePdf(letter.template_snapshot);
+    if (pdf) {
+      const target = letterPdfStoragePath(letter.letter_type, letter.ref_number);
+      const { error: upErr } = await supabase.storage
+        .from(LETTERS_BUCKET)
+        .upload(letterPdfObjectPath(target), pdf, { contentType: 'application/pdf', upsert: true });
+      if (upErr) console.error(`[hrm] letter PDF upload failed for ${letter.ref_number}:`, upErr.message);
+      else pdfStoragePath = target;
+    }
 
     // Update status to issued
     const { data: updated, error: updateErr } = await supabase
       .from('hrm_letters')
       .update({
         status: 'issued',
-        pdf_path: pdfRelativePath,
+        pdf_path: pdfStoragePath,
         issued_by: actorId,
         issued_at: new Date().toISOString()
       })
@@ -1103,8 +1158,10 @@ export const issueLetter = async (req: Request, res: Response) => {
 
     if (updateErr) throw updateErr;
 
-    // Fetch candidate details for email delivery
-    if (letter.candidate_id) {
+    // Fetch candidate details for email delivery.
+    // Offer letters are not emailed here: "Send offer" emails the candidate one message with the
+    // accept link AND this PDF attached, instead of two separate emails for one offer.
+    if (letter.candidate_id && letter.letter_type !== 'offer') {
       const { data: cand } = await supabase
         .from('candidate_referrals')
         .select('candidate_name, candidate_email, candidate_mobile')
@@ -1112,30 +1169,29 @@ export const issueLetter = async (req: Request, res: Response) => {
         .single();
 
       if (cand && cand.candidate_email) {
-        const absolutePdfPath = path.join(path.resolve('public/letters'), `${letter.ref_number.replace(/[/\\]/g, '_')}.pdf`);
+        const attachment = await letterPdfAttachment({ ...letter, pdf_path: pdfStoragePath });
         const letterTypeFormatted = letter.letter_type.charAt(0).toUpperCase() + letter.letter_type.slice(1);
         
         const emailHtml = `
           <div style="font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; color: #333; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 8px;">
             <h2 style="color: #006B3F; border-bottom: 2px solid #006B3F; padding-bottom: 10px;">Official Letter Issued</h2>
             <p>Dear <strong>${cand.candidate_name}</strong>,</p>
-            <p>We are pleased to inform you that your official <strong>${letterTypeFormatted} Letter</strong> (Reference: <strong>${letter.ref_number}</strong>) has been issued by the HR Department of <strong>Paradigm Office</strong>.</p>
-            <p>Please find the document attached to this email for your review.</p>
+            <p>We are pleased to inform you that your official <strong>${letterTypeFormatted} Letter</strong> (Reference: <strong>${letter.ref_number}</strong>) has been issued by the HR Department of <strong>${HRM_COMPANY_NAME}</strong>.</p>
+            ${attachment
+              ? '<p>Please find the document attached to this email for your review.</p>'
+              : `<p>Your letter is reproduced below for your review.</p><div style="border-top: 1px solid #e2e8f0; margin-top: 16px; padding-top: 16px;">${letter.template_snapshot}</div>`}
             <p>Should you have any questions or require further clarification, please feel free to reach out to your HR coordinator.</p>
             <br>
             <p>Best regards,</p>
-            <p><strong>HR Operations Team</strong><br>Paradigm Office</p>
+            <p><strong>HR Operations Team</strong><br>${HRM_COMPANY_NAME}</p>
           </div>
         `;
 
         sendHrmEmailAsync({
           to: cand.candidate_email,
-          subject: `Paradigm Office: Issued ${letterTypeFormatted} Letter - ${letter.ref_number}`,
+          subject: `${HRM_COMPANY_NAME}: Issued ${letterTypeFormatted} Letter - ${letter.ref_number}`,
           html: emailHtml,
-          attachments: [{
-            filename: `${letter.letter_type.toUpperCase()}_LETTER_${letter.ref_number.replace(/[/\\]/g, '_')}.pdf`,
-            path: absolutePdfPath
-          }]
+          ...(attachment ? { attachments: [attachment] } : {}),
         });
 
         if (cand.candidate_mobile) {
@@ -1154,7 +1210,7 @@ export const issueLetter = async (req: Request, res: Response) => {
       });
     }
 
-    res.status(200).json(toCamelCase(updated));
+    res.status(200).json(toCamelCase(await withPdfUrl(updated)));
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }

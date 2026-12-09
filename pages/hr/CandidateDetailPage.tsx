@@ -10,10 +10,11 @@ import CallHistoryTimeline from '../../components/hr/CallHistoryTimeline';
 import ScreeningFormPanel from '../../components/hr/ScreeningFormPanel';
 import LettersTab from '../../components/hr/LettersTab';
 import ActivityFeed from '../../components/hr/ActivityFeed';
+import AtsFeedbackTab from '../../components/hr/AtsFeedbackTab';
 import Button from '../../components/ui/Button';
 import {
   Phone, User, ArrowLeft, RefreshCw, Briefcase, Calendar, Info, Clock, AlertTriangle, ShieldCheck, Mail,
-  FileText, MessageSquare, Activity, ChevronRight, CheckCircle2, Circle, UserCheck
+  FileText, MessageSquare, Activity, ChevronRight, CheckCircle2, Circle, UserCheck, Gauge
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { CandidateStage } from '../../types';
@@ -43,7 +44,7 @@ const CandidateDetailPage: React.FC = () => {
   const [candidate, setCandidate] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'calls' | 'screening' | 'letters' | 'feed'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'ats' | 'calls' | 'screening' | 'letters' | 'feed'>('overview');
   
   // Modals / change states
   const [showCallModal, setShowCallModal] = useState<boolean>(false);
@@ -150,6 +151,7 @@ const CandidateDetailPage: React.FC = () => {
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: Info },
+    { id: 'ats', label: 'ATS & Feedback', icon: Gauge },
     { id: 'calls', label: 'Call Logs', icon: Phone },
     { id: 'screening', label: 'Screening', icon: FileText },
     { id: 'letters', label: 'Letters', icon: Mail },
@@ -488,6 +490,14 @@ const CandidateDetailPage: React.FC = () => {
             </div>
             <CallHistoryTimeline candidateId={id!} refreshTrigger={refreshKey} />
           </div>
+        )}
+
+        {activeTab === 'ats' && (
+          <AtsFeedbackTab
+            candidateId={id!}
+            refreshTrigger={refreshKey}
+            onChanged={() => fetchCandidate(true)}
+          />
         )}
 
         {activeTab === 'screening' && (

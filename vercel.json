@@ -5,6 +5,10 @@
     },
     "api/weather-cron.ts": {
       "maxDuration": 60
+    },
+    "api/hrm.ts": {
+      "maxDuration": 60,
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
     }
   },
   "rewrites": [

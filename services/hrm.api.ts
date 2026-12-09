@@ -79,7 +79,7 @@ export class HrmApiError extends Error {
   }
 }
 
-const onboardingRequest = async <T = any>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: any): Promise<T> => {
+const onboardingRequest = async <T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: any): Promise<T> => {
   const headers = await getAuthHeaders();
   let res: Response;
   try {
@@ -250,12 +250,15 @@ export const hrmApi = {
 
     if (updateError) throw updateError;
 
-    await supabase.from('hrm_candidate_stages').insert({
+    const { error: historyError } = await supabase.from('hrm_candidate_stages').insert({
       candidate_id: id,
       stage,
       changed_by: actorId,
       reason
     });
+    if (historyError) {
+      console.error(`[hrmApi] stage history insert failed for ${id} (${fromStage} -> ${stage}):`, historyError.message);
+    }
 
     await supabase.from('hrm_activity_feed').insert({
       candidate_id: id,
@@ -1074,7 +1077,7 @@ export const hrmApi = {
     let ctcAnnual = '0.00';
     let ctcMonthly = '0.00';
     let joiningDate = new Date().toLocaleDateString('en-IN');
-    let probationDays = '90';
+    const probationDays = '90';
     let reportingManager = 'HR Department';
     const location = 'Head Office';
 
@@ -1097,9 +1100,13 @@ export const hrmApi = {
         .maybeSingle();
 
       if (screening) {
-        ctcAnnual = (Number(screening.expected_ctc) * 12).toFixed(2);
-        ctcMonthly = Number(screening.expected_ctc).toFixed(2);
-        probationDays = String(screening.notice_period_days || 90);
+        // expected_ctc is captured as a MONTHLY figure (ScreeningFormPanel: "Expected Monthly CTC").
+        // Probation is company policy (default above), not the candidate's notice period.
+        const monthly = Number(screening.expected_ctc);
+        if (Number.isFinite(monthly) && monthly > 0) {
+          ctcMonthly = monthly.toFixed(2);
+          ctcAnnual = (monthly * 12).toFixed(2);
+        }
       }
     } else if (employeeId) {
       const { data: emp } = await supabase
@@ -1117,13 +1124,11 @@ export const hrmApi = {
     const typeCode = TYPE_CODES[type] || 'LT';
     const year = new Date().getFullYear();
 
-    const { count } = await supabase
-      .from('hrm_letters')
-      .select('*', { count: 'exact', head: true })
-      .eq('letter_type', type);
-
-    const seq = String((count || 0) + 1).padStart(4, '0');
-    const refNumber = `${typeCode}/${year}/${seq}`;
+    // Same atomic counter as the API server (never repeats after deletes).
+    const { data: refNumber, error: refErr } = await supabase.rpc('next_hrm_letter_ref', {
+      p_type_code: typeCode, p_year: year,
+    });
+    if (refErr || !refNumber) throw refErr || new Error('Could not allocate a letter reference number');
 
     const { data: hr } = await supabase
       .from('users')
@@ -1646,6 +1651,87 @@ export const hrmApi = {
   markCandidateJoined: async (candidateId: string) =>
     onboardingRequest<{ ok: boolean }>('POST', `/candidates/${encodeURIComponent(candidateId)}/mark-joined`, {}),
 
+  // ── Positions, ATS score and HR feedback rounds (server-only; src/api/controllers/hrmAts.controller.ts) ──
+
+  getPositions: async () =>
+    onboardingRequest<{ positions: HrmPosition[] }>('GET', '/positions'),
+
+  savePosition: async (position: HrmPositionInput, id?: string) =>
+    onboardingRequest<{ position: HrmPosition }>(id ? 'PUT' : 'POST', id ? `/positions/${encodeURIComponent(id)}` : '/positions', position),
+
+  getCandidateAts: async (candidateId: string) =>
+    onboardingRequest<CandidateAts>('GET', `/candidates/${encodeURIComponent(candidateId)}/ats`),
+
+  verifyCandidateAts: async (candidateId: string, metRequirementIds: string[], positionId?: string) =>
+    onboardingRequest<{ ok: boolean; score: AtsScore }>('PUT', `/candidates/${encodeURIComponent(candidateId)}/ats`, { metRequirementIds, positionId }),
+
+  saveFeedback: async (candidateId: string, round: 1 | 2, body: { outcome: FeedbackOutcome; rating?: number | null; notes?: string }) =>
+    onboardingRequest<{ ok: boolean; moved: string[]; warning?: string }>('PUT', `/candidates/${encodeURIComponent(candidateId)}/feedback/${round}`, body),
+
   bulkSendOnboardingLinks: async (candidateIds: string[]) =>
     onboardingRequest<{ sent: string[]; skipped: { id: string; reason: string }[] }>('POST', `/candidates/bulk-send-onboarding-links`, { candidateIds }),
 };
+
+// ── ATS types ──
+export type FeedbackOutcome = 'selected' | 'hold' | 'not_selected';
+
+export interface HrmPositionRequirement { id?: string; label: string; points: number; mandatory: boolean }
+
+export interface HrmPosition {
+  id: string;
+  title: string;
+  location: string | null;
+  department: string | null;
+  reportingManager: string | null;
+  description: string | null;
+  minScorePct: number;
+  isActive: boolean;
+  isTest: boolean;
+  createdAt: string;
+  requirements: Required<HrmPositionRequirement>[];
+}
+
+export interface HrmPositionInput {
+  title: string;
+  location?: string;
+  department?: string;
+  reportingManager?: string;
+  description?: string;
+  minScorePct: number;
+  isActive: boolean;
+  isTest?: boolean;
+  requirements: HrmPositionRequirement[];
+}
+
+export interface AtsScore {
+  pct: number;
+  points: number;
+  total: number;
+  mandatoryMissing: number;
+  detail: { id: string; label: string; points: number; mandatory: boolean; claimed: boolean; met: boolean }[];
+  scoredAt?: string;
+  verifiedAt?: string | null;
+  verifiedBy?: string | null;
+}
+
+export interface CandidateFeedback {
+  round: 1 | 2;
+  roundType: 'hr_call' | 'interview';
+  outcome: FeedbackOutcome;
+  rating: number | null;
+  notes: string | null;
+  recordedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CandidateAts {
+  candidateId: string;
+  stage: string;
+  isTest: boolean;
+  applicationSource: string | null;
+  position: HrmPosition | null;
+  resumeUrl: string | null;
+  score: AtsScore | null;
+  feedback: CandidateFeedback[];
+}

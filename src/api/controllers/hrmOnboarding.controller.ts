@@ -18,7 +18,7 @@ import {
 import { createDraftAndSendOnboardingInvite, logHrmActivity } from '../lib/onboardingInviteService.js';
 import { sendHrmOnboardingEmail } from '../lib/hrmOnboardingEmails.js';
 import type { HrmOnboardingEmailKind, HrmOnboardingEmailVars } from '../lib/hrmOnboardingEmails.js';
-import { moveStage } from './hrm.controller.js';
+import { moveStage, letterPdfAttachment } from './hrm.controller.js';
 
 dotenv.config();
 dotenv.config({ path: '.env.local' });
@@ -125,7 +125,7 @@ function suggestEmployeeRole(designation: string | null | undefined, roles: { id
 // ---------------------------------------------------------------------------
 
 /** Verifies the caller has an HR/admin role. Returns the actor's public.users id (== auth user id) or null after responding 403. */
-async function requireHrActor(req: Request, res: Response): Promise<string | null> {
+export async function requireHrActor(req: Request, res: Response): Promise<string | null> {
   const actorId: string | undefined = (req as any).user?.id;
   if (!actorId) {
     res.status(401).json({ error: 'Not authenticated' });
@@ -183,9 +183,9 @@ async function getHrContact(candidate: any): Promise<string> {
 }
 
 /** Sends a templated candidate email; failures are logged but do not fail the HR action (the link is returned to HR). */
-async function trySendEmail(to: string, kind: HrmOnboardingEmailKind, vars: HrmOnboardingEmailVars): Promise<boolean> {
+async function trySendEmail(to: string, kind: HrmOnboardingEmailKind, vars: HrmOnboardingEmailVars, attachments?: any[]): Promise<boolean> {
   try {
-    await sendHrmOnboardingEmail(getSupabase(), { to, kind, vars });
+    await sendHrmOnboardingEmail(getSupabase(), { to, kind, vars, attachments });
     return true;
   } catch (err: any) {
     console.error(`[HRM Onboarding] Failed to send ${kind} email to ${to}:`, err?.message || err);
@@ -319,7 +319,7 @@ async function ensureEmployeeUser(params: {
 }
 
 /** Invokes the existing moveStage express handler with a synthetic req/res so all its side effects run. */
-function invokeMoveStage(
+export function invokeMoveStage(
   user: any, candidateId: string, stage: string, reason: string,
   internalOptions: { suppressCandidateWelcome?: boolean; skipOfferDraft?: boolean; joiningDate?: string } = {},
 ): Promise<{ status: number; body: any }> {
@@ -419,7 +419,7 @@ export const sendOffer = async (req: Request, res: Response) => {
     // Offer letter: explicit id, else latest non-revoked offer letter for the candidate.
     let letterQuery = supabase
       .from('hrm_letters')
-      .select('id, ref_number, status, letter_type')
+      .select('id, ref_number, status, letter_type, pdf_path')
       .eq('candidate_id', id)
       .eq('letter_type', 'offer')
       .neq('status', 'revoked');
@@ -449,6 +449,8 @@ export const sendOffer = async (req: Request, res: Response) => {
 
     await supabase.from('candidate_referrals').update({ onboarding_status: 'offer_pending' }).eq('id', id);
 
+    // One email per offer: the accept link with the issued offer letter PDF attached.
+    const attachment = letter.status === 'issued' ? await letterPdfAttachment(letter) : null;
     const emailSent = await trySendEmail(targetEmail, 'offer_invite', {
       candidate_name: candidate.candidate_name || '',
       candidate_role: candidate.candidate_role || '',
@@ -456,7 +458,8 @@ export const sendOffer = async (req: Request, res: Response) => {
       expires_at: invite.expires_at,
       hr_contact: await getHrContact(candidate),
       joining_date: candidate.confirmed_joining_date || candidate.joining_date || '',
-    });
+      letter_attached: !!attachment,
+    }, attachment ? [attachment] : undefined);
 
     await logHrmActivity(supabase, id, 'offer_link_sent', {
       invite_id: invite.id, letter_id: letter.id, ref_number: letter.ref_number, email: targetEmail,

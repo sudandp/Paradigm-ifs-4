@@ -14560,42 +14560,20 @@ export const api = {
   saveCandidateReferral: async (referral: any): Promise<void> => {
     const snaked = toSnakeCase(referral);
     
-    // Check if candidate already exists by mobile
+    // Check if candidate already exists by mobile. Done in a SECURITY DEFINER RPC because the
+    // public referral form runs as anon, which cannot read candidate_referrals. The RPC also logs
+    // a "duplicate referral" note on the existing candidate. It intentionally leaves the stage
+    // alone: a re-referral is not a contact, and moving the candidate to 'contacted' would
+    // falsely satisfy the call SLA.
     if (snaked.candidate_mobile) {
-      const { data: existing, error: findError } = await supabase
-        .from('candidate_referrals')
-        .select('id, current_stage')
-        .eq('candidate_mobile', snaked.candidate_mobile)
-        .single();
-        
-      if (existing) {
-        // Candidate exists. Don't create duplicate.
-        // Update stage to 'contacted' if they are currently 'new'
-        if (existing.current_stage === 'new') {
-          const { error: updateError } = await supabase
-            .from('candidate_referrals')
-            .update({ current_stage: 'contacted' })
-            .eq('id', existing.id);
-            
-          if (updateError) throw updateError;
-          
-          // Add to timeline
-          await supabase.from('hrm_candidate_stages').insert({
-            candidate_id: existing.id,
-            stage: 'contacted',
-            changed_by: snaked.created_by || null,
-            reason: 'Re-referred by ' + (snaked.referrer_name || 'another employee'),
-            changed_at: new Date().toISOString()
-          });
-          
-          await supabase.from('hrm_activity_feed').insert({
-            candidate_id: existing.id,
-            actor_id: snaked.created_by || null,
-            type: 'stage_changed',
-            payload: { from: 'new', to: 'contacted', reason: 'Duplicate referral submitted' }
-          });
-        }
-        await notifyHrOfReferral({ ...snaked, id: existing.id }, true);
+      const { data: existingId, error: findError } = await supabase.rpc(
+        'register_duplicate_candidate_referral',
+        { p_mobile: String(snaked.candidate_mobile), p_referrer_name: snaked.referrer_name || null }
+      );
+      if (findError) throw findError;
+
+      if (existingId) {
+        await notifyHrOfReferral({ ...snaked, id: existingId }, true);
         return; // Don't insert a new record
       }
     }

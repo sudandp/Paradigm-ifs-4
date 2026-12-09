@@ -8,6 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmailLogic } from '../../../api/send-email.js';
+import { HRM_COMPANY_NAME } from './hrmBrand.js';
 
 export type HrmOnboardingEmailKind =
   | 'offer_invite'
@@ -24,6 +25,8 @@ export interface HrmOnboardingReviewCommentVar {
 }
 
 export interface HrmOnboardingEmailVars {
+  /** offer_invite: the offer letter PDF is attached to this email */
+  letter_attached?: boolean | null;
   candidate_name?: string | null;
   candidate_role?: string | null;
   link?: string | null;
@@ -41,7 +44,7 @@ export interface HrmOnboardingEmailVars {
 
 const BRAND_GREEN = '#006B3F';
 const BRAND_DARK = '#064e3b';
-const COMPANY = 'Paradigm Office';
+const COMPANY = HRM_COMPANY_NAME;
 const LOGO_URL = 'https://app.paradigmfms.com/paradigm-logo.png';
 
 const STEP_LABELS: Record<string, string> = {
@@ -259,7 +262,7 @@ function builtIn(kind: HrmOnboardingEmailKind, v: Prepared, rawVars: HrmOnboardi
           body: `
             <p style="margin:0 0 12px 0;">Dear <strong>${v.candidate_name}</strong>,</p>
             <p style="margin:0 0 12px 0;">We are delighted to offer you a position at <strong>${COMPANY}</strong>${roleHtml}.
-              Please review your offer letter and let us know your decision using the secure link below.</p>
+              Please review your offer letter${rawVars.letter_attached ? ' (attached to this email as a PDF)' : ''} and let us know your decision using the secure link below.</p>
             ${infoTable([infoRow('Role', v.candidate_role), infoRow('Proposed joining date', v.joining_date), expiryRow])}
             <p style="margin:0;">For your security, we'll send a one-time verification code to this email address when you open the link.</p>
             ${ctaButton('Review & Accept Offer', v.link)}`,
@@ -442,9 +445,9 @@ export async function renderHrmOnboardingEmail(
  */
 export async function sendHrmOnboardingEmail(
   supabase: SupabaseClient | null | undefined,
-  params: { to: string; kind: HrmOnboardingEmailKind; vars: HrmOnboardingEmailVars },
+  params: { to: string; kind: HrmOnboardingEmailKind; vars: HrmOnboardingEmailVars; attachments?: any[] },
 ): Promise<any> {
-  const { to, kind, vars } = params;
+  const { to, kind, vars, attachments } = params;
   if (!to || !String(to).includes('@')) throw new Error('A valid recipient email is required');
   const { subject, html } = await renderHrmOnboardingEmail(supabase, kind, vars);
   return sendEmailLogic({
@@ -453,5 +456,6 @@ export async function sendHrmOnboardingEmail(
     html,
     reportType: kind === 'offer_invite' ? 'hrm_offer' : 'hrm_onboarding',
     triggerType: 'hrm_onboarding',
+    ...(attachments?.length ? { attachments } : {}),
   });
 }
