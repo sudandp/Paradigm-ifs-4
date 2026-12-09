@@ -13,12 +13,14 @@ import { createClient } from '@supabase/supabase-js';
 import * as dotenv from 'dotenv';
 import { rateLimit } from '../lib/candidateToken.js';
 import { logHrmActivity } from '../lib/onboardingInviteService.js';
-import { escapeHtml } from '../lib/hrmOnboardingEmails.js';
+import { escapeHtml, sendHrmOnboardingEmail, type HrmOnboardingEmailKind } from '../lib/hrmOnboardingEmails.js';
 import { HRM_COMPANY_NAME } from '../lib/hrmBrand.js';
 import { sendEmailLogic } from '../../../api/send-email.js';
 import { clientIp } from './publicOnboarding.controller.js';
 import { requireHrActor, invokeMoveStage } from './hrmOnboarding.controller.js';
 import { LEGAL_TRANSITIONS } from './hrm.controller.js';
+import { resolveReferrer, firstName, type ReferrerUser } from '../lib/referralLink.js';
+import { checkApplyAltcha, createApplyChallenge, ALTCHA_MESSAGES } from '../lib/applyAltcha.js';
 
 dotenv.config();
 dotenv.config({ path: '.env.local' });
@@ -152,6 +154,7 @@ function sendApplicationReceivedEmail(to: string, name: string, positionTitle: s
       <p>Dear <strong>${escapeHtml(name)}</strong>,</p>
       <p>Thank you for applying for the <strong>${escapeHtml(positionTitle)}</strong> position at <strong>${HRM_COMPANY_NAME}</strong>.</p>
       <p>Our HR team will review your application and call you on the mobile number you provided.</p>
+      <p style="font-size: 12px; color: #64748b;">We use your details and resume only to evaluate this application and contact you. If you are not selected, they are deleted after 180 days. To have them deleted sooner, reply to this email.</p>
       <br><p>Best regards,</p><p><strong>HR Recruitment Team</strong><br>${HRM_COMPANY_NAME}</p>
     </div>`;
   sendEmailLogic({
@@ -212,6 +215,9 @@ export const listPublicPositions = async (req: Request, res: Response) => {
       .from('hrm_positions').select('*').eq('is_active', true).eq('is_test', false)
       .order('created_at', { ascending: false });
     if (error) throw error;
+    // ?ref=<employee referral code>: expose only the referrer's first name ("Referred by …").
+    const referrer = typeof req.query.ref === 'string' && req.query.ref
+      ? await resolveReferrer(supabase, req.query.ref) : null;
     const ids = (positions || []).map((p: any) => p.id);
     const { data: reqs } = ids.length
       ? await supabase.from('hrm_position_requirements')
@@ -220,6 +226,7 @@ export const listPublicPositions = async (req: Request, res: Response) => {
     res.status(200).json({
       positions: (positions || []).map((p: any) => positionDto(
         { ...p, requirements: (reqs || []).filter((r: any) => r.position_id === p.id) }, false)),
+      ...(referrer ? { referrer: { firstName: firstName(referrer.name) || 'a colleague' } } : {}),
     });
   } catch (err) {
     return serverError(res, 'listPublicPositions', err);
@@ -242,7 +249,28 @@ export const getPublicPosition = async (req: Request, res: Response) => {
   }
 };
 
-// POST /apply/resume-upload-url { fileName, contentType, size }
+// GET /apply/challenge — a signed, single-use ALTCHA proof-of-work challenge (see lib/applyAltcha.ts)
+export const getApplyChallenge = async (req: Request, res: Response) => {
+  try {
+    if (!(await rateLimit(supabase, `pub:altcha:${clientIp(req)}`, 60, 600))) {
+      return fail(res, 429, 'rate_limited', 'Too many requests. Please wait a few minutes.');
+    }
+    res.status(200).json(await createApplyChallenge());
+  } catch (err) {
+    return serverError(res, 'getApplyChallenge', err);
+  }
+};
+
+/** 400 + message unless the request carries a valid, unused ALTCHA payload (or the internal API key header). */
+async function requireAltcha(req: Request, res: Response): Promise<boolean> {
+  const check = await checkApplyAltcha(supabase, req);
+  if (check === 'ok') return true;
+  console.warn(`[hrmAts] ALTCHA ${check} from ${clientIp(req)}`);
+  fail(res, 400, `altcha_${check}`, ALTCHA_MESSAGES[check]);
+  return false;
+}
+
+// POST /apply/resume-upload-url { fileName, contentType, size, altcha }
 export const createResumeUploadUrl = async (req: Request, res: Response) => {
   try {
     if (!(await rateLimit(supabase, `pub:resume-upload:${clientIp(req)}`, 20, 3600))) {
@@ -256,6 +284,7 @@ export const createResumeUploadUrl = async (req: Request, res: Response) => {
     if (!Number.isFinite(n) || n <= 0 || n > MAX_RESUME_BYTES) {
       return fail(res, 400, 'validation', 'Resume must be smaller than 5 MB');
     }
+    if (!(await requireAltcha(req, res))) return;
     const safeName = String(fileName || 'resume')
       .split(/[\\/]/).pop()!
       .replace(/[^a-zA-Z0-9_.-]/g, '_')
@@ -271,13 +300,72 @@ export const createResumeUploadUrl = async (req: Request, res: Response) => {
   }
 };
 
-// POST /apply { positionId, name, mobile, email, location, currentRole, resumePath, claimedRequirementIds[] }
+// Where an application came from (?src= on the apply link). Unknown values → 'other', none → 'direct';
+// 'employee_referral' is set only by the server when a valid referral code is present.
+const SOURCE_CHANNELS = ['naukri', 'indeed', 'linkedin', 'whatsapp', 'facebook', 'instagram', 'website', 'walk_in', 'other'] as const;
+const SOURCE_LABELS: Record<string, string> = {
+  naukri: 'Naukri', indeed: 'Indeed', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', facebook: 'Facebook',
+  instagram: 'Instagram', website: 'Website', walk_in: 'Walk-in', other: 'Other', direct: 'Direct link',
+  employee_referral: 'Employee referral',
+};
+/** Version of the privacy notice shown on the apply page (pages/public/JobApply.tsx). Bump when it changes. */
+const APPLY_CONSENT_VERSION = 'apply-privacy-v1-2026-12';
+
+function normalizeSourceChannel(v: any): string {
+  const raw = str(v, 40).toLowerCase().replace(/[\s-]+/g, '_');
+  if (!raw) return 'direct';
+  return (SOURCE_CHANNELS as readonly string[]).includes(raw) ? raw : 'other';
+}
+
+/** Earliest candidate with the same email (case-insensitive), logged like the mobile-duplicate RPC does. */
+async function findDuplicateByEmail(email: string, referrerName: string): Promise<string | null> {
+  const pattern = email.replace(/[\\%_]/g, (c) => `\\${c}`);
+  const { data, error } = await supabase
+    .from('candidate_referrals').select('id').ilike('candidate_email', pattern)
+    .order('created_at', { ascending: true, nullsFirst: false }).limit(1);
+  if (error) throw error;
+  const id = data?.[0]?.id || null;
+  if (id) {
+    const { error: feedErr } = await supabase.from('hrm_activity_feed').insert({
+      candidate_id: id, actor_id: null, type: 'note_added',
+      payload: { reason: 'Duplicate application (same email)', referrer_name: referrerName.slice(0, 120) },
+    });
+    if (feedErr) console.warn('[hrmAts] duplicate-email note failed:', feedErr.message);
+  }
+  return id;
+}
+
+/** Tell the referring employee their link was used (in-app + push). */
+async function notifyReferrer(referrer: ReferrerUser, candidateName: string, positionTitle: string, candidateId: string) {
+  const message = `🎯 ${candidateName} applied for ${positionTitle} through your referral link`;
+  const { error } = await supabase.from('notifications').insert({
+    user_id: referrer.id,
+    message,
+    type: 'info',
+    severity: 'Low',
+    link_to: '/hrm/my-referrals',
+    metadata: { category: 'referral_link_application', candidateId },
+    is_read: false,
+  });
+  if (error) console.error('[hrmAts] referrer notification insert failed:', error.message);
+  supabase.functions.invoke('send-notification', {
+    body: { userIds: [referrer.id], title: 'Referral update', message, data: { type: 'info', link: '/hrm/my-referrals' } },
+  }).catch((err: any) => console.warn('[hrmAts] referrer push failed:', err?.message));
+}
+
+// POST /apply { positionId, name, mobile, email, location, currentRole, resumePath, claimedRequirementIds[],
+//               consent: true, src?, ref?, altcha, homepage (honeypot — must be empty) }
 export const submitApplication = async (req: Request, res: Response) => {
   try {
     if (!(await rateLimit(supabase, `pub:apply:${clientIp(req)}`, 10, 3600))) {
       return fail(res, 429, 'rate_limited', 'Too many applications from this network. Please try again later.');
     }
     const b = req.body || {};
+    // Honeypot: a hidden field people never see. Bots that fill it get a fake success and nothing is stored.
+    if (typeof b.homepage === 'string' && b.homepage.trim()) {
+      console.warn(`[hrmAts] honeypot tripped from ${clientIp(req)}`);
+      return res.status(201).json({ ok: true, duplicate: false });
+    }
     const positionId = str(b.positionId, 36);
     const name = str(b.name, 120);
     const mobileRaw = str(b.mobile, 20);
@@ -293,6 +381,8 @@ export const submitApplication = async (req: Request, res: Response) => {
     if (!/^[6-9]\d{9}$/.test(mobile)) return fail(res, 400, 'validation', 'Please enter a valid 10-digit mobile number');
     if (!isEmail(email)) return fail(res, 400, 'validation', 'Please enter a valid email address');
     if (!RESUME_PATH_RE.test(resumePath)) return fail(res, 400, 'validation', 'Please upload your resume');
+    if (b.consent !== true) return fail(res, 400, 'validation', 'Please read the privacy notice and give your consent');
+    if (!(await requireAltcha(req, res))) return;
 
     const position = await loadPosition(positionId);
     if (!position || !position.is_active) return fail(res, 404, 'not_found', 'This position is no longer open');
@@ -314,22 +404,34 @@ export const submitApplication = async (req: Request, res: Response) => {
     // At application time the score is based on what the candidate declares; HR verifies later.
     const ats = computeAts(position.requirements, claimedIds, claimedIds);
 
+    // A valid employee referral code makes this that employee's referral; a forged/stale one is ignored.
+    const referrer = await resolveReferrer(supabase, b.ref);
+    const sourceChannel = referrer ? 'employee_referral' : normalizeSourceChannel(b.src);
+    const referrerName = referrer ? (referrer.name || 'Employee') : 'Self-applied';
+    const viaText = referrer
+      ? `via referral by ${referrerName}`
+      : `via ${SOURCE_LABELS[sourceChannel] || 'Other'}`;
+
     const recipients = await alertRecipients(isTest);
     const scoreText = `ATS ${ats.pct}% (${ats.points}/${ats.total} pts)`
       + (ats.mandatoryMissing ? ` · ${ats.mandatoryMissing} mandatory missing` : '');
 
-    // Duplicate (same last-10 mobile digits): keep the original record, log + alert, don't change its stage.
-    const { data: dupId, error: dupErr } = await supabase.rpc('register_duplicate_candidate_referral', {
-      p_mobile: mobile, p_referrer_name: 'Self-applied',
+    // Duplicate (same last-10 mobile digits, or same email): keep the original record, log + alert,
+    // don't change its stage and don't re-attribute it to a new referrer.
+    const { data: dupMobileId, error: dupErr } = await supabase.rpc('register_duplicate_candidate_referral', {
+      p_mobile: mobile, p_referrer_name: referrerName,
     });
     if (dupErr) throw dupErr;
+    const dupId = (dupMobileId as string | null) || await findDuplicateByEmail(email, referrerName);
     if (dupId) {
-      await logHrmActivity(supabase, dupId as string, 'application_received', {
-        duplicate: true, position_id: position.id, position_title: position.title, ats_pct: ats.pct,
+      await logHrmActivity(supabase, dupId, 'application_received', {
+        duplicate: true, matched_on: dupMobileId ? 'mobile' : 'email', position_id: position.id,
+        position_title: position.title, ats_pct: ats.pct, source_channel: sourceChannel,
+        ...(referrer ? { referrer_id: referrer.id, referrer_name: referrerName } : {}),
       });
       await notifyUsers(recipients,
-        `🔁 ${name} applied again for ${position.title} · ${scoreText}`,
-        `/hrm/candidate/${dupId}`, { category: 'job_application_duplicate', candidateId: dupId, isTest });
+        `🔁 ${name} applied again for ${position.title} ${viaText} · ${scoreText}`,
+        `/hrm/candidate/${dupId}`, { category: 'job_application_duplicate', candidateId: dupId, isTest, sourceChannel });
       return res.status(200).json({ ok: true, duplicate: true });
     }
 
@@ -344,11 +446,17 @@ export const submitApplication = async (req: Request, res: Response) => {
       candidate_role: position.title,
       referred_person_role: currentRole || null,
       site_location: location || position.location || null,
-      referrer_name: 'Self-applied',
       // NOT NULL in the live schema; a self-applicant has no referrer (and so no referral bonus).
-      referrer_mobile: '',
-      is_paradigm_employee: false,
-      status: 'pending',
+      // Through a verified employee referral link the row looks like an employee-form referral:
+      // created_by drives the referrer notifications and the referral-bonus flow.
+      referrer_name: referrerName,
+      referrer_mobile: referrer ? referrer.phone : '',
+      ...(referrer ? { referrer_role: referrer.role, created_by: referrer.id } : {}),
+      is_paradigm_employee: !!referrer,
+      status: referrer ? 'yes' : 'pending',
+      source_channel: sourceChannel,
+      consent_at: now,
+      consent_version: APPLY_CONSENT_VERSION,
       current_stage: 'new',
       position_id: position.id,
       application_source: 'public_apply',
@@ -371,12 +479,17 @@ export const submitApplication = async (req: Request, res: Response) => {
     await logHrmActivity(supabase, id, 'application_received', {
       position_id: position.id, position_title: position.title,
       ats_pct: ats.pct, ats_points: ats.points, ats_total: ats.total, mandatory_missing: ats.mandatoryMissing,
+      source_channel: sourceChannel, ...(referrer ? { referrer_id: referrer.id, referrer_name: referrerName } : {}),
     });
 
     await notifyUsers(recipients,
-      `🆕 ${isTest ? '[TEST] ' : ''}${name} applied for ${position.title} · ${scoreText}`,
+      `🆕 ${isTest ? '[TEST] ' : ''}${name} applied for ${position.title} ${viaText} · ${scoreText}`,
       `/hrm/candidate/${id}`,
-      { category: 'job_application', candidateId: id, positionId: position.id, atsPct: ats.pct, isTest });
+      { category: 'job_application', candidateId: id, positionId: position.id, atsPct: ats.pct, isTest, sourceChannel });
+    // Test applications alert only the test recipients, so the referrer hears about it only if they are one.
+    if (referrer && (!isTest || recipients.includes(referrer.id))) {
+      await notifyReferrer(referrer, name, position.title, id);
+    }
 
     sendApplicationReceivedEmail(email, name, position.title);
 
@@ -587,6 +700,31 @@ const TARGET_STAGE: Record<number, Partial<Record<Outcome, string>>> = {
 };
 const STAGE_ORDER = ['new', 'contacted', 'screened', 'interview', 'shortlisted', 'offer', 'joined'];
 
+/**
+ * Candidate email for a feedback outcome. not_selected has none here: moveStage → rejected
+ * already sends the rejection email.
+ */
+function feedbackEmailKind(round: number, outcome: Outcome): HrmOnboardingEmailKind | null {
+  if (outcome === 'hold') return 'application_on_hold';
+  if (outcome === 'selected') return round === 1 ? 'interview_shortlisted' : 'interview_cleared';
+  return null;
+}
+
+/** Awaited (so it completes on serverless) but never fails the request. */
+async function sendFeedbackEmail(cand: any, kind: HrmOnboardingEmailKind): Promise<boolean> {
+  const to = String(cand?.candidate_email || '').trim();
+  if (!isEmail(to)) return false;
+  try {
+    await sendHrmOnboardingEmail(supabase, {
+      to, kind, vars: { candidate_name: cand.candidate_name, candidate_role: cand.candidate_role },
+    });
+    return true;
+  } catch (err: any) {
+    console.warn(`[hrmAts] feedback email (${kind}) failed:`, err?.message || err);
+    return false;
+  }
+}
+
 // PUT /candidates/:id/feedback/:round { outcome, rating?, notes? }
 export const saveFeedback = async (req: Request, res: Response) => {
   try {
@@ -606,7 +744,9 @@ export const saveFeedback = async (req: Request, res: Response) => {
     if (outcome !== 'selected' && !notes) return fail(res, 400, 'validation', 'Please add notes for Hold / Not Selected');
 
     const { data: cand } = await supabase
-      .from('candidate_referrals').select('id, current_stage').eq('id', id).maybeSingle();
+      .from('candidate_referrals')
+      .select('id, current_stage, candidate_name, candidate_email, candidate_role')
+      .eq('id', id).maybeSingle();
     if (!cand) return fail(res, 404, 'not_found', 'Candidate not found');
     const stage = cand.current_stage || 'new';
     if (stage === 'rejected' || stage === 'joined') {
@@ -621,6 +761,12 @@ export const saveFeedback = async (req: Request, res: Response) => {
       }
     }
 
+    // Previous outcome for this round: the candidate is emailed only when the outcome changes.
+    const { data: prevRow, error: prevErr } = await supabase
+      .from('hrm_candidate_feedback').select('outcome').eq('candidate_id', id).eq('round', round).maybeSingle();
+    if (prevErr) throw prevErr;
+    const outcomeChanged = prevRow?.outcome !== outcome;
+
     const now = new Date().toISOString();
     const { error: upErr } = await supabase.from('hrm_candidate_feedback').upsert({
       candidate_id: id, round, round_type: ROUND_TYPE[round], outcome, rating, notes,
@@ -628,8 +774,14 @@ export const saveFeedback = async (req: Request, res: Response) => {
     }, { onConflict: 'candidate_id,round' });
     if (upErr) throw upErr;
 
+    const emailKind = outcomeChanged ? feedbackEmailKind(round, outcome) : null;
+    const candidateEmailed = emailKind ? await sendFeedbackEmail(cand, emailKind) : false;
+    // Lets the UI warn HR when the candidate email could not be sent.
+    const emailInfo = emailKind ? { emailKind, candidateEmailed } : {};
+
     await logHrmActivity(supabase, id, 'feedback_recorded', {
       round, round_type: ROUND_TYPE[round], outcome, rating,
+      ...(emailKind ? { email_kind: emailKind, candidate_emailed: candidateEmailed } : {}),
     }, actorId);
 
     // Move the pipeline forward (never backwards) along legal transitions.
@@ -640,21 +792,21 @@ export const saveFeedback = async (req: Request, res: Response) => {
       if (!alreadyPast) {
         const path = stagePath(stage, target);
         if (!path) {
-          return res.status(200).json({ ok: true, moved, warning: `Saved, but cannot move from "${stage}" to "${target}"` });
+          return res.status(200).json({ ok: true, ...emailInfo, moved, warning: `Saved, but cannot move from "${stage}" to "${target}"` });
         }
         const label = round === 1 ? 'HR call' : 'Interview';
         const reason = `${label} feedback: ${outcome.replace('_', ' ')}${notes ? ` – ${notes.slice(0, 200)}` : ''}`;
         for (const next of path) {
           const result = await invokeMoveStage((req as any).user, id, next, reason);
           if (result.status >= 400) {
-            return res.status(200).json({ ok: true, moved, warning: result.body?.error || `Could not move to ${next}` });
+            return res.status(200).json({ ok: true, ...emailInfo, moved, warning: result.body?.error || `Could not move to ${next}` });
           }
           moved.push(next);
         }
       }
     }
 
-    res.status(200).json({ ok: true, moved });
+    res.status(200).json({ ok: true, ...emailInfo, moved });
   } catch (err) {
     return serverError(res, 'saveFeedback', err);
   }

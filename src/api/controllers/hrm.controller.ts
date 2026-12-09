@@ -85,6 +85,18 @@ function isValidTransition(fromStage: string, toStage: string): boolean {
   return allowed.includes(toStage);
 }
 
+/**
+ * Recorded feedback a manual stage move needs: 'interview' needs round 1 (HR call) = selected;
+ * 'shortlisted' and 'offer' need round 2 (interview) = selected. See hrm_candidate_feedback.
+ */
+const FEEDBACK_GUARD: Record<string, { round: 1 | 2; label: string }> = {
+  interview: { round: 1, label: 'Round 1 (HR call)' },
+  shortlisted: { round: 2, label: 'Round 2 (interview)' },
+  offer: { round: 2, label: 'Round 2 (interview)' },
+};
+/** Roles that may override the feedback requirement (with a reason). */
+const FEEDBACK_OVERRIDE_ROLES = ['admin', 'super_admin', 'superadmin', 'hr_head', 'hr_manager'];
+
 // Letter Type codes for ref number formatting
 const TYPE_CODES: Record<string, string> = {
   offer: 'OL',
@@ -274,7 +286,7 @@ export const getCalls = async (req: Request, res: Response) => {
 export const moveStage = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { stage, reason } = req.body;
+    const { stage, reason, overrideFeedback } = req.body;
     const actorId = (req as any).user.id;
     // Server-internal options (set only by in-process callers such as the self-onboarding
     // mark-joined flow; never read from the HTTP body, so clients cannot set them).
@@ -282,6 +294,7 @@ export const moveStage = async (req: Request, res: Response) => {
       suppressCandidateWelcome?: boolean;
       skipOfferDraft?: boolean;
       joiningDate?: string;
+      skipFeedbackGuard?: boolean;
     } = (req as any).internalOptions || {};
 
     // Get current stage
@@ -299,6 +312,42 @@ export const moveStage = async (req: Request, res: Response) => {
       return res.status(400).json({
         error: `Invalid stage transition from "${fromStage}" to "${stage}"`
       });
+    }
+
+    // Feedback guard for manual moves (system callers pass internalOptions.skipFeedbackGuard).
+    let feedbackOverride: { round: number; outcome: string | null } | null = null;
+    const guard = FEEDBACK_GUARD[stage];
+    if (guard && internal.skipFeedbackGuard !== true) {
+      const { data: fb, error: fbError } = await supabase
+        .from('hrm_candidate_feedback')
+        .select('outcome')
+        .eq('candidate_id', id)
+        .eq('round', guard.round)
+        .maybeSingle();
+      if (fbError) throw fbError;
+      if (fb?.outcome !== 'selected') {
+        const trimmedReason = typeof reason === 'string' ? reason.trim() : '';
+        let canOverride = false;
+        if (overrideFeedback === true && trimmedReason) {
+          const { data: actor } = await supabase.from('users').select('role_id').eq('id', actorId).maybeSingle();
+          canOverride = FEEDBACK_OVERRIDE_ROLES.includes(String(actor?.role_id || '').toLowerCase());
+        }
+        if (!canOverride) {
+          const current = fb?.outcome ? `currently "${String(fb.outcome).replace('_', ' ')}"` : 'not recorded yet';
+          const hint = overrideFeedback !== true
+            ? 'Record the feedback first, or have an admin / HR head / HR manager override it with a reason.'
+            : !trimmedReason
+              ? 'A reason is required to override the feedback requirement.'
+              : 'Your role is not permitted to override the feedback requirement.';
+          return res.status(409).json({
+            code: 'feedback_required',
+            error: `${guard.label} feedback must be Selected before moving to "${stage}" (${current}). ${hint}`,
+            requiredRound: guard.round,
+            currentOutcome: fb?.outcome || null,
+          });
+        }
+        feedbackOverride = { round: guard.round, outcome: fb?.outcome || null };
+      }
     }
 
     // Perform update
@@ -325,7 +374,14 @@ export const moveStage = async (req: Request, res: Response) => {
       candidate_id: id,
       actor_id: actorId,
       type: 'stage_changed',
-      payload: { from_stage: fromStage, to_stage: stage, reason }
+      payload: {
+        from_stage: fromStage, to_stage: stage, reason,
+        ...(feedbackOverride ? {
+          feedback_override: true,
+          feedback_override_round: feedbackOverride.round,
+          feedback_outcome_at_override: feedbackOverride.outcome,
+        } : {}),
+      }
     });
 
     // Trigger Notification for the referrer

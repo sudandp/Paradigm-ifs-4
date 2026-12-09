@@ -41,6 +41,14 @@ import {
   verifyCandidateAts,
   saveFeedback
 } from '../controllers/hrmAts.controller.js';
+// ── Interview scheduling (hrmInterview.controller.ts) ──
+import {
+  listInterviews,
+  scheduleInterview,
+  updateInterview
+} from '../controllers/hrmInterview.controller.js';
+// ── Employee referral share link (job applications) ──
+import { getReferralLink } from '../lib/referralLink.js';
 
 const router = Router();
 
@@ -70,6 +78,15 @@ router.put('/positions/:id', savePosition);
 router.get('/candidates/:id/ats', getCandidateAts);
 router.put('/candidates/:id/ats', verifyCandidateAts);
 router.put('/candidates/:id/feedback/:round', saveFeedback);
+
+// ── Round-2 interview scheduling ──
+router.get('/candidates/:id/interviews', listInterviews);
+router.post('/candidates/:id/interviews', scheduleInterview);
+router.put('/interviews/:interviewId', updateInterview);
+// ── end interview scheduling ──
+
+// ── Employee referral share link: any authenticated, active user (not HR-only) ──
+router.get('/referral-link', getReferralLink);
 
 // Candidate Stage transitions
 router.patch('/candidates/:id/stage', moveStage);

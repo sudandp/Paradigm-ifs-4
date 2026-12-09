@@ -23,6 +23,7 @@ import {
   getPublicPosition,
   createResumeUploadUrl,
   submitApplication,
+  getApplyChallenge,
 } from '../controllers/hrmAts.controller.js';
 
 /**
@@ -64,6 +65,8 @@ router.post('/onboarding/:token/submit', onboardingGuard, submitOnboarding);
 // Job applications (no token: open positions + apply form)
 router.get('/positions', listPublicPositions);
 router.get('/positions/:id', getPublicPosition);
+// ALTCHA proof-of-work challenge; both POSTs below need a fresh solved payload (body field `altcha`).
+router.get('/apply/challenge', getApplyChallenge);
 router.post('/apply/resume-upload-url', createResumeUploadUrl);
 router.post('/apply', submitApplication);
 

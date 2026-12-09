@@ -2,11 +2,16 @@
  * Client for the public job-application endpoints (src/api/controllers/hrmAts.controller.ts).
  * No auth is attached; the server computes the ATS score and decides the test flag.
  */
-import { apiFetch } from '../../../utils/apiClient';
+import { apiFetch, getApiUrl } from '../../../utils/apiClient';
 import { supabase } from '../../../services/supabase';
 
 const PUBLIC_BASE = '/api/hrm/public';
 const RESUME_BUCKET = 'candidate-resumes';
+const EXT_TYPES: Record<string, string> = {
+    pdf: 'application/pdf',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
 
 export interface PublicRequirement { id: string; label: string; mandatory: boolean }
 export interface PublicPosition {
@@ -26,7 +31,20 @@ export interface ApplicationInput {
     currentRole?: string;
     resumePath: string;
     claimedRequirementIds: string[];
+    /** Always true: the server records consent_at / consent_version. */
+    consent: true;
+    /** Channel from the apply link (?src=); the server whitelists it. */
+    src?: string;
+    /** Employee referral code from the apply link (?ref=); the server verifies it. */
+    ref?: string;
+    /** Solved ALTCHA payload (single use). */
+    altcha: string;
+    /** Honeypot: hidden from people, must stay empty. */
+    homepage?: string;
 }
+
+/** URL the ALTCHA widget fetches a fresh proof-of-work challenge from. */
+export const ALTCHA_CHALLENGE_URL = getApiUrl(`${PUBLIC_BASE}/apply/challenge`);
 
 async function request<T>(path: string, init: { method?: string; body?: any } = {}): Promise<T> {
     let res: Response;
@@ -47,14 +65,17 @@ async function request<T>(path: string, init: { method?: string; body?: any } = 
 }
 
 export const applyApi = {
-    listPositions: () => request<{ positions: PublicPosition[] }>('/positions'),
+    listPositions: (ref?: string | null) => request<{ positions: PublicPosition[]; referrer?: { firstName: string } }>(
+        `/positions${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`),
     getPosition: (id: string) => request<{ position: PublicPosition }>(`/positions/${encodeURIComponent(id)}`),
 
-    uploadResume: async (file: File): Promise<string> => {
-        const contentType = file.type || 'application/octet-stream';
+    uploadResume: async (file: File, altcha: string): Promise<string> => {
+        // Some phones report no MIME type for .doc/.docx; infer it from the extension.
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const contentType = file.type || EXT_TYPES[ext] || 'application/octet-stream';
         const { path, token } = await request<{ path: string; token: string }>('/apply/resume-upload-url', {
             method: 'POST',
-            body: { fileName: file.name, contentType, size: file.size },
+            body: { fileName: file.name, contentType, size: file.size, altcha },
         });
         const { error } = await supabase.storage.from(RESUME_BUCKET).uploadToSignedUrl(path, token, file, { contentType });
         if (error) throw new Error(error.message || 'Resume upload failed');

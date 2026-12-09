@@ -15,7 +15,7 @@ import { useUiSettingsStore } from '../../store/uiSettingsStore';
 import { useDeviceFingerprint } from '../../hooks/useDeviceFingerprint';
 import SkyShotFireworks from '../../components/ui/SkyShotFireworks';
 import type { User } from '../../types';
-import { Mail, Lock, AlertTriangle, Check } from 'lucide-react';
+import { Mail, Lock, AlertTriangle, Check, Briefcase, ChevronRight } from 'lucide-react';
 import { api } from '../../services/api';
 import { useDevice } from '../../hooks/useDevice';
 import WaveFloatingInput from '../../components/ui/WaveFloatingInput';
@@ -254,6 +254,22 @@ const Login: React.FC = () => {
                                 </div>
                             </button>
                         </div>
+
+                        {/* Apply Online strip — Mobile (public job application, no login needed) */}
+                        <Link
+                            to="/public/apply?src=website"
+                            className="relative flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-[#0a1610] to-[#060e0a] hover:border-emerald-500/40 transition-all duration-300 active:scale-[0.98]"
+                        >
+                            <div className="text-left min-w-0">
+                                <p className="text-[11px] font-black text-[#3eff99] tracking-wider uppercase font-poppins flex items-center gap-1.5">
+                                    <Briefcase className="h-3.5 w-3.5" /> Apply for a Job
+                                </p>
+                                <p className="text-[11px] text-white/40 mt-0.5 font-medium">See open positions and apply online</p>
+                            </div>
+                            <span className="shrink-0 flex items-center gap-1 px-3 py-1 bg-[#3eff99] text-[#05110c] font-bold uppercase text-[11px] tracking-wider rounded-full">
+                                Apply <ChevronRight className="h-3.5 w-3.5" />
+                            </span>
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -381,6 +397,25 @@ const Login: React.FC = () => {
                         </div>
                     </button>
                 </div>
+
+                {/* Apply Online strip — Web (public job application, no login needed) */}
+                <Link
+                    to="/public/apply?src=website"
+                    className="relative flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-emerald-50/30 hover:bg-emerald-50/50 transition-all duration-300 group/apply"
+                    title="See open positions and apply online"
+                >
+                    <div className="text-left min-w-0">
+                        <p className="text-[11px] font-black text-emerald-700 tracking-[0.15em] uppercase font-poppins flex items-center gap-1">
+                            <Briefcase className="h-3 w-3" /> APPLY FOR A JOB
+                        </p>
+                        <p className="text-[11px] text-emerald-800/60 font-medium leading-tight">
+                            See open positions and apply online
+                        </p>
+                    </div>
+                    <span className="shrink-0 flex items-center gap-0.5 px-2.5 py-1 bg-emerald-600 text-white font-bold uppercase text-[11px] tracking-wider rounded-full border border-white shadow-sm transition-transform group-hover/apply:scale-[1.03]">
+                        APPLY <ChevronRight className="h-3 w-3" />
+                    </span>
+                </Link>
             </form>
         </>
     );

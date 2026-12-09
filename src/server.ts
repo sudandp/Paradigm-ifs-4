@@ -16,6 +16,7 @@ import { authorizeViewFileAccess, issueUserFileAccessToken } from '../api/_lib/o
 import { PARADIGM_MC_OUTREACH_TEMPLATE } from '../data/marketingTemplate.js';
 import hrmRouter from './api/routes/hrm.routes.js';
 import publicOnboardingRouter from './api/routes/publicOnboarding.routes.js';
+import hrmCronRouter from './api/routes/hrmCron.routes.js';
 import usersRouter from './api/routes/users.routes.js';
 import { transcribeAudio, summariseTranscript } from './api/controllers/groq.controller.js';
 import {
@@ -117,6 +118,8 @@ app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
 // API Routes
 // Public, token-gated candidate onboarding endpoints — must be mounted BEFORE the auth-protected hrm router.
 app.use('/api/hrm/public', publicOnboardingRouter);
+// Vercel Cron jobs (Bearer CRON_SECRET, checked in the handler) — also before the auth-protected hrm router.
+app.use('/api/hrm/cron', hrmCronRouter);
 app.use('/api/hrm', hrmRouter);
 app.use('/api/users', usersRouter);
 app.post('/api/groq-transcribe', transcribeAudio);

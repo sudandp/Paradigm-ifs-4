@@ -12,6 +12,97 @@ import {
 import toast from 'react-hot-toast';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
+import { Copy, Share2, Link2, Loader2 } from 'lucide-react';
+import { hrmApi } from '../../services/hrm.api';
+import { applyApi, type PublicPosition } from '../public/apply/applyApi';
+import { buildApplyLink, whatsappShareUrl, canNativeShare, nativeShare, openShareUrl } from '../public/apply/shareLinks';
+import { safeCopyToClipboard } from '../../utils/clipboardHelper';
+
+/**
+ * "Share job link": apply links tagged with the employee's tamper-proof referral code. A candidate who
+ * applies through one is recorded as this employee's referral (src/api/lib/referralLink.ts).
+ */
+const ShareJobLinks: React.FC<{ isMobile: boolean }> = ({ isMobile }) => {
+  const [info, setInfo] = useState<{ ref: string; applyUrlBase: string } | null>(null);
+  const [positions, setPositions] = useState<PublicPosition[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([hrmApi.getReferralLink(), applyApi.listPositions()])
+      .then(([link, { positions: list }]) => {
+        if (cancelled) return;
+        setInfo(link);
+        setPositions(list); // public list: active, non-test positions only
+      })
+      .catch(() => { if (!cancelled) setFailed(true); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const linkFor = (positionId?: string) => info ? buildApplyLink(info.applyUrlBase, { positionId, ref: info.ref }) : '';
+  const textFor = (title: string | null, link: string) =>
+    title ? `We're hiring: ${title} at Paradigm. Apply here: ${link}` : `Paradigm is hiring! See open positions and apply here: ${link}`;
+
+  const copy = async (link: string) => {
+    if (await safeCopyToClipboard(link)) toast.success('Link copied');
+    else toast.error('Could not copy the link');
+  };
+  const share = (title: string | null, link: string) =>
+    nativeShare({ title: title || 'Jobs at Paradigm', text: textFor(title, '').replace(/ ?$/, ''), url: link })
+      .catch(() => toast.error('Could not open the share sheet'));
+
+  const card = isMobile ? 'bg-[#182a20] border border-[#2a4536] rounded-[24px] p-4' : 'bg-white border border-border rounded-3xl p-5 shadow-sm';
+  const muted = isMobile ? 'text-white/50' : 'text-muted';
+  const title = isMobile ? 'text-white' : 'text-primary-text';
+  const btn = isMobile
+    ? 'inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl bg-[#0a140f] border border-[#2a4536] text-[11px] font-bold text-white active:scale-95'
+    : 'inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-border bg-page text-xs font-semibold text-primary-text hover:border-accent hover:text-accent';
+
+  const Actions: React.FC<{ jobTitle: string | null; link: string }> = ({ jobTitle, link }) => (
+    <div className="flex flex-wrap gap-2 shrink-0">
+      <button type="button" className={btn} onClick={() => copy(link)}><Copy className="w-3.5 h-3.5" />Copy</button>
+      <button type="button" className={btn} onClick={() => openShareUrl(whatsappShareUrl(textFor(jobTitle, link)))}>WhatsApp</button>
+      {canNativeShare() && <button type="button" className={btn} onClick={() => share(jobTitle, link)}><Share2 className="w-3.5 h-3.5" />Share</button>}
+    </div>
+  );
+
+  return (
+    <section className={card} aria-labelledby="share-job-links">
+      <h2 id="share-job-links" className={`flex items-center gap-2 text-sm font-black uppercase tracking-wider ${title}`}>
+        <Link2 className="w-4 h-4" /> Share job link
+      </h2>
+      <p className={`text-xs mt-1 mb-3 ${muted}`}>
+        Candidates who apply through your link are counted as your referrals automatically.
+      </p>
+      {loading ? (
+        <div className={`flex items-center gap-2 text-xs ${muted}`}><Loader2 className="w-4 h-4 animate-spin" />Loading open positions…</div>
+      ) : failed || !info ? (
+        <p className={`text-xs ${muted}`}>Could not load your referral link. Please refresh and try again.</p>
+      ) : (
+        <ul className={`divide-y ${isMobile ? 'divide-[#2a4536]' : 'divide-border'}`}>
+          <li className="py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <div className="min-w-0 flex-1">
+              <p className={`text-sm font-bold ${title}`}>All open positions</p>
+              <p className={`text-[11px] ${muted}`}>{positions.length} open right now</p>
+            </div>
+            <Actions jobTitle={null} link={linkFor()} />
+          </li>
+          {positions.map(p => (
+            <li key={p.id} className="py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+              <div className="min-w-0 flex-1">
+                <p className={`text-sm font-bold truncate ${title}`}>{p.title}</p>
+                {p.location && <p className={`text-[11px] truncate ${muted}`}>{p.location}</p>}
+              </div>
+              <Actions jobTitle={p.title} link={linkFor(p.id)} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};
 
 interface CandidateReferral {
   id: string;
@@ -274,6 +365,9 @@ const MyReferralsPage: React.FC = () => {
           suffix=" Pending"
         />
       </div>
+
+      {/* Share job link (employee referral link) */}
+      <ShareJobLinks isMobile={isMobile} />
 
       {/* Tabs Menu */}
       <div className={`flex flex-col lg:flex-row gap-4 items-stretch lg:items-center ${isMobile ? 'bg-[#182a20] rounded-[24px] border border-[#2a4536] p-4 shadow-sm' : 'bg-white p-3 rounded-3xl border border-border shadow-sm'}`}>

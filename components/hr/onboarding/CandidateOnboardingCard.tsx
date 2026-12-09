@@ -125,6 +125,8 @@ const CandidateOnboardingCard: React.FC<CandidateOnboardingCardProps> = ({
   const [assignableRoles, setAssignableRoles] = useState<{ id: string; displayName: string }[]>([]);
   const [verifyRoleId, setVerifyRoleId] = useState<string>('');
   const [rolesLoading, setRolesLoading] = useState<boolean>(false);
+  // Verify found an existing account for the candidate's email: HR must confirm before it is linked.
+  const [existingAccount, setExistingAccount] = useState<{ id: string; name: string | null; maskedEmail: string; roleId: string | null } | null>(null);
 
   // Load the least-privilege employee role options when the Verify dialog opens.
   useEffect(() => {
@@ -332,7 +334,18 @@ const CandidateOnboardingCard: React.FC<CandidateOnboardingCardProps> = ({
       } else if (action === 'verify') {
         if (!submissionId) throw new Error('No submission to verify');
         if (!verifyRoleId) throw new Error('Select the employee role first');
-        const res = await hrmApi.verifyOnboarding(submissionId, verifyRoleId);
+        let res;
+        try {
+          res = await hrmApi.verifyOnboarding(submissionId, verifyRoleId);
+        } catch (err: any) {
+          if (err?.code === 'existing_account' && err?.data?.existingAccount?.id) {
+            toast.dismiss(t);
+            setConfirmAction(null);
+            setExistingAccount(err.data.existingAccount);
+            return;
+          }
+          throw err;
+        }
         setVerifyResult({ employeeUserId: res.employeeUserId, employeeId: res.employeeId });
         toast.success(`Verified. Employee ${res.employeeId || ''} created and welcome email sent.`, { id: t, duration: 6000 });
       } else if (action === 'joined') {
@@ -343,6 +356,24 @@ const CandidateOnboardingCard: React.FC<CandidateOnboardingCardProps> = ({
       await afterAction();
     } catch (err: any) {
       toast.error(err?.message || 'Action failed', { id: t });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  /** HR confirmed: link the candidate to the existing account found for this email. */
+  const handleLinkExistingAccount = async () => {
+    if (!existingAccount || !submissionId) return;
+    setBusy('link');
+    const t = toast.loading('Verifying and linking to the existing account...');
+    try {
+      const res = await hrmApi.verifyOnboarding(submissionId, verifyRoleId || undefined, existingAccount.id);
+      setVerifyResult({ employeeUserId: res.employeeUserId, employeeId: res.employeeId });
+      toast.success(`Verified and linked to the existing account. Employee ${res.employeeId || ''}.`, { id: t, duration: 6000 });
+      setExistingAccount(null);
+      await afterAction();
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to link the existing account', { id: t });
     } finally {
       setBusy(null);
     }
@@ -775,6 +806,33 @@ const CandidateOnboardingCard: React.FC<CandidateOnboardingCardProps> = ({
             <p className="mt-1.5 text-xs text-muted">
               Only basic employee roles can be assigned here. Grant any higher access later from User Management.
             </p>
+          </div>
+        )}
+      </Modal>
+
+      {/* Existing account for the candidate's email — linking needs explicit HR confirmation */}
+      <Modal
+        isOpen={existingAccount !== null}
+        onClose={() => setExistingAccount(null)}
+        onConfirm={handleLinkExistingAccount}
+        title="Existing Account Found"
+        confirmButtonVariant="primary"
+        confirmButtonText="Link"
+        isConfirming={busy === 'link'}
+      >
+        {existingAccount && (
+          <div className="space-y-3">
+            <p className="text-sm text-primary-text">
+              An account already exists for this email: <strong>{existingAccount.name || existingAccount.maskedEmail}</strong>
+              {' '}({existingAccount.roleId || 'no role'}). Link this candidate to that account?
+            </p>
+            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <p className="text-xs text-amber-800">
+                Account email: {existingAccount.maskedEmail}. Only link if this account belongs to the candidate. If not,
+                cancel and correct the candidate's email instead. An existing role is only changed if it is "unverified".
+              </p>
+            </div>
           </div>
         )}
       </Modal>
