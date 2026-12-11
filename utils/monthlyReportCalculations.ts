@@ -469,6 +469,17 @@ export function processEmployeeMonth(
   let statusToCounterActivity = false;
 
   const dayKeyMap = buildAttendanceDayKeyByEventId(events);
+  // Bucket route points by local calendar day once, instead of re-scanning (and
+  // date-formatting) every point of the month for each day of the month.
+  const routePointsByDay = new Map<string, RoutePoint[]>();
+  for (const p of routePoints) {
+    if (!p.timestamp) continue;
+    const key = format(new Date(p.timestamp), 'yyyy-MM-dd');
+    const bucket = routePointsByDay.get(key);
+    if (bucket) bucket.push(p);
+    else routePointsByDay.set(key, [p]);
+  }
+
   const eventsByGroup: Record<string, AttendanceEvent[]> = {};
   events.forEach(e => {
       const key = dayKeyMap[e.id];
@@ -615,11 +626,7 @@ export function processEmployeeMonth(
     }
 
     const dayEvents = eventsByGroup[dateStr] || [];
-    const dayRoutePoints = routePoints.filter(p => {
-      if (!p.timestamp) return false;
-      const pDate = new Date(p.timestamp);
-      return isSameDay(pDate, currentDate) || format(pDate, 'yyyy-MM-dd') === dateStr;
-    });
+    const dayRoutePoints = routePointsByDay.get(dateStr) || [];
     const hasActivity = dayEvents.length > 0;
     const isFuture = isAfter(currentDate, startOfDay(new Date()));
     let isAutoCheckout = false;

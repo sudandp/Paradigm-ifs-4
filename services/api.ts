@@ -19,6 +19,97 @@ import type {
   AttendanceReportType, ReportEmailPayload,
   SiteResponsibilityMatrix, SiteChangeRequest, UserActivityStatus
 } from '../types';
+import { Preferences } from '@capacitor/preferences';
+
+/** users columns read by the leave balance calculation (getLeaveBalancesForUser). */
+const LEAVE_BALANCE_USER_COLUMNS = `
+  role_id,
+  role:roles(display_name),
+  earned_leave_opening_balance,
+  earned_leave_opening_date,
+  sick_leave_opening_balance,
+  sick_leave_opening_date,
+  child_care_leave_opening_balance,
+  child_care_leave_opening_date,
+  comp_off_opening_balance,
+  comp_off_opening_date,
+  floating_leave_opening_balance,
+  floating_leave_opening_date,
+  joining_date,
+  gender,
+  created_at,
+  organization_name,
+  society_name,
+  society_id,
+  location_id,
+  companies!users_society_id_fkey(location)
+`;
+
+/** The company's location is the employee's location for holiday rules. */
+const withCompanyLocation = (userData: any) => {
+  if (userData?.companies) {
+    const compLocation = Array.isArray(userData.companies) ? userData.companies[0]?.location : userData.companies?.location;
+    if (compLocation) userData.location = compLocation;
+  }
+  return userData;
+};
+
+/** Inputs of the leave balance calculation for one employee, loaded in bulk by getLeaveBalancesForUsers. */
+export interface LeaveBalancePrefetch {
+  settingsData: any;
+  userData: any;
+  approvedLeaves: any[];
+  compOffData: any[];
+  otData: any[];
+  holidays: any[];
+  recurringHolidays: any[];
+  yearEvents: any[];
+  userHolidays: any[];
+  approvedChildren: any[];
+}
+
+/** route_history columns needed to compute travel distance (see calculateDailyPathTravelKm). */
+export const ROUTE_POINT_TRAVEL_COLUMNS = 'id, user_id, latitude, longitude, timestamp';
+
+/**
+ * Run async tasks with at most `limit` in flight, keeping result order. Bulk report
+ * fetches are split into chunks; firing every chunk at once floods the database and
+ * makes unrelated queries (leave requests, dashboard events) hit their timeouts.
+ */
+export const mapWithConcurrency = async <T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> => {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const idx = next++;
+      results[idx] = await fn(items[idx]);
+    }
+  }));
+  return results;
+};
+
+/**
+ * Share one in-flight/recent request between callers for `ttlMs`. Used for lookups that are the
+ * same for every employee (settings row, company holidays) when a report loads many employees.
+ * Failures are not kept, so the next caller retries.
+ */
+const sharedLookupCache = new Map<string, { expiresAt: number; promise: Promise<any> }>();
+const sharedLookup = <T,>(key: string, ttlMs: number, load: () => PromiseLike<T>): Promise<T> => {
+  const hit = sharedLookupCache.get(key);
+  if (hit && Date.now() < hit.expiresAt) return hit.promise;
+  const promise = Promise.resolve(load()).then(
+    (value: any) => {
+      if (value && typeof value === 'object' && 'error' in value && value.error) sharedLookupCache.delete(key);
+      return value;
+    },
+    (err) => {
+      sharedLookupCache.delete(key);
+      throw err;
+    }
+  );
+  sharedLookupCache.set(key, { expiresAt: Date.now() + ttlMs, promise });
+  return promise;
+};
 import { INITIAL_SITE_RESPONSIBILITY_DATA } from '../data/initialSiteResponsibilityData';
 import { 
   normalizeCompanyShortName, 
@@ -5959,18 +6050,36 @@ export const api = {
     const status = await Network.getStatus();
     if (status.connected) {
       try {
-        const query = supabase.from('attendance_events')
-          .select('*')
-          .gte('timestamp', start)
-          .lte('timestamp', end)
-          .order('timestamp', { ascending: true });
-
-        const data = await fetchAll<any>(query);
-        const formatted = (data || []).map(toCamelCase);
+        // Split long ranges into weekly windows fetched a few at a time. One query paged
+        // 1,000 rows after another (with ever deeper offsets) took most of a month's load time.
+        const startMs = new Date(start).getTime();
+        const endMs = new Date(end).getTime();
+        const WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+        const windows: Array<{ from: string; to: string; last: boolean }> = [];
+        if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs - startMs > WINDOW_MS) {
+          for (let t = startMs; t < endMs; t += WINDOW_MS) {
+            const next = Math.min(t + WINDOW_MS, endMs);
+            windows.push({ from: new Date(t).toISOString(), to: new Date(next).toISOString(), last: next >= endMs });
+          }
+          // Keep the caller's exact bounds on the outer edges.
+          windows[0].from = start;
+          windows[windows.length - 1].to = end;
+        } else {
+          windows.push({ from: start, to: end, last: true });
+        }
+        const parts = await mapWithConcurrency(windows, 3, w => {
+          let q = supabase.from('attendance_events')
+            .select('*')
+            .gte('timestamp', w.from);
+          // Windows are half-open so a punch on a boundary is fetched exactly once.
+          q = w.last ? q.lte('timestamp', w.to) : q.lt('timestamp', w.to);
+          return fetchAll<any>(q.order('timestamp', { ascending: true }));
+        });
+        const formatted = parts.flat().map(toCamelCase);
         await offlineDb.setCache(`attendance_all_${start.split('T')[0]}`, formatted);
         return formatted;
       } catch (err) {
-        console.warn('Failed to fetch all attendance events from cloud, falling back to cache');
+        console.warn('Failed to fetch all attendance events from cloud, falling back to cache', err);
       }
     }
     const cacheKey = `attendance_all_${start.split('T')[0]}`;
@@ -6008,18 +6117,26 @@ export const api = {
     const status = await Network.getStatus();
     if (status.connected) {
       try {
-        const query = supabase.from('attendance_events')
-          .select('id, user_id, timestamp, type, work_type, latitude, longitude, location_id, location_name, device_id, checkout_note, attachment_url, is_manual, created_by, reason, is_ot, battery_level, device_name, ip_address, network_type, source, steps, travel_distance, cctv_log_id')
-          .in('user_id', userIds)
-          .gte('timestamp', start)
-          .lte('timestamp', end)
-          .order('timestamp', { ascending: true });
-
-        const data = await fetchAll<any>(query);
-        const formatted = (data || []).map(toCamelCase);
+        // Chunk user ids and fetch the chunks in parallel: one query for every user
+        // pages through all rows one after another, which made month reports slow.
+        const USER_CHUNK = 40;
+        const chunks: string[][] = [];
+        for (let i = 0; i < userIds.length; i += USER_CHUNK) chunks.push(userIds.slice(i, i + USER_CHUNK));
+        const results = await mapWithConcurrency(chunks, 3, chunkIds => fetchAll<any>(
+          supabase.from('attendance_events')
+            .select('id, user_id, timestamp, type, work_type, latitude, longitude, location_id, location_name, device_id, checkout_note, attachment_url, is_manual, created_by, reason, is_ot, battery_level, device_name, ip_address, network_type, source, steps, travel_distance, cctv_log_id')
+            .in('user_id', chunkIds)
+            .gte('timestamp', start)
+            .lte('timestamp', end)
+            .order('timestamp', { ascending: true })
+        ));
+        const formatted = results.flat().map(toCamelCase);
+        if (chunks.length > 1) {
+          formatted.sort((a: any, b: any) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+        }
         return formatted;
       } catch (err) {
-        console.warn('Failed to fetch events for users, returning empty');
+        console.warn('Failed to fetch events for users, returning empty', err);
       }
     }
     return [];
@@ -6286,7 +6403,12 @@ export const api = {
     );
   },
 
-  getRoutePointsForUsers: async (userIds: string[], start: string, end: string): Promise<RoutePoint[]> => {
+  /**
+   * @param columns Columns to select. Reports that only compute travel distance should pass
+   *   ROUTE_POINT_TRAVEL_COLUMNS: a month of GPS points is tens of thousands of rows, and
+   *   selecting every column multiplies the download size.
+   */
+  getRoutePointsForUsers: async (userIds: string[], start: string, end: string, columns: string = '*'): Promise<RoutePoint[]> => {
     if (!userIds || userIds.length === 0) return [];
     
     let remotePoints: RoutePoint[] = [];
@@ -6294,21 +6416,20 @@ export const api = {
     
     if (status.connected) {
       try {
-        const allData: any[] = [];
         const pageSize = 1000;
         // Chunk user ids: a single .in() with hundreds of UUIDs overflows the
         // request URL, and a shared row cap starved most users of route points
         // (monthly travel KM / footstep deductions came out as 0 in snapshots).
         const userChunkSize = 25;
         const maxRowsPerChunk = 100000;
-        for (let i = 0; i < userIds.length; i += userChunkSize) {
-          const chunkIds = userIds.slice(i, i + userChunkSize);
+        const fetchChunk = async (chunkIds: string[]): Promise<any[]> => {
+          const chunkData: any[] = [];
           let from = 0;
           let chunkRows = 0;
           while (true) {
             const { data, error } = await supabase
               .from('route_history')
-              .select('*')
+              .select(columns)
               .in('user_id', chunkIds)
               .gte('timestamp', start)
               .lte('timestamp', end)
@@ -6317,23 +6438,38 @@ export const api = {
 
             if (error) throw error;
             if (!data || data.length === 0) break;
-            allData.push(...data);
+            chunkData.push(...data);
             chunkRows += data.length;
             if (data.length < pageSize || chunkRows >= maxRowsPerChunk) break;
             from += pageSize;
           }
-        }
-        remotePoints = allData.map(toCamelCase) as RoutePoint[];
+          return chunkData;
+        };
+        // Fetch user chunks a few at a time instead of strictly one after another.
+        const chunks: string[][] = [];
+        for (let i = 0; i < userIds.length; i += userChunkSize) chunks.push(userIds.slice(i, i + userChunkSize));
+        const chunkResults = await mapWithConcurrency(chunks, 3, fetchChunk);
+        remotePoints = chunkResults.flat().map(toCamelCase) as RoutePoint[];
       } catch (err) {
         console.warn('[RouteTracking] Failed to fetch route points for users from Supabase.', err);
       }
     }
 
     // Load local points for all requested users
-    const localPoints: RoutePoint[] = [];
-    for (const userId of userIds) {
-      const userLocal = await getLocalRoutePoints(userId, start, end);
-      localPoints.push(...userLocal);
+    // Only users with points saved on this device have local keys (normally just the
+    // signed-in user): list the keys once instead of once per user.
+    let localPoints: RoutePoint[] = [];
+    try {
+      const { keys } = await Preferences.keys();
+      const localKeys = keys.filter(k => k.startsWith('local_route_points_'));
+      const usersWithLocal = localKeys.length === 0
+        ? []
+        : userIds.filter(uid => localKeys.some(k => k.startsWith(`local_route_points_${uid}_`)));
+      localPoints = (
+        await Promise.all(usersWithLocal.map(userId => getLocalRoutePoints(userId, start, end)))
+      ).flat();
+    } catch (err) {
+      console.warn('[RouteTracking] Failed to read local route points.', err);
     }
 
     // Merge and deduplicate by user_id + timestamp
@@ -7559,7 +7695,12 @@ export const api = {
       balanceMemoryCache.clear();
     }
   },
-  getLeaveBalancesForUser: async (userId: string, asOfDate?: string): Promise<LeaveBalance> => {
+  /**
+   * @param prefetched Data loaded in bulk by getLeaveBalancesForUsers. When given, no queries run
+   *   for this employee and the same rules below are applied to the bulk data.
+   */
+  getLeaveBalancesForUser: async (userId: string, asOfDate?: string, prefetched?: LeaveBalancePrefetch): Promise<LeaveBalance> => {
+    const isSignedInUser = (id: string) => useAuthStore.getState().user?.id === id;
     const cacheKey = `${userId}_${asOfDate || 'default'}`;
     const cached = balanceMemoryCache.get(cacheKey);
     if (cached && Date.now() < cached.expiresAt && cached.data?.earnedTotal !== 13.1) {
@@ -7576,37 +7717,17 @@ export const api = {
         return { ...offlineCached, isStale: true };
       }
     }
-    let settingsData: any;
-    let userData: any;
+    let settingsData: any = prefetched?.settingsData;
+    let userData: any = prefetched?.userData;
 
-    if (status.connected) {
+    if (status.connected && !prefetched) {
       try {
         const [settingsRes, userRes] = (await withTimeout(
           Promise.all([
-            supabase.from('settings').select('attendance_settings').eq('id', 'singleton').maybeSingle(),
+            sharedLookup('leave_balance_settings', 60_000, () =>
+              supabase.from('settings').select('attendance_settings').eq('id', 'singleton').maybeSingle()),
             supabase.from('users')
-              .select(`
-                role_id, 
-                role:roles(display_name),
-                earned_leave_opening_balance, 
-                earned_leave_opening_date, 
-                sick_leave_opening_balance, 
-                sick_leave_opening_date,
-                child_care_leave_opening_balance,
-                child_care_leave_opening_date,
-                comp_off_opening_balance,
-                comp_off_opening_date,
-                floating_leave_opening_balance,
-                floating_leave_opening_date,
-                joining_date,
-                gender,
-                created_at,
-                organization_name,
-                society_name,
-                society_id,
-                location_id,
-                companies!users_society_id_fkey(location)
-              `)
+              .select(LEAVE_BALANCE_USER_COLUMNS)
               .eq('id', userId)
               .single()
           ]) as any,
@@ -7618,14 +7739,8 @@ export const api = {
           settingsData = settingsRes.data;
         }
         if (!userRes.error && userRes.data) {
-          userData = userRes.data;
-          if (userData.companies) {
-            const compLocation = Array.isArray(userData.companies) ? userData.companies[0]?.location : userData.companies?.location;
-            if (compLocation) {
-              userData.location = compLocation;
-            }
-          }
-          await offlineDb.setCache(`user_profile_leave_${userId}`, userData);
+          userData = withCompanyLocation(userRes.data);
+          if (isSignedInUser(userId)) await offlineDb.setCache(`user_profile_leave_${userId}`, userData);
         }
       } catch (err) {
         console.warn('Failed to fetch leave settings/user from cloud:', err);
@@ -7801,7 +7916,15 @@ export const api = {
     let yearEvents: any[] = [];
     let userHolidaysData: any[] = [];
 
-    if (status.connected) {
+    if (prefetched) {
+      approvedLeaves = prefetched.approvedLeaves;
+      compOffData = prefetched.compOffData;
+      otData = prefetched.otData;
+      holidays = prefetched.holidays;
+      recurringHolidays = prefetched.recurringHolidays;
+      yearEvents = prefetched.yearEvents;
+      userHolidaysData = prefetched.userHolidays;
+    } else if (status.connected) {
       try {
         const results = await withTimeout(
           Promise.allSettled([
@@ -7817,14 +7940,18 @@ export const api = {
               .gte('created_at', yearStart)
               .lte('created_at', `${currentYear}-12-31T23:59:59`),
             supabase.from('extra_work_logs').select('hours_worked').eq('user_id', userId).eq('claim_type', 'OT').eq('status', 'Approved').gte('work_date', format(startOfMonth(referenceDate), 'yyyy-MM-dd')).lte('work_date', format(endOfMonth(referenceDate), 'yyyy-MM-dd')),
-            supabase.from('holidays').select('*'),
-            api.getRecurringHolidays(),
+            sharedLookup('leave_balance_holidays', 60_000, () => supabase.from('holidays').select('*')),
+            sharedLookup('leave_balance_recurring_holidays', 60_000, () => api.getRecurringHolidays()),
             // Attendance events: fetch only necessary columns for current year accrual calculation
-            supabase.from('attendance_events')
+            // Paged: a single request stops at 1,000 rows, which silently dropped the
+            // later punches of anyone with more than ~4 punch events a day.
+            fetchAll<any>(supabase.from('attendance_events')
               .select('id, user_id, timestamp, type')
               .eq('user_id', userId)
               .gte('timestamp', yearStart)
-              .lte('timestamp', `${currentYear}-12-31`),
+              .lte('timestamp', `${currentYear}-12-31`)
+              .order('timestamp', { ascending: true }))
+              .then(data => ({ data, error: null })),
             supabase.from('user_holidays').select('*').eq('user_id', userId)
           ]),
           20000,
@@ -7847,11 +7974,13 @@ export const api = {
         yearEvents = eventsRes.data || [];
         userHolidaysData = userHolidaysRes?.data || [];
         
-        // Cache these for offline balance simulation (never overwrite good cache with empty leaves)
+        // Cache these for offline balance simulation (never overwrite good cache with empty leaves).
+        // Only for the signed-in user: an admin opening the Leave Balance Tracker would otherwise
+        // write a year of punches for every employee into localStorage (slow, and over quota).
         const existingBundle = await offlineDb.getCache(`leave_data_bundle_${userId}_${currentYear}`);
         const resolvedApprovedLeaves = approvedLeaves.length > 0 ? approvedLeaves : (existingBundle?.approvedLeaves || []);
 
-        await offlineDb.setCache(`leave_data_bundle_${userId}_${currentYear}`, {
+        if (isSignedInUser(userId)) await offlineDb.setCache(`leave_data_bundle_${userId}_${currentYear}`, {
           approvedLeaves: resolvedApprovedLeaves,
           compOffData: compOffData.length > 0 ? compOffData : (existingBundle?.compOffData || []),
           otData: otData.length > 0 ? otData : (existingBundle?.otData || []),
@@ -7865,8 +7994,9 @@ export const api = {
         console.warn('Failed to fetch detailed leave data from cloud, using cache if available');
       }
     }
-    // Independent recovery for each dataset from offline cache if missing or empty
-    const cachedBundle: any = await offlineDb.getCache(`leave_data_bundle_${userId}_${currentYear}`);
+    // Independent recovery for each dataset from offline cache if missing or empty.
+    // Bulk-loaded data is the live truth, so empty there means really empty.
+    const cachedBundle: any = prefetched ? null : await offlineDb.getCache(`leave_data_bundle_${userId}_${currentYear}`);
     if (cachedBundle) {
       if (!approvedLeaves.length && cachedBundle.approvedLeaves?.length) approvedLeaves = cachedBundle.approvedLeaves;
       if (!compOffData.length && cachedBundle.compOffData?.length) compOffData = cachedBundle.compOffData;
@@ -7876,7 +8006,7 @@ export const api = {
       if (!yearEvents.length && cachedBundle.yearEvents?.length) yearEvents = cachedBundle.yearEvents;
       if (!userHolidaysData.length && cachedBundle.userHolidays?.length) userHolidaysData = cachedBundle.userHolidays;
     }
-    if (!approvedLeaves.length) {
+    if (!approvedLeaves.length && !prefetched) {
       // Also check generic leave_requests offline cache
       const allCachedLeaves = (await offlineDb.getCache('leave_requests')) || [];
       const userApproved = allCachedLeaves.filter((r: any) => 
@@ -8406,11 +8536,13 @@ export const api = {
 
       // Child Care: Based on approved children and monthly accrual (0.5/month with attendance)
       try {
-        const { data: childrenData } = await supabase
-          .from('user_children')
-          .select('date_of_birth, verification_status')
-          .eq('user_id', userId)
-          .eq('verification_status', 'approved');
+        const { data: childrenData } = prefetched
+          ? { data: prefetched.approvedChildren }
+          : await supabase
+            .from('user_children')
+            .select('date_of_birth, verification_status')
+            .eq('user_id', userId)
+            .eq('verification_status', 'approved');
         
         if (childrenData && childrenData.length > 0) {
           // Calculate ages of approved children as of referenceDate
@@ -8769,10 +8901,151 @@ export const api = {
     };
 
     balanceMemoryCache.set(cacheKey, { data: balance, expiresAt: Date.now() + 5 * 60 * 1000 }); // 5-min TTL (was 60s — too short, caused leave cards to vanish after 1 minute)
-    if (balance && balance.earnedTotal !== 13.1) {
+    if (balance && balance.earnedTotal !== 13.1 && isSignedInUser(userId)) {
       offlineDb.setCache(`leave_balance_${userId}`, balance).catch(() => {});
     }
     return balance;
+  },
+
+  /**
+   * Leave balances for many employees with one set of bulk queries (chunked by user), instead of
+   * ~8 queries per employee. Uses exactly the same rules as getLeaveBalancesForUser.
+   * Employees whose bulk load fails fall back to the per-employee path.
+   */
+  getLeaveBalancesForUsers: async (userIds: string[], asOfDate?: string): Promise<Map<string, LeaveBalance>> => {
+    const result = new Map<string, LeaveBalance>();
+    const ids = Array.from(new Set(userIds.filter(Boolean).map(String)));
+    if (ids.length === 0) return result;
+
+    // Reuse balances computed in the last few minutes.
+    const toLoad: string[] = [];
+    for (const id of ids) {
+      const hit = balanceMemoryCache.get(`${id}_${asOfDate || 'default'}`);
+      if (hit && Date.now() < hit.expiresAt && hit.data?.earnedTotal !== 13.1) result.set(id, hit.data);
+      else toLoad.push(id);
+    }
+    if (toLoad.length === 0) return result;
+
+    const status = await Network.getStatus();
+    if (!status.connected) {
+      const balances = await mapWithConcurrency(toLoad, 6, id => api.getLeaveBalancesForUser(id, asOfDate));
+      toLoad.forEach((id, i) => result.set(id, balances[i]));
+      return result;
+    }
+    await ensureSupabaseAuthSession();
+
+    const referenceDate = asOfDate ? new Date(asOfDate.replace(/-/g, '/')) : new Date();
+    const currentYear = referenceDate.getFullYear();
+    const yearStart = `${currentYear}-01-01`;
+    const monthStartStr = format(startOfMonth(referenceDate), 'yyyy-MM-dd');
+    const monthEndStr = format(endOfMonth(referenceDate), 'yyyy-MM-dd');
+
+    const chunk = (list: string[], size: number) => {
+      const out: string[][] = [];
+      for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+      return out;
+    };
+    const smallChunks = chunk(toLoad, 50);
+    const eventChunks = chunk(toLoad, 25);
+    const bulk = (chunks: string[][], build: (ids: string[]) => any) =>
+      mapWithConcurrency(chunks, 3, ids => fetchAll<any>(build(ids))).then(parts => parts.flat());
+    const byUser = (rows: any[]) => {
+      const map = new Map<string, any[]>();
+      for (const r of rows) {
+        const uid = String(r.user_id);
+        const list = map.get(uid);
+        if (list) list.push(r);
+        else map.set(uid, [r]);
+      }
+      return map;
+    };
+
+    let loaded: {
+      settingsData: any; users: any[]; leaves: any[]; compOffs: any[]; ot: any[];
+      holidays: any[]; recurring: any[]; events: any[]; userHolidays: any[]; children: any[];
+    };
+    try {
+      const [settingsRes, users, leaves, compOffs, ot, holidaysRes, recurring, events, userHolidays, children] = await Promise.all([
+        sharedLookup('leave_balance_settings', 60_000, () =>
+          supabase.from('settings').select('attendance_settings').eq('id', 'singleton').maybeSingle()),
+        bulk(smallChunks, ids => supabase.from('users').select(`id, ${LEAVE_BALANCE_USER_COLUMNS}`).in('id', ids).order('id')),
+        bulk(smallChunks, ids => supabase.from('leave_requests')
+          .select('user_id, leave_type, start_date, end_date, day_option, status')
+          .in('user_id', ids)
+          .in('status', ['approved', 'pending_manager_approval', 'pending_hr_confirmation'])
+          .gte('start_date', yearStart)
+          .lte('start_date', `${currentYear}-12-31`)
+          .order('id')),
+        bulk(smallChunks, ids => supabase.from('comp_off_logs').select('*').in('user_id', ids)
+          .gte('created_at', yearStart)
+          .lte('created_at', `${currentYear}-12-31T23:59:59`)
+          .order('id')),
+        bulk(smallChunks, ids => supabase.from('extra_work_logs').select('user_id, hours_worked')
+          .in('user_id', ids).eq('claim_type', 'OT').eq('status', 'Approved')
+          .gte('work_date', monthStartStr).lte('work_date', monthEndStr)
+          .order('id')),
+        sharedLookup('leave_balance_holidays', 60_000, () => supabase.from('holidays').select('*')),
+        sharedLookup('leave_balance_recurring_holidays', 60_000, () => api.getRecurringHolidays()),
+        bulk(eventChunks, ids => supabase.from('attendance_events')
+          .select('id, user_id, timestamp, type')
+          .in('user_id', ids)
+          .gte('timestamp', yearStart)
+          .lte('timestamp', `${currentYear}-12-31`)
+          .order('timestamp', { ascending: true })),
+        bulk(smallChunks, ids => supabase.from('user_holidays').select('*').in('user_id', ids).order('id')),
+        bulk(smallChunks, ids => supabase.from('user_children')
+          .select('user_id, date_of_birth, verification_status')
+          .in('user_id', ids).eq('verification_status', 'approved')),
+      ]);
+      if ((settingsRes as any)?.error || (holidaysRes as any)?.error) {
+        throw (settingsRes as any)?.error || (holidaysRes as any)?.error;
+      }
+      loaded = {
+        settingsData: (settingsRes as any)?.data,
+        users, leaves, compOffs, ot,
+        holidays: (holidaysRes as any)?.data || [],
+        recurring: (recurring as any[]) || [],
+        events, userHolidays, children,
+      };
+    } catch (err) {
+      console.warn('[getLeaveBalancesForUsers] bulk load failed, loading employees one by one:', err);
+      const balances = await mapWithConcurrency(toLoad, 6, id => api.getLeaveBalancesForUser(id, asOfDate));
+      toLoad.forEach((id, i) => result.set(id, balances[i]));
+      return result;
+    }
+
+    const usersById = new Map(loaded.users.map((u: any) => [String(u.id), u]));
+    const leavesByUser = byUser(loaded.leaves);
+    const compOffsByUser = byUser(loaded.compOffs);
+    const otByUser = byUser(loaded.ot);
+    const eventsByUser = byUser(loaded.events);
+    const userHolidaysByUser = byUser(loaded.userHolidays);
+    const childrenByUser = byUser(loaded.children);
+
+    // Pure computation from here (no network): run sequentially to keep the UI responsive.
+    for (const id of toLoad) {
+      const userRow = usersById.get(id);
+      const prefetched: LeaveBalancePrefetch | undefined = userRow && loaded.settingsData
+        ? {
+          settingsData: loaded.settingsData,
+          userData: withCompanyLocation({ ...userRow }),
+          approvedLeaves: leavesByUser.get(id) || [],
+          compOffData: compOffsByUser.get(id) || [],
+          otData: otByUser.get(id) || [],
+          holidays: loaded.holidays,
+          recurringHolidays: loaded.recurring,
+          yearEvents: eventsByUser.get(id) || [],
+          userHolidays: userHolidaysByUser.get(id) || [],
+          approvedChildren: childrenByUser.get(id) || [],
+        }
+        : undefined; // profile not visible / settings missing: use the per-employee path and its fallbacks
+      try {
+        result.set(id, await api.getLeaveBalancesForUser(id, asOfDate, prefetched));
+      } catch (err) {
+        console.warn(`[getLeaveBalancesForUsers] balance failed for ${id}:`, err);
+      }
+    }
+    return result;
   },
 
   getCountableDays: async (userId: string, fromDate: string, toDate: string, holidays: any[], recurringHolidays: any[], rules: StaffAttendanceRules, staffType: string): Promise<number> => {
@@ -9252,7 +9525,10 @@ export const api = {
     // Ensure session is hydrated so RLS returns user's records instead of empty array
     await ensureSupabaseAuthSession();
 
-    let query = supabase.from('leave_requests').select('*, users!leave_requests_user_id_fkey(name, photo_url)', { count: 'exact' });
+    // An exact count makes Postgres walk every matching row (and its RLS checks) a second
+    // time; only paged callers need the total.
+    const isPaged = Boolean(filter?.page && filter?.pageSize);
+    let query = supabase.from('leave_requests').select('*, users!leave_requests_user_id_fkey(name, photo_url)', isPaged ? { count: 'exact' } : undefined);
     if (filter?.userId) query = query.eq('user_id', filter.userId);
     if (filter?.userIds) query = query.in('user_id', filter.userIds);
     if (filter?.leaveType) query = query.eq('leave_type', filter.leaveType);
@@ -9395,7 +9671,7 @@ export const api = {
         await offlineDb.setCache('leave_requests', [...otherUsers, ...formattedData]);
     }
 
-    return { data: formattedData, total: count || 0 };
+    return { data: formattedData, total: isPaged ? (count || 0) : formattedData.length };
     } catch (err) {
       console.warn('Failed to fetch leave requests from cloud, falling back to cache:', err);
       const cached = (await offlineDb.getCache('leave_requests')) || [];

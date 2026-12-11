@@ -1296,7 +1296,7 @@ const DashboardStatCard: React.FC<{
 };
 
 
-const TodayMetricsRow = ({ data, loading }: { data: TodayMetrics | null, loading: boolean }) => {
+const TodayMetricsRow = ({ data, loading, caption }: { data: TodayMetrics | null, loading: boolean, caption?: string | null }) => {
     if (loading || !data) return (
         <>
             {[1, 2, 3, 4].map(i => <div key={i} className="h-24 w-full bg-[#0b291a] md:bg-gray-100 animate-pulse rounded-xl"></div>)}
@@ -1304,10 +1304,10 @@ const TodayMetricsRow = ({ data, loading }: { data: TodayMetrics | null, loading
     );
     return (
         <>
-            <DashboardStatCard icon={UserCheck} label="Total Present" value={data.present_today} color="#10b981" suffix="Employees" />
-            <DashboardStatCard icon={UserX} label="Total Absent" value={data.absent_today} color="#df0637" suffix="Employees" />
-            <DashboardStatCard icon={Clock} label="Late Arrivals" value={data.late_arrivals_today} color="#f59e0b" suffix="Employees" />
-            <DashboardStatCard icon={Users} label="Pending Leaves" value={data.pending_leaves} color="#3b82f6" suffix="Pending" />
+            <DashboardStatCard icon={UserCheck} label="Total Present" value={data.present_today} color="#10b981" suffix="Employees" trend={caption ?? undefined} />
+            <DashboardStatCard icon={UserX} label="Total Absent" value={data.absent_today} color="#df0637" suffix="Employees" trend={caption ?? undefined} />
+            <DashboardStatCard icon={Clock} label="Late Arrivals" value={data.late_arrivals_today} color="#f59e0b" suffix="Employees" trend={caption ?? undefined} />
+            <DashboardStatCard icon={Users} label="Pending Leaves" value={data.pending_leaves} color="#3b82f6" suffix="Pending" trend={caption ? 'In selected range' : undefined} />
         </>
     );
 };
@@ -1479,7 +1479,9 @@ const AttendanceDashboard: React.FC = () => {
     // Map of userId -> FieldAttendanceViolation[] for field staff
     const [fieldViolationsMap, setFieldViolationsMap] = useState<Record<string, FieldAttendanceViolation[]>>({});
     const [allRoles, setAllRoles] = useState<Role[]>([]);
-        const [todayMetrics,  setTodayMetrics]  = useState<TodayMetrics | null>(null);
+    const [todayMetrics,  setTodayMetrics]  = useState<TodayMetrics | null>(null);
+    // null = cards show live "today" numbers; otherwise a caption describing the selected range
+    const [metricsCaption, setMetricsCaption] = useState<string | null>(null);
     const [chartDatasets, setChartDatasets] = useState<ReturnType<typeof buildChartDatasets> | null>(null);
     const [topPerformers, setTopPerformers] = useState<TopPerformer[]>([]);
 
@@ -2914,6 +2916,14 @@ const AttendanceDashboard: React.FC = () => {
                     rolesResponse = cache.roles;
                     kioskDevicesResponse = cache.kioskDevices;
                     eventsByDate = cache.eventsByDate;
+
+                    // The reports (Basic, Logs, Site OT, Left Employee) read these from state. Without
+                    // this, returning to a recently viewed date range kept the previous range's punches.
+                    setAttendanceEvents(events);
+                    setKioskDevices(kioskDevicesResponse);
+                    setLeaves(leavesData);
+                    setUserHolidaysPool(holidaysResponse);
+                    setAllRoles(rolesResponse);
                 } else {
                     // Cache MISS: fetch from network
                     const queryStart = subDays(startDate, 3);
@@ -2979,26 +2989,27 @@ const AttendanceDashboard: React.FC = () => {
                 // active staff subset may have changed due to filters
                 if (reportType === 'leave_balance') {
                     setIsFetchingLeaveBalances(true);
-                    try {
-                        // All calls run truly concurrently via Promise.all
-                        const balances = await Promise.all(
-                            activeStaff.map(async (u) => {
-                                const bal = await api.getLeaveBalancesForUser(u.id, format(endDate, 'yyyy-MM-dd'));
-                                return {
+                    // Not awaited: the cards and charts must not wait for every employee's balance.
+                    // One set of bulk queries for all employees, then the same per-employee rules.
+                    const balanceStaff = activeStaff;
+                    const asOf = format(endDate, 'yyyy-MM-dd');
+                    api.getLeaveBalancesForUsers(balanceStaff.map(u => String(u.id)), asOf)
+                        .then(balanceMap => {
+                            if (activeRequestIdRef.current !== requestId) return;
+                            setLeaveBalances(balanceStaff
+                                .filter(u => balanceMap.has(String(u.id)))
+                                .map(u => ({
                                     userId: u.id,
                                     userName: u.name,
                                     department: u.department || 'N/A',
                                     role: u.role || 'N/A',
-                                    balances: bal
-                                };
-                            })
-                        );
-                        setLeaveBalances(balances);
-                    } catch (err) {
-                        console.error('Error fetching bulk leave balances:', err);
-                    } finally {
-                        setIsFetchingLeaveBalances(false);
-                    }
+                                    balances: balanceMap.get(String(u.id))!
+                                })));
+                        })
+                        .catch(err => console.error('Error fetching bulk leave balances:', err))
+                        .finally(() => {
+                            if (activeRequestIdRef.current === requestId) setIsFetchingLeaveBalances(false);
+                        });
                 }
 
                 // eventsByDate is now provided by cache (either from cache hit or built during cache miss above)
@@ -3051,6 +3062,9 @@ const AttendanceDashboard: React.FC = () => {
                 const wfhTrend: number[] = [];
                 const onLeaveTrend: number[] = [];
                 const productivityTrend: number[] = [];
+                // Per-day stats for the selected range (excludes the padding days added for single-day charts)
+                const rangeDayKeys = new Set(days.map(d => format(d, 'yyyy-MM-dd')));
+                const rangeDayStats: { present: number; absent: number; late: number; isWorkingDay: boolean }[] = [];
 
                 const todayDateStr = format(today, 'yyyy-MM-dd');
                 // For today's bar: only start showing absent after 11 AM IST.
@@ -3092,6 +3106,8 @@ const AttendanceDashboard: React.FC = () => {
                     let wfhCount = 0;
                     let leaveCount = 0;
                     let absentCount = 0;
+                    let offCount = 0;
+                    let lateCount = 0;
 
                     const isSundayCheck = day.getDay() === 0;
 
@@ -3121,12 +3137,22 @@ const AttendanceDashboard: React.FC = () => {
 
                         if (hasActivity) {
                             presentCount++;
+                            let firstIn: Date | null = null;
+                            for (const ev of userEvents) {
+                                if (ev.type !== 'punch-in') continue;
+                                const ts = new Date(ev.timestamp);
+                                if (!firstIn || ts < firstIn) firstIn = ts;
+                            }
+                            if (firstIn && (firstIn.getHours() > 9 || (firstIn.getHours() === 9 && firstIn.getMinutes() > 30))) {
+                                lateCount++;
+                            }
                         } else if (hasWFH) {
                             wfhCount++;
                         } else if (hasApprovedLeave) {
                             leaveCount++;
                         } else if (isConfiguredHoliday || isSundayCheck) {
                             // Holiday / Week Off - not absent!
+                            offCount++;
                         } else {
                             absentCount++;
                         }
@@ -3142,6 +3168,16 @@ const AttendanceDashboard: React.FC = () => {
                     wfhTrend.push(wfhCount);
                     onLeaveTrend.push(leaveCount);
                     absentTrend.push(absent);
+
+                    if (rangeDayKeys.has(dateStr)) {
+                        rangeDayStats.push({
+                            present: presentCount + wfhCount,
+                            absent,
+                            late: lateCount,
+                            // A day is a working day unless most of the staff are on week-off / holiday
+                            isWorkingDay: !isSundayCheck && offCount < activeStaff.length / 2,
+                        });
+                    }
                 });
 
                 chartDays.forEach(day => {
@@ -3336,15 +3372,61 @@ const AttendanceDashboard: React.FC = () => {
 
                 const absent_today = Math.max(0, activeStaff.length - present_today - on_leave_today);
 
-                setTodayMetrics({
-                    present_today,
-                    absent_today,
-                    wfh_today,
-                    on_leave_today,
-                    late_arrivals_today,
-                    pending_leaves,
-                    approved_leaves,
-                    total_active_staff: activeStaff.length
+                const rangeIncludesToday = rangeDayKeys.has(todayDateStr);
+                if (rangeIncludesToday && days.length === 1) {
+                    setTodayMetrics({
+                        present_today,
+                        absent_today,
+                        wfh_today,
+                        on_leave_today,
+                        late_arrivals_today,
+                        pending_leaves,
+                        approved_leaves,
+                        total_active_staff: activeStaff.length
+                    });
+                    setMetricsCaption(null);
+                } else {
+                    // Selected range is not just today: derive KPI cards from the range itself.
+                    // Multi-day ranges show a daily average over working days (Sundays/holidays excluded).
+                    const workingDayStats = rangeDayStats.filter(d => d.isWorkingDay);
+                    const basis = workingDayStats.length > 0 ? workingDayStats : rangeDayStats;
+                    const avg = (pick: (d: typeof rangeDayStats[number]) => number) =>
+                        basis.length > 0 ? Math.round(basis.reduce((sum, d) => sum + pick(d), 0) / basis.length) : 0;
+
+                    const rangeLeavesForCards = allLeavesUnfiltered.filter((l: any) => {
+                        const dStart = startOfDay(new Date(l.startDate));
+                        const dEnd = endOfDay(new Date(l.endDate));
+                        return dStart <= endDate && dEnd >= startDate && activeStaffIds.has(l.userId);
+                    });
+                    const approvedStatuses = ['approved', 'approved_by_reporting', 'approved_by_admin', 'correction_made'];
+
+                    setTodayMetrics({
+                        present_today: avg(d => d.present),
+                        absent_today: avg(d => d.absent),
+                        wfh_today: 0,
+                        on_leave_today: 0,
+                        late_arrivals_today: avg(d => d.late),
+                        pending_leaves: rangeLeavesForCards.filter(l => String(l.status).toLowerCase() === 'pending').length,
+                        approved_leaves: rangeLeavesForCards.filter(l => approvedStatuses.includes(String(l.status).toLowerCase())).length,
+                        total_active_staff: activeStaff.length
+                    });
+                    setMetricsCaption(
+                        days.length === 1
+                            ? `On ${format(startDate, 'dd MMM yyyy')}`
+                            : `Daily avg · ${format(startDate, 'dd MMM')} – ${format(endDate, 'dd MMM')}`
+                    );
+                }
+
+                // Chart uses the same client-side computation so it honours every filter
+                // (staff category, role, location, employee) and week-offs/holidays.
+                setChartDatasets({
+                    labels,
+                    presentTrend,
+                    absentTrend,
+                    wfhTrend,
+                    onLeaveTrend,
+                    productivityTrend,
+                    totalActiveStaff: activeStaff.length
                 });
 
                 setDashboardData({
@@ -3400,10 +3482,12 @@ const AttendanceDashboard: React.FC = () => {
             selectedCompany !== 'all' ? selectedCompany : undefined,
             selectedSite    !== 'all' ? [selectedSite]  : undefined,
         )
-        .then(setTodayMetrics)
+        // Fast placeholder only: the full client-side computation (which honours every filter
+        // and the selected date range) overwrites this, and must never be overwritten by it.
+        .then(m => setTodayMetrics(prev => prev ?? m))
         .catch(err => {
             console.error(err);
-            setTodayMetrics({
+            setTodayMetrics(prev => prev ?? {
                 present_today: 0,
                 absent_today: 0,
                 wfh_today: 0,
@@ -3429,10 +3513,11 @@ const AttendanceDashboard: React.FC = () => {
             selectedCompany !== 'all' ? selectedCompany : undefined,
             selectedSite    !== 'all' ? [selectedSite]  : undefined,
         )
-        .then(rows => setChartDatasets(buildChartDatasets(rows)))
+        // Fast placeholder only: fetchDashboardData sets the fully filtered chart and must win.
+        .then(rows => setChartDatasets(prev => prev ?? buildChartDatasets(rows)))
         .catch(err => {
             console.error(err);
-            setChartDatasets({
+            setChartDatasets(prev => prev ?? {
                 labels: [],
                 presentTrend: [],
                 absentTrend: [],
@@ -3965,7 +4050,7 @@ const AttendanceDashboard: React.FC = () => {
             });
         }
         return filteredData;
-    }, [users, attendanceEvents, dateRange, selectedUser, selectedStaffCategories, selectedRole, selectedCompany, selectedSite, selectedLocation, selectedStatus, selectedRecordType, recurringHolidays, leaves, userHolidaysPool, officeHolidays, fieldHolidays, siteHolidays, orgStructure, attendance]);
+    }, [users, attendanceEvents, dateRange, selectedUser, selectedStaffCategories, selectedRole, selectedCompany, selectedSite, selectedLocation, selectedStatus, selectedRecordType, recurringHolidays, leaves, userHolidaysPool, officeHolidays, fieldHolidays, siteHolidays, orgStructure, attendance, reportType]);
 
     // 2. Attendance Log Data (Raw Events)
     const attendanceLogData: AttendanceLogDataRow[] = useMemo(() => {
@@ -4109,7 +4194,7 @@ const AttendanceDashboard: React.FC = () => {
             return b.time.localeCompare(a.time);
         });
 
-    }, [users, attendanceEvents, dateRange, selectedUser, selectedStaffCategories, selectedRole, selectedCompany, selectedSite, selectedLocation, selectedStatus, kioskDevices, orgStructure, attendance]);
+    }, [users, attendanceEvents, dateRange, selectedUser, selectedStaffCategories, selectedRole, selectedCompany, selectedSite, selectedLocation, selectedStatus, kioskDevices, orgStructure, attendance, reportType]);
 
     // 3. Monthly Report Data (Aggregated)
     // Legacy monthlyReportData removed - now handled by unified MonthlyHoursReport component
@@ -4236,7 +4321,7 @@ const AttendanceDashboard: React.FC = () => {
         });
 
         return data.sort((a, b) => b.date.localeCompare(a.date));
-    }, [users, attendanceEvents, dateRange, selectedUser, selectedStaffCategories, selectedRole, selectedCompany, selectedSite, selectedLocation, selectedStatus, orgStructure, attendance]);
+    }, [users, attendanceEvents, dateRange, selectedUser, selectedStaffCategories, selectedRole, selectedCompany, selectedSite, selectedLocation, selectedStatus, orgStructure, attendance, reportType]);
 
 
     // Helper to map high-precision monthly data to the simple status grid format
@@ -5143,10 +5228,12 @@ const AttendanceDashboard: React.FC = () => {
                 return;
             }
 
-            // Fetch balances for all target users
+            // Fetch balances for all target users in bulk (one set of queries for everyone)
+            const balanceMap = await api.getLeaveBalancesForUsers(targetUsers.map(u => String(u.id)));
             const balancePromises = targetUsers.map(async (u) => {
                 try {
-                    const balance = await api.getLeaveBalancesForUser(u.id);
+                    const balance = balanceMap.get(String(u.id));
+                    if (!balance) throw new Error('No balance returned');
                     return {
                         userName: u.name,
                         earnedTotal: Number((balance.earnedTotal || 0).toFixed(2)),
@@ -6358,7 +6445,7 @@ const AttendanceDashboard: React.FC = () => {
                                 />
                             ))
                         ) : (
-                            <TodayMetricsRow data={todayMetrics} loading={!todayMetrics} />
+                            <TodayMetricsRow data={todayMetrics} loading={!todayMetrics} caption={metricsCaption} />
                         )}
                     </div>
                 );
@@ -6587,7 +6674,7 @@ const AttendanceDashboard: React.FC = () => {
                     )}
                 </div>
 
-                {isLoading && !dashboardData || isReportLoading ? (
+                {isLoading && !dashboardData || isReportLoading || (reportType === 'leave_balance' && isFetchingLeaveBalances) ? (
                     <div className="w-full bg-[#041b0f] md:bg-gray-50 border border-[#1a3d2c] md:border-gray-200 rounded-xl min-h-[300px] md:min-h-[400px] flex items-center justify-center">
                         <ReportTableSkeleton />
                     </div>

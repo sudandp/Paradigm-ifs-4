@@ -6,7 +6,7 @@ import {
   addDays,
   startOfWeek,
 } from 'date-fns';
-import { api } from '../services/api';
+import { api, ROUTE_POINT_TRAVEL_COLUMNS } from '../services/api';
 import { processEmployeeMonth, type EmployeeMonthlyData } from './monthlyReportCalculations';
 import { isAttendanceExemptRole } from './attendanceCalculations';
 import type { AttendanceEvent, User, UserHoliday, Role, Holiday, RoutePoint } from '../types';
@@ -86,7 +86,8 @@ export async function autoLockPreviousMonth(
       api.getRoutePointsForUsers(
         targetUserIds,
         format(startDate, 'yyyy-MM-dd'),
-        format(new Date(endDate.getTime() + 36 * 60 * 60 * 1000), 'yyyy-MM-dd HH:mm:ss')
+        format(new Date(endDate.getTime() + 36 * 60 * 60 * 1000), 'yyyy-MM-dd HH:mm:ss'),
+        ROUTE_POINT_TRAVEL_COLUMNS
       ).catch(() => [] as RoutePoint[])
     ]);
 

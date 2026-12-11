@@ -2,7 +2,8 @@ import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { format, getDaysInMonth, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, isAfter, isSameDay, isWithinInterval, endOfDay, startOfWeek, subDays, isBefore, addDays, startOfToday } from 'date-fns';
 import { Download, Lock, Loader2, Unlock, Mail, Phone } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, ROUTE_POINT_TRAVEL_COLUMNS } from '../../services/api';
+import { buildSharedInputKey, buildEmployeeInputKey, getCachedEmployeeMonths, saveEmployeeMonths } from '../../services/attendanceMonthCache';
 import { processDailyEvents, calculateWorkingHours, isLateCheckIn, isEarlyCheckOut, evaluateAttendanceStatus, getStaffCategory, calculateDailyTravelKm, calculateDailyPathTravelKm, isAttendanceExemptRole } from '../../utils/attendanceCalculations';
 import { getFieldStaffStatus } from '../../utils/fieldStaffTracking';
 import type { AttendanceEvent, User, StaffAttendanceRules, UserHoliday, Role, FieldAttendanceViolation, Holiday, RoutePoint } from '../../types';
@@ -116,6 +117,10 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
       setReportData(externalData);
       setLoading(false);
       if (onDataLoaded) onDataLoaded(externalData);
+    } else if (externalUsers && externalUsers.length === 0) {
+      // Parent is still loading its user list: wait for it instead of running the
+      // whole report once with no users and then again when they arrive.
+      setLoading(true);
     } else {
       loadReportData();
     }
@@ -136,7 +141,10 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
     return '';
   };
 
+  const loadRequestIdRef = React.useRef(0);
   const loadReportData = async () => {
+    const requestId = ++loadRequestIdRef.current;
+    const isStale = () => requestId !== loadRequestIdRef.current;
     const applyFilters = (data: EmployeeMonthlyData[], currentUsersData: User[] = []): EmployeeMonthlyData[] => {
       let filtered = data;
 
@@ -248,91 +256,32 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
       const today = startOfToday();
       if (isAfter(endDate, today)) endDate = today;
 
-      // ── PHASE 1: Check if this month is locked (has snapshots) ──────────────
-      // For non-current months, check if snapshots exist. If yes, serve them
-      // directly without recalculation so rule changes don't corrupt history.
+      // ── Fetch lock status, versioned rules and metadata in parallel ─────────
+      // The report always recalculates live, so the lock status is only used for the
+      // badge; the month snapshots used to be fetched here and then discarded.
       const isPastMonth = endOfMonth(new Date(year, month - 1)) < today;
-      let lockedStatus = false;
-      if (isPastMonth) {
-        lockedStatus = await api.isMonthLocked(year, month);
-        console.log('[MonthlyHoursReport] lockedStatus fetched:', lockedStatus);
-        setIsMonthLocked(lockedStatus);
-      }
-
-      if (lockedStatus) {
-        // Fetch all users first to get the list of employee IDs
-        const usersData = externalUsers || await api.getUsers();
-        let targetUsers = usersData;
-        if (userId && userId !== 'all') {
-          const targetUserObj = usersData.find(u => 
-            u.id === userId || 
-            String(u.id) === String(userId) || 
-            (u as any).employeeId === userId || 
-            (u as any).employee_id === userId
-          );
-          const targetName = targetUserObj?.name?.trim().toLowerCase();
-          targetUsers = usersData.filter(u => 
-            u.id === userId || 
-            String(u.id) === String(userId) || 
-            (u as any).employeeId === userId || 
-            (u as any).employee_id === userId ||
-            (targetName && u.name && u.name.trim().toLowerCase() === targetName)
-          );
-        } else {
-          const activeCats = Array.isArray(rawStaffCats) ? rawStaffCats : (rawStaffCats && rawStaffCats !== 'all' ? [rawStaffCats] : []);
-          if (activeCats.length > 0 && !activeCats.includes('all') && activeCats.length < 3) {
-            targetUsers = targetUsers.filter(u => activeCats.includes(getStaffCategory(u.role, u.societyId, attendance)));
-          }
-          if (selectedRole !== 'all') targetUsers = targetUsers.filter(u => u.role === selectedRole);
-          if (selectedSite !== 'all') targetUsers = targetUsers.filter(u => u.organizationId && u.organizationId.split(',').map(s => s.trim()).includes(selectedSite));
-          if (selectedCompany !== 'all') targetUsers = targetUsers.filter(u => u.societyId === selectedCompany);
-          if (selectedLocation !== 'all') {
-            const orgStructureData = await api.getOrganizationStructure().catch(() => []);
-            targetUsers = targetUsers.filter(u => {
-              const loc = resolveUserLocation(u, orgStructureData || []);
-              return loc && loc.toLowerCase() === selectedLocation.toLowerCase();
-            });
-          }
-          if (selectedStatus === 'ACTIVE_USERS') {
-            targetUsers = targetUsers.filter(u => (u as any).isActive !== false);
-          }
-        }
-        const employeeIds = targetUsers.map(u => u.id);
-        const CHUNK_SIZE = 50;
-        let snapshots: any[] = [];
-        for (let i = 0; i < employeeIds.length; i += CHUNK_SIZE) {
-          const chunk = employeeIds.slice(i, i + CHUNK_SIZE);
-          const chunkSnapshots = await api.getMonthSnapshotsBulk(chunk, year, month);
-          snapshots = snapshots.concat(chunkSnapshots);
-        }
-
-        // Ensure live recalculation is always performed with accurate permissions and rules
-        console.log('[MonthlyHoursReport DEBUG] Running authoritative live recalculation for month:', { year, month, userId });
-      }
-
-      console.log('[MonthlyHoursReport DEBUG] Phase 2 live calculation starting...');
-      // ── PHASE 2: Fetch versioned rules for this month ────────────────────────
-      // Looks up which rule version was active during (year, month).
-      // Falls back to live settings if no version found (backward compat).
-      const versionedGlobalRules = await api.getRuleVersionForMonth(year, month);
-      console.log('[MonthlyHoursReport] Versioned global rules:', versionedGlobalRules?._versionId || 'none');
+      const [lockedStatus, versionedGlobalRules, [usersData, leavesDataResponse, userHolidaysData, rolesData, globalHolidaysRes, allSiteHolidays, orgStructureData]] = await Promise.all([
+        isPastMonth ? api.isMonthLocked(year, month) : Promise.resolve(false),
+        // Looks up which rule version was active during (year, month).
+        // Falls back to live settings if no version found (backward compat).
+        api.getRuleVersionForMonth(year, month),
+        Promise.all([
+          externalUsers || api.getUsers(),
+          api.getLeaveRequests({ 
+            startDate: format(subDays(startDate, 45), 'yyyy-MM-dd'),
+            endDate: format(addDays(endDate, 1), 'yyyy-MM-dd')
+          }),
+          api.getAllUserHolidays({ year }),
+          api.getRoles(),
+          api.getInitialAppData(),
+          api.getAllSiteSpecificHolidays(),
+          api.getOrganizationStructure().catch(() => [])
+        ])
+      ]);
+      if (isPastMonth) setIsMonthLocked(lockedStatus);
       if (versionedGlobalRules?._versionId) {
         setActiveRuleVersionId(versionedGlobalRules._versionId);
       }
-
-      console.log('[MonthlyHoursReport] Fetching Initial App Data and metadata...');
-      const [usersData, leavesDataResponse, userHolidaysData, rolesData, globalHolidaysRes, allSiteHolidays, orgStructureData] = await Promise.all([
-        externalUsers || api.getUsers(),
-        api.getLeaveRequests({ 
-          startDate: format(subDays(startDate, 45), 'yyyy-MM-dd'),
-          endDate: format(addDays(endDate, 1), 'yyyy-MM-dd')
-        }),
-        api.getAllUserHolidays({ year }),
-        api.getRoles(),
-        api.getInitialAppData(),
-        api.getAllSiteSpecificHolidays(),
-        api.getOrganizationStructure().catch(() => [])
-      ]);
       console.log('[MonthlyHoursReport] Initial metadata loaded. Users count:', usersData.length);
 
       const leavesData = leavesDataResponse?.data || [];
@@ -386,8 +335,43 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
       // Start fetching from the Monday at least 15 days before the month start to ensure clean weekly blocks
       const fetchStartDate = startOfWeek(subDays(startDate, 15), { weekStartsOn: 1 });
       
-      const targetUserIds = targetUsers.map(u => u.id);
-      
+      if ((userId === undefined || userId === 'all') && !isAttendanceExemptRole(selectedRole)) {
+        targetUsers = targetUsers.filter(u => !isAttendanceExemptRole(u.role));
+      }
+
+      // Use local variables to avoid stale state issues during initial load
+      const currentMasterHolidays = globalHolidaysRes?.holidays || [];
+      const currentOfficeHolidays = storeOfficeHolidays?.length ? storeOfficeHolidays : currentMasterHolidays.filter((h: any) => h.type === 'office');
+      const currentFieldHolidays = storeFieldHolidays?.length ? storeFieldHolidays : currentMasterHolidays.filter((h: any) => h.type === 'field');
+      const currentSiteHolidays = storeSiteHolidays?.length ? storeSiteHolidays : currentMasterHolidays.filter((h: any) => h.type === 'site');
+      const currentRecurringHolidays = storeRecurringHolidays || [];
+
+      // ── Stored results (attendance_month_cache) ─────────────────────────────
+      // Employees whose saved month is still valid are not recomputed, and their
+      // punches / GPS points are not downloaded at all.
+      const sharedInputKey = buildSharedInputKey({
+        year,
+        month,
+        rules: versionedGlobalRules || null,
+        attendance: attendance || null,
+        scopedSettings: scopedSettings || [],
+        officeHolidays: currentOfficeHolidays,
+        fieldHolidays: currentFieldHolidays,
+        siteHolidays: currentSiteHolidays,
+        recurringHolidays: currentRecurringHolidays,
+        siteSpecificHolidays: allSiteHolidays || [],
+        roles: (rolesData || []).map((r: any) => [r.id, r.displayName]),
+      });
+      const inputKeyByUser = new Map<string, string>(
+        targetUsers.map(u => [String(u.id), buildEmployeeInputKey(sharedInputKey, u as any)])
+      );
+      const cachedMonths = await getCachedEmployeeMonths(inputKeyByUser, year, month);
+      const usersToCompute = targetUsers.filter(u => !cachedMonths.has(String(u.id)));
+      console.log(`[MonthlyHoursReport] ${cachedMonths.size} employee(s) from stored results, ${usersToCompute.length} to compute`);
+
+      const targetUserIds = usersToCompute.map(u => u.id);
+      const inputsFetchedAt = new Date();
+
       const [allEvents, routePointsList] = await Promise.all([
         api.getAttendanceEventsForUsers(
           targetUserIds,
@@ -398,7 +382,8 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
         api.getRoutePointsForUsers(
           targetUserIds,
           format(startDate, 'yyyy-MM-dd'),
-          format(new Date(endDate.getTime() + 36 * 60 * 60 * 1000), 'yyyy-MM-dd HH:mm:ss')
+          format(new Date(endDate.getTime() + 36 * 60 * 60 * 1000), 'yyyy-MM-dd HH:mm:ss'),
+          ROUTE_POINT_TRAVEL_COLUMNS
         ).catch(err => {
           console.warn('Failed to fetch route points for report:', err);
           return [] as RoutePoint[];
@@ -445,18 +430,7 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
       });
       setPendingCorrectionDates(pendingCorrMap);
 
-      if ((userId === undefined || userId === 'all') && !isAttendanceExemptRole(selectedRole)) {
-        targetUsers = targetUsers.filter(u => !isAttendanceExemptRole(u.role));
-      }
-
-      // Use local variables to avoid stale state issues during initial load
-      const currentMasterHolidays = globalHolidaysRes?.holidays || [];
-      const currentOfficeHolidays = storeOfficeHolidays?.length ? storeOfficeHolidays : currentMasterHolidays.filter((h: any) => h.type === 'office');
-      const currentFieldHolidays = storeFieldHolidays?.length ? storeFieldHolidays : currentMasterHolidays.filter((h: any) => h.type === 'field');
-      const currentSiteHolidays = storeSiteHolidays?.length ? storeSiteHolidays : currentMasterHolidays.filter((h: any) => h.type === 'site');
-      const currentRecurringHolidays = storeRecurringHolidays || [];
-
-      const employeeReports: EmployeeMonthlyData[] = targetUsers.map(user => {
+      const computedReports: EmployeeMonthlyData[] = usersToCompute.map(user => {
         const uid = String(user.id);
         const userEvents = eventsByUser.get(uid) || [];
         const userLeaves = leavesByUser.get(uid) || [];
@@ -498,14 +472,35 @@ const MonthlyHoursReport: React.FC<MonthlyHoursReportProps> = ({
         );
       });
 
+      if (computedReports.length > 0 && !isStale()) {
+        void saveEmployeeMonths(
+          usersToCompute.map((u, i) => ({
+            userId: String(u.id),
+            data: computedReports[i],
+            inputKey: inputKeyByUser.get(String(u.id))!,
+          })),
+          year,
+          month,
+          inputsFetchedAt
+        );
+      }
+
+      // Keep the original employee order whatever the source of each row.
+      const computedByUser = new Map(usersToCompute.map((u, i) => [String(u.id), computedReports[i]]));
+      const employeeReports: EmployeeMonthlyData[] = targetUsers
+        .map(u => cachedMonths.get(String(u.id)) || computedByUser.get(String(u.id)))
+        .filter((r): r is EmployeeMonthlyData => Boolean(r));
+
       const filteredReports = applyFilters(employeeReports, usersData);
 
+      // A newer load (filters/users changed) has started: drop this stale result
+      if (isStale()) return;
       setReportData(filteredReports);
       if (onDataLoaded) onDataLoaded(filteredReports);
     } catch (error) {
       console.error('Error loading monthly report:', error);
     } finally {
-      setLoading(false);
+      if (!isStale()) setLoading(false);
     }
   };
 
