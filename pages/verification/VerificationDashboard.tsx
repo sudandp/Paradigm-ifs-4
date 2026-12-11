@@ -1044,7 +1044,7 @@ const VerificationDashboard: React.FC = () => {
     };
 
     const handleConfirmApprove = async (id: string, esignUrl?: string) => {
-        const verifierName = (user as any)?.user_metadata?.full_name || (user as any)?.user_metadata?.name || user?.email?.split('@')[0] || 'HR Admin';
+        const verifierName = user?.name || (user as any)?.user_metadata?.full_name || (user as any)?.user_metadata?.name || user?.email?.split('@')[0] || 'HR Admin';
         const verifierPhoto = (user as any)?.user_metadata?.avatar_url || (user as any)?.user_metadata?.picture || null;
         const verifiedAt = new Date().toISOString();
 
@@ -1083,7 +1083,7 @@ const VerificationDashboard: React.FC = () => {
     const handleConfirmReject = async (reason: string) => {
         if (!rejectModalSubmission || !rejectModalSubmission.id) return;
         const id = rejectModalSubmission.id;
-        const verifierName = (user as any)?.user_metadata?.full_name || (user as any)?.user_metadata?.name || user?.email?.split('@')[0] || 'HR Admin';
+        const verifierName = user?.name || (user as any)?.user_metadata?.full_name || (user as any)?.user_metadata?.name || user?.email?.split('@')[0] || 'HR Admin';
         const rejectedAt = new Date().toISOString();
 
         setIsRejecting(true);

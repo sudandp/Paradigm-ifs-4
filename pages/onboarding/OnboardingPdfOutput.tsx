@@ -257,7 +257,7 @@ const OnboardingPdfOutput: React.FC = () => {
                 <div className="flex items-center gap-2 flex-shrink-0 flex-nowrap justify-end">
                     <Button 
                         type="button" 
-                        onClick={() => triggerPrint('onboarding-dossier-booklet', `${isSouthWall ? 'SouthWall' : 'Onboarding'}_Dossier_${displayEmpId || d.personal.employeeId || 'Staff'}`)} 
+                        onClick={() => triggerPrint('onboarding-dossier-booklet', `${isSouthWall ? 'SouthWall' : 'Onboarding'}_Dossier_${displayEmpId || d.personal.employeeId || 'Staff'}`, { footerText: `© ${new Date().getFullYear()} ${isSouthWall ? 'SouthWall Security LLP' : 'Paradigm Integrated Facility Services Pvt. Ltd.'}. All rights reserved.` })} 
                         variant="outline" 
                         size="sm"
                         title="Print Booklet"

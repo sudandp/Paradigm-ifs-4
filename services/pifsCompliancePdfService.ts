@@ -1,4 +1,5 @@
 import { PDFDocument, rgb, StandardFonts, PDFPage, PDFFont, PDFImage } from 'pdf-lib';
+import { toPdfCompatibleImageBytes } from '../utils/pdfImage';
 import type { OnboardingData } from '../types';
 import { supabase } from './supabase';
 import templatePdfUrl from '../public/templates/PIFS_Compliance_Data_Sheet.pdf?url';
@@ -178,6 +179,11 @@ async function tryEmbedImage(doc: PDFDocument, imageSource?: any): Promise<PDFIm
     }
 
     if (!buffer || buffer.byteLength === 0) return null;
+
+    // WEBP / HEIC documents (the stored format) cannot be embedded by pdf-lib; convert them.
+    const compatible = await toPdfCompatibleImageBytes(new Uint8Array(buffer));
+    if (!compatible) return null;
+    buffer = compatible.buffer.slice(compatible.byteOffset, compatible.byteOffset + compatible.byteLength) as ArrayBuffer;
 
     try {
       return await doc.embedJpg(buffer);

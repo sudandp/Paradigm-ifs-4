@@ -964,6 +964,21 @@ const fetchWithCache = async <T>(cacheKey: string, fetchFn: () => Promise<T>, de
 // In-memory cache for fast, flicker-free balance resolution across page transitions
 const balanceMemoryCache = new Map<string, { data: LeaveBalance; expiresAt: number }>();
 
+/**
+ * Display name of the signed-in user for audit fields (rejected_by, verified_by, ...).
+ * Prefers the app profile name (users.name) over auth metadata, which can be stale or
+ * shared (e.g. a generic "SouthWall HR" label) and would misattribute the action.
+ */
+const resolveActorName = async (authUser: any, fallback = 'HR Admin'): Promise<string> => {
+  if (!authUser) return fallback;
+  try {
+    const { data } = await supabase.from('users').select('name').eq('id', authUser.id).maybeSingle();
+    const profileName = (data as any)?.name?.trim();
+    if (profileName) return profileName;
+  } catch { /* fall through to auth metadata */ }
+  return authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email?.split('@')[0] || fallback;
+};
+
 export const api = {
   processUrlsForDisplay,
   auth: supabase.auth,
@@ -2933,7 +2948,7 @@ export const api = {
     const { data: { user } } = await supabase.auth.getUser();
     const verifierName = mode === 'auto' 
       ? 'Paradigm AI Agent' 
-      : ((user as any)?.user_metadata?.full_name || (user as any)?.user_metadata?.name || user?.email?.split('@')[0] || 'HR Admin');
+      : (await resolveActorName(user));
     const verifierPhoto = mode === 'auto'
       ? null
       : ((user as any)?.user_metadata?.avatar_url || (user as any)?.user_metadata?.picture || null);
@@ -3069,7 +3084,7 @@ export const api = {
 
   requestChanges: async (id: string, reason: string): Promise<void> => {
     const { data: { user } } = await supabase.auth.getUser();
-    const verifierName = ((user as any)?.user_metadata?.full_name || (user as any)?.user_metadata?.name || user?.email?.split('@')[0] || 'HR Admin');
+    const verifierName = (await resolveActorName(user));
     const rejectedAt = new Date().toISOString();
 
     if (typeof window !== 'undefined') {
@@ -3234,7 +3249,7 @@ export const api = {
   /** Acknowledge a verified onboarding submission and start FCU process */
   acknowledgeOnboardingVerification: async (id: string): Promise<void> => {
     const { data: { user } } = await supabase.auth.getUser();
-    const acknowledgerName = (user as any)?.user_metadata?.full_name || (user as any)?.user_metadata?.name || user?.email?.split('@')[0] || 'HR Admin';
+    const acknowledgerName = await resolveActorName(user);
     
     // Soft-write FCU columns (works even before migration)
     supabase.from('onboarding_submissions').update({
@@ -3249,7 +3264,7 @@ export const api = {
   /** Update FCU verification status */
   updateFcuStatus: async (id: string, fcuStatus: 'verified' | 'failed', notes?: string): Promise<void> => {
     const { data: { user } } = await supabase.auth.getUser();
-    const verifierName = (user as any)?.user_metadata?.full_name || (user as any)?.user_metadata?.name || user?.email?.split('@')[0] || 'HR Admin';
+    const verifierName = await resolveActorName(user);
     
     supabase.from('onboarding_submissions').update({
       fcu_status: fcuStatus,

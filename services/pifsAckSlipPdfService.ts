@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, rgb, PDFPage, PDFFont } from 'pdf-lib';
 import type { OnboardingData } from '../types';
 import { fetchStorageFile, toCanonicalStorageUrl } from '../utils/fileUrl';
 import { formatDisplayDate } from '../utils/date';
+import { toPdfCompatibleImageBytes } from '../utils/pdfImage';
 
 // Color Palette
 const darkNavy = rgb(0.06, 0.09, 0.16);
@@ -43,12 +44,43 @@ function storedFileRef(f: any): string {
   return f.preview || f.url || '';
 }
 
+/** True when an uploaded-file value actually points at a stored / local file. */
+function hasFile(f: any): boolean {
+  return !!storedFileRef(f);
+}
+
+/**
+ * Every uploaded document beyond the four fixed page-2 cards (education certificates, UAN / ESI
+ * proofs, salary slip, GMC policy, family ID proofs), so nothing the candidate attached is left
+ * out of the PDF.
+ */
+function collectAdditionalDocuments(d: any): { title: string; subtitle: string; url: string }[] {
+  const out: { title: string; subtitle: string; url: string }[] = [];
+  const add = (f: any, title: string, subtitle: string) => {
+    if (hasFile(f)) out.push({ title, subtitle, url: storedFileRef(f) });
+  };
+  (d.education || []).forEach((e: any, i: number) =>
+    add(e?.document, `EDUCATION CERTIFICATE ${i + 1}`, [e?.degree, e?.institution, e?.endYear].filter(Boolean).join(' | ') || 'Qualification proof'));
+  add(d.uan?.document, 'UAN / PF DOCUMENT', d.uan?.uanNumber ? `UAN: ${d.uan.uanNumber}` : 'Provident Fund proof');
+  add(d.uan?.salarySlip, 'PREVIOUS SALARY SLIP', 'Previous employment proof');
+  add(d.esi?.document, 'ESI DOCUMENT', d.esi?.esiNumber ? `ESI: ${d.esi.esiNumber}` : 'ESI proof');
+  add(d.gmc?.gmcPolicyCopy, 'GMC / INSURANCE POLICY', 'Group medical cover proof');
+  (d.family || []).forEach((m: any) =>
+    add(m?.idProof, `FAMILY ID PROOF - ${String(m?.relation || 'MEMBER').toUpperCase()}`, m?.name || 'Family member identity'));
+  return out;
+}
+
 /** PNG signature check (the stored path / URL extension is not a reliable format hint). */
 function isPngBytes(bytes: Uint8Array): boolean {
   return bytes.length > 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
 }
 
+/** Fetches an image as JPEG/PNG bytes (WEBP / HEIC documents are converted, pdf-lib cannot embed them). */
 async function fetchImageBytes(url: string): Promise<Uint8Array | null> {
+  return toPdfCompatibleImageBytes(await fetchRawBytes(url));
+}
+
+async function fetchRawBytes(url: string): Promise<Uint8Array | null> {
   if (!url) return null;
   try {
     if (url.startsWith('data:') || url.startsWith('blob:')) {
@@ -709,6 +741,10 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
   // ==========================================
   // PAGE 2: ATTACHED DOCUMENTS & STATUTORY PROOFS
   // ==========================================
+  const additionalDocs = collectAdditionalDocuments(d);
+  const extraPageCount = Math.ceil(additionalDocs.length / 4);
+  const totalPages = 2 + extraPageCount;
+
   const page2 = pdfDoc.addPage([595.28, 841.89]);
 
   // Top branding bar
@@ -783,7 +819,7 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
     borderColor: brandPrimary,
     borderWidth: 1,
   });
-  page2.drawText('PAGE 2 OF 2', {
+  page2.drawText(`PAGE 2 OF ${totalPages}`, {
     x: width - 142,
     y: height - 34,
     size: 9.5,
@@ -1027,13 +1063,65 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
     color: textMuted,
   });
 
-  page2.drawText(`Confidential | ${footerCompany} | Page 2 of 2 (Attachments)`, {
+  page2.drawText(`Confidential | ${footerCompany} | Page 2 of ${totalPages} (Attachments)`, {
     x: isSouthWall ? 60 : 120,
     y: 16,
     size: 6.5,
     font: fontRegular,
     color: textMuted,
   });
+
+  // ==========================================
+  // PAGE 3+: ADDITIONAL ATTACHED DOCUMENTS (2x2 per page)
+  // ==========================================
+  for (let p = 0; p < extraPageCount; p++) {
+    const pg = pdfDoc.addPage([595.28, 841.89]);
+    const pageNo = 3 + p;
+
+    pg.drawRectangle({ x: 0, y: height - 8, width, height: 8, color: brandPrimary });
+    pg.drawText(isSouthWall ? 'SOUTHWALL SECURITY LLP' : 'PARADIGM INTEGRATED SERVICES', {
+      x: 35, y: height - 36, size: 15, font: fontBold, color: isSouthWall ? brandPrimary : darkNavy,
+    });
+    pg.drawText('ADDITIONAL ATTACHED DOCUMENTS', { x: 35, y: height - 48, size: 7.5, font: fontBold, color: textMuted });
+    pg.drawText(cleanText(`Candidate: ${fullName} | ID: ${employeeId}`), { x: 35, y: height - 58, size: 6.5, font: fontRegular, color: textMuted });
+    pg.drawRectangle({ x: width - 170, y: height - 44, width: 135, height: 22, color: brandLightBg, borderColor: brandPrimary, borderWidth: 1 });
+    pg.drawText(`PAGE ${pageNo} OF ${totalPages}`, { x: width - 142, y: height - 34, size: 9.5, font: fontBold, color: brandDark });
+    pg.drawText(cleanText(`Date: ${dateStr}`), { x: width - 160, y: height - 56, size: 7.5, font: fontRegular, color: textMuted });
+    pg.drawLine({ start: { x: 35, y: height - 62 }, end: { x: width - 35, y: height - 62 }, thickness: 1.5, color: brandPrimary });
+
+    const slots = [
+      { x: 35, y: 420 }, { x: 305, y: 420 },
+      { x: 35, y: 75 }, { x: 305, y: 75 },
+    ];
+    const pageDocs = additionalDocs.slice(p * 4, p * 4 + 4);
+    for (let i = 0; i < pageDocs.length; i++) {
+      const doc = pageDocs[i];
+      const { x: bx, y: by } = slots[i];
+      pg.drawRectangle({ x: bx, y: by, width: boxW, height: boxH, color: lightGrayBg, borderColor: borderGray, borderWidth: 0.75 });
+      pg.drawRectangle({ x: bx, y: by + boxH - headerH, width: boxW, height: headerH, color: brandLightBg, borderColor: borderGray, borderWidth: 0.5 });
+      pg.drawText(cleanText(doc.title).slice(0, 48), { x: bx + 8, y: by + boxH - 12, size: 7.5, font: fontBold, color: brandDark });
+      pg.drawText(cleanText(doc.subtitle).slice(0, 60), { x: bx + 8, y: by + boxH - 22, size: 6.5, font: fontRegular, color: textMuted });
+
+      const img = await embedSafeImage(pdfDoc, doc.url);
+      const maxW = boxW - 16;
+      const maxH = boxH - headerH - 16;
+      if (img) {
+        const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        pg.drawImage(img, { x: bx + 8 + (maxW - w) / 2, y: by + 8 + (maxH - h) / 2, width: w, height: h });
+      } else {
+        // Attached but not an image (e.g. a PDF) - note it rather than showing an empty box.
+        pg.drawText('[ ATTACHED - NON-IMAGE FILE ]', { x: bx + 52, y: by + boxH / 2, size: 7.5, font: fontBold, color: textMuted });
+        pg.drawText('Available in the portal document viewer', { x: bx + 50, y: by + boxH / 2 - 12, size: 6.5, font: fontRegular, color: textMuted });
+      }
+    }
+
+    pg.drawLine({ start: { x: 35, y: 60 }, end: { x: width - 35, y: 60 }, thickness: 0.5, color: borderGray });
+    pg.drawText(`Confidential | ${footerCompany} | Page ${pageNo} of ${totalPages} (Attachments)`, {
+      x: isSouthWall ? 60 : 120, y: 16, size: 6.5, font: fontRegular, color: textMuted,
+    });
+  }
 
   return await pdfDoc.save();
 }
