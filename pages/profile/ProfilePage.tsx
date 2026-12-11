@@ -28,6 +28,7 @@ import { calculateDailyPathTravelKm, isAttendanceExemptRole } from '../../utils/
 import CameraCaptureModal from '../../components/CameraCaptureModal';
 import HelpTicketModal from '../../components/support/HelpTicketModal';
 import DeleteAccountButton from '../../components/profile/DeleteAccountButton';
+import ShareReferralLinkButton from '../../components/referral/ShareReferralLinkButton';
 import Modal from '../../components/ui/Modal';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -1520,6 +1521,10 @@ const ProfilePage: React.FC = () => {
                                 <Sparkles className="w-3 h-3 text-emerald-400" />
                                 Operations Guide
                             </button>
+                            <ShareReferralLinkButton
+                                className="px-2 py-1.5 bg-transparent border-none text-[#25D366] text-[11px] font-black uppercase tracking-widest flex items-center gap-1 active:scale-95 transition-all hover:opacity-70 disabled:opacity-60"
+                                iconClassName="w-3 h-3"
+                            />
 
                         </div>
                     </motion.div>
@@ -2949,6 +2954,9 @@ const ProfilePage: React.FC = () => {
                                 <Sparkles className="w-4 h-4 mr-2 flex-shrink-0 text-emerald-500" />
                                 Operations Guide
                             </button>
+                            <ShareReferralLinkButton
+                                className="inline-flex items-center justify-center h-9 px-4 rounded-lg border-2 border-transparent bg-[#25D366] hover:bg-[#1ebe5b] text-white text-sm font-semibold shadow-sm transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2 disabled:opacity-70"
+                            />
                         </div>
                     </div>
                 </div>

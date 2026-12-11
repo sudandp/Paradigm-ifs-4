@@ -13,6 +13,12 @@ const EXT_TYPES: Record<string, string> = {
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
+/** Who shared the referral link (shown on the apply page; contact details stay server-side). */
+/** Full referral details of the employee who shared a referral link. */
+export interface LinkReferrer { id: string; name: string; mobile: string; designation: string; employeeId: string; location: string }
+
+export interface PublicReferrer { firstName: string; name?: string; designation?: string }
+
 export interface PublicRequirement { id: string; label: string; mandatory: boolean }
 export interface PublicPosition {
     id: string;
@@ -65,8 +71,10 @@ async function request<T>(path: string, init: { method?: string; body?: any } = 
 }
 
 export const applyApi = {
-    listPositions: (ref?: string | null) => request<{ positions: PublicPosition[]; referrer?: { firstName: string } }>(
+    listPositions: (ref?: string | null) => request<{ positions: PublicPosition[]; referrer?: PublicReferrer }>(
         `/positions${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`),
+    /** Referrer behind a signed employee referral code (prefills the public Employee Referral form). */
+    getReferrer: (ref: string) => request<{ referrer: LinkReferrer }>(`/referrer?ref=${encodeURIComponent(ref)}`),
     getPosition: (id: string) => request<{ position: PublicPosition }>(`/positions/${encodeURIComponent(id)}`),
 
     uploadResume: async (file: File, altcha: string): Promise<string> => {

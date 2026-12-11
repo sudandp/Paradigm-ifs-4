@@ -205,6 +205,39 @@ const positionDto = (p: any, includePoints: boolean) => ({
 // Public (unauthenticated) — mounted under /api/hrm/public
 // ═════════════════════════════════════════════════════════════════════════════
 
+// GET /referrer?ref=<employee referral code> — prefill for the public Employee Referral form.
+// The employee chose to share this link, so their referral details (name, official mobile,
+// designation, employee id, location) are shown pre-filled to whoever opens it. The id is already
+// inside the signed code; it lets the form attribute the referral to the employee.
+export const getPublicReferrer = async (req: Request, res: Response) => {
+  try {
+    if (!(await rateLimit(supabase, `pub:referrer:${clientIp(req)}`, 60, 60))) {
+      return fail(res, 429, 'rate_limited', 'Too many requests. Please wait a minute.');
+    }
+    const referrer = await resolveReferrer(supabase, req.query.ref);
+    if (!referrer) return fail(res, 404, 'invalid_referral', 'This referral link is no longer valid.');
+    const [{ data: user }, { data: role }] = await Promise.all([
+      supabase.from('users').select('*').eq('id', referrer.id).maybeSingle(),
+      supabase.from('roles').select('display_name').eq('id', referrer.role).maybeSingle(),
+    ]);
+    const u: any = user || {};
+    const pick = (...vals: any[]) => String(vals.find(v => typeof v === 'string' && v.trim()) || '').trim();
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({
+      referrer: {
+        id: referrer.id,
+        name: referrer.name.slice(0, 120),
+        mobile: referrer.phone.replace(/\D/g, '').slice(-10),
+        designation: pick(role?.display_name, referrer.role).slice(0, 80),
+        employeeId: pick(u.employee_id, u.employee_code, u.emp_code, u.biometric_id).slice(0, 40),
+        location: pick(u.location_name, u.city, u.location, u.organization_name).slice(0, 80),
+      },
+    });
+  } catch (err) {
+    return serverError(res, 'getPublicReferrer', err);
+  }
+};
+
 // GET /positions — active, non-test positions (points are not exposed to applicants)
 export const listPublicPositions = async (req: Request, res: Response) => {
   try {
@@ -215,9 +248,16 @@ export const listPublicPositions = async (req: Request, res: Response) => {
       .from('hrm_positions').select('*').eq('is_active', true).eq('is_test', false)
       .order('created_at', { ascending: false });
     if (error) throw error;
-    // ?ref=<employee referral code>: expose only the referrer's first name ("Referred by …").
+    // ?ref=<employee referral code>: the referrer chose to share this link, so show who referred the
+    // candidate (name + designation). Phone / email / id stay server-side; the server attaches them
+    // to the application on submit.
     const referrer = typeof req.query.ref === 'string' && req.query.ref
       ? await resolveReferrer(supabase, req.query.ref) : null;
+    let referrerDesignation = '';
+    if (referrer) {
+      const { data: role } = await supabase.from('roles').select('display_name').eq('id', referrer.role).maybeSingle();
+      referrerDesignation = String(role?.display_name || '').trim();
+    }
     const ids = (positions || []).map((p: any) => p.id);
     const { data: reqs } = ids.length
       ? await supabase.from('hrm_position_requirements')
@@ -226,7 +266,13 @@ export const listPublicPositions = async (req: Request, res: Response) => {
     res.status(200).json({
       positions: (positions || []).map((p: any) => positionDto(
         { ...p, requirements: (reqs || []).filter((r: any) => r.position_id === p.id) }, false)),
-      ...(referrer ? { referrer: { firstName: firstName(referrer.name) || 'a colleague' } } : {}),
+      ...(referrer ? {
+        referrer: {
+          firstName: firstName(referrer.name) || 'a colleague',
+          name: referrer.name.slice(0, 120) || 'a colleague',
+          designation: referrerDesignation.slice(0, 80),
+        },
+      } : {}),
     });
   } catch (err) {
     return serverError(res, 'listPublicPositions', err);

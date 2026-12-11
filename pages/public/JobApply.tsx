@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Briefcase, CheckCircle2, FileUp, Loader2, MapPin, AlertCircle, ShieldCheck, UserCheck } from 'lucide-react';
+import { Briefcase, CheckCircle2, FileUp, Loader2, MapPin, AlertCircle, ShieldCheck, UserCheck, Lock, Sparkles } from 'lucide-react';
 import 'altcha';
 import type {} from 'altcha/types/react';
 import Logo from '../../components/ui/Logo';
-import { applyApi, ALTCHA_CHALLENGE_URL, type PublicPosition } from './apply/applyApi';
+import { applyApi, ALTCHA_CHALLENGE_URL, type PublicPosition, type PublicReferrer } from './apply/applyApi';
 
 const RESUME_ACCEPT = '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const MAX_RESUME_MB = 5;
@@ -29,7 +29,7 @@ const JobApply: React.FC = () => {
 
     const [positions, setPositions] = useState<PublicPosition[]>([]);
     const [positionId, setPositionId] = useState<string>('');
-    const [referrerFirstName, setReferrerFirstName] = useState<string | null>(null);
+    const [referrer, setReferrer] = useState<PublicReferrer | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -55,14 +55,14 @@ const JobApply: React.FC = () => {
         (async () => {
             try {
                 // A direct link (?position=<id>) can open a position that isn't listed publicly.
-                const [{ positions: list, referrer }, direct] = await Promise.all([
+                const [{ positions: list, referrer: ref }, direct] = await Promise.all([
                     applyApi.listPositions(referralCode || null),
                     directPositionId ? applyApi.getPosition(directPositionId).catch(() => null) : Promise.resolve(null),
                 ]);
                 if (cancelled) return;
                 const all = direct && !list.some(p => p.id === direct.position.id) ? [direct.position, ...list] : list;
                 setPositions(all);
-                setReferrerFirstName(referrer?.firstName || null);
+                setReferrer(ref || null);
                 setPositionId(direct?.position.id || (all.length === 1 ? all[0].id : ''));
             } catch (e) {
                 if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Could not load open positions');
@@ -158,6 +158,11 @@ const JobApply: React.FC = () => {
                         Thank you for applying{position ? ` for ${position.title}` : ''}. Our HR team will review your
                         application and call you. A confirmation has been sent to your email.
                     </p>
+                    {referrer && (
+                        <p className="mt-3 text-sm text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-2">
+                            Your application is linked to <strong>{referrer.name || referrer.firstName}</strong>'s referral.
+                        </p>
+                    )}
                 </div>
             </div>
         );
@@ -170,15 +175,32 @@ const JobApply: React.FC = () => {
             </header>
 
             <main className="max-w-2xl mx-auto px-4 sm:px-5 py-6 sm:py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Apply for a job</h1>
-                <p className="text-sm text-slate-500 mt-1 mb-4 sm:mb-6">Fill in your details, upload your resume and tell us which requirements you meet.</p>
-
-                {referrerFirstName && (
-                    <div className="mb-4 sm:mb-6 flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-100 text-sm text-emerald-800">
-                        <UserCheck className="h-4 w-4 shrink-0" />
-                        <span>Referred by <strong>{referrerFirstName}</strong></span>
-                    </div>
-                )}
+                {/* Welcome banner */}
+                <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-950 text-white p-5 sm:p-7 mb-4 sm:mb-6 shadow-lg">
+                    <div aria-hidden="true" className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+                    <div aria-hidden="true" className="absolute -right-4 bottom-[-3rem] h-28 w-28 rounded-full bg-amber-300/20" />
+                    <p className="relative flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-amber-200">
+                        <Sparkles className="h-4 w-4" /> We're hiring
+                    </p>
+                    <h1 className="relative mt-2 text-2xl sm:text-3xl font-extrabold leading-tight">Welcome to Paradigm</h1>
+                    <p className="relative mt-2 text-sm sm:text-base text-emerald-50/90 max-w-lg">
+                        {referrer
+                            ? <><strong className="text-white">{referrer.name || referrer.firstName}</strong> has invited you to build your career with us. Apply below in under two minutes. No login needed.</>
+                            : <>Looking for a job? Build your career with Paradigm Integrated Facility Services. Apply below in under two minutes. No login needed.</>}
+                    </p>
+                    {referrer && (
+                        <div className="relative mt-4 inline-flex items-center gap-3 rounded-xl bg-white/10 border border-white/20 px-3 py-2 backdrop-blur-sm">
+                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-300 text-emerald-950 font-extrabold">
+                                {(referrer.name || referrer.firstName).charAt(0).toUpperCase()}
+                            </span>
+                            <span className="text-sm leading-tight">
+                                <span className="block text-[11px] uppercase tracking-wider text-emerald-100/80">Employee referral</span>
+                                <strong>{referrer.name || referrer.firstName}</strong>
+                                {referrer.designation && <span className="text-emerald-100/90"> · {referrer.designation}</span>}
+                            </span>
+                        </div>
+                    )}
+                </section>
 
                 {loading ? (
                     <div className="flex items-center gap-2 text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading open positions…</div>
@@ -258,6 +280,27 @@ const JobApply: React.FC = () => {
                                         </li>
                                     ))}
                                 </ul>
+                            </section>
+                        )}
+
+                        {referrer && (
+                            <section className="bg-white rounded-2xl border border-slate-200 border-l-4 border-l-emerald-600 p-4 sm:p-5" aria-labelledby="referral-heading">
+                                <h2 id="referral-heading" className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                                    <UserCheck className="h-4 w-4 text-emerald-700" /> Referral details
+                                </h2>
+                                <p className="text-xs text-slate-500 mt-0.5 mb-3 flex items-center gap-1.5">
+                                    <Lock className="h-3 w-3" /> Filled in from your referral link and attached to your application automatically.
+                                </p>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label className={labelCls} htmlFor="referrerName">Referred by</label>
+                                        <input id="referrerName" className={`${inputCls} cursor-not-allowed`} value={referrer.name || referrer.firstName} readOnly />
+                                    </div>
+                                    <div>
+                                        <label className={labelCls} htmlFor="referrerDesignation">Designation</label>
+                                        <input id="referrerDesignation" className={`${inputCls} cursor-not-allowed`} value={referrer.designation || 'Paradigm employee'} readOnly />
+                                    </div>
+                                </div>
                             </section>
                         )}
 

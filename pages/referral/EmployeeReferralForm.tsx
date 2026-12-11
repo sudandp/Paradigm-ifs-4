@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, UserPlus, CheckCircle2, AlertCircle, ShieldCheck, User, Phone, Landmark, Wallet, MapPin, Hash } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, UserPlus, CheckCircle2, AlertCircle, ShieldCheck, User, Phone, Landmark, Wallet, MapPin, Hash, Sparkles, Loader2 } from 'lucide-react';
 import { useDevice } from '../../hooks/useDevice';
 import { useAuthStore } from '../../store/authStore';
 import { api } from '../../services/api';
@@ -10,6 +10,7 @@ import Select from '../../components/ui/Select';
 import PageFooter from '../../components/ui/PageFooter';
 import { useForm } from 'react-hook-form';
 import type { CandidateReferral } from '../../types';
+import { applyApi, type LinkReferrer } from '../public/apply/applyApi';
 
 const CITIES = [
     "Bangalore",
@@ -31,6 +32,14 @@ const EmployeeReferralForm: React.FC = () => {
     const [isSuccess, setIsSuccess] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isParadigmEmployee, setIsParadigmEmployee] = useState<boolean | null>(user ? true : null);
+    // ?ref=<signed employee referral code> (shared from an employee's profile via WhatsApp): the
+    // referrer's details are filled in and locked, and the referral is credited to that employee.
+    const [params] = useSearchParams();
+    const refCode = (params.get('ref') || '').slice(0, 100);
+    const [linkReferrer, setLinkReferrer] = useState<LinkReferrer | null>(null);
+    const [refLoading, setRefLoading] = useState(!!refCode);
+    const [refError, setRefError] = useState<string | null>(null);
+    const referrerLocked = !!user || !!linkReferrer;
 
     const { register, handleSubmit, setValue, formState: { errors } } = useForm<CandidateReferral>({
         defaultValues: {
@@ -41,6 +50,25 @@ const EmployeeReferralForm: React.FC = () => {
     });
 
     useEffect(() => {
+        if (!refCode) return;
+        let cancelled = false;
+        applyApi.getReferrer(refCode)
+            .then(({ referrer }) => { if (!cancelled) setLinkReferrer(referrer); })
+            .catch(err => { if (!cancelled) setRefError(err instanceof Error ? err.message : 'This referral link is no longer valid.'); })
+            .finally(() => { if (!cancelled) setRefLoading(false); });
+        return () => { cancelled = true; };
+    }, [refCode]);
+
+    useEffect(() => {
+        if (linkReferrer) {
+            setValue('referrerName', linkReferrer.name || '');
+            setValue('referrerMobile', linkReferrer.mobile || '');
+            setValue('referrerRole', linkReferrer.designation || '');
+            setValue('employeeId', linkReferrer.employeeId || '');
+            setValue('siteLocation', linkReferrer.location || '');
+            setIsParadigmEmployee(true);
+            return;
+        }
         if (user) {
             setValue('referrerName', user.name || '');
             setValue('referrerMobile', user.phone || '');
@@ -51,7 +79,7 @@ const EmployeeReferralForm: React.FC = () => {
             setValue('siteLocation', defaultLoc);
             setIsParadigmEmployee(true);
         }
-    }, [user, setValue]);
+    }, [user, linkReferrer, setValue]);
 
     const onSubmit = async (data: CandidateReferral) => {
         setIsSubmitting(true);
@@ -59,7 +87,7 @@ const EmployeeReferralForm: React.FC = () => {
         try {
             await api.saveCandidateReferral({
                 ...data,
-                createdBy: user?.id,
+                createdBy: linkReferrer?.id || user?.id,
                 isParadigmEmployee: !!isParadigmEmployee,
                 status: isParadigmEmployee ? 'yes' : 'pending'
             });
@@ -156,7 +184,29 @@ const EmployeeReferralForm: React.FC = () => {
             <div className="flex-1 overflow-y-auto pb-16 hide-scrollbar flex flex-col justify-between">
                 <form onSubmit={handleSubmit(onSubmit)} className="max-w-7xl mx-auto w-full px-6 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     
-                    {!user && (
+                    {refCode && (refLoading || refError || linkReferrer) && (
+                        <div className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-lg ${refError ? 'bg-gradient-to-br from-rose-700 to-rose-900' : 'bg-gradient-to-br from-[#006b3f] via-[#065f46] to-[#022c1c]'}`}>
+                            <div aria-hidden="true" className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+                            {refLoading ? (
+                                <p className="relative flex items-center gap-2 text-sm"><Loader2 className="h-4 w-4 animate-spin" /> Loading referral details…</p>
+                            ) : refError ? (
+                                <p className="relative flex items-center gap-2 text-sm"><AlertCircle className="h-4 w-4" /> {refError} You can still fill in the form below.</p>
+                            ) : linkReferrer && (
+                                <>
+                                    <p className="relative flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-amber-200">
+                                        <Sparkles className="h-4 w-4" /> We're hiring
+                                    </p>
+                                    <h2 className="relative mt-2 text-2xl sm:text-3xl font-extrabold leading-tight">Welcome to Paradigm</h2>
+                                    <p className="relative mt-2 text-sm sm:text-base text-emerald-50/90 max-w-2xl">
+                                        <strong className="text-white">{linkReferrer.name}</strong> has referred you for a job at Paradigm Integrated Facility Services.
+                                        Their details are already filled in. Just add yours below and submit.
+                                    </p>
+                                </>
+                            )}
+                        </div>
+                    )}
+
+                    {!user && !linkReferrer && !refLoading && (
                         <div className={`group rounded-3xl p-8 space-y-6 transition-all duration-300 ${
                             isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
                         }`}>
@@ -199,9 +249,9 @@ const EmployeeReferralForm: React.FC = () => {
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="w-1.5 h-6 bg-emerald-500 rounded-full" />
-                                    <h2 className={`text-lg font-black tracking-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>Your Details (Referrer)</h2>
+                                    <h2 className={`text-lg font-black tracking-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>Referrer Details</h2>
                                 </div>
-                                {user && (
+                                {referrerLocked && (
                                     <div className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest ${isMobile ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700'}`}>
                                         Auto-Filled
                                     </div>
@@ -210,21 +260,21 @@ const EmployeeReferralForm: React.FC = () => {
                             
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <Input
-                                    label="Your Name"
+                                    label="Referrer Name"
                                     icon={<User className="h-5 w-5" />}
                                     requiredIndicator={true}
-                                    registration={register('referrerName', { required: 'Your name is required' })}
+                                    registration={register('referrerName', { required: 'Referrer name is required' })}
                                     error={errors.referrerName?.message}
-                                    placeholder="Enter your full name"
+                                    placeholder="Referrer's full name"
                                     className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
-                                    readOnly={!!user}
+                                    readOnly={referrerLocked}
                                 />
                                 <Input
-                                    label="Official Mobile Number"
+                                    label="Referrer Mobile Number"
                                     icon={<Phone className="h-5 w-5" />}
                                     requiredIndicator={true}
                                     registration={register('referrerMobile', { 
-                                        required: 'Your mobile number is required',
+                                        required: 'Referrer mobile number is required',
                                         pattern: { value: /^[0-9]{10}$/, message: 'Must be 10 digits' }
                                     })}
                                     error={errors.referrerMobile?.message}
@@ -232,23 +282,24 @@ const EmployeeReferralForm: React.FC = () => {
                                     inputMode="numeric"
                                     pattern="9999999999"
                                     className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
-                                    readOnly={!!user}
+                                    readOnly={referrerLocked}
                                 />
                             </div>
 
                             {isParadigmEmployee ? (
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                                     <Input
-                                        label="Employee ID"
+                                        label="Referrer Employee ID"
                                         icon={<Hash className="h-5 w-5" />}
                                         requiredIndicator={!!isParadigmEmployee}
                                         registration={register('employeeId', { required: isParadigmEmployee ? 'Employee ID is required' : false })}
                                         error={errors.employeeId?.message}
                                         placeholder="e.g. AP1234"
+                                        readOnly={!!linkReferrer && !!linkReferrer.employeeId}
                                         className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                     />
                                     <Select
-                                        label="Site / Location"
+                                        label="Referrer Site / Location"
                                         icon={<MapPin className="h-5 w-5" />}
                                         requiredIndicator={!!isParadigmEmployee}
                                         registration={register('siteLocation', { required: isParadigmEmployee ? 'Site/Location is required' : false })}
@@ -256,17 +307,18 @@ const EmployeeReferralForm: React.FC = () => {
                                         className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                     >
                                         <option value="">Select City / Location</option>
+                                        {linkReferrer?.location && !CITIES.includes(linkReferrer.location) && <option value={linkReferrer.location}>{linkReferrer.location}</option>}
                                         {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
                                     </Select>
                                     <Input
-                                        label="Your Designation"
+                                        label="Referrer Designation"
                                         icon={<ShieldCheck className="h-5 w-5" />}
                                         requiredIndicator={true}
                                         registration={register('referrerRole', { required: 'Designation is required' })}
                                         error={errors.referrerRole?.message}
                                         placeholder="e.g. Admin, Manager"
                                         className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
-                                        readOnly={!!user}
+                                        readOnly={referrerLocked}
                                     />
                                 </div>
                             ) : (
@@ -335,7 +387,7 @@ const EmployeeReferralForm: React.FC = () => {
                                         </div>
                                     </div>
                                     <Input
-                                        label="Your Relation / Company"
+                                        label="Referrer Relation / Company"
                                         icon={<ShieldCheck className="h-5 w-5" />}
                                         requiredIndicator={true}
                                         registration={register('referrerRole', { required: 'This field is required' })}

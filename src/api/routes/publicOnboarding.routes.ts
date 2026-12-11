@@ -20,6 +20,7 @@ import {
 } from '../controllers/publicOnboarding.controller.js';
 import {
   listPublicPositions,
+  getPublicReferrer,
   getPublicPosition,
   createResumeUploadUrl,
   submitApplication,
@@ -64,6 +65,7 @@ router.post('/onboarding/:token/submit', onboardingGuard, submitOnboarding);
 
 // Job applications (no token: open positions + apply form)
 router.get('/positions', listPublicPositions);
+router.get('/referrer', getPublicReferrer);
 router.get('/positions/:id', getPublicPosition);
 // ALTCHA proof-of-work challenge; both POSTs below need a fresh solved payload (body field `altcha`).
 router.get('/apply/challenge', getApplyChallenge);

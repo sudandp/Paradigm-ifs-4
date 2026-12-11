@@ -104,7 +104,7 @@ export class AppLauncherService {
     if (app.id === 'gmail' && params?.email) {
       targetUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(params.email)}`;
     } else if (app.id === 'whatsapp' && params?.query) {
-      targetUrl = `https://wa.me/?text=${encodeURIComponent(params.query)}`;
+      targetUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(params.query)}`;
     }
 
     // Attempt protocol open first, then web fallback window

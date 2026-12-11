@@ -61,7 +61,9 @@ export function jobPostText(p: ShareablePosition, link: string): string {
 
 export const shortShareText = (title: string, link: string) => `We're hiring: ${title}. Apply online: ${link}`;
 
-export const whatsappShareUrl = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+// api.whatsapp.com/send directly: the wa.me short link redirects there and the redirect corrupts
+// emoji (they arrive as "�" in WhatsApp Web / Desktop).
+export const whatsappShareUrl = (text: string) => `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
 export const linkedinShareUrl = (link: string) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`;
 export const facebookShareUrl = (link: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`;
 export const mailtoShareUrl = (subject: string, body: string) =>
@@ -83,4 +85,32 @@ export async function nativeShare(data: { title: string; text: string; url: stri
 /** Opens an external share URL in a new tab (or the system browser in the native app). */
 export function openShareUrl(url: string) {
     window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/**
+ * WhatsApp-ready "Welcome to Paradigm" invitation carrying the employee's referral apply link.
+ * Uses WhatsApp formatting (*bold*, _italic_); the link is on its own line so it stays tappable.
+ */
+export function referralWelcomeMessage(opts: { referrerName: string; designation?: string | null; link: string }): string {
+    const who = opts.designation ? `${opts.referrerName}, ${opts.designation}` : opts.referrerName;
+    return [
+        '🌟 *Welcome to Paradigm Services* 🌟',
+        '',
+        `Hello! 👋 I'm *${who}* at Paradigm Integrated Facility Services.`,
+        '',
+        "*Looking for a job?* We're hiring, and I'd be happy to refer you. 💼",
+        '',
+        '✅ Several open positions',
+        '✅ Apply online in 2 minutes, no login needed',
+        '✅ Your application reaches HR with my referral',
+        '',
+        '👉 *Apply here:*',
+        opts.link,
+        '',
+        '_Looking forward to welcoming you to the team!_',
+        '',
+        'Warm regards,',
+        `*${opts.referrerName}*`,
+        'Paradigm Integrated Facility Services',
+    ].join('\n');
 }
