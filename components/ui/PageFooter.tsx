@@ -4,6 +4,8 @@ import { useAuthStore } from '../../store/authStore';
 interface PageFooterProps {
   className?: string;
   compact?: boolean;
+  /** Hide the "Part of Paradigm since" tenure block (e.g. on referral forms). */
+  hideTenure?: boolean;
 }
 
 /**
@@ -52,7 +54,8 @@ function calculateTenure(joiningDateStr?: string | null, createdAtStr?: string |
  */
 export const PageFooter: React.FC<PageFooterProps> = ({ 
   className = '',
-  compact = false 
+  compact = false,
+  hideTenure = false
 }) => {
   const { user } = useAuthStore();
   const currentYear = new Date().getFullYear();
@@ -84,13 +87,18 @@ export const PageFooter: React.FC<PageFooterProps> = ({
           
           {/* LEFT: Part of Paradigm since & Tenure + Copyright */}
           <div className="flex flex-col items-start gap-1 select-none">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
-              <span className="text-rose-500 text-sm leading-none animate-pulse">❤️</span>
-              <span className="tracking-tight">Part of Paradigm since</span>
-            </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              {tenure}
-            </div>
+            {/* Tenure is the signed-in employee's; public visitors (candidates) don't have one. */}
+            {user && !hideTenure && (
+              <>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
+                  <span className="text-rose-500 text-sm leading-none animate-pulse">❤️</span>
+                  <span className="tracking-tight">Part of Paradigm since</span>
+                </div>
+                <div className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
+                  {tenure}
+                </div>
+              </>
+            )}
             <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 font-medium pt-1">
               <span>© {currentYear} Paradigm IFS. All rights reserved.</span>
               <span className="text-gray-300 dark:text-gray-700">|</span>

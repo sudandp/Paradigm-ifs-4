@@ -230,7 +230,7 @@ export const getPublicReferrer = async (req: Request, res: Response) => {
         mobile: referrer.phone.replace(/\D/g, '').slice(-10),
         designation: pick(role?.display_name, referrer.role).slice(0, 80),
         employeeId: pick(u.employee_id, u.employee_code, u.emp_code, u.biometric_id).slice(0, 40),
-        location: pick(u.location_name, u.city, u.location, u.organization_name).slice(0, 80),
+        location: pick(u.organization_name, u.location_name, u.city, u.location).slice(0, 80), // assigned site first
       },
     });
   } catch (err) {

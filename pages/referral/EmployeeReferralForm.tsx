@@ -40,6 +40,9 @@ const EmployeeReferralForm: React.FC = () => {
     const [refLoading, setRefLoading] = useState(!!refCode);
     const [refError, setRefError] = useState<string | null>(null);
     const referrerLocked = !!user || !!linkReferrer;
+    // A candidate opened an employee's shared link: the referrer is fixed, the candidate fills in
+    // their own details, so the form talks to the candidate.
+    const viaLink = !!linkReferrer && !user;
 
     const { register, handleSubmit, setValue, formState: { errors } } = useForm<CandidateReferral>({
         defaultValues: {
@@ -101,6 +104,29 @@ const EmployeeReferralForm: React.FC = () => {
         }
     };
 
+    if (isSuccess && viaLink && linkReferrer) {
+        return (
+            <div className={`flex flex-col min-h-screen ${isMobile ? 'bg-[#041b0f]' : 'bg-page'}`}>
+                <div className="flex-1 flex items-center justify-center px-5 py-10">
+                    <div className={`w-full max-w-md rounded-3xl p-7 sm:p-9 text-center ${isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card'}`}>
+                        <div className="w-20 h-20 mx-auto rounded-full bg-emerald-500/10 flex items-center justify-center mb-6 animate-in zoom-in duration-500">
+                            <CheckCircle2 className="h-10 w-10 text-emerald-500" />
+                        </div>
+                        <h2 className={`text-2xl sm:text-3xl font-extrabold mb-3 ${isMobile ? 'text-white' : 'text-gray-900'}`}>Thank you!</h2>
+                        <p className={`text-sm sm:text-base leading-relaxed ${isMobile ? 'text-white/70' : 'text-gray-600'}`}>
+                            Your details have reached the Paradigm HR team. They will call you soon about the next steps.
+                        </p>
+                        <div className={`mt-6 rounded-2xl px-4 py-3 text-sm ${isMobile ? 'bg-[#041b0f] text-emerald-300 border border-[#134426]' : 'bg-emerald-50 text-emerald-800 border border-emerald-100'}`}>
+                            Your application is recorded as <strong>{linkReferrer.name}</strong>'s referral.
+                        </div>
+                        <p className={`mt-6 text-xs ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>You can close this page now.</p>
+                    </div>
+                </div>
+                <PageFooter className="w-full flex-shrink-0" hideTenure />
+            </div>
+        );
+    }
+
     if (isSuccess) {
         return (
             <div className={`flex flex-col items-center justify-center h-full px-6 text-center ${isMobile ? 'min-h-screen bg-[#041b0f]' : 'bg-page'}`}>
@@ -128,43 +154,43 @@ const EmployeeReferralForm: React.FC = () => {
             {/* Standard Mobile Top Back Bar */}
             {isMobile ? (
                 <div className="flex items-center gap-3 px-6 pt-4 pb-2 bg-[#041b0f] border-b border-[#134426]/60">
-                    <button
+                    {!viaLink && <button
                         type="button"
                         onClick={() => window.history.state?.idx > 0 ? navigate(-1) : (user ? navigate('/mobile-home') : navigate('/auth/login'))}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#065f46] hover:bg-[#044e3b] text-white border border-emerald-500/40 font-bold text-xs shadow-[0_2px_8px_rgba(6,95,70,0.4)] active:scale-95 transition-all cursor-pointer"
                     >
                         <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Back</span>
-                    </button>
+                    </button>}
                     <div className="h-[1px] flex-1 bg-[#134426]" />
                     <span className="text-[11px] font-black uppercase tracking-[0.16em] text-[#44D62C] bg-[#092c19] px-2.5 py-1 rounded-lg border border-[#134426]">
-                        CANDIDATE REFERRAL
+                        {viaLink ? 'PARADIGM CAREERS' : 'CANDIDATE REFERRAL'}
                     </span>
                 </div>
             ) : (
                 /* Desktop Header */
                 <div className="flex-shrink-0 border-b border-gray-200 bg-white/95 sticky top-0 z-20 backdrop-blur-md shadow-xs">
-                    <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
+                    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5">
-                            <button
+                            {!viaLink && <button
                                 onClick={() => window.history.state?.idx > 0 ? navigate(-1) : (user ? navigate('/') : navigate('/auth/login'))}
                                 className="p-2.5 rounded-xl transition-all hover:scale-105 active:scale-95 hover:bg-gray-100 text-gray-700 cursor-pointer"
                                 title="Go back"
                             >
                                 <ArrowLeft className="h-5 w-5" />
-                            </button>
+                            </button>}
 
                             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#006b3f] to-[#004d2d] flex items-center justify-center shadow-lg shadow-emerald-900/20 ring-2 ring-emerald-500/20">
                                 <UserPlus className="h-5 w-5 text-white" />
                             </div>
                             <div>
-                                <h1 className="text-lg font-extrabold tracking-tight leading-tight text-gray-900">Employee Referral</h1>
-                                <p className="text-xs font-semibold text-gray-400">Native Candidate Referral Portal</p>
+                                <h1 className="text-lg font-extrabold tracking-tight leading-tight text-gray-900">{viaLink ? 'Paradigm Careers' : 'Employee Referral'}</h1>
+                                <p className="text-xs font-semibold text-gray-400">{viaLink ? 'Apply through an employee referral' : 'Refer a candidate to Paradigm'}</p>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-2">
-                            {user ? (
+                            {viaLink || refLoading ? null : user ? (
                                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     {user.name} ({user.role})
                                 </span>
@@ -182,7 +208,7 @@ const EmployeeReferralForm: React.FC = () => {
             )}
 
             <div className="flex-1 overflow-y-auto pb-16 hide-scrollbar flex flex-col justify-between">
-                <form onSubmit={handleSubmit(onSubmit)} className="max-w-7xl mx-auto w-full px-6 py-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <form onSubmit={handleSubmit(onSubmit)} className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     
                     {refCode && (refLoading || refError || linkReferrer) && (
                         <div className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-lg ${refError ? 'bg-gradient-to-br from-rose-700 to-rose-900' : 'bg-gradient-to-br from-[#006b3f] via-[#065f46] to-[#022c1c]'}`}>
@@ -199,7 +225,7 @@ const EmployeeReferralForm: React.FC = () => {
                                     <h2 className="relative mt-2 text-2xl sm:text-3xl font-extrabold leading-tight">Welcome to Paradigm</h2>
                                     <p className="relative mt-2 text-sm sm:text-base text-emerald-50/90 max-w-2xl">
                                         <strong className="text-white">{linkReferrer.name}</strong> has referred you for a job at Paradigm Integrated Facility Services.
-                                        Their details are already filled in. Just add yours below and submit.
+                                        Fill in your details below. It takes less than a minute.
                                     </p>
                                 </>
                             )}
@@ -207,7 +233,7 @@ const EmployeeReferralForm: React.FC = () => {
                     )}
 
                     {!user && !linkReferrer && !refLoading && (
-                        <div className={`group rounded-3xl p-8 space-y-6 transition-all duration-300 ${
+                        <div className={`group rounded-3xl p-5 sm:p-7 space-y-5 transition-all duration-300 ${
                             isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
                         }`}>
                             <div className="flex items-center gap-3">
@@ -241,9 +267,47 @@ const EmployeeReferralForm: React.FC = () => {
                         </div>
                     )}
 
+                    {/* Referrer summary (candidate opened an employee's shared link) */}
+                    {viaLink && linkReferrer && (
+                        <section aria-label="Referred by" className={`rounded-3xl p-5 sm:p-6 ${isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card'}`}>
+                            <div className="flex items-center justify-between gap-3 mb-4">
+                                <p className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-emerald-400' : 'text-emerald-700'}`}>Referred by</p>
+                                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${isMobile ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700'}`}>
+                                    <ShieldCheck className="h-3 w-3" /> Verified employee
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <div className="h-14 w-14 shrink-0 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-emerald-950 text-xl font-extrabold shadow-sm">
+                                    {(linkReferrer.name || '?').charAt(0).toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                    <p className={`text-lg font-extrabold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{linkReferrer.name}</p>
+                                    <p className={`text-sm truncate ${isMobile ? 'text-white/60' : 'text-gray-500'}`}>
+                                        {[linkReferrer.designation, 'Paradigm Integrated Facility Services'].filter(Boolean).join(' · ')}
+                                    </p>
+                                </div>
+                            </div>
+                            <dl className={`mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-sm`}>
+                                {[
+                                    { icon: <Phone className="h-4 w-4" />, label: 'Mobile', value: linkReferrer.mobile },
+                                    { icon: <Hash className="h-4 w-4" />, label: 'Employee ID', value: linkReferrer.employeeId },
+                                    { icon: <MapPin className="h-4 w-4" />, label: 'Site', value: linkReferrer.location },
+                                ].filter(r => r.value).map(r => (
+                                    <div key={r.label} className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 ${isMobile ? 'bg-[#041b0f] border border-[#134426]' : 'bg-page border border-border'}`}>
+                                        <span className={isMobile ? 'text-emerald-400' : 'text-emerald-600'}>{r.icon}</span>
+                                        <div className="min-w-0">
+                                            <dt className={`text-[10px] font-bold uppercase tracking-wider ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>{r.label}</dt>
+                                            <dd className={`font-semibold truncate ${isMobile ? 'text-white' : 'text-gray-800'}`}>{r.value}</dd>
+                                        </div>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
+                    )}
+
                     {/* Referrer Info Section */}
-                    {(isParadigmEmployee !== null || user) && (
-                        <div className={`group rounded-3xl p-8 space-y-8 transition-all duration-300 ${
+                    {!viaLink && (isParadigmEmployee !== null || user) && (
+                        <div className={`group rounded-3xl p-5 sm:p-7 space-y-6 transition-all duration-300 ${
                             isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
                         }`}>
                             <div className="flex items-center justify-between">
@@ -258,7 +322,7 @@ const EmployeeReferralForm: React.FC = () => {
                                 )}
                             </div>
                             
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                                 <Input
                                     label="Referrer Name"
                                     icon={<User className="h-5 w-5" />}
@@ -287,7 +351,7 @@ const EmployeeReferralForm: React.FC = () => {
                             </div>
 
                             {isParadigmEmployee ? (
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                                     <Input
                                         label="Referrer Employee ID"
                                         icon={<Hash className="h-5 w-5" />}
@@ -298,18 +362,6 @@ const EmployeeReferralForm: React.FC = () => {
                                         readOnly={!!linkReferrer && !!linkReferrer.employeeId}
                                         className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                     />
-                                    <Select
-                                        label="Referrer Site / Location"
-                                        icon={<MapPin className="h-5 w-5" />}
-                                        requiredIndicator={!!isParadigmEmployee}
-                                        registration={register('siteLocation', { required: isParadigmEmployee ? 'Site/Location is required' : false })}
-                                        error={errors.siteLocation?.message}
-                                        className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
-                                    >
-                                        <option value="">Select City / Location</option>
-                                        {linkReferrer?.location && !CITIES.includes(linkReferrer.location) && <option value={linkReferrer.location}>{linkReferrer.location}</option>}
-                                        {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
-                                    </Select>
                                     <Input
                                         label="Referrer Designation"
                                         icon={<ShieldCheck className="h-5 w-5" />}
@@ -320,6 +372,20 @@ const EmployeeReferralForm: React.FC = () => {
                                         className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                         readOnly={referrerLocked}
                                     />
+                                    <div className="md:col-span-2">
+                                        <Select
+                                            label="Referrer Site / Location"
+                                            icon={<MapPin className="h-5 w-5" />}
+                                            requiredIndicator={!!isParadigmEmployee}
+                                            registration={register('siteLocation', { required: isParadigmEmployee ? 'Site/Location is required' : false })}
+                                            error={errors.siteLocation?.message}
+                                            className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
+                                        >
+                                            <option value="">Select City / Location</option>
+                                            {linkReferrer?.location && !CITIES.includes(linkReferrer.location) && <option value={linkReferrer.location}>{linkReferrer.location}</option>}
+                                            {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+                                        </Select>
+                                    </div>
                                 </div>
                             ) : (
                                 <div className="space-y-8">
@@ -327,7 +393,7 @@ const EmployeeReferralForm: React.FC = () => {
                                         <Wallet className="h-4 w-4" />
                                         <span>Payment Details (For Referral Reward)</span>
                                     </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                                         <div className={`space-y-6 p-6 rounded-3xl border transition-all duration-300 ${
                                             isMobile ? 'bg-[#041b0f] border-[#134426]' : 'bg-white border-border shadow-sm hover:shadow-md hover:border-emerald-500/20'
                                         }`}>
@@ -401,28 +467,28 @@ const EmployeeReferralForm: React.FC = () => {
                     )}
 
                     {/* Candidate Info Section */}
-                    <div className={`group rounded-3xl p-8 space-y-8 transition-all duration-300 ${
+                    <div className={`group rounded-3xl p-5 sm:p-7 space-y-6 transition-all duration-300 ${
                         isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
                     }`}>
                         <div className="flex items-center gap-3">
                             <div className="w-1.5 h-6 bg-[#44D62C] rounded-full" />
-                            <h2 className={`text-lg font-black tracking-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>Candidate Details</h2>
+                            <h2 className={`text-lg font-black tracking-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>{viaLink ? 'Your Details' : 'Candidate Details'}</h2>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                             <Input
-                                label="Candidate Full Name"
+                                label={viaLink ? "Your Full Name" : "Candidate Full Name"}
                                 requiredIndicator={true}
-                                registration={register('candidateName', { required: 'Candidate name is required' })}
+                                registration={register('candidateName', { required: viaLink ? 'Please enter your name' : 'Candidate name is required' })}
                                 error={errors.candidateName?.message}
-                                placeholder="Enter candidate's full name"
+                                placeholder={viaLink ? "Enter your full name" : "Enter candidate's full name"}
                                 className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
                             <Input
-                                label="Candidate Mobile Number"
+                                label={viaLink ? "Your Mobile Number" : "Candidate Mobile Number"}
                                 requiredIndicator={true}
                                 registration={register('candidateMobile', { 
-                                    required: 'Candidate mobile number is required',
+                                    required: viaLink ? 'Please enter your mobile number' : 'Candidate mobile number is required',
                                     pattern: { value: /^[0-9]{10}$/, message: 'Must be 10 digits' }
                                 })}
                                 error={errors.candidateMobile?.message}
@@ -432,34 +498,33 @@ const EmployeeReferralForm: React.FC = () => {
                                 className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
                             <Input
-                                label="Candidate Email Address"
+                                label={viaLink ? "Your Email Address" : "Candidate Email Address"}
                                 requiredIndicator={true}
                                 registration={register('candidateEmail', { 
-                                    required: 'Candidate email address is required',
+                                    required: viaLink ? 'Please enter your email address' : 'Candidate email address is required',
                                     pattern: { value: /^\S+@\S+$/i, message: 'Invalid email address' }
                                 })}
                                 error={errors.candidateEmail?.message}
-                                placeholder="e.g. candidate@example.com"
+                                placeholder={viaLink ? "e.g. you@example.com" : "e.g. candidate@example.com"}
                                 type="email"
                                 className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <Input
-                                label="Role Referred For"
+                                label={viaLink ? "Job You Are Applying For" : "Role Referred For"}
                                 requiredIndicator={true}
                                 registration={register('candidateRole', { required: 'Role is required' })}
                                 error={errors.candidateRole?.message}
                                 placeholder="e.g. Security Guard, Supervisor"
                                 className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
+                            <div className="md:col-span-2">
                             <Input
-                                label="Candidate's Current Experience/Role"
+                                label={viaLink ? "Your Experience / Current Role" : "Candidate's Current Experience / Role"}
                                 registration={register('referredPersonRole')}
                                 placeholder="e.g. 2 years experience in Security"
                                 className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
+                            </div>
                         </div>
                     </div>
 
@@ -472,14 +537,14 @@ const EmployeeReferralForm: React.FC = () => {
 
                     <Button 
                         type="submit" 
-                        className="w-full h-14 text-base font-bold tracking-widest uppercase shadow-2xl active:scale-[0.99] transition-all bg-[#065f46] hover:bg-[#044e39] text-white border border-white/10 shadow-[0_4px_16px_rgba(6,95,70,0.3)] cursor-pointer"
+                        className="w-full h-12 sm:h-13 text-sm sm:text-base font-bold tracking-wider uppercase shadow-2xl active:scale-[0.99] transition-all bg-[#065f46] hover:bg-[#044e39] text-white border border-white/10 shadow-[0_4px_16px_rgba(6,95,70,0.3)] cursor-pointer"
                         isLoading={isSubmitting}
                     >
-                        Submit Referral
+                        {viaLink ? 'Submit My Application' : 'Submit Referral'}
                     </Button>
                 </form>
 
-                <PageFooter className="w-full flex-shrink-0 mt-8" />
+                <PageFooter className="w-full flex-shrink-0 mt-8" hideTenure />
             </div>
         </div>
     );
