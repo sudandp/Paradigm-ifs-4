@@ -7,7 +7,7 @@ import StageBadge from '../../components/hr/StageBadge';
 import Button from '../../components/ui/Button';
 import {
   Phone, Users, UserPlus, Search, RefreshCw, AlertTriangle, CheckSquare, Square, UserCheck, Calendar, Clock,
-  Target, TrendingUp, ChevronRight, Flame, Zap, UserX, Sparkles, MapPin, Send, X
+  Target, TrendingUp, ChevronRight, Flame, Zap, UserX, Sparkles, MapPin, Send, X, Gauge, Briefcase
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -29,6 +29,9 @@ interface Candidate {
   currentStage: string;
   onboardingStatus?: string | null;
   candidateEmail?: string | null;
+  atsScorePct?: number | string | null;
+  atsMandatoryMissing?: number | null;
+  isTest?: boolean;
   referrerName: string;
   createdAt: string;
   siteLocation?: string;
@@ -147,6 +150,21 @@ const CandidateRow = React.memo<{
             <MapPin className="w-2.5 h-2.5 shrink-0" />
             <span>{cand.locationCluster || 'Bangalore'}</span>
           </span>
+          {cand.atsScorePct != null && (
+            <span
+              title={cand.atsMandatoryMissing ? `${cand.atsMandatoryMissing} mandatory requirement(s) missing` : 'ATS score'}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider border ${
+                cand.atsMandatoryMissing
+                  ? 'bg-red-50 text-red-700 border-red-200'
+                  : Number(cand.atsScorePct) >= 60 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+              }`}>
+              <Gauge className="w-2.5 h-2.5 shrink-0" />
+              <span>ATS {Number(cand.atsScorePct)}%</span>
+            </span>
+          )}
+          {cand.isTest && (
+            <span className="inline-flex px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">Test</span>
+          )}
         </div>
         {isMobile && cand.assignedHr?.name ? (
           <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-bold text-emerald-400">
@@ -696,6 +714,14 @@ const HRCallQueue: React.FC = () => {
           <h1 className={`font-bold tracking-tight ${isMobile ? 'text-xl text-white' : 'text-xl md:text-2xl text-primary-text'}`}>HR Call Queue</h1>
           <p className={`mt-1 text-xs md:text-sm leading-relaxed ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Manage recruitment pipeline & SLA follow-ups</p>
         </div>
+        <div className="flex items-center gap-2 flex-wrap">
+        <button
+          onClick={() => navigate('/hrm/positions')}
+          className={isMobile ? 'flex items-center gap-2 text-white px-5 py-2.5 rounded-full font-bold border border-white/20' : 'btn btn-secondary btn-md flex items-center gap-2'}
+        >
+          <Briefcase className="w-4 h-4" />
+          <span>Positions & ATS</span>
+        </button>
         <button
           onClick={handleRefresh}
           disabled={refreshing}
@@ -704,6 +730,7 @@ const HRCallQueue: React.FC = () => {
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           <span>Refresh Queue</span>
         </button>
+        </div>
       </div>
 
       {/* Stats Row */}

@@ -250,6 +250,8 @@ const FormsSelection = lazyWithRetry(() => import('./pages/public/FormsSelection
 const GMCForm = lazyWithRetry(() => import('./pages/public/GMCForm'));
 const HTAssetPublicPassport = lazyWithRetry(() => import('./pages/public/HTAssetPublicPassport'));
 const CandidateOffer = lazyWithRetry(() => import('./pages/public/CandidateOffer'));
+const JobApply = lazyWithRetry(() => import('./pages/public/JobApply'));
+const PositionsPage = lazyWithRetry(() => import('./pages/hr/PositionsPage'));
 const CandidateOnboarding = lazyWithRetry(() => import('./pages/public/CandidateOnboarding'));
 
 // Image Viewer
@@ -2295,6 +2297,7 @@ const App: React.FC = () => {
         <Route path="/public/forms/gmc" element={<GMCForm />} />
         <Route path="/public/asset-passport/:assetId" element={<HTAssetPublicPassport />} />
         {/* Candidate self-service (token + OTP gated, no ERP login) */}
+        <Route path="/public/apply" element={<JobApply />} />
         <Route path="/public/offer/:token" element={<CandidateOffer />} />
         <Route path="/public/onboarding/:token" element={<CandidateOnboarding />} />
 
@@ -2386,6 +2389,7 @@ const App: React.FC = () => {
             <Route path="hrm/calls/queue" element={<HRCallQueue />} />
             <Route path="hrm/candidate/:id" element={<CandidateDetailPage />} />
             <Route path="hrm/letters/templates" element={<TemplateManagerPage />} />
+            <Route path="hrm/positions" element={<PositionsPage />} />
             <Route path="hrm/reports" element={<ReportsDashboard />} />
           </Route>
 

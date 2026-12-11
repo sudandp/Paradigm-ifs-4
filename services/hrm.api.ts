@@ -79,7 +79,7 @@ export class HrmApiError extends Error {
   }
 }
 
-const onboardingRequest = async <T = any>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: any): Promise<T> => {
+const onboardingRequest = async <T = any>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: any): Promise<T> => {
   const headers = await getAuthHeaders();
   let res: Response;
   try {
@@ -106,6 +106,9 @@ const onboardingRequest = async <T = any>(method: 'GET' | 'POST' | 'DELETE', pat
   }
   return payload as T;
 };
+
+/** Stage targets the server guards with recorded HR feedback (see moveStage in hrm.controller.ts). */
+const FEEDBACK_GUARDED_STAGES = ['interview', 'shortlisted', 'offer'];
 
 export const hrmApi = {
   logCall: async (d: any) => {
@@ -212,22 +215,44 @@ export const hrmApi = {
     return toCamelCase(calls || []);
   },
 
-  moveStage: async (id: string, stage: string, reason?: string) => {
-    if (!shouldBypassApi()) {
+  /**
+   * Moves a candidate's stage. Targets interview / shortlisted / offer are guarded server-side by
+   * recorded HR feedback (409 code 'feedback_required'); permitted roles may pass
+   * `overrideFeedback: true` with a non-empty reason. Server errors are thrown as HrmApiError.
+   */
+  moveStage: async (id: string, stage: string, reason?: string, options?: { overrideFeedback?: boolean }) => {
+    // The feedback guard can only be enforced by the server, so guarded targets never use the
+    // direct-Supabase fallback (apiFetch resolves the backend URL on native shells too).
+    const guarded = FEEDBACK_GUARDED_STAGES.includes(stage);
+    if (!shouldBypassApi() || guarded) {
+      let res: Response | null = null;
       try {
         const headers = await getAuthHeaders();
-        const res = await apiFetch(`/api/hrm/candidates/${id}/stage`, {
+        res = await apiFetch(`/api/hrm/candidates/${id}/stage`, {
           method: 'PATCH',
           headers,
-          body: JSON.stringify({ stage, reason }),
+          body: JSON.stringify({ stage, reason, ...(options?.overrideFeedback ? { overrideFeedback: true } : {}) }),
         });
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && contentType.includes('application/json')) {
-          return await res.json();
-        }
       } catch (err) {
-        console.warn('[hrmApi] HTTP stage transition failed, falling back to direct Supabase:', err);
+        console.warn('[hrmApi] HTTP stage transition failed:', err);
       }
+      const contentType = res?.headers.get('content-type') || '';
+      if (res && contentType.includes('application/json')) {
+        const payload = await res.json().catch(() => null);
+        if (res.ok) return payload;
+        // A real server answer (validation, feedback guard, …) — never bypass it via the fallback.
+        if (payload) {
+          throw new HrmApiError(payload.error || payload.message || `Request failed (${res.status})`, res.status, payload.code, payload);
+        }
+      }
+      if (guarded) {
+        throw new HrmApiError(
+          `Moving a candidate to "${stage}" needs the HR server (it checks the recorded feedback), which could not be reached. Please try again when online.`,
+          res?.status || 0,
+          'server_required',
+        );
+      }
+      console.warn('[hrmApi] HTTP stage transition unavailable, falling back to direct Supabase');
     }
 
     const { data: { session } } = await supabase.auth.getSession();
@@ -250,12 +275,15 @@ export const hrmApi = {
 
     if (updateError) throw updateError;
 
-    await supabase.from('hrm_candidate_stages').insert({
+    const { error: historyError } = await supabase.from('hrm_candidate_stages').insert({
       candidate_id: id,
       stage,
       changed_by: actorId,
       reason
     });
+    if (historyError) {
+      console.error(`[hrmApi] stage history insert failed for ${id} (${fromStage} -> ${stage}):`, historyError.message);
+    }
 
     await supabase.from('hrm_activity_feed').insert({
       candidate_id: id,
@@ -1074,7 +1102,7 @@ export const hrmApi = {
     let ctcAnnual = '0.00';
     let ctcMonthly = '0.00';
     let joiningDate = new Date().toLocaleDateString('en-IN');
-    let probationDays = '90';
+    const probationDays = '90';
     let reportingManager = 'HR Department';
     const location = 'Head Office';
 
@@ -1097,9 +1125,13 @@ export const hrmApi = {
         .maybeSingle();
 
       if (screening) {
-        ctcAnnual = (Number(screening.expected_ctc) * 12).toFixed(2);
-        ctcMonthly = Number(screening.expected_ctc).toFixed(2);
-        probationDays = String(screening.notice_period_days || 90);
+        // expected_ctc is captured as a MONTHLY figure (ScreeningFormPanel: "Expected Monthly CTC").
+        // Probation is company policy (default above), not the candidate's notice period.
+        const monthly = Number(screening.expected_ctc);
+        if (Number.isFinite(monthly) && monthly > 0) {
+          ctcMonthly = monthly.toFixed(2);
+          ctcAnnual = (monthly * 12).toFixed(2);
+        }
       }
     } else if (employeeId) {
       const { data: emp } = await supabase
@@ -1117,13 +1149,11 @@ export const hrmApi = {
     const typeCode = TYPE_CODES[type] || 'LT';
     const year = new Date().getFullYear();
 
-    const { count } = await supabase
-      .from('hrm_letters')
-      .select('*', { count: 'exact', head: true })
-      .eq('letter_type', type);
-
-    const seq = String((count || 0) + 1).padStart(4, '0');
-    const refNumber = `${typeCode}/${year}/${seq}`;
+    // Same atomic counter as the API server (never repeats after deletes).
+    const { data: refNumber, error: refErr } = await supabase.rpc('next_hrm_letter_ref', {
+      p_type_code: typeCode, p_year: year,
+    });
+    if (refErr || !refNumber) throw refErr || new Error('Could not allocate a letter reference number');
 
     const { data: hr } = await supabase
       .from('users')
@@ -1640,12 +1670,164 @@ export const hrmApi = {
     onboardingRequest<{ roles: { id: string; displayName: string }[]; suggestedRoleId: string | null }>(
       'GET', `/onboarding/assignable-roles${candidateId ? `?candidateId=${encodeURIComponent(candidateId)}` : ''}`),
 
-  verifyOnboarding: async (submissionId: string, roleId?: string) =>
-    onboardingRequest<{ ok: boolean; employeeUserId: string; employeeId: string }>('POST', `/onboarding/${encodeURIComponent(submissionId)}/verify`, roleId ? { roleId } : {}),
+  /**
+   * Verifies a submission and creates/links the employee login. If an account already exists for the
+   * email, throws HrmApiError code 'existing_account' with data.existingAccount ({ id, name, maskedEmail,
+   * roleId }); retry with linkExistingUserId = that id once HR confirms the link.
+   */
+  verifyOnboarding: async (submissionId: string, roleId?: string, linkExistingUserId?: string) =>
+    onboardingRequest<{ ok: boolean; employeeUserId: string; employeeId: string }>('POST', `/onboarding/${encodeURIComponent(submissionId)}/verify`, {
+      ...(roleId ? { roleId } : {}),
+      ...(linkExistingUserId ? { linkExistingUserId } : {}),
+    }),
 
   markCandidateJoined: async (candidateId: string) =>
     onboardingRequest<{ ok: boolean }>('POST', `/candidates/${encodeURIComponent(candidateId)}/mark-joined`, {}),
 
+  // ── Positions, ATS score and HR feedback rounds (server-only; src/api/controllers/hrmAts.controller.ts) ──
+
+  getPositions: async () =>
+    onboardingRequest<{ positions: HrmPosition[] }>('GET', '/positions'),
+
+  savePosition: async (position: HrmPositionInput, id?: string) =>
+    onboardingRequest<{ position: HrmPosition }>(id ? 'PUT' : 'POST', id ? `/positions/${encodeURIComponent(id)}` : '/positions', position),
+
+  getCandidateAts: async (candidateId: string) =>
+    onboardingRequest<CandidateAts>('GET', `/candidates/${encodeURIComponent(candidateId)}/ats`),
+
+  verifyCandidateAts: async (candidateId: string, metRequirementIds: string[], positionId?: string) =>
+    onboardingRequest<{ ok: boolean; score: AtsScore }>('PUT', `/candidates/${encodeURIComponent(candidateId)}/ats`, { metRequirementIds, positionId }),
+
+  saveFeedback: async (candidateId: string, round: 1 | 2, body: { outcome: FeedbackOutcome; rating?: number | null; notes?: string }) =>
+    onboardingRequest<{ ok: boolean; moved: string[]; warning?: string; emailKind?: string; candidateEmailed?: boolean }>('PUT', `/candidates/${encodeURIComponent(candidateId)}/feedback/${round}`, body),
+
+  // ── Round-2 interview scheduling (src/api/controllers/hrmInterview.controller.ts) ──
+  getInterviews: async (candidateId: string) =>
+    onboardingRequest<{ interviews: HrmInterview[]; interviewers: HrmInterviewer[] }>('GET', `/candidates/${encodeURIComponent(candidateId)}/interviews`),
+
+  scheduleInterview: async (candidateId: string, body: HrmInterviewInput) =>
+    onboardingRequest<{ interview: HrmInterview; emailed: HrmInterviewEmailed }>('POST', `/candidates/${encodeURIComponent(candidateId)}/interviews`, body),
+
+  updateInterview: async (interviewId: string, body: HrmInterviewUpdate) =>
+    onboardingRequest<{ interview: HrmInterview; emailed: HrmInterviewEmailed }>('PUT', `/interviews/${encodeURIComponent(interviewId)}`, body),
+  // ── end interview scheduling ──
+
   bulkSendOnboardingLinks: async (candidateIds: string[]) =>
     onboardingRequest<{ sent: string[]; skipped: { id: string; reason: string }[] }>('POST', `/candidates/bulk-send-onboarding-links`, { candidateIds }),
+
+  // ── Employee referral share link (src/api/lib/referralLink.ts) — any active employee ──
+  getReferralLink: async () =>
+    onboardingRequest<ReferralLinkInfo>('GET', '/referral-link'),
+  // ── end employee referral share link ──
 };
+
+// ── ATS types ──
+export type FeedbackOutcome = 'selected' | 'hold' | 'not_selected';
+
+export interface HrmPositionRequirement { id?: string; label: string; points: number; mandatory: boolean }
+
+export interface HrmPosition {
+  id: string;
+  title: string;
+  location: string | null;
+  department: string | null;
+  reportingManager: string | null;
+  description: string | null;
+  minScorePct: number;
+  isActive: boolean;
+  isTest: boolean;
+  createdAt: string;
+  requirements: Required<HrmPositionRequirement>[];
+}
+
+export interface HrmPositionInput {
+  title: string;
+  location?: string;
+  department?: string;
+  reportingManager?: string;
+  description?: string;
+  minScorePct: number;
+  isActive: boolean;
+  isTest?: boolean;
+  requirements: HrmPositionRequirement[];
+}
+
+export interface AtsScore {
+  pct: number;
+  points: number;
+  total: number;
+  mandatoryMissing: number;
+  detail: { id: string; label: string; points: number; mandatory: boolean; claimed: boolean; met: boolean }[];
+  scoredAt?: string;
+  verifiedAt?: string | null;
+  verifiedBy?: string | null;
+}
+
+export interface CandidateFeedback {
+  round: 1 | 2;
+  roundType: 'hr_call' | 'interview';
+  outcome: FeedbackOutcome;
+  rating: number | null;
+  notes: string | null;
+  recordedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ── Interview scheduling types ──
+export type InterviewMode = 'in_person' | 'phone' | 'video';
+export type InterviewStatus = 'scheduled' | 'completed' | 'cancelled' | 'no_show';
+
+export interface HrmInterview {
+  id: string;
+  candidateId: string;
+  round: number;
+  scheduledAt: string;
+  durationMins: number;
+  mode: InterviewMode;
+  location: string | null;
+  interviewerUserId: string | null;
+  interviewerName: string | null;
+  notes: string | null;
+  status: InterviewStatus;
+  sequence: number;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HrmInterviewer { id: string; name: string; role: string | null }
+
+export interface HrmInterviewInput {
+  /** ISO timestamp */
+  scheduledAt: string;
+  durationMins?: number;
+  mode: InterviewMode;
+  location?: string;
+  interviewerUserId?: string;
+  interviewerName?: string;
+  notes?: string;
+}
+
+export type HrmInterviewUpdate =
+  | ({ action: 'reschedule' } & Partial<HrmInterviewInput>)
+  | { action: 'cancel'; reason?: string }
+  | { action: 'complete' | 'no_show' };
+
+export interface HrmInterviewEmailed { candidate: boolean; interviewer: boolean }
+// ── end interview scheduling types ──
+
+export interface CandidateAts {
+  candidateId: string;
+  stage: string;
+  isTest: boolean;
+  applicationSource: string | null;
+  position: HrmPosition | null;
+  resumeUrl: string | null;
+  score: AtsScore | null;
+  feedback: CandidateFeedback[];
+}
+
+// ── Employee referral share link types ──
+/** `ref` is the caller's tamper-proof referral code; share `${applyUrlBase}?ref=<ref>[&position=<id>]`. */
+export interface ReferralLinkInfo { ref: string; applyUrlBase: string }

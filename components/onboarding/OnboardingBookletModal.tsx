@@ -201,7 +201,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                 <div className="flex items-center gap-2 flex-nowrap flex-shrink-0 justify-end">
                     <Button 
                         type="button" 
-                        onClick={() => triggerPrint('onboarding-modal-booklet', `${isSW ? 'SouthWall' : 'Onboarding'}_Dossier_${displayEmpId || d.personal.employeeId || 'Staff'}`)} 
+                        onClick={() => triggerPrint('onboarding-modal-booklet', `${isSW ? 'SouthWall' : 'Onboarding'}_Dossier_${displayEmpId || d.personal.employeeId || 'Staff'}`, { footerText: `© ${new Date().getFullYear()} ${isSW ? 'SouthWall Security LLP' : 'Paradigm Integrated Facility Services Pvt. Ltd.'}. All rights reserved.` })} 
                         variant="outline" 
                         size="sm"
                         className="hidden md:flex"

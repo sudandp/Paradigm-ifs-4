@@ -23,6 +23,7 @@ import {
   type InviteStatus,
 } from '../lib/candidateToken.js';
 import { sendHrmOnboardingEmail } from '../lib/hrmOnboardingEmails.js';
+import { resolveLetterPdfUrl } from './hrm.controller.js';
 import { CANDIDATE_FILE_TOKEN_TTL_SECONDS, signFileAccessToken } from '../../../api/_lib/fileAccessToken.js';
 import {
   createDraftAndSendOnboardingInvite,
@@ -126,7 +127,7 @@ const serverError = (res: Response, where: string, err: any) => {
   return res.status(500).json({ error: 'Something went wrong. Please try again.', code: 'internal' });
 };
 
-function clientIp(req: Request): string {
+export function clientIp(req: Request): string {
   // Prefer the proxy-set real IP (Vercel/nginx overwrite it) over the client-appendable X-Forwarded-For.
   const real = req.headers['x-real-ip'];
   const realIp = (Array.isArray(real) ? real[0] : real || '').trim();
@@ -545,7 +546,8 @@ export const getOffer = async (req: Request, res: Response) => {
     if (!candidate) return fail(res, 404, 'invalid', 'Invalid link');
 
     const letter = await loadOfferLetter(invite);
-    const pdfPath: string = letter?.pdf_path || '';
+    // Private-bucket PDFs get a short-lived signed URL; legacy absolute URLs pass through.
+    const pdfPath: string = (await resolveLetterPdfUrl(letter?.pdf_path, 900)) || '';
 
     res.status(200).json({
       candidateName: candidate.candidate_name || '',

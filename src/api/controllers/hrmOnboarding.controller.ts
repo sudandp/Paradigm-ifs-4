@@ -18,7 +18,7 @@ import {
 import { createDraftAndSendOnboardingInvite, logHrmActivity } from '../lib/onboardingInviteService.js';
 import { sendHrmOnboardingEmail } from '../lib/hrmOnboardingEmails.js';
 import type { HrmOnboardingEmailKind, HrmOnboardingEmailVars } from '../lib/hrmOnboardingEmails.js';
-import { moveStage } from './hrm.controller.js';
+import { moveStage, letterPdfAttachment } from './hrm.controller.js';
 
 dotenv.config();
 dotenv.config({ path: '.env.local' });
@@ -125,7 +125,7 @@ function suggestEmployeeRole(designation: string | null | undefined, roles: { id
 // ---------------------------------------------------------------------------
 
 /** Verifies the caller has an HR/admin role. Returns the actor's public.users id (== auth user id) or null after responding 403. */
-async function requireHrActor(req: Request, res: Response): Promise<string | null> {
+export async function requireHrActor(req: Request, res: Response): Promise<string | null> {
   const actorId: string | undefined = (req as any).user?.id;
   if (!actorId) {
     res.status(401).json({ error: 'Not authenticated' });
@@ -183,9 +183,9 @@ async function getHrContact(candidate: any): Promise<string> {
 }
 
 /** Sends a templated candidate email; failures are logged but do not fail the HR action (the link is returned to HR). */
-async function trySendEmail(to: string, kind: HrmOnboardingEmailKind, vars: HrmOnboardingEmailVars): Promise<boolean> {
+async function trySendEmail(to: string, kind: HrmOnboardingEmailKind, vars: HrmOnboardingEmailVars, attachments?: any[]): Promise<boolean> {
   try {
-    await sendHrmOnboardingEmail(getSupabase(), { to, kind, vars });
+    await sendHrmOnboardingEmail(getSupabase(), { to, kind, vars, attachments });
     return true;
   } catch (err: any) {
     console.error(`[HRM Onboarding] Failed to send ${kind} email to ${to}:`, err?.message || err);
@@ -252,27 +252,56 @@ async function writeUserRow(mode: 'upsert' | 'update', row: Record<string, any>,
   if (lastError) throw new Error(`Failed to write employee profile: ${lastError.message}`);
 }
 
+/** "jo***@example.com" — enough for HR to recognise the account without exposing the full address. */
+function maskEmail(email: string): string {
+  const [local, domain] = String(email || '').split('@');
+  if (!domain) return '***';
+  return `${local.slice(0, Math.min(2, local.length))}***@${domain}`;
+}
+
+/** Thrown when the login email already belongs to an account HR has not explicitly confirmed linking to. */
+class ExistingAccountError extends Error {
+  constructor(public existingAccount: { id: string; name: string | null; maskedEmail: string; roleId: string | null }) {
+    super('An account already exists for this email address');
+  }
+}
+
 /**
  * Finds or creates the auth user + public.users row for the employee.
  * Server-side equivalent of the admin-create-user edge function (auth.admin.createUser with email_confirm=true,
  * then profile row) plus approve_user RPC's joining/leave-opening-date defaults.
+ *
+ * An account that already exists for the email is only reused when its id is in `confirmedUserIds`
+ * (HR explicitly confirmed the link, or it is already this candidate's linked account); otherwise
+ * ExistingAccountError is thrown — a candidate must never be silently attached to someone else's account.
  */
 async function ensureEmployeeUser(params: {
   email: string; name: string; phone?: string | null; gender?: string | null; dob?: string | null;
   organizationId?: string | null; organizationName?: string | null; joiningDate: string; roleId: string;
-}): Promise<{ userId: string; created: boolean }> {
+  confirmedUserIds: string[];
+}): Promise<{ userId: string; created: boolean; linkedExisting: boolean }> {
   const supabase = getSupabase();
   const email = params.email.trim().toLowerCase();
+  const isConfirmed = (userId: string) => params.confirmedUserIds.includes(userId);
 
-  // 1. Existing profile by email → reuse (never downgrade/change an existing role except 'unverified').
-  const { data: existing } = await supabase
-    .from('users').select('id, role_id, joining_date').ilike('email', email).limit(1).maybeSingle();
+  // 1. Existing profile by email → reuse only when confirmed (never downgrade/change an existing role except 'unverified').
+  //    Escape LIKE wildcards and compare exactly, so "a_b@x.com" can never match "axb@x.com".
+  const emailPattern = email.replace(/[\\%_]/g, (c) => `\\${c}`);
+  const { data: matches, error: existingErr } = await supabase
+    .from('users').select('id, name, email, role_id, joining_date').ilike('email', emailPattern).limit(10);
+  if (existingErr) throw existingErr;
+  const existing = (matches || []).find((u: any) => String(u.email || '').trim().toLowerCase() === email);
   if (existing?.id) {
+    if (!isConfirmed(existing.id)) {
+      throw new ExistingAccountError({
+        id: existing.id, name: existing.name || null, maskedEmail: maskEmail(existing.email || email), roleId: existing.role_id || null,
+      });
+    }
     const patch: Record<string, any> = { updated_at: new Date().toISOString() };
     if (!existing.role_id || existing.role_id === 'unverified') patch.role_id = params.roleId;
     if (!existing.joining_date) patch.joining_date = params.joiningDate;
     await writeUserRow('update', patch, existing.id);
-    return { userId: existing.id, created: false };
+    return { userId: existing.id, created: false, linkedExisting: true };
   }
 
   // 2. Auth user (or recover the id of an auth user that exists without a profile row).
@@ -289,6 +318,12 @@ async function ensureEmployeeUser(params: {
   } else if (authError && /already|registered|exists/i.test(authError.message || '')) {
     const { data: linkData, error: linkErr } = await supabase.auth.admin.generateLink({ type: 'magiclink', email });
     if (linkErr || !linkData?.user?.id) throw new Error(`Auth user exists but could not be resolved: ${linkErr?.message || 'unknown'}`);
+    if (!isConfirmed(linkData.user.id)) {
+      const meta: any = linkData.user.user_metadata || {};
+      throw new ExistingAccountError({
+        id: linkData.user.id, name: meta.name || meta.full_name || null, maskedEmail: maskEmail(email), roleId: null,
+      });
+    }
     userId = linkData.user.id;
   } else {
     throw new Error(`Failed to create login: ${authError?.message || 'unknown error'}`);
@@ -315,13 +350,15 @@ async function ensureEmployeeUser(params: {
     updated_at: new Date().toISOString(),
   }, userId as string);
 
-  return { userId: userId as string, created };
+  return { userId: userId as string, created, linkedExisting: !created };
 }
 
 /** Invokes the existing moveStage express handler with a synthetic req/res so all its side effects run. */
-function invokeMoveStage(
+export function invokeMoveStage(
   user: any, candidateId: string, stage: string, reason: string,
-  internalOptions: { suppressCandidateWelcome?: boolean; skipOfferDraft?: boolean; joiningDate?: string } = {},
+  internalOptions: {
+    suppressCandidateWelcome?: boolean; skipOfferDraft?: boolean; joiningDate?: string; skipFeedbackGuard?: boolean;
+  } = {},
 ): Promise<{ status: number; body: any }> {
   return new Promise((resolve) => {
     let statusCode = 200;
@@ -419,7 +456,7 @@ export const sendOffer = async (req: Request, res: Response) => {
     // Offer letter: explicit id, else latest non-revoked offer letter for the candidate.
     let letterQuery = supabase
       .from('hrm_letters')
-      .select('id, ref_number, status, letter_type')
+      .select('id, ref_number, status, letter_type, pdf_path')
       .eq('candidate_id', id)
       .eq('letter_type', 'offer')
       .neq('status', 'revoked');
@@ -449,6 +486,23 @@ export const sendOffer = async (req: Request, res: Response) => {
 
     await supabase.from('candidate_referrals').update({ onboarding_status: 'offer_pending' }).eq('id', id);
 
+    // Sending the offer puts the candidate in the 'offer' stage (timeline + offer reports). The offer
+    // letter already exists, so no second draft; HR chose to send it, so the feedback guard is bypassed.
+    let stageWarning: string | undefined;
+    const stage = candidate.current_stage || 'new';
+    if (stage === 'interview' || stage === 'shortlisted') {
+      const result = await invokeMoveStage((req as any).user, id, 'offer', 'Offer sent to candidate', {
+        skipOfferDraft: true,
+        skipFeedbackGuard: true,
+      });
+      if (result.status >= 400) {
+        stageWarning = result.body?.error || 'Could not move the candidate to the offer stage';
+        console.error(`[HRM Onboarding] sendOffer: stage move to offer failed for ${id}:`, stageWarning);
+      }
+    }
+
+    // One email per offer: the accept link with the issued offer letter PDF attached.
+    const attachment = letter.status === 'issued' ? await letterPdfAttachment(letter) : null;
     const emailSent = await trySendEmail(targetEmail, 'offer_invite', {
       candidate_name: candidate.candidate_name || '',
       candidate_role: candidate.candidate_role || '',
@@ -456,14 +510,15 @@ export const sendOffer = async (req: Request, res: Response) => {
       expires_at: invite.expires_at,
       hr_contact: await getHrContact(candidate),
       joining_date: candidate.confirmed_joining_date || candidate.joining_date || '',
-    });
+      letter_attached: !!attachment,
+    }, attachment ? [attachment] : undefined);
 
     await logHrmActivity(supabase, id, 'offer_link_sent', {
       invite_id: invite.id, letter_id: letter.id, ref_number: letter.ref_number, email: targetEmail,
       expires_at: invite.expires_at, email_sent: emailSent,
     }, actorId);
 
-    res.status(200).json({ invite: toInviteDto(invite), link, emailSent });
+    res.status(200).json({ invite: toInviteDto(invite), link, emailSent, ...(stageWarning ? { stageWarning } : {}) });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -839,17 +894,36 @@ export const verifyOnboarding = async (req: Request, res: Response) => {
         code: 'forbidden_role',
       });
     }
-    const { userId: employeeUserId, created } = await ensureEmployeeUser({
-      email,
-      name,
-      phone: pick(personal, 'mobile', 'mobile') || candidate.candidate_mobile || null,
-      gender: pick(personal, 'gender', 'gender') || null,
-      dob: pick(personal, 'dob', 'dob') || null,
-      organizationId,
-      organizationName,
-      joiningDate,
-      roleId,
-    });
+    // An existing account for this email is linked only when HR explicitly confirmed it
+    // (body.linkExistingUserId) or it is already this candidate's linked account (retry).
+    const linkExistingUserId = typeof req.body?.linkExistingUserId === 'string' ? req.body.linkExistingUserId.trim() : '';
+    const confirmedUserIds = [linkExistingUserId, candidate.employee_user_id, submission.user_id]
+      .filter((v): v is string => typeof v === 'string' && !!v);
+    let ensured: Awaited<ReturnType<typeof ensureEmployeeUser>>;
+    try {
+      ensured = await ensureEmployeeUser({
+        email,
+        name,
+        phone: pick(personal, 'mobile', 'mobile') || candidate.candidate_mobile || null,
+        gender: pick(personal, 'gender', 'gender') || null,
+        dob: pick(personal, 'dob', 'dob') || null,
+        organizationId,
+        organizationName,
+        joiningDate,
+        roleId,
+        confirmedUserIds,
+      });
+    } catch (err) {
+      if (err instanceof ExistingAccountError) {
+        return res.status(409).json({
+          error: 'An account already exists for this email address. Confirm linking this candidate to it, or correct the candidate email.',
+          code: 'existing_account',
+          existingAccount: err.existingAccount,
+        });
+      }
+      throw err;
+    }
+    const { userId: employeeUserId, created, linkedExisting } = ensured;
 
     // Same core update as api.verifySubmission (status + portal sync), plus employee linkage.
     const { error: verifyErr } = await supabase.from('onboarding_submissions').update({
@@ -907,6 +981,7 @@ export const verifyOnboarding = async (req: Request, res: Response) => {
     await logHrmActivity(supabase, candidate.id, 'onboarding_verified', {
       submission_id: submissionId, employee_user_id: employeeUserId, employee_id: employeeId,
       login_created: created, email_sent: emailSent,
+      ...(linkedExisting ? { linked_existing_account: true, link_confirmed_by_hr: !!linkExistingUserId && linkExistingUserId === employeeUserId } : {}),
     }, actorId);
 
     res.status(200).json({ ok: true, employeeUserId, employeeId });
@@ -954,6 +1029,7 @@ export const markCandidateJoined = async (req: Request, res: Response) => {
         const result = await invokeMoveStage((req as any).user, id, next, reason, {
           suppressCandidateWelcome: true,
           skipOfferDraft: true,
+          skipFeedbackGuard: true,
           joiningDate: candidate.confirmed_joining_date || undefined,
         });
         if (result.status >= 400) {

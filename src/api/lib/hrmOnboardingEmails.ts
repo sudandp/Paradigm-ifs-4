@@ -8,6 +8,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendEmailLogic } from '../../../api/send-email.js';
+import { HRM_COMPANY_NAME } from './hrmBrand.js';
 
 export type HrmOnboardingEmailKind =
   | 'offer_invite'
@@ -15,7 +16,14 @@ export type HrmOnboardingEmailKind =
   | 'otp'
   | 'changes_requested'
   | 'reminder'
-  | 'verified_welcome';
+  | 'verified_welcome'
+  // ── Hiring pipeline (ATS feedback + interview scheduling) ──
+  | 'interview_shortlisted'
+  | 'application_on_hold'
+  | 'interview_cleared'
+  | 'interview_scheduled'
+  | 'interview_rescheduled'
+  | 'interview_cancelled';
 
 export interface HrmOnboardingReviewCommentVar {
   stepKey?: string;
@@ -24,6 +32,8 @@ export interface HrmOnboardingReviewCommentVar {
 }
 
 export interface HrmOnboardingEmailVars {
+  /** offer_invite: the offer letter PDF is attached to this email */
+  letter_attached?: boolean | null;
   candidate_name?: string | null;
   candidate_role?: string | null;
   link?: string | null;
@@ -37,11 +47,24 @@ export interface HrmOnboardingEmailVars {
   otp?: string | null;
   /** Optional: which link a reminder is for (defaults to onboarding) */
   purpose?: 'offer' | 'onboarding' | null;
+  /** interview_*: ISO timestamp of the interview (rendered in IST) */
+  interview_at?: string | null;
+  interview_duration_mins?: number | null;
+  interview_mode?: 'in_person' | 'phone' | 'video' | null;
+  /** Address or meeting link */
+  interview_location?: string | null;
+  interviewer_name?: string | null;
 }
+
+const INTERVIEW_MODE_LABELS: Record<string, string> = {
+  in_person: 'In person',
+  phone: 'Phone call',
+  video: 'Video call',
+};
 
 const BRAND_GREEN = '#006B3F';
 const BRAND_DARK = '#064e3b';
-const COMPANY = 'Paradigm Office';
+const COMPANY = HRM_COMPANY_NAME;
 const LOGO_URL = 'https://app.paradigmfms.com/paradigm-logo.png';
 
 const STEP_LABELS: Record<string, string> = {
@@ -135,7 +158,21 @@ function prepareVars(vars: HrmOnboardingEmailVars) {
     comments: commentsHtml,
     comments_text: escapeHtml(commentsText),
     otp: escapeHtml(String(vars.otp || '').replace(/\D/g, '').slice(0, 6)),
+    interview_at: escapeHtml(formatDateTime(vars.interview_at)),
+    interview_duration: vars.interview_duration_mins ? `${Math.round(Number(vars.interview_duration_mins)) || ''} minutes` : '',
+    interview_mode: escapeHtml(INTERVIEW_MODE_LABELS[String(vars.interview_mode || '')] || ''),
+    interview_location: interviewLocationHtml(vars.interview_location),
+    interviewer_name: escapeHtml(vars.interviewer_name || ''),
   };
+}
+
+/** Meeting links become clickable (http/https only); addresses are escaped with line breaks kept. */
+function interviewLocationHtml(location?: string | null): string {
+  const raw = String(location || '').trim();
+  if (!raw) return '';
+  const href = safeLink(raw);
+  if (href) return `<a href="${href}" target="_blank" rel="noopener" style="color:${BRAND_GREEN};word-break:break-all;">${escapeHtml(raw)}</a>`;
+  return escapeHtml(raw).replace(/\r?\n/g, '<br>');
 }
 
 type Prepared = ReturnType<typeof prepareVars>;
@@ -259,7 +296,7 @@ function builtIn(kind: HrmOnboardingEmailKind, v: Prepared, rawVars: HrmOnboardi
           body: `
             <p style="margin:0 0 12px 0;">Dear <strong>${v.candidate_name}</strong>,</p>
             <p style="margin:0 0 12px 0;">We are delighted to offer you a position at <strong>${COMPANY}</strong>${roleHtml}.
-              Please review your offer letter and let us know your decision using the secure link below.</p>
+              Please review your offer letter${rawVars.letter_attached ? ' (attached to this email as a PDF)' : ''} and let us know your decision using the secure link below.</p>
             ${infoTable([infoRow('Role', v.candidate_role), infoRow('Proposed joining date', v.joining_date), expiryRow])}
             <p style="margin:0;">For your security, we'll send a one-time verification code to this email address when you open the link.</p>
             ${ctaButton('Review & Accept Offer', v.link)}`,
@@ -367,6 +404,96 @@ function builtIn(kind: HrmOnboardingEmailKind, v: Prepared, rawVars: HrmOnboardi
         }),
       };
 
+    case 'interview_shortlisted':
+      return {
+        subject: `You've been shortlisted for an interview — ${COMPANY}`,
+        html: layout({
+          v,
+          preheader: 'Good news — you have been shortlisted for an interview.',
+          heading: 'You’ve been shortlisted for an interview',
+          body: `
+            <p style="margin:0 0 12px 0;">Dear <strong>${v.candidate_name}</strong>,</p>
+            <p style="margin:0 0 12px 0;">Thank you for speaking with our HR team. We are pleased to let you know that you have been shortlisted for an interview${roleHtml} at <strong>${COMPANY}</strong>.</p>
+            <p style="margin:0;">We will send you the interview schedule — date, time and venue or meeting link — shortly. Please keep an eye on your email and phone.</p>`,
+        }),
+      };
+
+    case 'application_on_hold':
+      return {
+        subject: `Your application with ${COMPANY} is under review`,
+        html: layout({
+          v,
+          preheader: 'Your application is under review. We will update you soon.',
+          heading: 'Your application is under review',
+          body: `
+            <p style="margin:0 0 12px 0;">Dear <strong>${v.candidate_name}</strong>,</p>
+            <p style="margin:0 0 12px 0;">Thank you for your interest in <strong>${COMPANY}</strong>${roleHtml}. Your application is currently under review.</p>
+            <p style="margin:0;">We will update you as soon as there is a decision. You don't need to do anything right now.</p>`,
+        }),
+      };
+
+    case 'interview_cleared':
+      return {
+        subject: `Congratulations — you've cleared the interview at ${COMPANY}`,
+        html: layout({
+          v,
+          preheader: 'You have cleared the interview. Next steps inside.',
+          heading: 'You’ve cleared the interview!',
+          body: `
+            <p style="margin:0 0 12px 0;">Dear <strong>${v.candidate_name}</strong>,</p>
+            <p style="margin:0 0 12px 0;">Congratulations! We are happy to let you know that you have cleared the interview${roleHtml} at <strong>${COMPANY}</strong>.</p>
+            <p style="margin:0 0 4px 0;font-weight:600;color:#0f172a;">Next steps:</p>
+            <ul style="margin:0 0 8px 0;padding-left:18px;color:#475569;">
+              <li>Our HR team is preparing your offer — you will receive it by email.</li>
+              <li>The offer email will have a secure link to review and accept it.</li>
+              <li>Keep your Aadhaar, PAN, bank details and educational certificates handy for onboarding.</li>
+            </ul>`,
+        }),
+      };
+
+    case 'interview_scheduled':
+    case 'interview_rescheduled': {
+      const resched = kind === 'interview_rescheduled';
+      const when = plain(formatDateTime(rawVars.interview_at));
+      return {
+        subject: `${resched ? 'Interview rescheduled' : 'Interview scheduled'}${when ? `: ${when}` : ''} — ${COMPANY}`,
+        html: layout({
+          v,
+          preheader: resched ? 'Your interview has a new date and time.' : 'Your interview details are inside.',
+          heading: resched ? 'Your interview has been rescheduled' : 'Your interview is scheduled',
+          body: `
+            <p style="margin:0 0 12px 0;">Dear <strong>${v.candidate_name}</strong>,</p>
+            <p style="margin:0 0 12px 0;">${resched
+              ? `Your interview${roleHtml} at <strong>${COMPANY}</strong> has been moved. The new details are below — please disregard the earlier time.`
+              : `Your interview${roleHtml} at <strong>${COMPANY}</strong> has been scheduled. Here are the details:`}</p>
+            ${infoTable([
+              infoRow('Date & time', v.interview_at),
+              infoRow('Duration', escapeHtml(v.interview_duration)),
+              infoRow('Mode', v.interview_mode),
+              infoRow(rawVars.interview_mode === 'video' ? 'Meeting link' : 'Venue', v.interview_location),
+              infoRow('Interviewer', v.interviewer_name),
+            ])}
+            <p style="margin:0 0 12px 0;">A calendar invite is attached — open it to add the interview to your calendar.</p>
+            <p style="margin:0;">Please ${rawVars.interview_mode === 'in_person' ? 'arrive 10 minutes early and carry a copy of your resume and a photo ID' : 'be available on time'}. If you cannot make it, reply to this email so we can find another slot.</p>`,
+        }),
+      };
+    }
+
+    case 'interview_cancelled':
+      return {
+        subject: `Interview cancelled — ${COMPANY}`,
+        html: layout({
+          v,
+          preheader: 'Your scheduled interview has been cancelled.',
+          heading: 'Your interview has been cancelled',
+          body: `
+            <p style="margin:0 0 12px 0;">Dear <strong>${v.candidate_name}</strong>,</p>
+            <p style="margin:0 0 12px 0;">Your interview${roleHtml} at <strong>${COMPANY}</strong> scheduled for <strong>${v.interview_at || 'the earlier slot'}</strong> has been cancelled.
+              The attached calendar update removes it from your calendar.</p>
+            <p style="margin:0;">Our HR team will contact you if a new slot is arranged.</p>`,
+        }),
+      };
+
     default: {
       const neverKind: never = kind;
       throw new Error(`Unknown HRM onboarding email kind: ${neverKind}`);
@@ -428,6 +555,11 @@ export async function renderHrmOnboardingEmail(
     comments: Array.isArray(vars.comments) ? vars.comments.map(c => c.comment).join('; ') : String(vars.comments || ''),
     comments_text: Array.isArray(vars.comments) ? vars.comments.map(c => c.comment).join('; ') : String(vars.comments || ''),
     otp: v.otp,
+    interview_at: formatDateTime(vars.interview_at),
+    interview_duration: v.interview_duration,
+    interview_mode: INTERVIEW_MODE_LABELS[String(vars.interview_mode || '')] || '',
+    interview_location: String(vars.interview_location || ''),
+    interviewer_name: String(vars.interviewer_name || ''),
   };
   for (const k of Object.keys(plainValues)) plainValues[k] = plainValues[k].replace(/[\r\n]+/g, ' ');
 
@@ -442,9 +574,9 @@ export async function renderHrmOnboardingEmail(
  */
 export async function sendHrmOnboardingEmail(
   supabase: SupabaseClient | null | undefined,
-  params: { to: string; kind: HrmOnboardingEmailKind; vars: HrmOnboardingEmailVars },
+  params: { to: string; kind: HrmOnboardingEmailKind; vars: HrmOnboardingEmailVars; attachments?: any[] },
 ): Promise<any> {
-  const { to, kind, vars } = params;
+  const { to, kind, vars, attachments } = params;
   if (!to || !String(to).includes('@')) throw new Error('A valid recipient email is required');
   const { subject, html } = await renderHrmOnboardingEmail(supabase, kind, vars);
   return sendEmailLogic({
@@ -453,5 +585,6 @@ export async function sendHrmOnboardingEmail(
     html,
     reportType: kind === 'offer_invite' ? 'hrm_offer' : 'hrm_onboarding',
     triggerType: 'hrm_onboarding',
+    ...(attachments?.length ? { attachments } : {}),
   });
 }

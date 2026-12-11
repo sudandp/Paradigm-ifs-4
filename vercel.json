@@ -5,8 +5,15 @@
     },
     "api/weather-cron.ts": {
       "maxDuration": 60
+    },
+    "api/hrm.ts": {
+      "maxDuration": 60,
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
     }
   },
+  "crons": [
+    { "path": "/api/hrm/cron/retention", "schedule": "0 21 * * *" }
+  ],
   "rewrites": [
     { "source": "/api/weather-cron", "destination": "/api/weather-cron" },
     { "source": "/api/cctv-proxy", "destination": "/api/cctv-proxy" },

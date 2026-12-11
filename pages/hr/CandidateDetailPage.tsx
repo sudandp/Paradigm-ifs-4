@@ -10,10 +10,11 @@ import CallHistoryTimeline from '../../components/hr/CallHistoryTimeline';
 import ScreeningFormPanel from '../../components/hr/ScreeningFormPanel';
 import LettersTab from '../../components/hr/LettersTab';
 import ActivityFeed from '../../components/hr/ActivityFeed';
+import AtsFeedbackTab from '../../components/hr/AtsFeedbackTab';
 import Button from '../../components/ui/Button';
 import {
   Phone, User, ArrowLeft, RefreshCw, Briefcase, Calendar, Info, Clock, AlertTriangle, ShieldCheck, Mail,
-  FileText, MessageSquare, Activity, ChevronRight, CheckCircle2, Circle, UserCheck
+  FileText, MessageSquare, Activity, ChevronRight, CheckCircle2, Circle, UserCheck, Gauge
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { CandidateStage } from '../../types';
@@ -33,6 +34,49 @@ const LEGAL_TRANSITIONS: Record<CandidateStage, CandidateStage[]> = {
   rejected: []
 };
 
+/** One readable date format for this page, e.g. "09 Dec 2026". */
+const formatDisplayDate = (value?: string | null): string => {
+  if (!value) return '—';
+  const d = new Date(value);
+  return isNaN(d.getTime()) ? String(value) : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+
+const SOURCE_CHANNEL_LABELS: Record<string, string> = {
+  naukri: 'Naukri',
+  indeed: 'Indeed',
+  linkedin: 'LinkedIn',
+  whatsapp: 'WhatsApp',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  website: 'Website',
+  walk_in: 'Walk-in',
+  employee_referral: 'Employee referral',
+  other: 'Other',
+};
+const sourceChannelLabel = (channel?: string | null): string =>
+  channel ? (SOURCE_CHANNEL_LABELS[channel] || channel.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())) : '';
+
+/** Referrer line: online applicants are not "Employee" referrals unless they came via an employee's link. */
+const referrerLabel = (c: any): string => {
+  if (c.application_source === 'public_apply') {
+    if (c.created_by) return `${c.referrer_name || 'Employee'} (employee referral link)`;
+    const channel = sourceChannelLabel(c.source_channel);
+    return channel ? `Applied online · via ${channel}` : 'Applied online';
+  }
+  const role = typeof c.referrer_role === 'string' ? c.referrer_role.trim() : '';
+  return `${c.referrer_name || '—'}${role ? ` (${role})` : ''}`;
+};
+
+/** Source row: channel when known, else how the record was created. */
+const sourceLabel = (c: any): string => {
+  const channel = sourceChannelLabel(c.source_channel);
+  if (channel) return channel;
+  return c.application_source === 'public_apply' ? 'Online application' : 'Employee referral';
+};
+
+/** Roles that may override the feedback requirement on manual stage moves (mirrors the server). */
+const FEEDBACK_OVERRIDE_ROLES = ['admin', 'super_admin', 'superadmin', 'hr_head', 'hr_manager'];
+
 const CandidateDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -43,13 +87,16 @@ const CandidateDetailPage: React.FC = () => {
   const [candidate, setCandidate] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'calls' | 'screening' | 'letters' | 'feed'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'ats' | 'calls' | 'screening' | 'letters' | 'feed'>('overview');
   
   // Modals / change states
   const [showCallModal, setShowCallModal] = useState<boolean>(false);
   const [targetStage, setTargetStage] = useState<string>('');
   const [stageReason, setStageReason] = useState<string>('');
   const [submittingStage, setSubmittingStage] = useState<boolean>(false);
+  const [stageError, setStageError] = useState<string>('');
+  const [overrideFeedback, setOverrideFeedback] = useState<boolean>(false);
+  const canOverrideFeedback = !!user && FEEDBACK_OVERRIDE_ROLES.includes(String(user.role || '').toLowerCase());
   const [assigningSelf, setAssigningSelf] = useState<boolean>(false);
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
@@ -113,16 +160,27 @@ const CandidateDetailPage: React.FC = () => {
     e.preventDefault();
     if (!targetStage) return;
 
+    if (overrideFeedback && !stageReason.trim()) {
+      setStageError('A reason is required to override the feedback requirement.');
+      return;
+    }
+
     setSubmittingStage(true);
+    setStageError('');
     try {
-      await hrmApi.moveStage(id!, targetStage, stageReason);
+      await hrmApi.moveStage(id!, targetStage, stageReason, overrideFeedback ? { overrideFeedback: true } : undefined);
       toast.success(`Candidate stage moved to ${targetStage}`);
       setTargetStage('');
       setStageReason('');
+      setOverrideFeedback(false);
       setRefreshKey(prev => prev + 1);
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || 'Failed to update stage');
+      if (err?.code === 'feedback_required' || err?.code === 'server_required') {
+        setStageError(err.message);
+      } else {
+        toast.error(err.message || 'Failed to update stage');
+      }
     } finally {
       setSubmittingStage(false);
     }
@@ -150,6 +208,7 @@ const CandidateDetailPage: React.FC = () => {
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: Info },
+    { id: 'ats', label: 'ATS & Feedback', icon: Gauge },
     { id: 'calls', label: 'Call Logs', icon: Phone },
     { id: 'screening', label: 'Screening', icon: FileText },
     { id: 'letters', label: 'Letters', icon: Mail },
@@ -179,6 +238,25 @@ const CandidateDetailPage: React.FC = () => {
                 {candidate.candidate_name}
               </h1>
               <StageBadge stage={currentStage} />
+              {candidate.ats_score_pct != null && (
+                <span
+                  title={Number(candidate.ats_mandatory_missing) > 0 ? `${candidate.ats_mandatory_missing} mandatory requirement(s) missing` : 'ATS score'}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider border ${
+                    Number(candidate.ats_mandatory_missing) > 0
+                      ? (isMobile ? 'bg-red-500/15 text-red-400 border-red-500/30' : 'bg-red-50 text-red-700 border-red-200')
+                      : Number(candidate.ats_score_pct) >= 60
+                        ? (isMobile ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-emerald-50 text-emerald-700 border-emerald-200')
+                        : (isMobile ? 'bg-amber-500/15 text-amber-400 border-amber-500/30' : 'bg-amber-50 text-amber-700 border-amber-200')
+                  }`}>
+                  <Gauge className="w-3 h-3 shrink-0" />
+                  <span>ATS {Number(candidate.ats_score_pct)}%</span>
+                </span>
+              )}
+              {candidate.is_test && (
+                <span className={`inline-flex px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider border ${isMobile ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' : 'bg-purple-50 text-purple-700 border-purple-200'}`}>
+                  Test
+                </span>
+              )}
             </div>
             <p className={`text-sm mt-1 ${isMobile ? 'text-white/50' : 'text-muted'}`}>
               Manage candidate details, calls & pipeline
@@ -246,8 +324,9 @@ const CandidateDetailPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <InfoRow icon={<Briefcase />} label="Target Role" value={candidate.candidate_role} isMobile={isMobile} />
             <InfoRow icon={<Phone />} label="Mobile" value={candidate.candidate_mobile} isMobile={isMobile} />
-            <InfoRow icon={<User />} label="Referrer" value={`${candidate.referrer_name} (${candidate.referrer_role || 'Employee'})`} isMobile={isMobile} />
-            <InfoRow icon={<Calendar />} label="Submitted" value={new Date(candidate.created_at).toLocaleDateString('en-IN')} isMobile={isMobile} />
+            <InfoRow icon={<User />} label="Referrer" value={referrerLabel(candidate)} isMobile={isMobile} />
+            <InfoRow icon={<Info />} label="Source" value={sourceLabel(candidate)} isMobile={isMobile} />
+            <InfoRow icon={<Calendar />} label="Submitted" value={formatDisplayDate(candidate.created_at)} isMobile={isMobile} />
             <InfoRow
               icon={<UserCheck />}
               label="Assigned HR"
@@ -259,7 +338,7 @@ const CandidateDetailPage: React.FC = () => {
               <InfoRow icon={<Mail />} label="Email" value={candidate.candidate_email} isMobile={isMobile} />
             )}
             {candidate.joining_date && (
-              <InfoRow icon={<Calendar />} label="Joining Date" value={new Date(candidate.joining_date).toLocaleDateString('en-IN')} isMobile={isMobile} accent />
+              <InfoRow icon={<Calendar />} label="Joining Date" value={formatDisplayDate(candidate.joining_date)} isMobile={isMobile} accent />
             )}
           </div>
         </div>
@@ -286,7 +365,7 @@ const CandidateDetailPage: React.FC = () => {
                 </label>
                 <select
                   value={targetStage}
-                  onChange={(e) => setTargetStage(e.target.value)}
+                  onChange={(e) => { setTargetStage(e.target.value); setStageError(''); setOverrideFeedback(false); }}
                   className={`w-full h-11 px-3 rounded-2xl text-sm outline-none ${isMobile ? 'bg-[#121f17] border border-[#2a4536] text-white' : 'bg-page border border-border text-primary-text'}`}
                   required
                 >
@@ -305,13 +384,35 @@ const CandidateDetailPage: React.FC = () => {
                 </label>
                 <textarea
                   value={stageReason}
-                  onChange={(e) => setStageReason(e.target.value)}
+                  onChange={(e) => { setStageReason(e.target.value); if (stageError && overrideFeedback) setStageError(''); }}
                   rows={2}
                   placeholder="Notes or evaluation results..."
                   className={`w-full p-3 rounded-2xl text-sm outline-none resize-none ${isMobile ? 'bg-[#121f17] border border-[#2a4536] text-white placeholder:text-white/20' : 'bg-page border border-border text-primary-text placeholder:text-muted'}`}
                   required
                 />
               </div>
+
+              {stageError && (
+                <div className={`flex items-start gap-2 p-3 rounded-2xl text-xs font-semibold ${isMobile ? 'bg-red-500/10 border border-red-500/30 text-red-300' : 'bg-red-50 border border-red-200 text-red-700'}`}>
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{stageError}</span>
+                </div>
+              )}
+
+              {canOverrideFeedback && ['interview', 'shortlisted', 'offer'].includes(targetStage) && (
+                <label className={`flex items-start gap-2 text-xs cursor-pointer ${isMobile ? 'text-white/70' : 'text-muted'}`}>
+                  <input
+                    type="checkbox"
+                    checked={overrideFeedback}
+                    onChange={(e) => { setOverrideFeedback(e.target.checked); setStageError(''); }}
+                    className="mt-0.5 accent-amber-500"
+                  />
+                  <span>
+                    <span className={`font-bold ${isMobile ? 'text-amber-300' : 'text-amber-700'}`}>Override feedback requirement</span>
+                    {' '}— only if the required HR feedback is not recorded as Selected. The reason above is required and is logged.
+                  </span>
+                </label>
+              )}
 
               <button
                 type="submit"
@@ -439,8 +540,8 @@ const CandidateDetailPage: React.FC = () => {
               <div className={`pt-6 border-t ${isMobile ? 'border-[#2a4536]' : 'border-border/50'}`}>
                 <h4 className={`text-xs font-bold uppercase tracking-wider mb-4 ${isMobile ? 'text-white/60' : 'text-muted'}`}>Recruitment & Probation</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <MiniCard label="Joining Date" value={candidate.joining_date} isMobile={isMobile} />
-                  <MiniCard label="Probation End" value={candidate.probation_end_date} isMobile={isMobile} />
+                  <MiniCard label="Joining Date" value={formatDisplayDate(candidate.joining_date)} isMobile={isMobile} />
+                  <MiniCard label="Probation End" value={formatDisplayDate(candidate.probation_end_date)} isMobile={isMobile} />
                   <MiniCard
                     label="Bonus"
                     value={candidate.bonus_eligible ? 'ELIGIBLE' : 'INELIGIBLE'}
@@ -488,6 +589,14 @@ const CandidateDetailPage: React.FC = () => {
             </div>
             <CallHistoryTimeline candidateId={id!} refreshTrigger={refreshKey} />
           </div>
+        )}
+
+        {activeTab === 'ats' && (
+          <AtsFeedbackTab
+            candidateId={id!}
+            refreshTrigger={refreshKey}
+            onChanged={() => fetchCandidate(true)}
+          />
         )}
 
         {activeTab === 'screening' && (
@@ -627,10 +736,7 @@ const StageTimeline: React.FC<{
   // If rejected, mark separately
   const isRejected = currentStage === 'rejected';
 
-  const formatDate = (iso: string) => {
-    const d = new Date(iso);
-    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-  };
+  const formatDate = formatDisplayDate;
   const formatTime = (iso: string) => {
     const d = new Date(iso);
     return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
