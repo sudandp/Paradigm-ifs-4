@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, UserPlus, CheckCircle2, AlertCircle, ShieldCheck, User, Phone, Landmark, Wallet, MapPin, Hash, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, UserPlus, CheckCircle2, AlertCircle, ShieldCheck, User, Phone, Landmark, Wallet, MapPin, Hash, Sparkles, Loader2, Lock, PhoneCall, CalendarCheck, BadgeCheck } from 'lucide-react';
 import { useDevice } from '../../hooks/useDevice';
 import { useAuthStore } from '../../store/authStore';
 import { api } from '../../services/api';
@@ -36,7 +36,14 @@ const HEARD_FROM_OPTIONS = [
     { value: 'other', label: 'Other (friend, family, etc.)' },
 ];
 
-type ReferralFormValues = CandidateReferral & { heardFrom?: string };
+type ReferralFormValues = CandidateReferral & { heardFrom?: string; candidateRoleOther?: string };
+const OTHER_ROLE = '__other__';
+
+const NEXT_STEPS = [
+    { icon: PhoneCall, title: 'HR calls you', text: 'To understand your experience' },
+    { icon: CalendarCheck, title: 'Quick interview', text: 'At a time that suits you' },
+    { icon: BadgeCheck, title: 'Offer & joining', text: 'Start your career with Paradigm' },
+];
 
 const EmployeeReferralForm: React.FC = () => {
     const navigate = useNavigate();
@@ -62,13 +69,28 @@ const EmployeeReferralForm: React.FC = () => {
     const candidateView = !!refCode && !user;
     const dark = isMobile && !candidateView;
 
-    const { register, handleSubmit, setValue, formState: { errors } } = useForm<ReferralFormValues>({
+    const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<ReferralFormValues>({
         defaultValues: {
             referrerName: user?.name || '',
             referrerMobile: user?.phone || '',
             referrerRole: user?.role || '',
         }
     });
+
+    // Open positions for the "Job You Are Applying For" dropdown (free text when none are open).
+    const [openRoles, setOpenRoles] = useState<string[]>([]);
+    useEffect(() => {
+        if (!refCode || user) return;
+        let cancelled = false;
+        applyApi.listPositions(refCode)
+            .then(({ positions }) => {
+                if (cancelled) return;
+                setOpenRoles([...new Set(positions.map(p => p.title.trim()).filter(Boolean))]);
+            })
+            .catch(() => { /* fall back to free text */ });
+        return () => { cancelled = true; };
+    }, [refCode, user]);
+    const roleChoice = watch('candidateRole');
 
     useEffect(() => {
         if (!refCode) return;
@@ -102,7 +124,7 @@ const EmployeeReferralForm: React.FC = () => {
         }
     }, [user, linkReferrer, setValue]);
 
-    const onSubmit = async ({ heardFrom, ...data }: ReferralFormValues) => {
+    const onSubmit = async ({ heardFrom, candidateRoleOther, ...data }: ReferralFormValues) => {
         setIsSubmitting(true);
         setError(null);
         try {
@@ -112,7 +134,7 @@ const EmployeeReferralForm: React.FC = () => {
                     name: data.candidateName,
                     mobile: data.candidateMobile,
                     email: data.candidateEmail,
-                    role: data.candidateRole,
+                    role: data.candidateRole === OTHER_ROLE ? (candidateRoleOther || '').trim() : data.candidateRole,
                     currentRole: data.referredPersonRole || undefined,
                     src: heardFrom || undefined,
                 });
@@ -248,7 +270,7 @@ const EmployeeReferralForm: React.FC = () => {
             )}
 
             <div className="flex-1 overflow-y-auto pb-16 hide-scrollbar flex flex-col justify-between">
-                <form onSubmit={handleSubmit(onSubmit)} className={`${candidateView ? 'max-w-6xl lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start lg:space-y-0 sm:px-8' : 'max-w-4xl sm:px-6'} mx-auto w-full px-4 py-5 sm:py-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500`}>
+                <form onSubmit={handleSubmit(onSubmit)} className={`${candidateView ? 'my-auto max-w-6xl lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start lg:space-y-0 sm:px-8' : 'max-w-4xl sm:px-6'} mx-auto w-full px-4 py-5 sm:py-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500`}>
                     <div className={candidateView ? 'space-y-6 lg:col-span-5 lg:sticky lg:top-24' : 'space-y-6'}>
                     
                     {refCode && (refLoading || refError || linkReferrer) && (
@@ -326,9 +348,14 @@ const EmployeeReferralForm: React.FC = () => {
                                     <p className={`text-sm truncate ${dark ? 'text-white/60' : 'text-gray-500'}`}>
                                         {[linkReferrer.designation, 'Paradigm Integrated Facility Services'].filter(Boolean).join(' · ')}
                                     </p>
+                                    {linkReferrer.mobile && !linkReferrer.employeeId && !linkReferrer.location && (
+                                        <a href={`tel:${linkReferrer.mobile}`} className={`mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold ${dark ? 'text-emerald-300' : 'text-emerald-700'} hover:underline`}>
+                                            <Phone className="h-3.5 w-3.5" /> {linkReferrer.mobile}
+                                        </a>
+                                    )}
                                 </div>
                             </div>
-                            <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2 sm:gap-3 text-sm">
+                            {(linkReferrer.employeeId || linkReferrer.location) && <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2 sm:gap-3 text-sm">
                                 {[
                                     { icon: <Phone className="h-4 w-4" />, label: 'Mobile', value: linkReferrer.mobile },
                                     { icon: <Hash className="h-4 w-4" />, label: 'Employee ID', value: linkReferrer.employeeId },
@@ -342,9 +369,10 @@ const EmployeeReferralForm: React.FC = () => {
                                         </div>
                                     </div>
                                 ))}
-                            </dl>
+                            </dl>}
                         </section>
                     )}
+
 
                     {/* Referrer Info Section */}
                     {!viaLink && (isParadigmEmployee !== null || user) && (
@@ -552,6 +580,20 @@ const EmployeeReferralForm: React.FC = () => {
                                 type="email"
                                 className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
+                            {viaLink && openRoles.length > 0 ? (
+                                <Select
+                                    label="Job You Are Applying For"
+                                    requiredIndicator={true}
+                                    registration={register('candidateRole', { required: 'Please choose a job' })}
+                                    error={errors.candidateRole?.message}
+                                    defaultValue=""
+                                    className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
+                                >
+                                    <option value="" disabled>Select a job</option>
+                                    {openRoles.map(r => <option key={r} value={r}>{r}</option>)}
+                                    <option value={OTHER_ROLE}>Other job</option>
+                                </Select>
+                            ) : (
                             <Input
                                 label={viaLink ? "Job You Are Applying For" : "Role Referred For"}
                                 requiredIndicator={true}
@@ -560,6 +602,19 @@ const EmployeeReferralForm: React.FC = () => {
                                 placeholder="e.g. Security Guard, Supervisor"
                                 className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
+                            )}
+                            {viaLink && roleChoice === OTHER_ROLE && (
+                                <div className="md:col-span-2">
+                                    <Input
+                                        label="Which job?"
+                                        requiredIndicator={true}
+                                        registration={register('candidateRoleOther', { validate: v => roleChoice !== OTHER_ROLE || (v || '').trim().length >= 2 || 'Please enter the job you want' })}
+                                        error={errors.candidateRoleOther?.message}
+                                        placeholder="e.g. Electrician, Housekeeping"
+                                        className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
+                                    />
+                                </div>
+                            )}
                             {viaLink && (
                                 <Select
                                     label="Where did you see this job link?"
@@ -598,7 +653,32 @@ const EmployeeReferralForm: React.FC = () => {
                     >
                         {viaLink ? 'Submit My Application' : 'Submit Referral'}
                     </Button>
+                    {viaLink && (
+                        <p className={`flex items-start sm:items-center justify-center gap-1.5 text-xs text-center ${dark ? 'text-white/50' : 'text-gray-500'}`}>
+                            <Lock className="h-3.5 w-3.5 shrink-0 mt-0.5 sm:mt-0" />
+                            <span>Your details are shared only with the Paradigm HR team and stored securely in India.</span>
+                        </p>
+                    )}
                     </div>
+                    {viaLink && (
+                        <section aria-label="What happens next" className={`lg:col-span-12 rounded-3xl p-5 sm:p-6 ${dark ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card'}`}>
+                            <p className={`text-[11px] font-black uppercase tracking-widest mb-4 ${dark ? 'text-emerald-400' : 'text-emerald-700'}`}>What happens next</p>
+                            <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-6">
+                                {NEXT_STEPS.map(({ icon: Icon, title, text }, i) => (
+                                    <li key={title} className="flex items-center gap-3.5">
+                                        <span className={`relative h-10 w-10 shrink-0 rounded-xl flex items-center justify-center ${dark ? 'bg-emerald-500/15 text-emerald-300' : 'bg-emerald-50 text-emerald-700'}`}>
+                                            <Icon className="h-5 w-5" />
+                                            <span className="absolute -top-1.5 -right-1.5 h-4.5 w-4.5 min-w-[18px] min-h-[18px] rounded-full bg-amber-400 text-[10px] font-black text-emerald-950 flex items-center justify-center">{i + 1}</span>
+                                        </span>
+                                        <div className="min-w-0">
+                                            <p className={`text-sm font-bold ${dark ? 'text-white' : 'text-gray-900'}`}>{title}</p>
+                                            <p className={`text-xs ${dark ? 'text-white/50' : 'text-gray-500'}`}>{text}</p>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                        </section>
+                    )}
                 </form>
 
                 <PageFooter className="w-full flex-shrink-0 mt-8" hideTenure />
