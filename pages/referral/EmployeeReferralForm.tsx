@@ -43,6 +43,10 @@ const EmployeeReferralForm: React.FC = () => {
     // A candidate opened an employee's shared link: the referrer is fixed, the candidate fills in
     // their own details, so the form talks to the candidate.
     const viaLink = !!linkReferrer && !user;
+    // Anyone opening a shared ?ref= link without being signed in is a candidate: they get the
+    // public careers look (brand header, light theme on phones, two columns on wide screens).
+    const candidateView = !!refCode && !user;
+    const dark = isMobile && !candidateView;
 
     const { register, handleSubmit, setValue, formState: { errors } } = useForm<CandidateReferral>({
         defaultValues: {
@@ -106,20 +110,20 @@ const EmployeeReferralForm: React.FC = () => {
 
     if (isSuccess && viaLink && linkReferrer) {
         return (
-            <div className={`flex flex-col min-h-screen ${isMobile ? 'bg-[#041b0f]' : 'bg-page'}`}>
+            <div className={`flex flex-col min-h-screen ${dark ? 'bg-[#041b0f]' : 'bg-page'}`}>
                 <div className="flex-1 flex items-center justify-center px-5 py-10">
-                    <div className={`w-full max-w-md rounded-3xl p-7 sm:p-9 text-center ${isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card'}`}>
+                    <div className={`w-full max-w-md rounded-3xl p-7 sm:p-9 text-center ${dark ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card'}`}>
                         <div className="w-20 h-20 mx-auto rounded-full bg-emerald-500/10 flex items-center justify-center mb-6 animate-in zoom-in duration-500">
                             <CheckCircle2 className="h-10 w-10 text-emerald-500" />
                         </div>
-                        <h2 className={`text-2xl sm:text-3xl font-extrabold mb-3 ${isMobile ? 'text-white' : 'text-gray-900'}`}>Thank you!</h2>
-                        <p className={`text-sm sm:text-base leading-relaxed ${isMobile ? 'text-white/70' : 'text-gray-600'}`}>
+                        <h2 className={`text-2xl sm:text-3xl font-extrabold mb-3 ${dark ? 'text-white' : 'text-gray-900'}`}>Thank you!</h2>
+                        <p className={`text-sm sm:text-base leading-relaxed ${dark ? 'text-white/70' : 'text-gray-600'}`}>
                             Your details have reached the Paradigm HR team. They will call you soon about the next steps.
                         </p>
-                        <div className={`mt-6 rounded-2xl px-4 py-3 text-sm ${isMobile ? 'bg-[#041b0f] text-emerald-300 border border-[#134426]' : 'bg-emerald-50 text-emerald-800 border border-emerald-100'}`}>
+                        <div className={`mt-6 rounded-2xl px-4 py-3 text-sm ${dark ? 'bg-[#041b0f] text-emerald-300 border border-[#134426]' : 'bg-emerald-50 text-emerald-800 border border-emerald-100'}`}>
                             Your application is recorded as <strong>{linkReferrer.name}</strong>'s referral.
                         </div>
-                        <p className={`mt-6 text-xs ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>You can close this page now.</p>
+                        <p className={`mt-6 text-xs ${dark ? 'text-white/40' : 'text-gray-400'}`}>You can close this page now.</p>
                     </div>
                 </div>
                 <PageFooter className="w-full flex-shrink-0" hideTenure />
@@ -129,19 +133,19 @@ const EmployeeReferralForm: React.FC = () => {
 
     if (isSuccess) {
         return (
-            <div className={`flex flex-col items-center justify-center h-full px-6 text-center ${isMobile ? 'min-h-screen bg-[#041b0f]' : 'bg-page'}`}>
+            <div className={`flex flex-col items-center justify-center h-full px-6 text-center ${dark ? 'min-h-screen bg-[#041b0f]' : 'bg-page'}`}>
                 <div className="w-24 h-24 rounded-full bg-emerald-500/10 flex items-center justify-center mb-8 animate-in zoom-in duration-500 shadow-xl shadow-emerald-500/10">
                     <CheckCircle2 className="h-12 w-12 text-emerald-500" />
                 </div>
-                <h2 className={`text-3xl font-bold mb-3 ${isMobile ? 'text-white' : 'text-gray-900'}`}>Referral Submitted!</h2>
-                <p className={`text-base mb-10 max-w-sm ${isMobile ? 'text-white/60' : 'text-gray-500'}`}>
+                <h2 className={`text-3xl font-bold mb-3 ${dark ? 'text-white' : 'text-gray-900'}`}>Referral Submitted!</h2>
+                <p className={`text-base mb-10 max-w-sm ${dark ? 'text-white/60' : 'text-gray-500'}`}>
                     Thank you for referring a candidate. We will review the details and get back to you shortly.
                 </p>
                 <div className="flex flex-col w-full max-w-xs gap-4">
                     <Button onClick={() => setIsSuccess(false)} variant="primary" className="h-13 text-lg">
                         Refer Another Candidate
                     </Button>
-                    <Button onClick={() => navigate(-1)} variant="outline" className={`h-13 text-lg ${isMobile ? 'border-white/10 text-white hover:bg-white/5' : ''}`}>
+                    <Button onClick={() => navigate(-1)} variant="outline" className={`h-13 text-lg ${dark ? 'border-white/10 text-white hover:bg-white/5' : ''}`}>
                         {user ? 'Back to Dashboard' : 'Back to Home'}
                     </Button>
                 </div>
@@ -150,9 +154,16 @@ const EmployeeReferralForm: React.FC = () => {
     }
 
     return (
-        <div className={`flex flex-col min-h-screen ${isMobile ? 'bg-[#041b0f]' : 'bg-page'}`}>
+        <div className={`flex flex-col min-h-screen ${dark ? 'bg-[#041b0f]' : 'bg-page'}`}>
             {/* Standard Mobile Top Back Bar */}
-            {isMobile ? (
+            {candidateView ? (
+                <header className="flex-shrink-0 sticky top-0 z-20 border-b border-gray-200 bg-white/95 backdrop-blur-md">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-3 sm:py-4 flex items-center justify-between gap-3">
+                        <img src="/paradigm-logo.png" alt="Paradigm Services" className="h-6 sm:h-8 lg:h-9 w-auto max-w-[70%] object-contain" />
+                        <span className="shrink-0 px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest text-emerald-700 bg-emerald-50 border border-emerald-200">Careers</span>
+                    </div>
+                </header>
+            ) : isMobile ? (
                 <div className="flex items-center gap-3 px-6 pt-4 pb-2 bg-[#041b0f] border-b border-[#134426]/60">
                     {!viaLink && <button
                         type="button"
@@ -208,7 +219,8 @@ const EmployeeReferralForm: React.FC = () => {
             )}
 
             <div className="flex-1 overflow-y-auto pb-16 hide-scrollbar flex flex-col justify-between">
-                <form onSubmit={handleSubmit(onSubmit)} className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <form onSubmit={handleSubmit(onSubmit)} className={`${candidateView ? 'max-w-6xl lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start lg:space-y-0 sm:px-8' : 'max-w-4xl sm:px-6'} mx-auto w-full px-4 py-5 sm:py-8 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500`}>
+                    <div className={candidateView ? 'space-y-6 lg:col-span-5 lg:sticky lg:top-24' : 'space-y-6'}>
                     
                     {refCode && (refLoading || refError || linkReferrer) && (
                         <div className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-lg ${refError ? 'bg-gradient-to-br from-rose-700 to-rose-900' : 'bg-gradient-to-br from-[#006b3f] via-[#065f46] to-[#022c1c]'}`}>
@@ -234,11 +246,11 @@ const EmployeeReferralForm: React.FC = () => {
 
                     {!user && !linkReferrer && !refLoading && (
                         <div className={`group rounded-3xl p-5 sm:p-7 space-y-5 transition-all duration-300 ${
-                            isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
+                            dark ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
                         }`}>
                             <div className="flex items-center gap-3">
                                 <div className="w-1.5 h-6 bg-[#44D62C] rounded-full" />
-                                <h2 className={`text-lg font-black tracking-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>Are you an AP Group Employee?</h2>
+                                <h2 className={`text-lg font-black tracking-tight ${dark ? 'text-white' : 'text-primary-text'}`}>Are you an AP Group Employee?</h2>
                             </div>
                             <div className="flex gap-4">
                                 <button
@@ -247,7 +259,7 @@ const EmployeeReferralForm: React.FC = () => {
                                     className={`flex-1 py-4 rounded-2xl font-bold transition-all ${
                                         isParadigmEmployee === true
                                             ? 'bg-[#065f46] text-white shadow-lg shadow-[#065f46]/30 border border-white/10'
-                                            : isMobile ? 'bg-[#041b0f] text-white/50 border border-[#134426]' : 'bg-gray-100 text-gray-500'
+                                            : dark ? 'bg-[#041b0f] text-white/50 border border-[#134426]' : 'bg-gray-100 text-gray-500'
                                     }`}
                                 >
                                     Yes, I am an Employee
@@ -258,7 +270,7 @@ const EmployeeReferralForm: React.FC = () => {
                                     className={`flex-1 py-4 rounded-2xl font-bold transition-all ${
                                         isParadigmEmployee === false
                                             ? 'bg-[#065f46] text-white shadow-lg shadow-[#065f46]/30 border border-white/10'
-                                            : isMobile ? 'bg-[#041b0f] text-white/50 border border-[#134426]' : 'bg-gray-100 text-gray-500'
+                                            : dark ? 'bg-[#041b0f] text-white/50 border border-[#134426]' : 'bg-gray-100 text-gray-500'
                                     }`}
                                 >
                                     No, I am an Outsider
@@ -269,10 +281,10 @@ const EmployeeReferralForm: React.FC = () => {
 
                     {/* Referrer summary (candidate opened an employee's shared link) */}
                     {viaLink && linkReferrer && (
-                        <section aria-label="Referred by" className={`rounded-3xl p-5 sm:p-6 ${isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card'}`}>
+                        <section aria-label="Referred by" className={`rounded-3xl p-5 sm:p-6 ${dark ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card'}`}>
                             <div className="flex items-center justify-between gap-3 mb-4">
-                                <p className={`text-[11px] font-black uppercase tracking-widest ${isMobile ? 'text-emerald-400' : 'text-emerald-700'}`}>Referred by</p>
-                                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${isMobile ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700'}`}>
+                                <p className={`text-[11px] font-black uppercase tracking-widest ${dark ? 'text-emerald-400' : 'text-emerald-700'}`}>Referred by</p>
+                                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${dark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700'}`}>
                                     <ShieldCheck className="h-3 w-3" /> Verified employee
                                 </span>
                             </div>
@@ -281,23 +293,23 @@ const EmployeeReferralForm: React.FC = () => {
                                     {(linkReferrer.name || '?').charAt(0).toUpperCase()}
                                 </div>
                                 <div className="min-w-0">
-                                    <p className={`text-lg font-extrabold truncate ${isMobile ? 'text-white' : 'text-gray-900'}`}>{linkReferrer.name}</p>
-                                    <p className={`text-sm truncate ${isMobile ? 'text-white/60' : 'text-gray-500'}`}>
+                                    <p className={`text-lg font-extrabold truncate ${dark ? 'text-white' : 'text-gray-900'}`}>{linkReferrer.name}</p>
+                                    <p className={`text-sm truncate ${dark ? 'text-white/60' : 'text-gray-500'}`}>
                                         {[linkReferrer.designation, 'Paradigm Integrated Facility Services'].filter(Boolean).join(' · ')}
                                     </p>
                                 </div>
                             </div>
-                            <dl className={`mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-sm`}>
+                            <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-2 sm:gap-3 text-sm">
                                 {[
                                     { icon: <Phone className="h-4 w-4" />, label: 'Mobile', value: linkReferrer.mobile },
                                     { icon: <Hash className="h-4 w-4" />, label: 'Employee ID', value: linkReferrer.employeeId },
                                     { icon: <MapPin className="h-4 w-4" />, label: 'Site', value: linkReferrer.location },
                                 ].filter(r => r.value).map(r => (
-                                    <div key={r.label} className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 ${isMobile ? 'bg-[#041b0f] border border-[#134426]' : 'bg-page border border-border'}`}>
-                                        <span className={isMobile ? 'text-emerald-400' : 'text-emerald-600'}>{r.icon}</span>
+                                    <div key={r.label} className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 ${dark ? 'bg-[#041b0f] border border-[#134426]' : 'bg-page border border-border'}`}>
+                                        <span className={dark ? 'text-emerald-400' : 'text-emerald-600'}>{r.icon}</span>
                                         <div className="min-w-0">
-                                            <dt className={`text-[10px] font-bold uppercase tracking-wider ${isMobile ? 'text-white/40' : 'text-gray-400'}`}>{r.label}</dt>
-                                            <dd className={`font-semibold truncate ${isMobile ? 'text-white' : 'text-gray-800'}`}>{r.value}</dd>
+                                            <dt className={`text-[10px] font-bold uppercase tracking-wider ${dark ? 'text-white/40' : 'text-gray-400'}`}>{r.label}</dt>
+                                            <dd className={`font-semibold truncate ${dark ? 'text-white' : 'text-gray-800'}`}>{r.value}</dd>
                                         </div>
                                     </div>
                                 ))}
@@ -308,15 +320,15 @@ const EmployeeReferralForm: React.FC = () => {
                     {/* Referrer Info Section */}
                     {!viaLink && (isParadigmEmployee !== null || user) && (
                         <div className={`group rounded-3xl p-5 sm:p-7 space-y-6 transition-all duration-300 ${
-                            isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
+                            dark ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
                         }`}>
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="w-1.5 h-6 bg-emerald-500 rounded-full" />
-                                    <h2 className={`text-lg font-black tracking-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>Referrer Details</h2>
+                                    <h2 className={`text-lg font-black tracking-tight ${dark ? 'text-white' : 'text-primary-text'}`}>Referrer Details</h2>
                                 </div>
                                 {referrerLocked && (
-                                    <div className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest ${isMobile ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700'}`}>
+                                    <div className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest ${dark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-50 text-emerald-700'}`}>
                                         Auto-Filled
                                     </div>
                                 )}
@@ -330,7 +342,7 @@ const EmployeeReferralForm: React.FC = () => {
                                     registration={register('referrerName', { required: 'Referrer name is required' })}
                                     error={errors.referrerName?.message}
                                     placeholder="Referrer's full name"
-                                    className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
+                                    className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                     readOnly={referrerLocked}
                                 />
                                 <Input
@@ -345,7 +357,7 @@ const EmployeeReferralForm: React.FC = () => {
                                     placeholder="e.g. 9876543210"
                                     inputMode="numeric"
                                     pattern="9999999999"
-                                    className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
+                                    className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                     readOnly={referrerLocked}
                                 />
                             </div>
@@ -360,7 +372,7 @@ const EmployeeReferralForm: React.FC = () => {
                                         error={errors.employeeId?.message}
                                         placeholder="e.g. AP1234"
                                         readOnly={!!linkReferrer && !!linkReferrer.employeeId}
-                                        className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
+                                        className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                     />
                                     <Input
                                         label="Referrer Designation"
@@ -369,7 +381,7 @@ const EmployeeReferralForm: React.FC = () => {
                                         registration={register('referrerRole', { required: 'Designation is required' })}
                                         error={errors.referrerRole?.message}
                                         placeholder="e.g. Admin, Manager"
-                                        className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
+                                        className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                         readOnly={referrerLocked}
                                     />
                                     <div className="md:col-span-2">
@@ -379,7 +391,7 @@ const EmployeeReferralForm: React.FC = () => {
                                             requiredIndicator={!!isParadigmEmployee}
                                             registration={register('siteLocation', { required: isParadigmEmployee ? 'Site/Location is required' : false })}
                                             error={errors.siteLocation?.message}
-                                            className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
+                                            className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-page/50'}
                                         >
                                             <option value="">Select City / Location</option>
                                             {linkReferrer?.location && !CITIES.includes(linkReferrer.location) && <option value={linkReferrer.location}>{linkReferrer.location}</option>}
@@ -395,55 +407,55 @@ const EmployeeReferralForm: React.FC = () => {
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                                         <div className={`space-y-6 p-6 rounded-3xl border transition-all duration-300 ${
-                                            isMobile ? 'bg-[#041b0f] border-[#134426]' : 'bg-white border-border shadow-sm hover:shadow-md hover:border-emerald-500/20'
+                                            dark ? 'bg-[#041b0f] border-[#134426]' : 'bg-white border-border shadow-sm hover:shadow-md hover:border-emerald-500/20'
                                         }`}>
                                             <div className="flex items-center justify-between">
-                                                <div className={`flex items-center gap-2 text-xs font-black uppercase tracking-widest ${isMobile ? 'text-[#44D62C]' : 'text-muted'}`}>
-                                                    <Landmark className={`h-3.5 w-3.5 ${isMobile ? 'text-[#44D62C]' : 'text-emerald-600'}`} />
+                                                <div className={`flex items-center gap-2 text-xs font-black uppercase tracking-widest ${dark ? 'text-[#44D62C]' : 'text-muted'}`}>
+                                                    <Landmark className={`h-3.5 w-3.5 ${dark ? 'text-[#44D62C]' : 'text-emerald-600'}`} />
                                                     <span>Bank Transfer</span>
                                                 </div>
-                                                {!isMobile && <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center"><Landmark className="h-4 w-4 text-emerald-600" /></div>}
+                                                {!dark && <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center"><Landmark className="h-4 w-4 text-emerald-600" /></div>}
                                             </div>
                                             <div className="space-y-4">
                                                 <Input
                                                     label="Bank Name"
                                                     registration={register('bankName')}
                                                     placeholder="e.g. HDFC Bank"
-                                                    className={isMobile ? 'bg-[#092c19] border-[#134426] text-white' : 'bg-page/30'}
+                                                    className={dark ? 'bg-[#092c19] border-[#134426] text-white' : 'bg-page/30'}
                                                 />
                                                 <Input
                                                     label="Account Number"
                                                     registration={register('accountNumber')}
                                                     placeholder="Enter account number"
-                                                    className={isMobile ? 'bg-[#092c19] border-[#134426] text-white' : 'bg-page/30'}
+                                                    className={dark ? 'bg-[#092c19] border-[#134426] text-white' : 'bg-page/30'}
                                                 />
                                                 <Input
                                                     label="IFSC Code"
                                                     registration={register('ifscCode')}
                                                     placeholder="e.g. HDFC0001234"
-                                                    className={isMobile ? 'bg-[#092c19] border-[#134426] text-white' : 'bg-page/30'}
+                                                    className={dark ? 'bg-[#092c19] border-[#134426] text-white' : 'bg-page/30'}
                                                 />
                                             </div>
                                         </div>
                                         <div className={`space-y-6 p-6 rounded-3xl border transition-all duration-300 ${
-                                            isMobile ? 'bg-[#041b0f] border-[#134426]' : 'bg-white border-border shadow-sm hover:shadow-md hover:border-emerald-500/20'
+                                            dark ? 'bg-[#041b0f] border-[#134426]' : 'bg-white border-border shadow-sm hover:shadow-md hover:border-emerald-500/20'
                                         }`}>
                                             <div className="flex items-center justify-between">
-                                                <div className={`flex items-center gap-2 text-xs font-black uppercase tracking-widest ${isMobile ? 'text-[#44D62C]' : 'text-muted'}`}>
-                                                    <Phone className={`h-3.5 w-3.5 ${isMobile ? 'text-[#44D62C]' : 'text-emerald-600'}`} />
+                                                <div className={`flex items-center gap-2 text-xs font-black uppercase tracking-widest ${dark ? 'text-[#44D62C]' : 'text-muted'}`}>
+                                                    <Phone className={`h-3.5 w-3.5 ${dark ? 'text-[#44D62C]' : 'text-emerald-600'}`} />
                                                     <span>UPI Payment</span>
                                                 </div>
-                                                {!isMobile && <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center"><Phone className="h-4 w-4 text-emerald-600" /></div>}
+                                                {!dark && <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center"><Phone className="h-4 w-4 text-emerald-600" /></div>}
                                             </div>
                                             <div className="flex flex-col h-full justify-center">
                                                 <Input
                                                     label="UPI ID"
                                                     registration={register('upiId')}
                                                     placeholder="e.g. 9876543210@paytm"
-                                                    className={isMobile ? 'bg-[#092c19] border-[#134426] text-white' : 'bg-page/30'}
+                                                    className={dark ? 'bg-[#092c19] border-[#134426] text-white' : 'bg-page/30'}
                                                 />
                                                 <div className={`mt-6 p-4 rounded-xl border ${
-                                                    isMobile ? 'bg-[#092c19] border-[#134426] text-[#44D62C]' : 'bg-emerald-50 border-emerald-100 text-emerald-700'
+                                                    dark ? 'bg-[#092c19] border-[#134426] text-[#44D62C]' : 'bg-emerald-50 border-emerald-100 text-emerald-700'
                                                 }`}>
                                                     <p className="text-[11px] font-bold leading-relaxed">
                                                         * Please provide either Bank or UPI details to receive your referral reward after successful verification.
@@ -459,20 +471,22 @@ const EmployeeReferralForm: React.FC = () => {
                                         registration={register('referrerRole', { required: 'This field is required' })}
                                         error={errors.referrerRole?.message}
                                         placeholder="e.g. Friend, Vendor Name"
-                                        className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-white border-border'}
+                                        className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-white border-border'}
                                     />
                                 </div>
                             )}
                         </div>
                     )}
 
+                    </div>
+                    <div className={candidateView ? 'space-y-6 lg:col-span-7' : 'space-y-6'}>
                     {/* Candidate Info Section */}
                     <div className={`group rounded-3xl p-5 sm:p-7 space-y-6 transition-all duration-300 ${
-                        isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
+                        dark ? 'bg-[#092c19] border border-[#134426]' : 'bg-card shadow-card hover:shadow-2xl hover:shadow-emerald-900/5'
                     }`}>
                         <div className="flex items-center gap-3">
                             <div className="w-1.5 h-6 bg-[#44D62C] rounded-full" />
-                            <h2 className={`text-lg font-black tracking-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>{viaLink ? 'Your Details' : 'Candidate Details'}</h2>
+                            <h2 className={`text-lg font-black tracking-tight ${dark ? 'text-white' : 'text-primary-text'}`}>{viaLink ? 'Your Details' : 'Candidate Details'}</h2>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
@@ -482,7 +496,7 @@ const EmployeeReferralForm: React.FC = () => {
                                 registration={register('candidateName', { required: viaLink ? 'Please enter your name' : 'Candidate name is required' })}
                                 error={errors.candidateName?.message}
                                 placeholder={viaLink ? "Enter your full name" : "Enter candidate's full name"}
-                                className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
+                                className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
                             <Input
                                 label={viaLink ? "Your Mobile Number" : "Candidate Mobile Number"}
@@ -495,7 +509,7 @@ const EmployeeReferralForm: React.FC = () => {
                                 placeholder="e.g. 9876543210"
                                 inputMode="numeric"
                                 pattern="9999999999"
-                                className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
+                                className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
                             <Input
                                 label={viaLink ? "Your Email Address" : "Candidate Email Address"}
@@ -507,7 +521,7 @@ const EmployeeReferralForm: React.FC = () => {
                                 error={errors.candidateEmail?.message}
                                 placeholder={viaLink ? "e.g. you@example.com" : "e.g. candidate@example.com"}
                                 type="email"
-                                className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
+                                className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
                             <Input
                                 label={viaLink ? "Job You Are Applying For" : "Role Referred For"}
@@ -515,14 +529,14 @@ const EmployeeReferralForm: React.FC = () => {
                                 registration={register('candidateRole', { required: 'Role is required' })}
                                 error={errors.candidateRole?.message}
                                 placeholder="e.g. Security Guard, Supervisor"
-                                className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
+                                className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
                             <div className="md:col-span-2">
                             <Input
                                 label={viaLink ? "Your Experience / Current Role" : "Candidate's Current Experience / Role"}
                                 registration={register('referredPersonRole')}
                                 placeholder="e.g. 2 years experience in Security"
-                                className={isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
+                                className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
                             </div>
                         </div>
@@ -542,6 +556,7 @@ const EmployeeReferralForm: React.FC = () => {
                     >
                         {viaLink ? 'Submit My Application' : 'Submit Referral'}
                     </Button>
+                    </div>
                 </form>
 
                 <PageFooter className="w-full flex-shrink-0 mt-8" hideTenure />
