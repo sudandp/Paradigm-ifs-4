@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hrmApi } from '../../services/hrm.api';
 import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
+import html2canvas from 'html2canvas-pro';
 import {
   BarChart2, Users, Calendar, Award, Clock, Activity, RefreshCw, Flame,
-  Target, TrendingUp, ArrowDownRight, ChevronDown, Download, ArrowLeft
+  Target, TrendingUp, ArrowDownRight, ChevronDown, Download, ArrowLeft, FileSpreadsheet, Gift, LayoutDashboard
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import HrReportsPanel from '../../components/hr/reports/HrReportsPanel';
 
 interface Kpis {
   total: number;
@@ -37,6 +38,14 @@ const STAGE_COLORS: Record<string, string> = {
 const ReportsDashboard: React.FC = () => {
   const navigate = useNavigate();
   const isMobile = useMediaQuery('(max-width: 767px)');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const tab: 'overview' | 'reports' | 'bonus' = tabParam === 'reports' || tabParam === 'bonus' ? tabParam : 'overview';
+  const setTab = (next: 'overview' | 'reports' | 'bonus') => {
+    const params = new URLSearchParams(searchParams);
+    if (next === 'overview') params.delete('tab'); else params.set('tab', next);
+    setSearchParams(params, { replace: true });
+  };
   const [kpis, setKpis] = useState<Kpis | null>(null);
   const [funnel, setFunnel] = useState<Record<string, number>>({});
   const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
@@ -94,6 +103,18 @@ const ReportsDashboard: React.FC = () => {
         scale: 2,
         backgroundColor: isMobile ? '#041b0f' : '#f8fafc',
         useCORS: true,
+        // The cloned page restarts its fade-in animations (cards start at opacity 0), which made the
+        // PDF look washed out. Jump every animation to its end state in the clone before capturing.
+        onclone: (doc) => {
+          const style = doc.createElement('style');
+          style.textContent = '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }';
+          doc.head.appendChild(style);
+          const period = doc.getElementById('report-period');
+          if (period) {
+            period.classList.remove('hidden');
+            period.textContent += ` · Generated ${new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+          }
+        },
       });
 
       const imgData = canvas.toDataURL('image/png');
@@ -104,14 +125,22 @@ const ReportsDashboard: React.FC = () => {
       });
 
       const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      // Spill onto extra pages when the report is taller than one A4 landscape page.
+      let offset = 0;
+      pdf.addImage(imgData, 'PNG', 0, offset, pdfWidth, pdfHeight);
+      while (pdfHeight + offset > pageHeight) {
+        offset -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, offset, pdfWidth, pdfHeight);
+      }
       pdf.save(`pipeline-analytics-${new Date().toISOString().split('T')[0]}.pdf`);
       toast.success('Report downloaded successfully', { id: 'pdf-toast' });
     } catch (error) {
       console.error('Error generating PDF:', error);
-      toast.error('Failed to generate PDF', { id: 'pdf-toast' });
+      toast.error(`Failed to generate PDF${(error as any)?.message ? `: ${(error as any).message}` : ''}`, { id: 'pdf-toast' });
     } finally {
       setDownloadingPdf(false);
     }
@@ -159,9 +188,15 @@ const ReportsDashboard: React.FC = () => {
         <div className="w-full sm:w-auto">
           <h1 className={`font-bold tracking-tight ${isMobile ? 'text-xl text-white' : 'text-xl md:text-2xl text-primary-text'}`}>Pipeline Analytics</h1>
           <p className={`mt-1 text-xs md:text-sm leading-relaxed ${isMobile ? 'text-white/60' : 'text-muted'}`}>Realtime HR funnel reports & SLA metrics</p>
+          {/* Shown only in the exported PDF, where the date pickers are left out */}
+          <p id="report-period" className={`hidden mt-1 text-xs font-semibold ${isMobile ? 'text-white/80' : 'text-primary-text'}`}>
+            Period: {startDate || endDate
+              ? `${startDate ? new Date(startDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Beginning'} – ${endDate ? new Date(endDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Today'}`
+              : 'All time'}
+          </p>
         </div>
 
-        <div className={`flex items-center gap-3 w-full sm:w-auto ${isMobile ? 'flex-col' : 'flex-row'}`}>
+        <div data-html2canvas-ignore="true" className={`flex items-center gap-3 w-full sm:w-auto ${isMobile ? 'flex-col' : 'flex-row'}`}>
           {/* Date range picker */}
           <div className={`flex items-center gap-2 p-1.5 rounded-[24px] border ${isMobile ? 'bg-[#092c19] border-[#134426] shadow-[0_4px_16px_rgba(0,0,0,0.35)] w-full' : 'bg-page border-border md:bg-page md:border-border max-md:bg-white/[0.05] max-md:border-white/5'}`}>
             <input
@@ -189,18 +224,44 @@ const ReportsDashboard: React.FC = () => {
               <span className="hidden sm:inline">Refresh</span>
             </button>
             
-            <button
+            {tab === 'overview' && <button
               onClick={handleDownloadPdf}
               disabled={downloadingPdf || loading}
               className={`flex-1 sm:flex-none flex items-center justify-center gap-2 transition-all active:scale-95 ${isMobile ? 'bg-[#092c19] border border-[#134426] text-[#44D62C] hover:bg-[#041b0f] px-5 py-2.5 rounded-full font-bold shadow-md' : 'btn btn-outline btn-md border-border text-primary-text hover:bg-page'}`}
             >
               {downloadingPdf ? <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Download className="w-4 h-4" />}
               <span className="hidden sm:inline">Export PDF</span>
-            </button>
+            </button>}
           </div>
         </div>
       </div>
 
+      {/* Tabs */}
+      <div data-html2canvas-ignore="true" className={`flex gap-1 p-1 rounded-2xl w-full sm:w-fit overflow-x-auto ${isMobile ? 'bg-[#092c19] border border-[#134426]' : 'bg-white border border-border shadow-sm'}`}>
+        {([
+          { key: 'overview', label: 'Overview', Icon: LayoutDashboard },
+          { key: 'reports', label: 'Download Reports', Icon: FileSpreadsheet },
+          { key: 'bonus', label: 'Referral Bonus', Icon: Gift },
+        ] as const).map(({ key, label, Icon }) => {
+          const active = tab === key;
+          return (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                active
+                  ? (isMobile ? 'bg-[#065f46] text-white' : 'bg-emerald-700 text-white shadow-sm')
+                  : (isMobile ? 'text-white/60 hover:bg-white/5' : 'text-muted hover:bg-page hover:text-primary-text')
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      {tab === 'overview' && <>
       {/* KPI Cards */}
       {kpis && (
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-6">
@@ -321,6 +382,13 @@ const ReportsDashboard: React.FC = () => {
             )}
           </div>
         </div>
+      </div>
+
+      </>}
+
+      {/* Downloadable reports + bonus tracker (kept mounted so data loads once; left out of the snapshot PDF) */}
+      <div data-html2canvas-ignore="true" hidden={tab === 'overview'}>
+        <HrReportsPanel section={tab === 'bonus' ? 'bonus' : 'reports'} startDate={startDate} endDate={endDate} isMobile={isMobile} />
       </div>
     </div>
   );

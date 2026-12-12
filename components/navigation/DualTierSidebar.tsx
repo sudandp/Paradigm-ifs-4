@@ -536,6 +536,14 @@ export const ENTERPRISE_PILLARS: PillarConfig[] = [
         item: { id: 'hr_reports_main', label: 'HR Reports Dashboard', to: '/hrm/reports', icon: BarChart3, permission: 'view_reports_dashboard' }
       },
       {
+        type: 'link',
+        item: { id: 'hr_reports_downloads', label: 'HR Download Reports', to: '/hrm/reports?tab=reports', icon: FileSpreadsheet, permission: 'view_reports_dashboard' }
+      },
+      {
+        type: 'link',
+        item: { id: 'hr_referral_bonus', label: 'Referral Bonus', to: '/hrm/reports?tab=bonus', icon: Wallet, permission: 'view_reports_dashboard' }
+      },
+      {
         type: 'folder',
         folder: {
           id: 'rep_ops_snag',

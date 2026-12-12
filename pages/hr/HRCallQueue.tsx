@@ -7,7 +7,7 @@ import StageBadge from '../../components/hr/StageBadge';
 import Button from '../../components/ui/Button';
 import {
   Phone, Users, UserPlus, Search, RefreshCw, AlertTriangle, CheckSquare, Square, UserCheck, Calendar, Clock,
-  Target, TrendingUp, ChevronRight, Flame, Zap, UserX, Sparkles, MapPin, Send, X, Gauge, Briefcase
+  Target, TrendingUp, ChevronRight, Flame, Zap, UserX, Sparkles, MapPin, Send, X, Gauge, Briefcase, Trash2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -420,6 +420,31 @@ const HRCallQueue: React.FC = () => {
   const [assigneeId, setAssigneeId] = useState<string>('');
   const [assigning, setAssigning] = useState<boolean>(false);
   const [autoAssigning, setAutoAssigning] = useState<boolean>(false);
+  const [deleting, setDeleting] = useState<boolean>(false);
+  const isAdmin = ['admin', 'super_admin', 'superadmin'].includes(String(user?.roleId || user?.role || '').toLowerCase());
+
+  const handleBulkDelete = async () => {
+    if (!isAdmin || selectedIds.length === 0) return;
+    const names = candidates.filter((c) => selectedIds.includes(c.id)).map((c) => c.candidateName).slice(0, 5);
+    const more = selectedIds.length > names.length ? ` and ${selectedIds.length - names.length} more` : '';
+    if (!window.confirm(
+      `Permanently delete ${selectedIds.length} candidate record${selectedIds.length === 1 ? '' : 's'}?\n\n` +
+      `${names.join(', ')}${more}\n\n` +
+      'Call logs, stage history, screening, onboarding and interview data for these candidates will also be deleted. This cannot be undone.'
+    )) return;
+    setDeleting(true);
+    try {
+      const { deleted } = await hrmApi.deleteCandidates(selectedIds);
+      toast.success(`Deleted ${deleted.length} candidate record${deleted.length === 1 ? '' : 's'}`);
+      setSelectedIds([]);
+      await fetchQueue();
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || 'Failed to delete candidates');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleSelfAssign = async (candidateId: string) => {
     if (!user?.id) {
@@ -467,7 +492,7 @@ const HRCallQueue: React.FC = () => {
       const { data, error } = await supabase
         .from('users')
         .select('id, name, role_id')
-        .in('role_id', ['admin', 'hr', 'super_admin', 'developer', 'management', 'hr_ops', 'hr_recruitment', 'hr_admin'])
+        .eq('role_id', 'hr_recruitment')
         .order('name');
       if (error) throw error;
       setHrUsers(data as any[] || []);
@@ -886,78 +911,110 @@ const HRCallQueue: React.FC = () => {
       )}
 
       {/* Bulk Assignment panel (Highlighted Action Bar) */}
-      {selectedIds.length > 0 && (
-        <div className={`flex flex-col lg:flex-row justify-between items-start lg:items-center p-5 gap-4 rounded-[24px] transition-all animate-fade-in ${isMobile ? 'bg-[#092c19] border border-[#134426] shadow-[0_4px_16px_rgba(0,0,0,0.35)]' : 'bg-emerald-50/90 border border-emerald-200/80 shadow-sm'}`}>
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${isMobile ? 'bg-[#44D62C]/20' : 'bg-emerald-500/15'}`}>
-              <UserCheck className={`w-5 h-5 ${isMobile ? 'text-[#44D62C]' : 'text-emerald-700'}`} />
+      {selectedIds.length > 0 && (() => {
+        const busy = assigning || autoAssigning || bulkSending || deleting;
+        const btnBase = 'inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition-all active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+        return (
+          <div className={`flex flex-col xl:flex-row xl:items-center gap-4 px-5 py-4 rounded-2xl transition-all animate-fade-in ${isMobile ? 'bg-[#092c19] border border-[#134426] shadow-[0_4px_16px_rgba(0,0,0,0.35)]' : 'bg-emerald-50/80 border border-emerald-200/80 shadow-sm'}`}>
+            {/* Selection summary */}
+            <div className="flex items-center gap-3 min-w-0 xl:flex-1">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isMobile ? 'bg-[#44D62C]/20' : 'bg-emerald-500/15'}`}>
+                <UserCheck className={`w-5 h-5 ${isMobile ? 'text-[#44D62C]' : 'text-emerald-700'}`} />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className={`text-sm font-bold ${isMobile ? 'text-white' : 'text-primary-text'}`}>
+                    {selectedIds.length} candidate{selectedIds.length === 1 ? '' : 's'} selected
+                  </p>
+                  <button
+                    onClick={() => setSelectedIds([])}
+                    className={`inline-flex items-center gap-1 text-xs font-semibold rounded-md px-1.5 py-0.5 transition-colors cursor-pointer ${isMobile ? 'text-white/50 hover:text-white hover:bg-white/10' : 'text-muted hover:text-primary-text hover:bg-emerald-100'}`}
+                    title="Clear selection"
+                  >
+                    <X className="w-3 h-3" /> Clear
+                  </button>
+                </div>
+                <p className={`text-xs truncate ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Assign, auto-distribute or send onboarding links</p>
+              </div>
             </div>
-            <div>
-              <p className={`text-sm font-bold ${isMobile ? 'text-white' : 'text-primary-text'}`}>
-                {selectedIds.length} candidate(s) selected
-              </p>
-              <p className={`text-xs ${isMobile ? 'text-[#7D967B]' : 'text-muted'}`}>Assign to yourself, auto-distribute, select a team member, or send onboarding links</p>
+
+            {/* Actions */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={handleAssignToMe}
+                disabled={busy}
+                className={`${btnBase} bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm`}
+                title="Assign all selected candidates to yourself"
+              >
+                {assigning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}
+                Assign to Me
+              </button>
+
+              <button
+                onClick={() => handleAutoAssign()}
+                disabled={busy}
+                className={`${btnBase} bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm`}
+                title="Automatically distribute selected candidates equally across active recruiters"
+              >
+                {autoAssigning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4 fill-slate-950" />}
+                Auto Assign
+              </button>
+
+              <button
+                onClick={handleBulkSendOnboarding}
+                disabled={busy}
+                className={`${btnBase} ${isMobile ? 'bg-white/5 text-white border border-[#134426] hover:bg-white/10' : 'bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 shadow-sm'}`}
+                title="Email secure self-onboarding links to the selected candidates (ineligible ones are skipped)"
+              >
+                {bulkSending ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                Send Onboarding Links
+              </button>
+
+              <span className={`hidden sm:block w-px h-6 mx-1 ${isMobile ? 'bg-white/15' : 'bg-emerald-200'}`} aria-hidden />
+
+              {/* Recruiter picker + Assign, joined into one control */}
+              <div className={`flex items-stretch h-10 rounded-xl overflow-hidden flex-1 sm:flex-none min-w-[260px] ${isMobile ? 'border border-[#134426]' : 'border border-emerald-300 shadow-sm'}`}>
+                <select
+                  value={assigneeId}
+                  onChange={(e) => setAssigneeId(e.target.value)}
+                  className={`flex-1 min-w-0 sm:w-56 px-3 text-sm outline-none border-0 ${isMobile ? 'bg-[#041b0f] text-white' : 'bg-white text-primary-text'}`}
+                  aria-label="Select recruiter"
+                >
+                  <option value="">Select recruiter…</option>
+                  {hrUsers.map((hr) => (
+                    <option key={hr.id} value={hr.id}>
+                      {hr.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={handleBulkAssign}
+                  disabled={busy || !assigneeId}
+                  className="inline-flex items-center gap-2 px-4 text-sm font-semibold whitespace-nowrap bg-emerald-800 hover:bg-emerald-700 text-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {assigning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+                  Assign
+                </button>
+              </div>
+
+              {isAdmin && (
+                <>
+                  <span className={`hidden sm:block w-px h-6 mx-1 ${isMobile ? 'bg-white/15' : 'bg-emerald-200'}`} aria-hidden />
+                  <button
+                    onClick={handleBulkDelete}
+                    disabled={busy}
+                    className={`${btnBase} ${isMobile ? 'bg-red-500/10 text-red-300 border border-red-500/30 hover:bg-red-500/20' : 'bg-white text-red-600 border border-red-200 hover:bg-red-50 hover:border-red-300 shadow-sm'}`}
+                    title="Permanently delete the selected candidate records (admin only)"
+                  >
+                    {deleting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                    Delete
+                  </button>
+                </>
+              )}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-            {/* ⚡ Assign to Me Button */}
-            <button
-              onClick={handleAssignToMe}
-              disabled={assigning || autoAssigning}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 active:scale-95 transition-all whitespace-nowrap cursor-pointer"
-              title="Assign all selected candidates to yourself"
-            >
-              {assigning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}
-              <span>Assign to Me ({selectedIds.length})</span>
-            </button>
-
-            {/* ⚡ Auto Assign Button (Round Robin) */}
-            <button
-              onClick={() => handleAutoAssign()}
-              disabled={autoAssigning || assigning}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20 active:scale-95 transition-all whitespace-nowrap cursor-pointer"
-              title="Automatically distribute selected candidates equally across active recruiters"
-            >
-              {autoAssigning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4 fill-slate-950 text-slate-950" />}
-              <span>Auto Assign</span>
-            </button>
-
-            {/* Bulk Send Onboarding Links */}
-            <button
-              onClick={handleBulkSendOnboarding}
-              disabled={bulkSending || assigning || autoAssigning}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold active:scale-95 transition-all whitespace-nowrap cursor-pointer disabled:opacity-50 ${isMobile ? 'bg-white/5 text-white border border-[#134426] hover:bg-white/10' : 'bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 shadow-sm'}`}
-              title="Email secure self-onboarding links to the selected candidates (ineligible ones are skipped)"
-            >
-              {bulkSending ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-              <span>Send Onboarding Links</span>
-            </button>
-
-            <span className={`text-xs font-bold uppercase tracking-wider ${isMobile ? 'text-white/30' : 'text-slate-400'} hidden sm:inline`}>or</span>
-
-            <select
-              value={assigneeId}
-              onChange={(e) => setAssigneeId(e.target.value)}
-              className={`h-11 px-3 rounded-2xl text-sm outline-none flex-1 lg:flex-none ${isMobile ? 'bg-[#041b0f] border border-[#134426] text-white' : 'bg-white border border-border text-primary-text'}`}
-            >
-              <option value="">Select Recruiter...</option>
-              {hrUsers.map((hr) => (
-                <option key={hr.id} value={hr.id}>
-                  {hr.name} ({hr.role_id})
-                </option>
-              ))}
-            </select>
-            <button
-              onClick={handleBulkAssign}
-              disabled={assigning || autoAssigning}
-              className="btn btn-primary btn-md gap-2 whitespace-nowrap active:scale-95 transition-all cursor-pointer"
-            >
-              {assigning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-              Assign
-            </button>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Unassigned Helper Banner */}
       {unassignedCandidates.length > 0 && selectedIds.length === 0 && (

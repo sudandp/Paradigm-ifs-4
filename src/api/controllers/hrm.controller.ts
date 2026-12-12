@@ -862,6 +862,45 @@ export const getQueue = async (req: Request, res: Response) => {
 };
 
 // 8. PATCH /hrm/candidates/assign - Bulk HR task assignment
+// POST /hrm/candidates/bulk-delete - Permanently delete candidate records (admin only).
+// Call logs, stages, screening, onboarding, ATS and interview rows cascade with the candidate.
+const CANDIDATE_DELETE_ROLES = ['admin', 'super_admin', 'superadmin'];
+export const deleteCandidates = async (req: Request, res: Response) => {
+  try {
+    const actorId = (req as any).user?.id;
+    const { data: actor } = await supabase.from('users').select('role_id').eq('id', actorId).maybeSingle();
+    if (!actor || !CANDIDATE_DELETE_ROLES.includes(String(actor.role_id || '').toLowerCase())) {
+      return res.status(403).json({ error: 'Only admins can delete candidate records' });
+    }
+
+    const raw = req.body?.candidateIds;
+    const candidateIds: string[] = Array.isArray(raw)
+      ? Array.from(new Set(raw.filter((id: unknown): id is string => typeof id === 'string' && id.length > 0)))
+      : [];
+    if (candidateIds.length === 0) {
+      return res.status(400).json({ error: 'candidateIds must be a non-empty array' });
+    }
+    if (candidateIds.length > 200) {
+      return res.status(400).json({ error: 'Delete at most 200 candidates at a time' });
+    }
+
+    const { data: deleted, error } = await supabase
+      .from('candidate_referrals')
+      .delete()
+      .in('id', candidateIds)
+      .select('id, candidate_name');
+    if (error) throw error;
+
+    console.info(`[hrm] ${actorId} deleted ${deleted?.length || 0} candidate(s):`,
+      (deleted || []).map((d: any) => `${d.id} (${d.candidate_name})`).join(', '));
+
+    return res.json({ deleted: (deleted || []).map((d: any) => d.id) });
+  } catch (error: any) {
+    console.error('Error deleting candidates:', error);
+    return res.status(500).json({ error: error.message || 'Failed to delete candidates' });
+  }
+};
+
 export const assignHr = async (req: Request, res: Response) => {
   try {
     const { candidateIds, hrUserId } = req.body;

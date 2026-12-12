@@ -61,6 +61,8 @@ export const allNavLinks: NavLinkConfig[] = [
     { to: '/hrm/calls/queue', label: 'HR Call Queue', icon: Phone, permission: 'view_hr_call_queue', category: 'HRM Portal' },
     { to: '/hrm/letters/templates', label: 'Letter Templates', icon: LayoutTemplate, permission: 'view_letter_templates', category: 'HRM Portal' },
     { to: '/hrm/reports', label: 'Reports Dashboard', icon: BarChart3, permission: 'view_reports_dashboard', category: 'HRM Portal' },
+    { to: '/hrm/reports?tab=reports', label: 'Download Reports', icon: FileSpreadsheet, permission: 'view_reports_dashboard', category: 'HRM Portal' },
+    { to: '/hrm/reports?tab=bonus', label: 'Referral Bonus', icon: Wallet, permission: 'view_reports_dashboard', category: 'HRM Portal' },
 
     // Dashboards
     { to: '/client/dashboard', label: 'Client Dashboard', icon: BarChart3, permission: 'view_client_dashboard', category: 'Dashboards' },

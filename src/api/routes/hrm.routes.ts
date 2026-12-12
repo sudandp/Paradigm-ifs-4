@@ -9,6 +9,7 @@ import {
   getFeed,
   getQueue,
   assignHr,
+  deleteCandidates,
   createLetter,
   getLetter,
   getLetters,
@@ -22,6 +23,7 @@ import {
   getLeaderboardReport,
   getKpisReport
 } from '../controllers/hrm.controller.js';
+import { getReportDataset, markBonusPaid } from '../controllers/hrmReports.controller.js';
 import {
   getCandidateOnboarding,
   sendOffer,
@@ -61,6 +63,7 @@ router.get('/calls', getCalls);
 
 // Candidate self-onboarding (bulk route registered before /candidates/:id/* param routes)
 router.post('/candidates/bulk-send-onboarding-links', bulkSendOnboardingLinks);
+router.post('/candidates/bulk-delete', deleteCandidates); // admin only (checked in controller)
 router.get('/candidates/:id/onboarding', getCandidateOnboarding);
 router.post('/candidates/:id/send-offer', sendOffer);
 router.post('/candidates/:id/send-onboarding-link', sendOnboardingLink);
@@ -119,5 +122,7 @@ router.patch('/letters/:id/revoke', revokeLetter);
 router.get('/reports/funnel', getFunnelReport);
 router.get('/reports/leaderboard', getLeaderboardReport);
 router.get('/reports/kpis', getKpisReport);
+router.get('/reports/dataset', getReportDataset); // HR/admin only (checked in controller)
+router.post('/reports/bonus/mark-paid', markBonusPaid); // admin only
 
 export default router;

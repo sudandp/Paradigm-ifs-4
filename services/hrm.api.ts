@@ -66,6 +66,43 @@ const shouldBypassApi = () => {
  * apiFetch() already resolves the absolute backend URL (VITE_API_URL or prod),
  * so the same HTTP call works everywhere.
  */
+export interface HrmReportRow {
+  id: string;
+  created_at: string;
+  referrer_name: string | null;
+  referrer_mobile: string | null;
+  referrer_role: string | null;
+  employee_id: string | null;
+  candidate_name: string | null;
+  candidate_mobile: string | null;
+  candidate_email: string | null;
+  candidate_role: string | null;
+  site_location: string | null;
+  current_stage: string | null;
+  status: string | null;
+  assigned_hr_id: string | null;
+  assigned_hr_name: string | null;
+  assigned_at: string | null;
+  joining_date: string | null;
+  confirmed_joining_date: string | null;
+  probation_end_date: string | null;
+  bonus_eligible: boolean | null;
+  bonus_paid_at: string | null;
+  source_channel: string | null;
+  application_source: string | null;
+  ats_score_pct: number | string | null;
+  onboarding_status: string | null;
+  bank_name?: string | null;
+  account_number?: string | null;
+  ifsc_code?: string | null;
+  upi_id?: string | null;
+  first_call_at: string | null;
+  last_call_at: string | null;
+  call_count: number;
+  last_stage_at: string | null;
+  last_stage_reason: string | null;
+}
+
 export class HrmApiError extends Error {
   status: number;
   code?: string;
@@ -1711,6 +1748,18 @@ export const hrmApi = {
   updateInterview: async (interviewId: string, body: HrmInterviewUpdate) =>
     onboardingRequest<{ interview: HrmInterview; emailed: HrmInterviewEmailed }>('PUT', `/interviews/${encodeURIComponent(interviewId)}`, body),
   // ── end interview scheduling ──
+
+  /** All non-test referrals with recruiter, call and last-stage details, for the downloadable reports. */
+  getReportDataset: async () =>
+    onboardingRequest<{ rows: HrmReportRow[]; includesBankDetails: boolean; generatedAt: string }>('GET', '/reports/dataset'),
+
+  /** Marks (or clears) the referral bonus as paid. Admin only. */
+  markBonusPaid: async (candidateIds: string[], paid = true) =>
+    onboardingRequest<{ updated: string[] }>('POST', '/reports/bonus/mark-paid', { candidateIds, paid }),
+
+  /** Permanently deletes candidate records. Admin only (enforced on the server). */
+  deleteCandidates: async (candidateIds: string[]) =>
+    onboardingRequest<{ deleted: string[] }>('POST', `/candidates/bulk-delete`, { candidateIds }),
 
   bulkSendOnboardingLinks: async (candidateIds: string[]) =>
     onboardingRequest<{ sent: string[]; skipped: { id: string; reason: string }[] }>('POST', `/candidates/bulk-send-onboarding-links`, { candidateIds }),
