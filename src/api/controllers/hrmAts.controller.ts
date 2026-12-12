@@ -142,7 +142,8 @@ async function notifyUsers(userIds: string[], message: string, linkTo: string, m
     is_read: false,
   })));
   if (error) console.error('[hrmAts] in-app notification insert failed:', error.message);
-  supabase.functions.invoke('send-notification', {
+  // Awaited: on Vercel, work left running after the response is sent can be cut off.
+  await supabase.functions.invoke('send-notification', {
     body: { userIds, title, message, data: { type: 'task_assigned', link: linkTo } },
   }).catch((err: any) => console.warn('[hrmAts] push failed:', err?.message));
 }
@@ -397,7 +398,7 @@ async function notifyReferrer(referrer: ReferrerUser, candidateName: string, pos
     is_read: false,
   });
   if (error) console.error('[hrmAts] referrer notification insert failed:', error.message);
-  supabase.functions.invoke('send-notification', {
+  await supabase.functions.invoke('send-notification', {
     body: { userIds: [referrer.id], title: 'Your Referral Applied', message, data: { type: 'info', link: '/hrm/my-referrals' } },
   }).catch((err: any) => console.warn('[hrmAts] referrer push failed:', err?.message));
 }
@@ -571,16 +572,20 @@ function referralEmailHtml(heading: string, intro: string, rows: [string, string
       <h2 style="color: #006B3F; border-bottom: 2px solid #006B3F; padding-bottom: 10px;">${escapeHtml(heading)}</h2>
       <p>${intro}</p>
       <table style="border-collapse:collapse;font-size:14px;margin:12px 0;">${rowHtml}</table>
-      <p style="margin:24px 0;"><a href="${link}" style="background:#006B3F;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;">${escapeHtml(buttonText)}</a></p>
+      ${buttonText ? `<p style="margin:24px 0;"><a href="${link}" style="background:#006B3F;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:bold;">${escapeHtml(buttonText)}</a></p>` : ''}
       <p style="font-size:12px;color:#64748b;">${HRM_COMPANY_NAME}</p>
     </div>`;
 }
 
-function sendReferralEmails(to: string[], subject: string, html: string) {
-  for (const addr of new Set(to.filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))) {
-    sendEmailLogic({ to: addr, subject, html, reportType: 'hrm_onboarding', triggerType: 'hrm_onboarding' })
-      .catch((err: any) => console.warn('[hrmAts] referral email failed:', err?.message));
-  }
+/** Sends one email per valid address and resolves when all are done (failures are logged). */
+async function sendReferralEmails(to: string[], subject: string, html: string): Promise<void> {
+  const addrs = [...new Set(to.filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))];
+  if (!addrs.length) console.warn(`[hrmAts] referral email "${subject}": no valid recipient address`);
+  const results = await Promise.allSettled(addrs.map((addr) =>
+    sendEmailLogic({ to: addr, subject, html, reportType: 'hrm_onboarding', triggerType: 'hrm_onboarding' })));
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') console.warn(`[hrmAts] referral email to ${addrs[i]} failed:`, (r.reason as any)?.message);
+  });
 }
 
 // POST /referral — a candidate submits the Employee Referral form opened from an employee's shared
@@ -631,7 +636,7 @@ export const submitReferralLink = async (req: Request, res: Response) => {
       await notifyUsers(recipients,
         `🔁 ${name} was referred again for ${role} by ${details.name}`,
         REFERRALS_LIST_PATH, { category: 'candidate_referral_duplicate', candidateId: dupId }, 'Repeat Referral');
-      sendReferralEmails(hrTeam.map((u) => u.email), `Repeat referral: ${name} (${role})`,
+      await sendReferralEmails(hrTeam.map((u) => u.email), `Repeat referral: ${name} (${role})`,
         referralEmailHtml('Repeat referral', `<strong>${escapeHtml(name)}</strong> is already in the system and was referred again through an employee referral link.`,
           emailRows, 'Open referrals', REFERRALS_LIST_PATH));
       return res.status(200).json({ ok: true, duplicate: true });
@@ -669,16 +674,23 @@ export const submitReferralLink = async (req: Request, res: Response) => {
       `🆕 New referral: ${name} for ${role} · referred by ${details.name}`
         + (sourceLabel ? ` (saw the link on ${sourceLabel})` : ''),
       REFERRALS_LIST_PATH, { category: 'candidate_referral', candidateId: id, sourceChannel: heardFrom }, 'New Referral');
-    sendReferralEmails(hrTeam.map((u) => u.email), `New referral: ${name} for ${role}`,
+    const hrMail = sendReferralEmails(hrTeam.map((u) => u.email), `New referral: ${name} for ${role}`,
       referralEmailHtml('New candidate referral', `A candidate applied through <strong>${escapeHtml(details.name)}</strong>'s employee referral link.`,
         emailRows, 'Open referrals', REFERRALS_LIST_PATH));
 
     // Referring employee: in-app + push (opens My Referrals); plus email.
     await notifyReferrer(referrer, name, role, id);
     const { data: refUser } = await supabase.from('users').select('email').eq('id', referrer.id).maybeSingle();
-    sendReferralEmails([String(refUser?.email || '').trim()], `${name} applied through your referral link`,
+    const referrerMail = sendReferralEmails([String(refUser?.email || '').trim()], `${name} applied through your referral link`,
       referralEmailHtml('Your referral applied', `Hi ${escapeHtml(details.name)}, <strong>${escapeHtml(name)}</strong> applied for <strong>${escapeHtml(role)}</strong> through your referral link. The HR team will contact them; you can track the status in My Referrals.`,
         [['Candidate', name], ['Job', role]], 'View my referrals', MY_REFERRALS_PATH));
+
+    // Candidate: confirmation email.
+    const candidateMail = sendReferralEmails([email], `Application received – ${role}`,
+      referralEmailHtml('Application received',
+        `Dear <strong>${escapeHtml(name)}</strong>, thank you for applying for <strong>${escapeHtml(role)}</strong> at ${HRM_COMPANY_NAME} through ${escapeHtml(details.name)}'s referral. Our HR team will call you on the mobile number you provided.`,
+        [['Job', role], ['Mobile', mobile]], '', '/'));
+    await Promise.all([hrMail, referrerMail, candidateMail]);
 
     res.status(201).json({ ok: true, duplicate: false });
   } catch (err) {
