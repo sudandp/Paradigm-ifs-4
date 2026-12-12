@@ -628,13 +628,48 @@ export const submitReferralLink = async (req: Request, res: Response) => {
     if (!isEmail(email)) return fail(res, 400, 'validation', 'Please enter a valid email address');
     if (role.length < 2) return fail(res, 400, 'validation', 'Please enter the job you are applying for');
 
+    // Resume (required) → ATS score when the candidate picked one of HR's open positions.
+    const positionId = str(b.positionId, 36);
+    const resumePath = str(b.resumePath, 200);
+    const claimed: string[] = Array.isArray(b.claimedRequirementIds)
+      ? b.claimedRequirementIds.filter((x: any) => typeof x === 'string').slice(0, 100) : [];
+    if (!RESUME_PATH_RE.test(resumePath)) return fail(res, 400, 'validation', 'Please upload your resume');
+    if (b.consent !== true) return fail(res, 400, 'validation', 'Please read the privacy note and give your consent');
+    if (!(await requireAltcha(req, res))) return;
+
+    let position: any = null;
+    if (positionId) {
+      position = await loadPosition(positionId);
+      if (!position || !position.is_active) return fail(res, 404, 'not_found', 'This job is no longer open. Please choose another.');
+    }
+    const jobTitle = position ? String(position.title) : role;
+
+    const folder = resumePath.slice(0, resumePath.lastIndexOf('/'));
+    const fileName = resumePath.slice(resumePath.lastIndexOf('/') + 1);
+    const { data: listed } = await supabase.storage.from(RESUME_BUCKET).list(folder, { search: fileName });
+    if (!(listed || []).some((f: any) => f.name === fileName)) {
+      return fail(res, 400, 'validation', 'Resume upload not found. Please upload it again.');
+    }
+    const { data: reused } = await supabase
+      .from('candidate_referrals').select('id').eq('resume_path', resumePath).limit(1);
+    if (reused?.length) return fail(res, 409, 'resume_in_use', 'Please upload your resume again.');
+
+    const ats = position ? (() => {
+      const validIds = new Set(position.requirements.map((r: Requirement) => r.id));
+      const claimedIds = new Set(claimed.filter((x) => validIds.has(x)));
+      return computeAts(position.requirements, claimedIds, claimedIds);
+    })() : null;
+    const atsText = ats
+      ? `ATS ${ats.pct}% (${ats.points}/${ats.total} pts)` + (ats.mandatoryMissing ? ` · ${ats.mandatoryMissing} mandatory missing` : '')
+      : '';
+
     const details = await referrerDetails(referrer);
     const hrTeam = await hrRecruitmentRecipients();
     const recipients = hrTeam.map((u) => u.id);
     const sourceLabel = heardFrom !== 'employee_referral' ? (SOURCE_LABELS[heardFrom] || 'Other') : '';
     const emailRows: [string, string][] = [
-      ['Candidate', name], ['Mobile', mobile], ['Email', email], ['Job', role],
-      ['Experience', currentRole], ['Referred by', `${details.name}${details.designation ? ` (${details.designation})` : ''}`],
+      ['Candidate', name], ['Mobile', mobile], ['Email', email], ['Job', jobTitle],
+      ['ATS score', atsText], ['Resume', 'Uploaded (open the candidate in the app)'], ['Experience', currentRole], ['Referred by', `${details.name}${details.designation ? ` (${details.designation})` : ''}`],
       ['Saw the link on', sourceLabel],
     ];
 
@@ -645,9 +680,9 @@ export const submitReferralLink = async (req: Request, res: Response) => {
     const dupId = (dupMobileId as string | null) || await findDuplicateByEmail(email, details.name);
     if (dupId) {
       await notifyUsers(recipients,
-        `🔁 ${name} was referred again for ${role} by ${details.name}`,
+        `🔁 ${name} was referred again for ${jobTitle} by ${details.name}`,
         REFERRALS_LIST_PATH, { category: 'candidate_referral_duplicate', candidateId: dupId }, 'Repeat Referral');
-      await sendReferralEmails(hrTeam.map((u) => u.email), `Repeat referral: ${name} (${role})`,
+      await sendReferralEmails(hrTeam.map((u) => u.email), `Repeat referral: ${name} (${jobTitle})`,
         referralEmailHtml('Repeat referral', `<strong>${escapeHtml(name)}</strong> is already in the system and was referred again through an employee referral link.`,
           emailRows, 'Open referrals', REFERRALS_LIST_PATH));
       return res.status(200).json({ ok: true, duplicate: true });
@@ -661,7 +696,7 @@ export const submitReferralLink = async (req: Request, res: Response) => {
       candidate_name: name,
       candidate_mobile: mobile,
       candidate_email: email,
-      candidate_role: role,
+      candidate_role: jobTitle,
       referred_person_role: currentRole || null,
       referrer_name: details.name,
       referrer_mobile: details.mobile || referrer.phone,
@@ -672,35 +707,59 @@ export const submitReferralLink = async (req: Request, res: Response) => {
       is_paradigm_employee: true,
       status: 'yes',
       source_channel: heardFrom,
+      consent_at: now,
+      consent_version: APPLY_CONSENT_VERSION,
+      current_stage: 'new',
+      application_source: 'public_apply',
+      resume_path: resumePath,
+      ...(position ? {
+        position_id: position.id,
+        ats_score_pct: ats!.pct,
+        ats_points: ats!.points,
+        ats_total_points: ats!.total,
+        ats_mandatory_missing: ats!.mandatoryMissing,
+        ats_detail: ats!.detail,
+        ats_scored_at: now,
+        is_test: !!position.is_test,
+      } : {}),
       assigned_hr_id: assignee,
       assigned_at: assignee ? now : null,
     });
     if (insErr) throw insErr;
 
+    await supabase.from('hrm_candidate_stages').insert({
+      candidate_id: id, stage: 'new', reason: `Applied for ${jobTitle} through ${details.name}'s referral link`,
+    });
     await logHrmActivity(supabase, id, 'application_received', {
-      source_channel: heardFrom, referrer_id: referrer.id, referrer_name: details.name, role,
+      source_channel: heardFrom, referrer_id: referrer.id, referrer_name: details.name, role: jobTitle,
+      ...(position ? { position_id: position.id, position_title: jobTitle, ats_pct: ats!.pct, ats_points: ats!.points, ats_total: ats!.total, mandatory_missing: ats!.mandatoryMissing } : {}),
     });
     // HR Recruitment: in-app + push, opening the referrals list; plus email.
     await notifyUsers(recipients,
-      `🆕 New referral: ${name} for ${role} · referred by ${details.name}`
+      `🆕 New referral: ${name} for ${jobTitle} · referred by ${details.name}`
+        + (atsText ? ` · ${atsText}` : '')
         + (sourceLabel ? ` (saw the link on ${sourceLabel})` : ''),
       REFERRALS_LIST_PATH, { category: 'candidate_referral', candidateId: id, sourceChannel: heardFrom }, 'New Referral');
-    const hrMail = sendReferralEmails(hrTeam.map((u) => u.email), `New referral: ${name} for ${role}`,
-      referralEmailHtml('New candidate referral', `A candidate applied through <strong>${escapeHtml(details.name)}</strong>'s employee referral link.`,
+    const hrMail = sendReferralEmails(hrTeam.map((u) => u.email), `New referral: ${name} for ${jobTitle}${ats ? ` · ATS ${ats.pct}%` : ''}`,
+      referralEmailHtml('New candidate referral', `A candidate applied with their resume through <strong>${escapeHtml(details.name)}</strong>'s employee referral link. Review the resume and ATS score, and if they are suitable, send the onboarding link from the candidate's page.`,
         emailRows, 'Open referrals', REFERRALS_LIST_PATH));
 
     // Referring employee: in-app + push (opens My Referrals); plus email.
-    await notifyReferrer(referrer, name, role, id);
+    await notifyReferrer(referrer, name, jobTitle, id);
     const { data: refUser } = await supabase.from('users').select('email').eq('id', referrer.id).maybeSingle();
     const referrerMail = sendReferralEmails([String(refUser?.email || '').trim()], `${name} applied through your referral link`,
-      referralEmailHtml('Your referral applied', `Hi ${escapeHtml(details.name)}, <strong>${escapeHtml(name)}</strong> applied for <strong>${escapeHtml(role)}</strong> through your referral link. The HR team will contact them; you can track the status in My Referrals.`,
-        [['Candidate', name], ['Job', role]], 'View my referrals', MY_REFERRALS_PATH));
+      referralEmailHtml('Your referral applied', `Hi ${escapeHtml(details.name)}, <strong>${escapeHtml(name)}</strong> applied for <strong>${escapeHtml(jobTitle)}</strong> through your referral link. The HR team will contact them; you can track the status in My Referrals.`,
+        [['Candidate', name], ['Job', jobTitle]], 'View my referrals', MY_REFERRALS_PATH));
 
-    // Candidate: confirmation email.
-    const candidateMail = sendReferralEmails([email], `Application received – ${role}`,
-      referralEmailHtml('Application received',
-        `Dear <strong>${escapeHtml(name)}</strong>, thank you for applying for <strong>${escapeHtml(role)}</strong> at ${HRM_COMPANY_NAME} through ${escapeHtml(details.name)}'s referral. Our HR team will call you on the mobile number you provided.`,
-        [['Job', role], ['Mobile', mobile]], '', '/'));
+    // Candidate: welcome email with what happens next.
+    const candidateMail = sendReferralEmails([email], `Welcome to Paradigm – your application for ${jobTitle}`,
+      referralEmailHtml(`Welcome to Paradigm, ${name}!`,
+        `Thank you for applying for <strong>${escapeHtml(jobTitle)}</strong> at ${HRM_COMPANY_NAME} through <strong>${escapeHtml(details.name)}</strong>'s referral. We have received your details and resume.<br><br>`
+        + `<strong>What happens next</strong><br>`
+        + `1. Our HR team reviews your resume.<br>`
+        + `2. If your profile suits the role, HR will call you on ${escapeHtml(mobile)} for a quick interview.<br>`
+        + `3. If you are selected, you will receive an onboarding link by email to complete your joining details.`,
+        [['Job', jobTitle], ['Referred by', details.name]], '', '/'));
     await Promise.all([hrMail, referrerMail, candidateMail]);
 
     res.status(201).json({ ok: true, duplicate: false });

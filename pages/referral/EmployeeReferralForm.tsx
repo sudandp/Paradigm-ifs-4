@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, UserPlus, CheckCircle2, AlertCircle, ShieldCheck, User, Phone, Landmark, Wallet, MapPin, Hash, Sparkles, Loader2, Lock, PhoneCall, CalendarCheck, BadgeCheck } from 'lucide-react';
+import { ArrowLeft, UserPlus, CheckCircle2, AlertCircle, ShieldCheck, User, Phone, Landmark, Wallet, MapPin, Hash, Sparkles, Loader2, Lock, PhoneCall, CalendarCheck, BadgeCheck, FileUp } from 'lucide-react';
 import { useDevice } from '../../hooks/useDevice';
 import { useAuthStore } from '../../store/authStore';
 import { api } from '../../services/api';
@@ -10,7 +10,14 @@ import Select from '../../components/ui/Select';
 import PageFooter from '../../components/ui/PageFooter';
 import { useForm } from 'react-hook-form';
 import type { CandidateReferral } from '../../types';
-import { applyApi, type LinkReferrer } from '../public/apply/applyApi';
+import 'altcha';
+import type {} from 'altcha/types/react';
+import { applyApi, ALTCHA_CHALLENGE_URL, type LinkReferrer, type PublicPosition } from '../public/apply/applyApi';
+
+const RESUME_ACCEPT = '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const MAX_RESUME_MB = 5;
+const PRIVACY_POLICY_URL = 'https://sudhan-ops.github.io/paradigm-privacy-policy/';
+type AltchaElement = HTMLElement & { verify: () => Promise<{ payload: string } | null>; reset: () => void };
 
 const CITIES = [
     "Bangalore",
@@ -78,19 +85,46 @@ const EmployeeReferralForm: React.FC = () => {
     });
 
     // Open positions for the "Job You Are Applying For" dropdown (free text when none are open).
-    const [openRoles, setOpenRoles] = useState<string[]>([]);
+    const [openPositions, setOpenPositions] = useState<PublicPosition[]>([]);
     useEffect(() => {
         if (!refCode || user) return;
         let cancelled = false;
         applyApi.listPositions(refCode)
             .then(({ positions }) => {
                 if (cancelled) return;
-                setOpenRoles([...new Set(positions.map(p => p.title.trim()).filter(Boolean))]);
+                setOpenPositions(positions.filter(p => p.title?.trim()));
             })
             .catch(() => { /* fall back to free text */ });
         return () => { cancelled = true; };
     }, [refCode, user]);
     const roleChoice = watch('candidateRole');
+    const chosenPosition = useMemo(() => openPositions.find(p => p.id === roleChoice) || null, [openPositions, roleChoice]);
+
+    // Candidate application extras (shared link only): resume → ATS score, requirement answers,
+    // privacy consent and the ALTCHA "I'm not a robot" check, as on the public apply page.
+    const [resume, setResume] = useState<File | null>(null);
+    const [claimed, setClaimed] = useState<Set<string>>(new Set());
+    const [consent, setConsent] = useState(false);
+    const [homepage, setHomepage] = useState(''); // honeypot
+    const altchaRef = useRef<AltchaElement | null>(null);
+    useEffect(() => { setClaimed(new Set()); }, [roleChoice]);
+    const toggleClaim = (id: string) => setClaimed(prev => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id); else next.add(id);
+        return next;
+    });
+    const onResume = (f: File | null) => {
+        setError(null);
+        if (f && f.size > MAX_RESUME_MB * 1024 * 1024) { setError(`Resume must be smaller than ${MAX_RESUME_MB} MB`); return; }
+        setResume(f);
+    };
+    /** A fresh, single-use ALTCHA payload (each protected request burns one). */
+    const solveAltcha = async (): Promise<string> => {
+        const el = altchaRef.current;
+        const result = el && typeof el.verify === 'function' ? await el.verify() : null;
+        if (!result?.payload) throw new Error('The "I\'m not a robot" check did not complete. Please tick it and try again.');
+        return result.payload;
+    };
 
     useEffect(() => {
         if (!refCode) return;
@@ -129,14 +163,26 @@ const EmployeeReferralForm: React.FC = () => {
         setError(null);
         try {
             if (viaLink && refCode) {
+                if (!resume) throw new Error('Please upload your resume');
+                if (!consent) throw new Error('Please read the privacy note and tick the consent box');
+                const resumePath = await applyApi.uploadResume(resume, await solveAltcha());
+                const role = data.candidateRole === OTHER_ROLE
+                    ? (candidateRoleOther || '').trim()
+                    : (chosenPosition?.title || data.candidateRole);
                 await applyApi.submitReferral({
                     ref: refCode,
                     name: data.candidateName,
                     mobile: data.candidateMobile,
                     email: data.candidateEmail,
-                    role: data.candidateRole === OTHER_ROLE ? (candidateRoleOther || '').trim() : data.candidateRole,
+                    role,
+                    positionId: chosenPosition?.id,
                     currentRole: data.referredPersonRole || undefined,
                     src: heardFrom || undefined,
+                    resumePath,
+                    claimedRequirementIds: Array.from(claimed),
+                    consent: true,
+                    altcha: await solveAltcha(),
+                    homepage,
                 });
                 setIsSuccess(true);
                 return;
@@ -169,7 +215,7 @@ const EmployeeReferralForm: React.FC = () => {
                         </div>
                         <h2 className={`text-2xl sm:text-3xl font-extrabold mb-3 ${dark ? 'text-white' : 'text-gray-900'}`}>Thank you!</h2>
                         <p className={`text-sm sm:text-base leading-relaxed ${dark ? 'text-white/70' : 'text-gray-600'}`}>
-                            Your details have reached the Paradigm HR team. They will call you soon about the next steps.
+                            Welcome to Paradigm! Your application and resume have reached our HR team. They will review it and call you about the next steps. We have also sent a welcome email to your inbox.
                         </p>
                         <div className={`mt-6 rounded-2xl px-4 py-3 text-sm ${dark ? 'bg-[#041b0f] text-emerald-300 border border-[#134426]' : 'bg-emerald-50 text-emerald-800 border border-emerald-100'}`}>
                             Your application is recorded as <strong>{linkReferrer.name}</strong>'s referral.
@@ -580,7 +626,7 @@ const EmployeeReferralForm: React.FC = () => {
                                 type="email"
                                 className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
-                            {viaLink && openRoles.length > 0 ? (
+                            {viaLink && openPositions.length > 0 ? (
                                 <Select
                                     label="Job You Are Applying For"
                                     requiredIndicator={true}
@@ -590,7 +636,7 @@ const EmployeeReferralForm: React.FC = () => {
                                     className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                                 >
                                     <option value="" disabled>Select a job</option>
-                                    {openRoles.map(r => <option key={r} value={r}>{r}</option>)}
+                                    {openPositions.map(p => <option key={p.id} value={p.id}>{p.title}{p.location ? ` · ${p.location}` : ''}</option>)}
                                     <option value={OTHER_ROLE}>Other job</option>
                                 </Select>
                             ) : (
@@ -636,7 +682,61 @@ const EmployeeReferralForm: React.FC = () => {
                                 className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
                             </div>
+                            {viaLink && (
+                                <div className="md:col-span-2">
+                                    <p className={`block text-sm font-medium mb-1.5 ${dark ? 'text-white/80' : 'text-gray-700'}`}>
+                                        Your Resume <span className="text-red-500">*</span>
+                                        <span className={`ml-1 font-normal ${dark ? 'text-white/40' : 'text-gray-400'}`}>(PDF or Word, max {MAX_RESUME_MB} MB)</span>
+                                    </p>
+                                    <label htmlFor="resume" className={`flex items-center gap-3 h-12 px-4 rounded-xl border border-dashed cursor-pointer transition-colors min-w-0 ${
+                                        resume
+                                            ? (dark ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300' : 'border-emerald-500 bg-emerald-50 text-emerald-800')
+                                            : (dark ? 'border-[#134426] bg-[#041b0f] text-white/60 hover:border-emerald-500' : 'border-gray-300 bg-white text-gray-500 hover:border-emerald-600')}`}>
+                                        <FileUp className="h-4 w-4 shrink-0" />
+                                        <span className="truncate text-sm">{resume ? resume.name : 'Choose your resume file'}</span>
+                                        {resume && <CheckCircle2 className="h-4 w-4 shrink-0 ml-auto" />}
+                                    </label>
+                                    <input id="resume" type="file" accept={RESUME_ACCEPT} className="sr-only" onChange={e => onResume(e.target.files?.[0] || null)} />
+                                </div>
+                            )}
+                            {viaLink && chosenPosition && chosenPosition.requirements.length > 0 && (
+                                <div className="md:col-span-2">
+                                    <p className={`text-sm font-medium ${dark ? 'text-white/80' : 'text-gray-700'}`}>Which of these do you meet?</p>
+                                    <p className={`text-xs mb-2.5 ${dark ? 'text-white/40' : 'text-gray-500'}`}>Tick only what is true. HR will check these against your resume.</p>
+                                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                        {chosenPosition.requirements.map(r => (
+                                            <li key={r.id}>
+                                                <label className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer h-full ${dark ? 'border-[#134426] bg-[#041b0f] hover:bg-[#092c19]' : 'border-gray-200 hover:bg-gray-50'}`}>
+                                                    <input type="checkbox" className="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 shrink-0 accent-emerald-700" checked={claimed.has(r.id)} onChange={() => toggleClaim(r.id)} />
+                                                    <span className={`text-sm break-words ${dark ? 'text-white/80' : 'text-gray-800'}`}>
+                                                        {r.label}
+                                                        {r.mandatory && <span className="ml-2 text-[11px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded whitespace-nowrap">Required</span>}
+                                                    </span>
+                                                </label>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                         </div>
+                        {viaLink && (
+                            <>
+                                {/* Honeypot: hidden from people and screen readers; bots that fill it are dropped. */}
+                                <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+                                    <label htmlFor="homepage">Leave this field empty</label>
+                                    <input id="homepage" name="homepage" type="text" tabIndex={-1} autoComplete="off" value={homepage} onChange={e => setHomepage(e.target.value)} />
+                                </div>
+                                <label className={`flex items-start gap-3 text-sm ${dark ? 'text-white/70' : 'text-gray-600'}`}>
+                                    <input type="checkbox" className="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 shrink-0 accent-emerald-700" checked={consent} onChange={e => setConsent(e.target.checked)} />
+                                    <span>
+                                        I confirm these details are true and agree that Paradigm may use them and my resume to process this application and contact me.
+                                        If I am not selected, my details are deleted after 180 days.{' '}
+                                        <a href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-600 underline">Privacy Policy</a>
+                                    </span>
+                                </label>
+                                <altcha-widget ref={altchaRef as any} challenge={ALTCHA_CHALLENGE_URL} configuration={JSON.stringify({ hideFooter: true })} />
+                            </>
+                        )}
                     </div>
 
                     {error && (
