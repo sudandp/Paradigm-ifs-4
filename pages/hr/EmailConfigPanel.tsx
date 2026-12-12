@@ -2898,19 +2898,20 @@ const EmailConfigPanel: React.FC = () => {
                                             <td className="px-4 py-3 text-sm text-primary-text font-medium">{log.recipientEmail}</td>
                                             <td className="px-4 py-3 text-sm text-muted max-w-[200px] truncate">{log.subject}</td>
                                             <td className="px-4 py-3">
-                                                {log.triggerType === 'manual' ? (
-                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold uppercase text-[11px] border border-slate-200">
-                                                        Manual
-                                                    </span>
-                                                ) : (log.triggerType === 'automatic' || log.ruleId) ? (
-                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 font-bold uppercase text-[11px] border border-indigo-100">
-                                                        Automatic
-                                                    </span>
-                                                ) : (
-                                                    <span className="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold uppercase text-[11px] border border-slate-200">
-                                                        Manual
-                                                    </span>
-                                                )}
+                                                {(() => {
+                                                    const t = String(log.triggerType || log.metadata?.triggerType || log.metadata?.trigger_type || '').toLowerCase();
+                                                    const [label, cls] =
+                                                        t === 'hrm_referral' ? ['Referral', 'bg-emerald-50 text-emerald-700 border-emerald-100']
+                                                        : t === 'hrm_onboarding' ? ['HRM', 'bg-amber-50 text-amber-700 border-amber-100']
+                                                        : t === 'manual' ? ['Manual', 'bg-slate-100 text-slate-600 border-slate-200']
+                                                        : (t === 'automatic' || log.ruleId) ? ['Automatic', 'bg-indigo-50 text-indigo-600 border-indigo-100']
+                                                        : ['Manual', 'bg-slate-100 text-slate-600 border-slate-200'];
+                                                    return (
+                                                        <span className={`inline-flex px-2 py-0.5 rounded-full font-bold uppercase text-[11px] border ${cls}`}>
+                                                            {label}
+                                                        </span>
+                                                    );
+                                                })()}
                                             </td>
                                             <td className="px-4 py-3 text-xs text-muted">{format(new Date(log.createdAt), 'MMM d, h:mm a')}</td>
                                             <td className="px-4 py-3 text-xs text-red-500 max-w-[180px] truncate">{log.errorMessage || '—'}</td>

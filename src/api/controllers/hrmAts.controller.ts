@@ -583,11 +583,20 @@ async function sendReferralEmails(to: string[], subject: string, html: string): 
   if (!addrs.length) console.warn(`[hrmAts] referral email "${subject}": no valid recipient address`);
   // No reportType / smtpConfig: sendEmailLogic then uses the SMTP Configuration saved under
   // Notification Management → Email → Configuration (settings.email_config), the noreply account.
+  // triggerType 'hrm_referral' labels these as "Referral" in Email → Delivery Logs.
   const results = await Promise.allSettled(addrs.map((addr) =>
-    sendEmailLogic({ to: addr, subject, html, triggerType: 'hrm_onboarding' })));
-  results.forEach((r, i) => {
-    if (r.status === 'rejected') console.warn(`[hrmAts] referral email to ${addrs[i]} failed:`, (r.reason as any)?.message);
-  });
+    sendEmailLogic({ to: addr, subject, html, triggerType: 'hrm_referral' })));
+  // sendEmailLogic logs successful sends to email_logs; record failures there too.
+  await Promise.all(results.map(async (r, i) => {
+    if (r.status !== 'rejected') return;
+    const message = String((r.reason as any)?.message || r.reason || 'Unknown error').slice(0, 500);
+    console.warn(`[hrmAts] referral email to ${addrs[i]} failed:`, message);
+    const { error } = await supabase.from('email_logs').insert({
+      recipient_email: addrs[i], subject, status: 'failed', error_message: message, rule_id: null,
+      metadata: { trigger_type: 'hrm_referral', vercel_env: process.env.VERCEL_ENV || 'development' },
+    });
+    if (error) console.warn('[hrmAts] could not log failed referral email:', error.message);
+  }));
 }
 
 // POST /referral — a candidate submits the Employee Referral form opened from an employee's shared
