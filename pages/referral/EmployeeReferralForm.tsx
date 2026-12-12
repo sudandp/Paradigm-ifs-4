@@ -92,6 +92,18 @@ const EmployeeReferralForm: React.FC = () => {
         setIsSubmitting(true);
         setError(null);
         try {
+            if (viaLink && refCode) {
+                await applyApi.submitReferral({
+                    ref: refCode,
+                    name: data.candidateName,
+                    mobile: data.candidateMobile,
+                    email: data.candidateEmail,
+                    role: data.candidateRole,
+                    currentRole: data.referredPersonRole || undefined,
+                });
+                setIsSuccess(true);
+                return;
+            }
             await api.saveCandidateReferral({
                 ...data,
                 createdBy: linkReferrer?.id || user?.id,
@@ -100,7 +112,9 @@ const EmployeeReferralForm: React.FC = () => {
             });
             setIsSuccess(true);
         } catch (err) {
-            const errorMsg = err instanceof Error ? err.message : 'Failed to submit referral. Please try again.';
+            const errorMsg = err instanceof Error ? err.message
+                : (err && typeof err === 'object' && 'message' in err && typeof (err as { message: unknown }).message === 'string')
+                    ? (err as { message: string }).message : 'Failed to submit referral. Please try again.';
             console.error('Referral submission error:', err);
             setError(errorMsg);
         } finally {

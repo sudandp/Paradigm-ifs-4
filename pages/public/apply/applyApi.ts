@@ -75,6 +75,9 @@ export const applyApi = {
         `/positions${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`),
     /** Referrer behind a signed employee referral code (prefills the public Employee Referral form). */
     getReferrer: (ref: string) => request<{ referrer: LinkReferrer }>(`/referrer?ref=${encodeURIComponent(ref)}`),
+    /** Candidate submits the Employee Referral form from a shared link; the server credits the referrer. */
+    submitReferral: (body: { ref: string; name: string; mobile: string; email: string; role: string; currentRole?: string; homepage?: string }) =>
+        request<{ ok: true; duplicate: boolean }>('/referral', { method: 'POST', body }),
     getPosition: (id: string) => request<{ position: PublicPosition }>(`/positions/${encodeURIComponent(id)}`),
 
     uploadResume: async (file: File, altcha: string): Promise<string> => {

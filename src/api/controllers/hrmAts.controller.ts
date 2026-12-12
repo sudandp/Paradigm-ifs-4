@@ -209,6 +209,23 @@ const positionDto = (p: any, includePoints: boolean) => ({
 // The employee chose to share this link, so their referral details (name, official mobile,
 // designation, employee id, location) are shown pre-filled to whoever opens it. The id is already
 // inside the signed code; it lets the form attribute the referral to the employee.
+/** Display / record details of a verified referrer: designation, employee ID and assigned site. */
+async function referrerDetails(referrer: ReferrerUser) {
+  const [{ data: user }, { data: role }] = await Promise.all([
+    supabase.from('users').select('*').eq('id', referrer.id).maybeSingle(),
+    supabase.from('roles').select('display_name').eq('id', referrer.role).maybeSingle(),
+  ]);
+  const u: any = user || {};
+  const pick = (...vals: any[]) => String(vals.find(v => typeof v === 'string' && v.trim()) || '').trim();
+  return {
+    name: referrer.name.slice(0, 120),
+    mobile: referrer.phone.replace(/\D/g, '').slice(-10),
+    designation: pick(role?.display_name, referrer.role).slice(0, 80),
+    employeeId: pick(u.employee_id, u.employee_code, u.emp_code, u.biometric_id).slice(0, 40),
+    location: pick(u.organization_name, u.location_name, u.city, u.location).slice(0, 80), // assigned site first
+  };
+}
+
 export const getPublicReferrer = async (req: Request, res: Response) => {
   try {
     if (!(await rateLimit(supabase, `pub:referrer:${clientIp(req)}`, 60, 60))) {
@@ -216,23 +233,9 @@ export const getPublicReferrer = async (req: Request, res: Response) => {
     }
     const referrer = await resolveReferrer(supabase, req.query.ref);
     if (!referrer) return fail(res, 404, 'invalid_referral', 'This referral link is no longer valid.');
-    const [{ data: user }, { data: role }] = await Promise.all([
-      supabase.from('users').select('*').eq('id', referrer.id).maybeSingle(),
-      supabase.from('roles').select('display_name').eq('id', referrer.role).maybeSingle(),
-    ]);
-    const u: any = user || {};
-    const pick = (...vals: any[]) => String(vals.find(v => typeof v === 'string' && v.trim()) || '').trim();
+    const details = await referrerDetails(referrer);
     res.setHeader('Cache-Control', 'no-store');
-    res.status(200).json({
-      referrer: {
-        id: referrer.id,
-        name: referrer.name.slice(0, 120),
-        mobile: referrer.phone.replace(/\D/g, '').slice(-10),
-        designation: pick(role?.display_name, referrer.role).slice(0, 80),
-        employeeId: pick(u.employee_id, u.employee_code, u.emp_code, u.biometric_id).slice(0, 40),
-        location: pick(u.organization_name, u.location_name, u.city, u.location).slice(0, 80), // assigned site first
-      },
-    });
+    res.status(200).json({ referrer: { id: referrer.id, ...details } });
   } catch (err) {
     return serverError(res, 'getPublicReferrer', err);
   }
@@ -542,6 +545,85 @@ export const submitApplication = async (req: Request, res: Response) => {
     res.status(201).json({ ok: true, duplicate: false });
   } catch (err) {
     return serverError(res, 'submitApplication', err);
+  }
+};
+
+// POST /referral — a candidate submits the Employee Referral form opened from an employee's shared
+// link (?ref=). Runs server-side so the anonymous visitor never writes to candidate_referrals and
+// the referrer comes only from the signed code (a visitor cannot credit someone else).
+export const submitReferralLink = async (req: Request, res: Response) => {
+  try {
+    if (!(await rateLimit(supabase, `pub:referral:${clientIp(req)}`, 10, 3600))) {
+      return fail(res, 429, 'rate_limited', 'Too many submissions from this network. Please try again later.');
+    }
+    const b = req.body || {};
+    if (typeof b.homepage === 'string' && b.homepage.trim()) {
+      console.warn(`[hrmAts] referral honeypot tripped from ${clientIp(req)}`);
+      return res.status(201).json({ ok: true, duplicate: false });
+    }
+    const referrer = await resolveReferrer(supabase, b.ref);
+    if (!referrer) return fail(res, 404, 'invalid_referral', 'This referral link is no longer valid.');
+
+    const name = str(b.name, 120);
+    const mobile = last10(str(b.mobile, 20));
+    const email = str(b.email, 200).toLowerCase();
+    const role = str(b.role, 120);
+    const currentRole = str(b.currentRole, 200);
+    if (name.length < 2) return fail(res, 400, 'validation', 'Please enter your full name');
+    if (!/^[6-9]\d{9}$/.test(mobile)) return fail(res, 400, 'validation', 'Please enter a valid 10-digit mobile number');
+    if (!isEmail(email)) return fail(res, 400, 'validation', 'Please enter a valid email address');
+    if (role.length < 2) return fail(res, 400, 'validation', 'Please enter the job you are applying for');
+
+    const details = await referrerDetails(referrer);
+    const recipients = await alertRecipients(false);
+
+    const { data: dupMobileId, error: dupErr } = await supabase.rpc('register_duplicate_candidate_referral', {
+      p_mobile: mobile, p_referrer_name: details.name,
+    });
+    if (dupErr) throw dupErr;
+    const dupId = (dupMobileId as string | null) || await findDuplicateByEmail(email, details.name);
+    if (dupId) {
+      await notifyUsers(recipients,
+        `🔁 ${name} was referred again for ${role} by ${details.name}`,
+        `/hrm/candidate/${dupId}`, { category: 'candidate_referral_duplicate', candidateId: dupId });
+      return res.status(200).json({ ok: true, duplicate: true });
+    }
+
+    const assignee = await pickAssignee(false, recipients);
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    const { error: insErr } = await supabase.from('candidate_referrals').insert({
+      id,
+      candidate_name: name,
+      candidate_mobile: mobile,
+      candidate_email: email,
+      candidate_role: role,
+      referred_person_role: currentRole || null,
+      referrer_name: details.name,
+      referrer_mobile: details.mobile || referrer.phone,
+      referrer_role: details.designation || referrer.role,
+      employee_id: details.employeeId || null,
+      site_location: details.location || null,
+      created_by: referrer.id,
+      is_paradigm_employee: true,
+      status: 'yes',
+      source_channel: 'employee_referral',
+      assigned_hr_id: assignee,
+      assigned_at: assignee ? now : null,
+    });
+    if (insErr) throw insErr;
+
+    await logHrmActivity(supabase, id, 'application_received', {
+      source_channel: 'employee_referral', referrer_id: referrer.id, referrer_name: details.name, role,
+    });
+    await notifyUsers(recipients,
+      `🆕 New referral: ${name} for ${role} · referred by ${details.name}`,
+      `/hrm/candidate/${id}`, { category: 'candidate_referral', candidateId: id, sourceChannel: 'employee_referral' });
+    await notifyReferrer(referrer, name, role, id);
+
+    res.status(201).json({ ok: true, duplicate: false });
+  } catch (err) {
+    return serverError(res, 'submitReferralLink', err);
   }
 };
 
