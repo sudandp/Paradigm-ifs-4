@@ -23,6 +23,14 @@ export function isSouthWallEmployee(d?: OnboardingData | null | any): boolean {
 
   // Explicit SouthWall tokens
   const southWallKeywords = ['south wall', 'southwall', 'south-wall', 'swllp', 'comp_1774527590821'];
+
+  // The company saved on the record (picked in Select Organization) is the source of truth. The
+  // site / designation guesses below are only for older records saved without a company: a site such
+  // as Birla Alokya has both SouthWall guards and Paradigm help-desk / facility staff.
+  if (compName) {
+    if (southWallKeywords.some(kw => compName.includes(kw))) return true;
+    if (compName.includes('paradigm') || /^comp_/.test(compName)) return false;
+  }
   if (southWallKeywords.some(kw => compName.includes(kw) || orgName.includes(kw) || site.includes(kw) || dept.includes(kw) || des.includes(kw))) {
     return true;
   }

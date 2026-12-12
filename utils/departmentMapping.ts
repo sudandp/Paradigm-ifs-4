@@ -705,3 +705,11 @@ export function calculateDepartmentStats(
 
   return stats;
 }
+
+/**
+ * Display form of a stored department code: "ADMINISTRATION_LEVEL_2" -> "ADMINISTRATION LEVEL 2".
+ * Only for showing it; the stored value stays as-is because rules and mappings match on it.
+ */
+export function formatDepartmentLabel(value: string | null | undefined): string {
+  return String(value ?? '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+}

@@ -68,6 +68,23 @@ const OrganizationDetails = () => {
         return company ? company.entities : [];
     }, [structure, groupId, companyId, isBangalore]);
 
+    // Company (legal employer) the selected client/site belongs to: the saved name first, else look it
+    // up in the org structure by companyId, else by the company whose entities include the selected site.
+    const companyName = useMemo(() => {
+        if (data.organization?.companyName) return data.organization.companyName;
+        const companies = structure.flatMap(g => g.companies || []);
+        if (companyId) {
+            const byId = companies.find(c => c.id === companyId);
+            if (byId?.name) return byId.name;
+        }
+        const orgId = selectedOrgId || data.organization?.organizationId;
+        if (orgId) {
+            const owner = companies.find(c => (c.entities || []).some(e => e.organizationId === orgId || e.id === orgId));
+            if (owner?.name) return owner.name;
+        }
+        return '';
+    }, [data.organization?.companyName, data.organization?.organizationId, structure, companyId, selectedOrgId]);
+
     const dropdownOptions = useMemo(() => {
         let baseOptions: { id: string; name: string }[] = [];
         if (isBangalore) {
@@ -298,6 +315,12 @@ const OrganizationDetails = () => {
                                 </span>
                             </div>
                             <div className="bg-[#03130a]/60 rounded-xl p-3 border border-emerald-900/40 space-y-2">
+                                {companyName && (
+                                    <div className="flex justify-between items-center text-xs">
+                                        <span className="text-gray-500">Company:</span>
+                                        <span className="font-semibold text-white text-right max-w-[200px] truncate">{companyName}</span>
+                                    </div>
+                                )}
                                 <div className="flex justify-between items-center text-xs">
                                     <span className="text-gray-500">Client / Site:</span>
                                     <span className="font-semibold text-white text-right max-w-[200px] truncate">{data.organization.organizationName || data.organization.site || 'Site Selected'}</span>
@@ -381,6 +404,14 @@ const OrganizationDetails = () => {
             <CorrectionsBanner step="organization" />
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <Input
+                    label="Company"
+                    id="companyName"
+                    value={companyName || 'Not set'}
+                    readOnly
+                    disabled
+                    title="Company the selected client / site belongs to"
+                />
                 <Select label="Organization / Client" requiredIndicator={true} id="organizationId" error={errors.organizationId?.message} registration={register('organizationId')}>
                     <option value="">Select Organization</option>
                     {dropdownOptions.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}

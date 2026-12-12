@@ -1,3 +1,4 @@
+import { formatDepartmentLabel } from '../../utils/departmentMapping';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { getFullName } from '../../utils/personName';
 import { useNavigate } from 'react-router-dom';
@@ -425,7 +426,7 @@ const Review = () => {
                         <div className="divide-y divide-border">
                              <MobileDetailItem label="Site" value={data.organization.organizationName} />
                              <MobileDetailItem label="Designation" value={data.organization.designation} />
-                             <MobileDetailItem label="Department" value={data.organization.department} />
+                             <MobileDetailItem label="Department" value={formatDepartmentLabel(data.organization.department)} />
                              {data.organization.joiningDate && <MobileDetailItem label="Joining Date" value={formatDisplayDate(data.organization.joiningDate)} />}
                         </div>
                     </section>
@@ -700,7 +701,7 @@ const Review = () => {
                     <dl className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-6">
                         <DetailItem label="Site / Client" value={data.organization.organizationName} />
                         <DetailItem label="Designation" value={data.organization.designation} />
-                        <DetailItem label="Department" value={data.organization.department} />
+                        <DetailItem label="Department" value={formatDepartmentLabel(data.organization.department)} />
                         <DetailItem label="Joining Date" value={formatDisplayDate(data.organization.joiningDate)} />
                     </dl>
                 </section>

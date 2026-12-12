@@ -1,3 +1,4 @@
+import { formatDepartmentLabel } from '../utils/departmentMapping';
 import { PDFDocument, StandardFonts, rgb, PDFPage, PDFFont } from 'pdf-lib';
 import type { OnboardingData } from '../types';
 import { fetchStorageFile, toCanonicalStorageUrl } from '../utils/fileUrl';
@@ -357,7 +358,7 @@ export async function generateOnboardingAckSlipPdf(data: OnboardingData): Promis
   const cleanName = cleanText(fullName.toUpperCase());
   const cleanSite = cleanText(d.organization?.organizationName || '-');
   const cleanDesig = cleanText(d.organization?.designation || '-');
-  const cleanDept = cleanText(d.organization?.department || 'Operations');
+  const cleanDept = cleanText(formatDepartmentLabel(d.organization?.department) || 'Operations');
   const cleanDoj = cleanText(dojFormatted);
   const cleanWorkType = cleanText(d.organization?.workType || 'Full-time');
 

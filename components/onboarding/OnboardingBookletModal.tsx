@@ -1,3 +1,4 @@
+import { formatDepartmentLabel } from '../../utils/departmentMapping';
 import { useDialog } from '../../hooks/useDialog';
 import React, { useState, useEffect } from 'react';
 import { getFullName } from '../../utils/personName';
@@ -15,6 +16,7 @@ import { FileCheck } from 'lucide-react';
 import { formatDisplayDate } from '../../utils/date';
 import { triggerPrint } from '../../utils/printHelper';
 import { supabase } from '../../services/supabase';
+import { useCompanyLetterhead } from '../../hooks/useCompanyLetterhead';
 import { NO_FAMILY_DECLARATION_TITLE, NO_FAMILY_DECLARATION_TEXT } from '../../utils/familyDeclaration';
 
 interface OnboardingBookletModalProps {
@@ -80,6 +82,9 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
     }, [employeeData]);
 
     const dialogRef = useDialog(!(!isOpen || !employeeData), onClose);
+    // Before the early return below: hooks must run on every render.
+    const letterhead = useCompanyLetterhead(employeeData, isSouthWallEmployee(employeeData));
+
     if (!isOpen || !employeeData) return null;
 
     const d = employeeData;
@@ -261,7 +266,9 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                         {/* Company Header */}
                         <div className={`border-b-2 ${isSW ? 'border-sky-800' : 'border-emerald-700'} pb-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4`}>
                             <div className="flex items-center gap-3">
-                                {isSW ? (
+                                {letterhead.logoUrl ? (
+                                    <img src={letterhead.logoUrl} alt={letterhead.name} className="h-10 max-w-[140px] object-contain" />
+                                ) : isSW ? (
                                     <img src="/South-Wall-Logo.png" alt="SouthWall Security LLP" className="h-10 object-contain" onError={(e) => { (e.target as any).src = logo || ''; }} />
                                 ) : logo ? (
                                     <img src={logo} alt="Paradigm" className="h-10 object-contain" />
@@ -270,14 +277,17 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 )}
                                 <div>
                                     <h1 className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">
-                                        {isSW ? 'SOUTHWALL SECURITY LLP' : 'PARADIGM INTEGRATED SERVICES'}
+                                        {letterhead.name}
                                     </h1>
                                     <p className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">
                                         {isSW ? 'Security Guard Onboarding Dossier & Service Book' : 'Employee Onboarding Dossier & Service Book'}
                                     </p>
-                                    {isSW && (
+                                    {letterhead.address && (
+                                        <p className="text-[10px] text-slate-500 font-medium">{letterhead.address}</p>
+                                    )}
+                                    {(letterhead.gstNumber || letterhead.cinNumber) && (
                                         <p className="text-[10px] text-slate-500 font-medium">
-                                            198, 2nd Floor, CMH Road, Indiranagar, Bangalore - 560 038.
+                                            {[letterhead.gstNumber && `GSTIN: ${letterhead.gstNumber}`, letterhead.cinNumber && `CIN: ${letterhead.cinNumber}`].filter(Boolean).join(' · ')}
                                         </p>
                                     )}
                                 </div>
@@ -320,7 +330,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 </div>
                                 <div>
                                     <p className="text-[10px] font-bold text-slate-500 uppercase">Department</p>
-                                    <p className="font-semibold text-slate-800">{d.organization.department || 'Operations'}</p>
+                                    <p className="font-semibold text-slate-800">{formatDepartmentLabel(d.organization.department) || 'Operations'}</p>
                                 </div>
                                 <div>
                                     <p className="text-[10px] font-bold text-slate-500 uppercase">Work Type</p>
@@ -515,7 +525,9 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                         {/* Company Header */}
                         <div className={`border-b-2 ${isSW ? 'border-sky-800' : 'border-emerald-700'} pb-4 mb-5 flex flex-col sm:flex-row items-center justify-between gap-4`}>
                             <div className="flex items-center gap-3">
-                                {isSW ? (
+                                {letterhead.logoUrl ? (
+                                    <img src={letterhead.logoUrl} alt={letterhead.name} className="h-10 max-w-[140px] object-contain" />
+                                ) : isSW ? (
                                     <img src="/South-Wall-Logo.png" alt="SouthWall Security LLP" className="h-10 object-contain" onError={(e) => { (e.target as any).src = logo || ''; }} />
                                 ) : logo ? (
                                     <img src={logo} alt="Paradigm" className="h-10 object-contain" />
@@ -524,7 +536,7 @@ export const OnboardingBookletModal: React.FC<OnboardingBookletModalProps> = ({
                                 )}
                                 <div>
                                     <h2 className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">
-                                        {isSW ? 'SOUTHWALL SECURITY LLP' : 'PARADIGM INTEGRATED SERVICES'}
+                                        {letterhead.name}
                                     </h2>
                                     <p className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">
                                         Attached Verification Documents & Statutory Proofs (Page 2)

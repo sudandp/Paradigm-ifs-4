@@ -113,6 +113,22 @@ describe('SouthWall Security LLP Compliance & Onboarding Service', () => {
     expect(isSouthWallEmployee(paradigmEmployee)).toBe(false);
   });
 
+  it('trusts the saved company over the site name (shared sites like Birla Alokya)', () => {
+    const atBirla = (org: Record<string, unknown>) => ({
+      ...paradigmEmployee,
+      personal: { ...paradigmEmployee.personal, employeeId: 'PARA-5238' },
+      organization: { ...paradigmEmployee.organization, organizationName: 'Birla Alokya', site: 'Birla Alokya', designation: 'HELP DESK FEMALE', department: 'ADMINISTRATION_LEVEL_2', ...org },
+    } as unknown as OnboardingData);
+
+    expect(isSouthWallEmployee(atBirla({ companyName: 'PARADIGM INTEGRATED FACILITY SERVICES PVT LTD', companyId: 'comp_1774006215885' }))).toBe(false);
+    expect(isSouthWallEmployee(atBirla({ companyName: 'SOUTHWALL SECURITY LLP', companyId: 'comp_1774527590821' }))).toBe(true);
+    // Only a company id saved: the SouthWall id is SouthWall, any other company id is not
+    expect(isSouthWallEmployee(atBirla({ companyName: '', companyId: 'comp_1774527590821' }))).toBe(true);
+    expect(isSouthWallEmployee(atBirla({ companyName: '', companyId: 'comp_1774006215885' }))).toBe(false);
+    // Legacy record with no company saved still falls back to the site list
+    expect(isSouthWallEmployee(atBirla({ companyName: '', companyId: '' }))).toBe(true);
+  });
+
   it('generates 21-page SouthWall compliance PDF with converted SW- employee code and branding', async () => {
     // If the template exists, test generation
     const templatePath = path.resolve('public/templates/PIFS_Compliance_Data_Sheet.pdf');

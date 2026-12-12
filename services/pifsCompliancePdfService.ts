@@ -1,3 +1,4 @@
+import { formatDepartmentLabel } from '../utils/departmentMapping';
 import { PDFDocument, rgb, StandardFonts, PDFPage, PDFFont, PDFImage } from 'pdf-lib';
 import { toPdfCompatibleImageBytes } from '../utils/pdfImage';
 import type { OnboardingData } from '../types';
@@ -340,7 +341,7 @@ export async function generatePifsCompliancePdf(employeeData: OnboardingData): P
 
   const siteName = org.site || org.organizationName || (isSouthWall ? 'Southwall Security Unit' : 'Paradigm Facility');
   const designation = org.designation || (isSouthWall ? 'Security Guard' : 'Staff / Operative');
-  const department = org.department || (isSouthWall ? 'Security Operations' : 'Operations');
+  const department = formatDepartmentLabel(org.department) || (isSouthWall ? 'Security Operations' : 'Operations');
   const doj = org.joiningDate || d.enrollmentDate || new Date().toISOString().split('T')[0];
   const dob = p.dob || '-';
   const age = calculateAge(dob);
