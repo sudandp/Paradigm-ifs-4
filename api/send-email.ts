@@ -1212,7 +1212,7 @@ async function getSmtpConfig(supabase: SupabaseClient) {
 }
 
 /** Maps an smtp_accounts row to the config shape used by sendEmailLogic (mirrors process-email-schedules). */
-export function smtpConfigFromPoolAccount(acct: any) {
+function smtpConfigFromPoolAccount(acct: any) {
   const email = (acct.email || '').trim();
   return {
     host: acct.host || 'smtp.gmail.com',

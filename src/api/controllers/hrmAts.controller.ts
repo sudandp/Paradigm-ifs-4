@@ -15,7 +15,7 @@ import { rateLimit, APP_URL } from '../lib/candidateToken.js';
 import { logHrmActivity } from '../lib/onboardingInviteService.js';
 import { escapeHtml, sendHrmOnboardingEmail, type HrmOnboardingEmailKind } from '../lib/hrmOnboardingEmails.js';
 import { HRM_COMPANY_NAME } from '../lib/hrmBrand.js';
-import { sendEmailLogic, smtpConfigFromPoolAccount } from '../../../api/send-email.js';
+import { sendEmailLogic } from '../../../api/send-email.js';
 import { clientIp } from './publicOnboarding.controller.js';
 import { requireHrActor, invokeMoveStage } from './hrmOnboarding.controller.js';
 import { LEGAL_TRANSITIONS } from './hrm.controller.js';
@@ -577,30 +577,14 @@ function referralEmailHtml(heading: string, intro: string, rows: [string, string
     </div>`;
 }
 
-/** Mailbox referral emails are sent from: the same no-reply account the daily reports use. */
-const REFERRAL_FROM_EMAIL = (process.env.REFERRAL_FROM_EMAIL || 'noreply@paradigmfms.com').trim().toLowerCase();
-
-/** SMTP settings of the no-reply account in the SMTP pool (smtp_accounts), or null to use the default. */
-async function referralSmtpConfig(): Promise<any | null> {
-  const { data, error } = await supabase
-    .from('smtp_accounts').select('*').eq('is_active', true).ilike('email', REFERRAL_FROM_EMAIL).limit(1).maybeSingle();
-  if (error) console.warn('[hrmAts] no-reply SMTP lookup failed:', error.message);
-  if (!data) {
-    console.warn(`[hrmAts] ${REFERRAL_FROM_EMAIL} not found in active SMTP accounts; using the default email settings`);
-    return null;
-  }
-  return smtpConfigFromPoolAccount(data);
-}
-
 /** Sends one email per valid address and resolves when all are done (failures are logged). */
 async function sendReferralEmails(to: string[], subject: string, html: string): Promise<void> {
   const addrs = [...new Set(to.filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))];
   if (!addrs.length) console.warn(`[hrmAts] referral email "${subject}": no valid recipient address`);
-  const smtpConfig = addrs.length ? await referralSmtpConfig() : null;
+  // No reportType / smtpConfig: sendEmailLogic then uses the SMTP Configuration saved under
+  // Notification Management → Email → Configuration (settings.email_config), the noreply account.
   const results = await Promise.allSettled(addrs.map((addr) =>
-    sendEmailLogic(smtpConfig
-      ? { to: addr, subject, html, smtpConfig, triggerType: 'hrm_onboarding' }
-      : { to: addr, subject, html, triggerType: 'hrm_onboarding' })));
+    sendEmailLogic({ to: addr, subject, html, triggerType: 'hrm_onboarding' })));
   results.forEach((r, i) => {
     if (r.status === 'rejected') console.warn(`[hrmAts] referral email to ${addrs[i]} failed:`, (r.reason as any)?.message);
   });
