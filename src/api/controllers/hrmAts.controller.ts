@@ -569,6 +569,9 @@ export const submitReferralLink = async (req: Request, res: Response) => {
     const email = str(b.email, 200).toLowerCase();
     const role = str(b.role, 120);
     const currentRole = str(b.currentRole, 200);
+    // Where the candidate saw the shared link (WhatsApp, Instagram, ...). Credit still goes to the
+    // referrer through created_by; without an answer the channel is the referral link itself.
+    const heardFrom = str(b.src, 40) ? normalizeSourceChannel(b.src) : 'employee_referral';
     if (name.length < 2) return fail(res, 400, 'validation', 'Please enter your full name');
     if (!/^[6-9]\d{9}$/.test(mobile)) return fail(res, 400, 'validation', 'Please enter a valid 10-digit mobile number');
     if (!isEmail(email)) return fail(res, 400, 'validation', 'Please enter a valid email address');
@@ -607,18 +610,19 @@ export const submitReferralLink = async (req: Request, res: Response) => {
       created_by: referrer.id,
       is_paradigm_employee: true,
       status: 'yes',
-      source_channel: 'employee_referral',
+      source_channel: heardFrom,
       assigned_hr_id: assignee,
       assigned_at: assignee ? now : null,
     });
     if (insErr) throw insErr;
 
     await logHrmActivity(supabase, id, 'application_received', {
-      source_channel: 'employee_referral', referrer_id: referrer.id, referrer_name: details.name, role,
+      source_channel: heardFrom, referrer_id: referrer.id, referrer_name: details.name, role,
     });
     await notifyUsers(recipients,
-      `🆕 New referral: ${name} for ${role} · referred by ${details.name}`,
-      `/hrm/candidate/${id}`, { category: 'candidate_referral', candidateId: id, sourceChannel: 'employee_referral' });
+      `🆕 New referral: ${name} for ${role} · referred by ${details.name}`
+        + (heardFrom !== 'employee_referral' ? ` (saw the link on ${SOURCE_LABELS[heardFrom] || 'Other'})` : ''),
+      `/hrm/candidate/${id}`, { category: 'candidate_referral', candidateId: id, sourceChannel: heardFrom });
     await notifyReferrer(referrer, name, role, id);
 
     res.status(201).json({ ok: true, duplicate: false });

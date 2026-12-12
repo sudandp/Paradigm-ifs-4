@@ -24,6 +24,20 @@ const CITIES = [
     "Other"
 ];
 
+/** Where a candidate saw the shared referral link (stored as the candidate's source channel). */
+const HEARD_FROM_OPTIONS = [
+    { value: 'whatsapp', label: 'WhatsApp' },
+    { value: 'instagram', label: 'Instagram' },
+    { value: 'facebook', label: 'Facebook' },
+    { value: 'linkedin', label: 'LinkedIn' },
+    { value: 'naukri', label: 'Naukri' },
+    { value: 'indeed', label: 'Indeed' },
+    { value: 'website', label: 'Website' },
+    { value: 'other', label: 'Other (friend, family, etc.)' },
+];
+
+type ReferralFormValues = CandidateReferral & { heardFrom?: string };
+
 const EmployeeReferralForm: React.FC = () => {
     const navigate = useNavigate();
     const { isMobile } = useDevice();
@@ -48,7 +62,7 @@ const EmployeeReferralForm: React.FC = () => {
     const candidateView = !!refCode && !user;
     const dark = isMobile && !candidateView;
 
-    const { register, handleSubmit, setValue, formState: { errors } } = useForm<CandidateReferral>({
+    const { register, handleSubmit, setValue, formState: { errors } } = useForm<ReferralFormValues>({
         defaultValues: {
             referrerName: user?.name || '',
             referrerMobile: user?.phone || '',
@@ -88,7 +102,7 @@ const EmployeeReferralForm: React.FC = () => {
         }
     }, [user, linkReferrer, setValue]);
 
-    const onSubmit = async (data: CandidateReferral) => {
+    const onSubmit = async ({ heardFrom, ...data }: ReferralFormValues) => {
         setIsSubmitting(true);
         setError(null);
         try {
@@ -100,6 +114,7 @@ const EmployeeReferralForm: React.FC = () => {
                     email: data.candidateEmail,
                     role: data.candidateRole,
                     currentRole: data.referredPersonRole || undefined,
+                    src: heardFrom || undefined,
                 });
                 setIsSuccess(true);
                 return;
@@ -545,7 +560,20 @@ const EmployeeReferralForm: React.FC = () => {
                                 placeholder="e.g. Security Guard, Supervisor"
                                 className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
                             />
-                            <div className="md:col-span-2">
+                            {viaLink && (
+                                <Select
+                                    label="Where did you see this job link?"
+                                    requiredIndicator={true}
+                                    registration={register('heardFrom', { required: viaLink ? 'Please tell us where you saw this link' : false })}
+                                    error={errors.heardFrom?.message}
+                                    defaultValue=""
+                                    className={dark ? 'bg-[#041b0f] border-[#134426] text-white' : ''}
+                                >
+                                    <option value="" disabled>Select one</option>
+                                    {HEARD_FROM_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                </Select>
+                            )}
+                            <div className={viaLink ? '' : 'md:col-span-2'}>
                             <Input
                                 label={viaLink ? "Your Experience / Current Role" : "Candidate's Current Experience / Role"}
                                 registration={register('referredPersonRole')}
