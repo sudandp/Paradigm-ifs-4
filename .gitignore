@@ -109,3 +109,9 @@ print-agent/agent.log
 
 # TypeScript incremental build output
 *.tsbuildinfo
+
+# Android release keystore - never commit
+Paradigm
+*.jks
+*.keystore
+*.p12

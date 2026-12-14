@@ -1,7 +1,7 @@
 {
   "name": "paradigm-onboarding-frontend-prototype",
   "private": true,
-  "version": "29.9.0",
+  "version": "30.0.0",
   "type": "module",
   "description": "A frontend prototype for the Paradigm Employee Onboarding system, running entirely on mock data.",
   "scripts": {
@@ -114,7 +114,6 @@
     "zustand": "^4.5.2"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
     "@tailwindcss/vite": "^4.1.18",
     "@types/busboy": "^1.5.4",
     "@types/cors": "^2.8.19",

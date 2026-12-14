@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 210,
-  "latestVersionName": "29.9.0",
+  "latestVersionCode": 211,
+  "latestVersionName": "30.0.0",
   "whatsappGroupUrl": "https://chat.whatsapp.com/JCwpUeBwX3NKgOTROhY8MZ",
   "apkDownloadUrl": "https://play.google.com/store/apps/details?id=com.paradigm.ifs",
-  "releaseNotes": "Merge branch 'feat/private-onboarding-documents'\nchore: stop tracking tsconfig.node.tsbuildinfo\nMerge main into feat/private-onboarding-documents\nchore: normalize line endings in services/authService.ts\nMerge pull request #3 from sudandp/feat/candidate-self-onboarding",
+  "releaseNotes": "feat: add Bengaluru address validation and present address proof workflow for onboarding\nfeat: add late arrival gate, workflow, and request management\nfix(ui): consistent, readable action buttons on uploaded document cards\nfix(onboarding): use the saved company for SouthWall/Paradigm branding\nfeat(hrm): call queue bulk actions, admin delete, and downloadable HR reports",
   "isMandatory": false
 }

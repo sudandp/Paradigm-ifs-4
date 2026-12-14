@@ -1,11 +1,11 @@
 export const RELEASE_NOTES = {
-  version: '29.9.0',
-  date: '2026-12-08',
+  version: '30.0.0',
+  date: '2026-12-14',
   notes: [
-  "Merge branch 'feat/private-onboarding-documents'",
-  "chore: stop tracking tsconfig.node.tsbuildinfo",
-  "Merge main into feat/private-onboarding-documents",
-  "chore: normalize line endings in services/authService.ts",
-  "Merge pull request #3 from sudandp/feat/candidate-self-onboarding"
+  "feat: add Bengaluru address validation and present address proof workflow for onboarding",
+  "feat: add late arrival gate, workflow, and request management",
+  "fix(ui): consistent, readable action buttons on uploaded document cards",
+  "fix(onboarding): use the saved company for SouthWall/Paradigm branding",
+  "feat(hrm): call queue bulk actions, admin delete, and downloadable HR reports"
 ]
 };

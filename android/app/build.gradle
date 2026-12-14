@@ -10,8 +10,8 @@ android {
         applicationId "com.paradigm.ifs"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 210
-        versionName "29.9.0"
+        versionCode 211
+        versionName "30.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // Supabase credentials for background FCM service (non-secret anon key)
@@ -40,8 +40,19 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
+
+            // Package native debug symbols into the .aab so Play Console can
+            // symbolicate native crashes and ANRs (clears the "not uploaded
+            // debug symbols" warning). Needs the NDK pinned in ndkVersion below.
+            ndk {
+                debugSymbolLevel 'FULL'
+            }
         }
     }
+
+    // NDK used to extract debug symbols from the native libraries.
+    // Install it via Android Studio > SDK Manager > SDK Tools > NDK (Side by side).
+    ndkVersion "28.2.13676358"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_21
