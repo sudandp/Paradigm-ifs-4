@@ -305,11 +305,30 @@ export interface ExtractedAddress {
   source: string;
 }
 
+/** Proof for a present address that differs from the Aadhaar (permanent) address. */
+export interface PresentAddressProof {
+  type: string;
+  file: UploadedFile | null;
+}
+
+/** The field officer (record creator) confirming the present address and its proof. */
+export interface PresentAddressAttestation {
+  userId: string;
+  name: string;
+  role: string;
+  at: string;
+  /** utils/addressLocality.ts addressFingerprint() of the present address that was confirmed. */
+  addressKey: string;
+}
+
 export interface AddressDetails {
   present: Address;
   permanent: Address;
+  /** True when the present address is the same as the permanent (Aadhaar) address. */
   sameAsPresent: boolean;
   extractedAddresses?: ExtractedAddress[];
+  presentProof?: PresentAddressProof | null;
+  presentAttestation?: PresentAddressAttestation | null;
 }
 
 export interface FamilyMember {

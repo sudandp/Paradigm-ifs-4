@@ -1049,6 +1049,7 @@ const VerificationDashboard: React.FC = () => {
         const verifiedAt = new Date().toISOString();
 
         setIsApproving(true);
+        const previousRow = submissions.find(s => s.id === id);
         // Optimistic update for UI responsiveness
         setSubmissions(prev => prev.map(s => s.id === id ? { 
             ...s, 
@@ -1068,9 +1069,11 @@ const VerificationDashboard: React.FC = () => {
             await api.verifySubmission(id, 'manual');
             hotToast.success('Submission verified & approved successfully!');
             setApproveModalSubmission(null);
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to approve submission', error);
-            hotToast.error('Failed to approve submission.');
+            // Undo the optimistic "verified" row and say why (e.g. present address not yet confirmed).
+            if (previousRow) setSubmissions(prev => prev.map(s => s.id === id ? previousRow : s));
+            hotToast.error(error?.message || 'Failed to approve submission.');
         } finally {
             setIsApproving(false);
         }

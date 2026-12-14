@@ -1,4 +1,5 @@
 import { useDialog } from '../../hooks/useDialog';
+import { addressFromAadhaar, isBengaluruAddress } from '../../utils/addressLocality';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { getFullName, cleanNameTokens } from '../../utils/personName';
 import { useForm, Controller, SubmitHandler, useFieldArray, Resolver } from 'react-hook-form';
@@ -663,10 +664,10 @@ const PreUpload = () => {
                         ...(currentData.address.extractedAddresses || []).filter((a: any) => !/aadhaar/i.test(a.source)),
                         newAddress
                     ];
+                    // Aadhaar → permanent; present = Aadhaar only when it is in Bengaluru (utils/addressLocality.ts)
                     addressUpdate = {
-                        present: { ...idData.address, country: 'India', verifiedStatus: { line1: true, city: true, state: true, pincode: true, country: true } },
-                        permanent: { ...idData.address, country: 'India' },
-                        sameAsPresent: true,
+                        ...currentData.address,
+                        ...addressFromAadhaar(idData.address, currentData.address),
                         extractedAddresses: updatedList
                     };
                 }
@@ -686,10 +687,10 @@ const PreUpload = () => {
                         ...(currentData.address.extractedAddresses || []).filter((a: any) => !/aadhaar/i.test(a.source)),
                         newAddress
                     ];
+                    // Aadhaar → permanent; present = Aadhaar only when it is in Bengaluru (utils/addressLocality.ts)
                     addressUpdate = {
-                        present: { ...extractedData.address, country: 'India', verifiedStatus: { line1: true, city: true, state: true, pincode: true, country: true } },
-                        permanent: { ...extractedData.address, country: 'India' },
-                        sameAsPresent: true,
+                        ...currentData.address,
+                        ...addressFromAadhaar(extractedData.address, currentData.address),
                         extractedAddresses: updatedList
                     };
                     setToast({ message: 'Address extracted and saved.', type: 'success' });
@@ -868,8 +869,12 @@ const PreUpload = () => {
                         newAddress
                     ];
                     
-                    const isMainAddressBlank = !currentData.address.present.line1 && !currentData.address.present.city;
+                    // Bank address: only an empty present address, only in Bengaluru; never the
+                    // permanent address, which comes from Aadhaar (utils/addressLocality.ts).
+                    const isMainAddressBlank = !currentData.address.present.line1 && !currentData.address.present.city
+                        && isBengaluruAddress({ line1: resolvedLine1, line2: resolvedLine2, city: resolvedCity, pincode: resolvedPincode });
                     addressUpdate = {
+                        ...currentData.address,
                         present: isMainAddressBlank ? {
                             line1: resolvedLine1,
                             line2: resolvedLine2,
@@ -878,15 +883,8 @@ const PreUpload = () => {
                             pincode: resolvedPincode || currentData.address.present.pincode,
                             country: 'India',
                         } : currentData.address.present,
-                        permanent: isMainAddressBlank ? {
-                            line1: resolvedLine1,
-                            line2: resolvedLine2,
-                            city: resolvedCity,
-                            state: resolvedState || currentData.address.permanent.state || 'Karnataka',
-                            pincode: resolvedPincode || currentData.address.permanent.pincode,
-                            country: 'India',
-                        } : currentData.address.permanent,
-                        sameAsPresent: currentData.address.sameAsPresent,
+                        permanent: currentData.address.permanent,
+                        sameAsPresent: isMainAddressBlank ? false : currentData.address.sameAsPresent,
                         extractedAddresses: updatedList
                     };
                 }
@@ -1387,9 +1385,7 @@ const PreUpload = () => {
                         if (idExt.address && needsAddress) {
                             addressUpdate = {
                                 ...currentData.address,
-                                present: { ...currentData.address.present, ...idExt.address, country: 'India' },
-                                permanent: { ...currentData.address.permanent, ...idExt.address, country: 'India' },
-                                sameAsPresent: true,
+                                ...addressFromAadhaar(idExt.address, currentData.address),
                             };
                         }
                     } catch (e) {
@@ -1406,9 +1402,7 @@ const PreUpload = () => {
                     if (backExt.address) {
                         addressUpdate = {
                             ...currentData.address,
-                            present: { ...currentData.address.present, ...backExt.address, country: 'India' },
-                            permanent: { ...currentData.address.permanent, ...backExt.address, country: 'India' },
-                            sameAsPresent: true,
+                            ...addressFromAadhaar(backExt.address, currentData.address),
                         };
                     }
                     if (backExt.fatherName) {
@@ -1474,12 +1468,15 @@ const PreUpload = () => {
                             country: 'India',
                             pincode: extPin,
                         };
-                        addressUpdate = {
-                            ...addressUpdate,
-                            present: { ...addressUpdate.present, ...newAddr },
-                            permanent: { ...addressUpdate.permanent, ...newAddr },
-                            sameAsPresent: true,
-                        };
+                        // A bank address is never the permanent (Aadhaar) address; it may fill an empty
+                        // present address when it is in Bengaluru (utils/addressLocality.ts).
+                        if (isBengaluruAddress(newAddr)) {
+                            addressUpdate = {
+                                ...addressUpdate,
+                                present: { ...addressUpdate.present, ...newAddr },
+                                sameAsPresent: false,
+                            };
+                        }
                     }
                 } catch (e) {
                     console.warn('[PreUpload] Bank fallback extraction error:', e);
@@ -1660,22 +1657,9 @@ const PreUpload = () => {
             },
             address: aadhaarData.address
                 ? {
-                    present: {
-                        line1: aadhaarData.address.line1,
-                        city: aadhaarData.address.city,
-                        state: aadhaarData.address.state,
-                        pincode: aadhaarData.address.pincode,
-                        country: 'India',
-                        verifiedStatus: { line1: true, city: true, state: true, pincode: true, country: true },
-                    },
-                    permanent: {
-                        line1: aadhaarData.address.line1,
-                        city: aadhaarData.address.city,
-                        state: aadhaarData.address.state,
-                        pincode: aadhaarData.address.pincode,
-                        country: 'India',
-                    },
-                    sameAsPresent: true,
+                    ...currentData.address,
+                    // Aadhaar → permanent; present = Aadhaar only when it is in Bengaluru (utils/addressLocality.ts)
+                    ...addressFromAadhaar(aadhaarData.address, currentData.address),
                     extractedAddresses: [
                         ...(currentData.address.extractedAddresses || []).filter((a: any) => a.source !== 'Aadhaar Zip'),
                         {

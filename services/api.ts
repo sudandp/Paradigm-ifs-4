@@ -1,4 +1,5 @@
 import { createClient, PostgrestResponse } from '@supabase/supabase-js';
+import { presentAddressBlocker } from '../utils/addressLocality';
 import { getFullName } from '../utils/personName';
 import { Capacitor } from '@capacitor/core';
 import { getApiUrl, apiFetch } from '../utils/apiClient';
@@ -2957,9 +2958,12 @@ export const api = {
     // the employee login, links the candidate and sends the welcome email. Never auto-verify them.
     const { data: sourceRow } = await supabase
       .from('onboarding_submissions')
-      .select('source, candidate_id')
+      .select('source, candidate_id, address')
       .eq('id', id)
       .maybeSingle();
+    // Present address outside Aadhaar needs a proof and a field officer's confirmation first.
+    const addressBlocker = presentAddressBlocker((sourceRow as any)?.address);
+    if (addressBlocker) throw new Error(`Cannot verify yet: ${addressBlocker}`);
     const isCandidateSelfService = sourceRow?.source === 'candidate_self_service' && !!sourceRow?.candidate_id;
     if (isCandidateSelfService) {
       if (mode === 'auto') {
