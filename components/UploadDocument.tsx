@@ -1081,7 +1081,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                         </div>
 
                         {!isLoading && (
-                            <div className="mt-3 relative z-10 flex items-center justify-center gap-2 flex-wrap border-t border-border/30 pt-3">
+                            <div className="mt-3 relative z-10 flex items-center justify-center gap-2 flex-wrap border-t border-gray-200 pt-3">
                                 {/* View Document Button - ALWAYS VISIBLE FOR ALL FILES */}
                                 {!imageLoadError && (
                                     <button 
@@ -1093,10 +1093,10 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                                 handleViewFullSize();
                                             }
                                         }} 
-                                        className="text-xs font-bold text-emerald-100 hover:text-white flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#065f46]/85 hover:bg-[#065f46] border border-emerald-500/40 shadow-sm transition-all active:scale-95 cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700"
                                         title="View Document Preview"
                                     >
-                                        <Eye className="h-3.5 w-3.5 text-emerald-300" /> View Document
+                                        <Eye className="h-3.5 w-3.5" /> View Document
                                     </button>
                                 )}
 
@@ -1105,10 +1105,10 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                     <button 
                                         type="button" 
                                         onClick={handleOpenCrop}
-                                        className="text-xs font-bold text-amber-200 hover:text-white flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-950/70 hover:bg-amber-900 border border-amber-500/40 shadow-sm transition-all active:scale-95 cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-white hover:bg-gray-50 text-gray-700 border-gray-300 hover:border-gray-400"
                                         title="Crop Document Area"
                                     >
-                                        <Crop className="h-3.5 w-3.5 text-amber-400" /> Crop
+                                        <Crop className="h-3.5 w-3.5 text-amber-600" /> Crop
                                     </button>
                                 )}
 
@@ -1117,10 +1117,10 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                     <button 
                                         type="button" 
                                         onClick={handleRotateDocument}
-                                        className="text-xs font-bold text-indigo-200 hover:text-white flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-500/40 shadow-sm transition-all active:scale-95 cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-white hover:bg-gray-50 text-gray-700 border-gray-300 hover:border-gray-400"
                                         title="Rotate Document 90° Clockwise"
                                     >
-                                        <RotateCw className="h-3.5 w-3.5 text-indigo-400" /> Rotate
+                                        <RotateCw className="h-3.5 w-3.5 text-indigo-600" /> Rotate
                                     </button>
                                 )}
 
@@ -1129,20 +1129,20 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                     <button 
                                         type="button" 
                                         onClick={() => setIsCameraOpen(true)}
-                                        className="text-xs font-bold text-emerald-100 hover:text-white flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#064e3b] hover:bg-[#047857] border border-emerald-400/40 shadow-sm transition-all active:scale-95 cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-white hover:bg-gray-50 text-gray-700 border-gray-300 hover:border-gray-400"
                                         title="Retake photo using camera scanner"
                                     >
-                                        <Camera className="h-3.5 w-3.5 text-emerald-300" /> Retake
+                                        <Camera className="h-3.5 w-3.5 text-emerald-700" /> Retake
                                     </button>
                                 )}
 
                                 {/* Change File Button */}
                                 <label 
                                     htmlFor={inputId} 
-                                    className="text-xs font-bold text-emerald-100 hover:text-white flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#042817] hover:bg-[#063b22] border border-emerald-500/40 shadow-sm transition-all active:scale-95 cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-white hover:bg-gray-50 text-gray-700 border-gray-300 hover:border-gray-400"
                                     title="Upload Different File"
                                 >
-                                    <RefreshCw className="h-3.5 w-3.5 text-emerald-400" /> Change
+                                    <RefreshCw className="h-3.5 w-3.5 text-emerald-700" /> Change
                                 </label>
 
                                 {/* View OCR / Verify Details Button */}
@@ -1151,13 +1151,13 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                         type="button" 
                                         onClick={handleViewOrRunOcr} 
                                         disabled={isLoading}
-                                        className="text-xs font-bold text-emerald-300 hover:text-white flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-900/60 hover:bg-emerald-800 border border-emerald-500/40 shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-white hover:bg-gray-50 text-gray-700 border-gray-300 hover:border-gray-400"
                                         title={hasDisplayableExtractedData ? "Cross-check extracted OCR details" : "Scan document and view OCR details"}
                                     >
                                         {isLoading ? (
-                                            <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
+                                            <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-700" />
                                         ) : (
-                                            <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />
+                                            <CheckCircle className="h-3.5 w-3.5 text-emerald-700" />
                                         )}
                                         <span>View OCR Details</span>
                                     </button>
@@ -1167,20 +1167,20 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                     <button 
                                         type="button" 
                                         onClick={() => setShowSnippingModal(true)} 
-                                        className="text-xs font-bold text-teal-200 hover:text-white flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-950/70 hover:bg-teal-900 border border-teal-500/40 shadow-sm transition-all active:scale-95 cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-white hover:bg-gray-50 text-gray-700 border-gray-300 hover:border-gray-400"
                                         title="Offline Snipping Tool (Drag-crop & 100% Free On-Device OCR)"
                                     >
-                                        <Scissors className="h-3.5 w-3.5 text-teal-400" /> Snip & OCR
+                                        <Scissors className="h-3.5 w-3.5 text-teal-600" /> Snip & OCR
                                     </button>
                                 )}
 
                                 <button 
                                     type="button" 
                                     onClick={handleRemove} 
-                                    className="text-xs font-bold text-rose-300 hover:text-white flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 shadow-sm transition-all active:scale-95 cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-semibold border shadow-sm transition-colors active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-white hover:bg-rose-50 text-rose-600 border-rose-200 hover:border-rose-300"
                                     title="Remove File"
                                 >
-                                    <Trash2 className="h-3.5 w-3.5 text-rose-400" /> Clear
+                                    <Trash2 className="h-3.5 w-3.5" /> Clear
                                 </button>
                             </div>
                         )}
