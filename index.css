@@ -2873,3 +2873,26 @@ html.native-app .page-enter-fade    { animation: page-enter-fade 200ms ease-out;
         background: rgb(148 163 184 / 0.5);
     }
 }
+
+/* Mobile header: sync badge + notification bell (components/layouts/Header.tsx, #tour-notification-bell).
+   The mobile-wide header rule above forces header button icons to 32px and 8px padding, which made
+   these two look oversized. Keep them at a compact 34px tap target with 18–20px icons. */
+#tour-notification-bell button {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 9999px !important;
+}
+#tour-notification-bell button svg {
+    width: 18px !important;
+    height: 18px !important;
+}
+#tour-notification-bell [data-bell-anchor] button svg {
+    width: 20px !important;
+    height: 20px !important;
+}

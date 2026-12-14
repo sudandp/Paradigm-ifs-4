@@ -272,6 +272,7 @@ export const ENTERPRISE_PILLARS: PillarConfig[] = [
             { id: 'att_tracker', label: 'Real-time Tracker', to: '/finance?tab=attendance', permission: 'view_attendance_tracker' },
             { id: 'att_rules', label: 'Attendance & Shift Rules', to: '/hr/attendance-settings', permission: 'manage_attendance_rules' },
             { id: 'saturday_policy', label: '3rd Saturday Policy', to: '/hr/third-saturday-policy', permission: 'manage_attendance_rules' },
+            { id: 'late_arrival_requests', label: 'Late Arrival Requests', to: '/hr/late-arrival-requests', permission: 'manage_attendance_rules' },
             { id: 'holiday_sel', label: 'Company Holiday Selection', to: '/hr/entity-management?tab=company_holiday_selection', permission: 'view_entity_management' }
           ]
         }

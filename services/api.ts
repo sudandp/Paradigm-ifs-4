@@ -6278,6 +6278,12 @@ export const api = {
         console.warn('[Attendance] Insert confirmed after timeout. Skipping outbox to prevent duplicate entry.');
         return;
       }
+      // Refused by the late-arrival rule (DB trigger enforce_late_arrival_gate): a real rejection,
+      // not a connectivity problem, so never queue it for retry. Re-show the gate instead.
+      if (String(err?.message || '').includes('LATE_ARRIVAL_BLOCKED')) {
+        if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('late-arrival-blocked'));
+        throw new Error(String(err.message).replace(/^.*LATE_ARRIVAL_BLOCKED:\s*/, ''));
+      }
       console.warn('Failed to submit attendance to cloud, saving to outbox:', err.message);
       // Only queue in outbox if the insert genuinely failed (not just slow).
       const { recordOfflineAttendancePunch } = await import('./offline/attendanceOfflineService');
@@ -11313,13 +11319,42 @@ export const api = {
       await supabase.from('comp_off_logs').update({ status: 'earned', leave_request_id: null }).eq('leave_request_id', id);
     }
   },
+  /**
+   * Leave requests that unlocked the late-arrival gate (late_arrival_requests.leave_request_id).
+   * The employee cannot withdraw or re-date these; HR/admin can (withdrawLeaveRequestOnBehalf).
+   * The database enforces the same rule (trigger leave_requests_late_arrival_lock).
+   */
+  getLateArrivalLockedLeaveIds: async (leaveIds: string[]): Promise<Set<string>> => {
+    const ids = [...new Set(leaveIds.filter(Boolean))];
+    if (!ids.length) return new Set();
+    const { data, error } = await supabase.from('late_arrival_requests').select('leave_request_id').in('leave_request_id', ids);
+    if (error) throw error;
+    return new Set((data || []).map((r: any) => r.leave_request_id).filter(Boolean));
+  },
   withdrawLeaveRequest: async (id: string, userId: string): Promise<void> => {
     const { data: request, error: fetchError } = await supabase.from('leave_requests').select('user_id, status').eq('id', id).single();
     if (fetchError) throw fetchError;
     if (request.user_id !== userId) throw new Error('Unauthorized to withdraw this request.');
     if (['approved', 'rejected', 'cancelled'].includes(request.status)) throw new Error('Cannot withdraw an already processed request.');
+    if ((await api.getLateArrivalLockedLeaveIds([id])).has(id)) {
+      throw new Error('This leave was applied to unlock the app after arriving late. Only HR/admin can withdraw it.');
+    }
     
     const { error } = await supabase.from('leave_requests').update({ status: 'withdrawn', current_approver_id: null }).eq('id', id);
+    if (error) throw error;
+  },
+  /** HR/admin withdraws a pending request for the employee (Leave Management); recorded in approval_history. */
+  withdrawLeaveRequestOnBehalf: async (id: string, actorId: string, reason?: string): Promise<void> => {
+    const { data: request, error: fetchError } = await supabase.from('leave_requests').select('status, approval_history').eq('id', id).single();
+    if (fetchError) throw fetchError;
+    if (['approved', 'rejected', 'cancelled', 'withdrawn'].includes(request.status)) throw new Error('Only a pending request can be withdrawn.');
+    const { data: actor } = await supabase.from('users').select('name').eq('id', actorId).single();
+    const history = [...((request.approval_history as any[]) || []), {
+      approver_id: actorId, approver_name: actor?.name || 'Admin', status: 'withdrawn',
+      timestamp: new Date().toISOString(), comments: reason || 'Withdrawn by HR/admin on behalf of the employee',
+    }];
+    const { error } = await supabase.from('leave_requests')
+      .update({ status: 'withdrawn', current_approver_id: null, approval_history: history }).eq('id', id);
     if (error) throw error;
   },
   confirmLeaveByHR: async (id: string, hrId: string): Promise<void> => {

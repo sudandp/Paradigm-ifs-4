@@ -189,7 +189,9 @@ async function checkBonusEligibility() {
 }
 
 // Helper to send emails asynchronously in the background (non-blocking)
+// Untagged HRM mail routes through the SMTP pool as `hrm_onboarding`.
 async function sendHrmEmailAsync(payload: any) {
+  payload = { reportType: 'hrm_onboarding', ...payload };
   try {
     const { sendEmailLogic } = await import('../../api/send-email.js');
     console.log(`[HRM Email Async Automation] Triggering background email to ${payload.to}...`);

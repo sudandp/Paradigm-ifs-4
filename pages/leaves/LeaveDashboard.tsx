@@ -451,6 +451,20 @@ const LeaveDashboard: React.FC = () => {
         const cached = getInitialCachedBundle(user?.id, new Date().getFullYear());
         return cached?.yearlyRequests || [];
     });
+    // Leaves that unlocked the late-arrival gate: the employee can't withdraw or edit them (HR/admin can).
+    const [lateLockedLeaveIds, setLateLockedLeaveIds] = useState<Set<string>>(() => new Set());
+    const pendingRequestIdsKey = useMemo(
+        () => requests.filter(r => r.status === 'pending_manager_approval' || r.status === 'pending_hr_confirmation').map(r => r.id).sort().join(','),
+        [requests]
+    );
+    useEffect(() => {
+        if (!pendingRequestIdsKey) { setLateLockedLeaveIds(new Set()); return; }
+        let cancelled = false;
+        api.getLateArrivalLockedLeaveIds(pendingRequestIdsKey.split(','))
+            .then(ids => { if (!cancelled) setLateLockedLeaveIds(ids); })
+            .catch(() => { /* keep buttons; withdrawLeaveRequest and the DB still refuse */ });
+        return () => { cancelled = true; };
+    }, [pendingRequestIdsKey]);
     const [compOffLogs, setCompOffLogs] = useState<CompOffLog[]>(() => {
         const cached = getInitialCachedBundle(user?.id, new Date().getFullYear());
         return cached?.compOffData || [];
@@ -2625,7 +2639,7 @@ const LeaveDashboard: React.FC = () => {
             setToast({ message: 'Leave request withdrawn successfully.', type: 'success' });
             fetchData(false, true);
         } catch (error) {
-            setToast({ message: 'Failed to withdraw leave request.', type: 'error' });
+            setToast({ message: (error as any)?.message || 'Failed to withdraw leave request.', type: 'error' });
         } finally {
             setActioningRequestId(null);
         }
@@ -3723,7 +3737,9 @@ const LeaveDashboard: React.FC = () => {
                                                     >
                                                         <Eye className="h-4 w-4" />
                                                     </button>
-                                                    {['pending_manager_approval', 'rejected', 'cancelled', 'withdrawn'].includes(req.status) ? (
+                                                    {lateLockedLeaveIds.has(req.id) ? (
+                                                        <span className="text-[11px] text-muted italic font-medium" title="Applied to unlock the app after arriving late. Only HR/admin can withdraw it.">Late arrival · HR only</span>
+                                                    ) : ['pending_manager_approval', 'rejected', 'cancelled', 'withdrawn'].includes(req.status) ? (
                                                         <>
                                                             {actioningRequestId === req.id ? (
                                                                 <Loader2 className="h-4 w-4 animate-spin text-accent" />

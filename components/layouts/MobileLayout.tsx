@@ -11,6 +11,7 @@ import { getPullToRefreshHandler } from '../../hooks/usePullToRefresh';
 import Header from './Header';
 import BottomNav from './BottomNav';
 import { NotificationPanel } from '../notifications/NotificationPanel';
+import BellSpotlight from '../onboarding/BellSpotlight';
 import { useNotificationStore } from '../../store/notificationStore';
 import { useAuthStore } from '../../store/authStore';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -340,7 +341,7 @@ const MobileLayout: React.FC = () => {
                     }`}
                 >
                     <div 
-                        className="bg-[#041b0f]/95 backdrop-blur-md border-b border-emerald-900/30 pb-1.5 px-3 sm:px-4 max-w-lg mx-auto"
+                        className="bg-[#041b0f]/95 backdrop-blur-md border-b border-emerald-900/30 pb-1.5 px-4"
                         style={{
                             paddingTop: 'max(calc(var(--pt-safe, 0px) + 0.375rem), 0.625rem)'
                         }}
@@ -444,6 +445,9 @@ const MobileLayout: React.FC = () => {
             )}
 
 
+
+            {/* One-time spotlight on the header bell */}
+            {user && !isFullScreenLoading && <BellSpotlight />}
 
             {/* Notification Panel Overlay */}
             {isPanelOpen && (

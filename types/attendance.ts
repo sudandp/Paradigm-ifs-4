@@ -308,6 +308,8 @@ export interface AttendanceSettings {
     };
   };
   thirdSaturdayPolicy?: ThirdSaturdayPolicyConfig;
+  /** Late-arrival gate for office staff (see utils/lateArrivalGate.ts). */
+  lateArrivalGate?: import('../utils/lateArrivalGate').LateArrivalGateConfig;
 }
 
 export interface Holiday {

@@ -581,11 +581,11 @@ function referralEmailHtml(heading: string, intro: string, rows: [string, string
 async function sendReferralEmails(to: string[], subject: string, html: string): Promise<void> {
   const addrs = [...new Set(to.filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))];
   if (!addrs.length) console.warn(`[hrmAts] referral email "${subject}": no valid recipient address`);
-  // No reportType / smtpConfig: sendEmailLogic then uses the SMTP Configuration saved under
-  // Notification Management → Email → Configuration (settings.email_config), the noreply account.
+  // Sent from the SMTP pool account assigned `hrm_referral`, else the default noreply account
+  // (Notification Management → Email → Configuration).
   // triggerType 'hrm_referral' labels these as "Referral" in Email → Delivery Logs.
   const results = await Promise.allSettled(addrs.map((addr) =>
-    sendEmailLogic({ to: addr, subject, html, triggerType: 'hrm_referral' })));
+    sendEmailLogic({ to: addr, subject, html, reportType: 'hrm_referral', triggerType: 'hrm_referral' })));
   // sendEmailLogic logs successful sends to email_logs; record failures there too.
   await Promise.all(results.map(async (r, i) => {
     if (r.status !== 'rejected') return;

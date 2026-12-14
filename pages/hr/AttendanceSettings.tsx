@@ -3,6 +3,7 @@
 
 
 import { useDialog } from '../../hooks/useDialog';
+import LateArrivalGateSettings from '../../components/attendance/LateArrivalGateSettings';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSettingsStore } from '../../store/settingsStore';
 import Button from '../../components/ui/Button';
@@ -2527,6 +2528,12 @@ const AttendanceSettings: React.FC = () => {
                 {/* Staff Selections Tab */}
                 {(activeTab as string) === 'selections' && (
                 <section className="space-y-8">
+                    {selectedLocation === 'global' && !selectedCompanyId && !selectedEntityId && (
+                        <LateArrivalGateSettings
+                            value={(localAttendance as any).lateArrivalGate}
+                            onChange={(next) => setLocalAttendance(prev => ({ ...prev, lateArrivalGate: next }))}
+                        />
+                    )}
                     <div>
                         <h3 className="text-lg font-semibold text-primary-text mb-4 flex items-center"><Settings className="mr-2 h-5 w-5 text-muted" />Missed Check-out Configuration</h3>
                         

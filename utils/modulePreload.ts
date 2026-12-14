@@ -54,6 +54,7 @@ const MODULE_LOADERS: Record<string, PreloadFn> = {
   '/admin/approval-workflow': () => import('../pages/admin/ApprovalWorkflow'),
   '/hr/attendance-settings': () => import('../pages/hr/AttendanceSettings'),
   '/hr/third-saturday-policy': () => import('../pages/hr/ThirdSaturdayPolicyPage'),
+  '/hr/late-arrival-requests': () => import('../pages/attendance/LateArrivalRequestsPage'),
 
   // Employee Onboarding
   '/verification/dashboard': () => import('../pages/verification/VerificationDashboard'),

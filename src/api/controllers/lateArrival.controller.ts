@@ -1,0 +1,534 @@
+/**
+ * Late-arrival gate (office staff at head office).
+ *
+ * Office staff who open the app after the cutoff (default 10:00 IST) without having punched in
+ * are blocked until they: send a late-arrival request mail to latecomers@ (sent by this server,
+ * so delivery is confirmed), use their monthly permission hours, or apply leave. Admins may also
+ * skip; management staff are never gated. Access granted lasts until the access-end time
+ * (default 19:00 IST); after that only punch-out is allowed.
+ *
+ * Every decision is made here; the app only renders what /status returns. One row per person per
+ * day in late_arrival_requests records how they were let in.
+ */
+import { Request, Response } from 'express';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { sendEmailLogic } from '../../../api/send-email.js';
+import {
+  resolveLateArrivalGateConfig, classifyLateArrivalRole, nowInIST, istDateTime, hhmmToMinutes,
+  minutesToHHmm, formatLateDuration, permissionRequestMinutes, LateArrivalGateConfig,
+} from '../../../utils/lateArrivalGate.js';
+
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '';
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+
+const db = (): SupabaseClient => createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+
+const REVIEWER_ROLES = ['admin', 'super_admin', 'superadmin', 'developer', 'hr', 'hr_ops', 'management'];
+const isReviewerRole = (role: string) => REVIEWER_ROLES.includes(role) || role.includes('director');
+
+/** Leave types that mean "not expected at the office now" and so lift the gate. */
+const NON_RESOLVING_LEAVE_TYPES = ['permission', 'correction', 'regularization', 'blue leave work', 'holiday work'];
+const DEAD_STATUSES = ['rejected', 'withdrawn', 'cancelled'];
+
+/** settings.attendance_settings is saved snake_case (services/api.ts toSnakeCase); read it camelCase. */
+const camelize = (v: any): any => {
+  if (Array.isArray(v)) return v.map(camelize);
+  if (v && typeof v === 'object') {
+    const out: Record<string, any> = {};
+    for (const k of Object.keys(v)) out[k.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase())] = camelize(v[k]);
+    return out;
+  }
+  return v;
+};
+
+const escapeHtml = (s: any) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+interface GateContext {
+  cfg: LateArrivalGateConfig;
+  attendanceSettings: any;
+  user: any;
+  roleClass: 'office' | 'admin' | 'exempt';
+  today: string;
+  nowMins: number;
+  cutoffMins: number;
+  accessEndMins: number;
+}
+
+async function loadContext(supabase: SupabaseClient, userId: string): Promise<GateContext> {
+  const [{ data: settingsRow, error: settingsErr }, { data: user, error: userErr }] = await Promise.all([
+    supabase.from('settings').select('attendance_settings').eq('id', 'singleton').maybeSingle(),
+    supabase.from('users').select('id, name, email, role_id, reporting_manager_id').eq('id', userId).maybeSingle(),
+  ]);
+  // A failed lookup must not read as "no user" (that silently exempts everyone): surface it.
+  if (settingsErr) throw new Error(`Could not load attendance settings: ${settingsErr.message}`);
+  if (userErr) throw new Error(`Could not load user: ${userErr.message}`);
+  const attendanceSettings = camelize((settingsRow as any)?.attendance_settings || {});
+  const cfg = resolveLateArrivalGateConfig(attendanceSettings);
+  const { dateStr, minutes } = nowInIST();
+  return {
+    cfg,
+    attendanceSettings,
+    user,
+    roleClass: user ? classifyLateArrivalRole(user.role_id, attendanceSettings, cfg) : 'exempt',
+    today: dateStr,
+    nowMins: minutes,
+    cutoffMins: hhmmToMinutes(cfg.cutoffTime),
+    accessEndMins: hhmmToMinutes(cfg.accessUntilTime),
+  };
+}
+
+async function isHeadOfficeUser(supabase: SupabaseClient, ctx: GateContext): Promise<boolean> {
+  if (!ctx.cfg.headOfficeLocationIds.length) return true;
+  const { data } = await supabase
+    .from('user_locations')
+    .select('location_id')
+    .eq('user_id', ctx.user.id)
+    .in('location_id', ctx.cfg.headOfficeLocationIds)
+    .limit(1);
+  return !!data?.length;
+}
+
+/** Today's punches: whether they punched in at all, and whether they are punched in right now. */
+async function getTodayPunchState(supabase: SupabaseClient, userId: string, today: string) {
+  const start = istDateTime(today, '00:00');
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  const { data } = await supabase
+    .from('attendance_events')
+    .select('type, timestamp')
+    .eq('user_id', userId)
+    .gte('timestamp', start.toISOString())
+    .lt('timestamp', end.toISOString())
+    .in('type', ['punch-in', 'punch_in', 'punch-out', 'punch_out', 'site-in', 'site_in', 'site-out', 'site_out'])
+    .order('timestamp', { ascending: true });
+  const events = data || [];
+  const isIn = (t: string) => t === 'punch-in' || t === 'punch_in' || t === 'site-in' || t === 'site_in';
+  const last = events[events.length - 1];
+  return { punchedInToday: events.some((e: any) => isIn(e.type)), checkedIn: !!last && isIn(last.type) };
+}
+
+async function getTodayLeave(supabase: SupabaseClient, userId: string, today: string) {
+  const { data } = await supabase
+    .from('leave_requests')
+    .select('id, leave_type, status, day_option')
+    .eq('user_id', userId)
+    .lte('start_date', today)
+    .gte('end_date', today);
+  return (data || []).find((r: any) =>
+    !DEAD_STATUSES.includes(String(r.status || '').toLowerCase())
+    && !NON_RESOLVING_LEAVE_TYPES.includes(String(r.leave_type || '').toLowerCase())) || null;
+}
+
+async function getPermissionEligibility(supabase: SupabaseClient, ctx: GateContext, lateMinutes: number) {
+  const rules = ctx.attendanceSettings?.office || {};
+  const enabled = rules.enablePermission !== false;
+  const poolMins = Math.round(((rules.maxPermissionDurationHours && rules.maxPermissionDurationHours >= 3) ? rules.maxPermissionDurationHours : 3) * 60);
+  const maxCount = Number(rules.maxPermissionsPerMonth) || 3;
+
+  const monthStart = `${ctx.today.slice(0, 7)}-01`;
+  const [y, m] = ctx.today.split('-').map(Number);
+  const nextMonthStart = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+  const { data } = await supabase
+    .from('leave_requests')
+    .select('id, status, correction_details, start_date')
+    .eq('user_id', ctx.user.id)
+    .eq('leave_type', 'Permission')
+    .gte('start_date', monthStart)
+    .lt('start_date', nextMonthStart);
+  const live = (data || []).filter((r: any) => !DEAD_STATUSES.includes(String(r.status || '').toLowerCase()));
+  const usedMins = live.reduce((sum: number, r: any) => sum + permissionRequestMinutes(r.correction_details), 0);
+  const remainingMins = Math.max(0, poolMins - usedMins);
+
+  let reason: string | null = null;
+  if (!enabled) reason = 'Permission is turned off by the administrator.';
+  else if (live.length >= maxCount) reason = `You have used all ${maxCount} permissions for this month.`;
+  else if (lateMinutes > remainingMins) reason = remainingMins > 0
+    ? `You are ${formatLateDuration(lateMinutes)} late but only have ${formatLateDuration(remainingMins)} of permission left this month.`
+    : 'Your monthly permission hours are used up.';
+
+  return { eligible: !reason, reason, poolMins, usedMins, remainingMins, countUsed: live.length, maxCount };
+}
+
+/** This month's late days, and how many of them were unlocked with a request mail. */
+async function getMonthLateCounts(supabase: SupabaseClient, userId: string, today: string) {
+  const { data, error } = await supabase
+    .from('late_arrival_requests')
+    .select('method')
+    .eq('user_id', userId)
+    .gte('request_date', `${today.slice(0, 7)}-01`)
+    .lte('request_date', today);
+  if (error) throw error;
+  const rows = data || [];
+  return { total: rows.length, emails: rows.filter((r: any) => r.method === 'email').length };
+}
+
+/** Office half-day threshold (Attendance Rules → office.minimumHoursHalfDay), as the attendance engine uses it. */
+const halfDayHoursOf = (ctx: GateContext) => Number(ctx.attendanceSettings?.office?.minimumHoursHalfDay) || 4;
+
+const accessUntilIso = (ctx: GateContext) => istDateTime(ctx.today, ctx.cfg.accessUntilTime).toISOString();
+
+/** Inserts today's row; if one already exists (double tap / race) returns that one. */
+async function recordUnlock(supabase: SupabaseClient, ctx: GateContext, row: Record<string, any>) {
+  const payload = {
+    user_id: ctx.user.id,
+    request_date: ctx.today,
+    late_minutes: Math.max(0, ctx.nowMins - ctx.cutoffMins),
+    access_until: accessUntilIso(ctx),
+    ...row,
+  };
+  const { data, error } = await supabase.from('late_arrival_requests').insert(payload).select('*').single();
+  if (!error) return data;
+  if ((error as any).code === '23505') {
+    const { data: existing } = await supabase.from('late_arrival_requests')
+      .select('*').eq('user_id', ctx.user.id).eq('request_date', ctx.today).maybeSingle();
+    return existing;
+  }
+  throw error;
+}
+
+/**
+ * The gate decision for the signed-in user.
+ * gated=false → app is open. gated=true → mode 'late' (choose an option) or 'expired' (after the
+ * access-end time; only punch-out allowed).
+ */
+async function computeStatus(supabase: SupabaseClient, ctx: GateContext) {
+  const base = {
+    cutoffTime: ctx.cfg.cutoffTime,
+    accessUntilTime: ctx.cfg.accessUntilTime,
+    today: ctx.today,
+  };
+  if (!ctx.cfg.enabled || !ctx.user || ctx.roleClass === 'exempt') return { ...base, gated: false, reason: 'not_applicable' };
+  if (!(await isHeadOfficeUser(supabase, ctx))) return { ...base, gated: false, reason: 'not_head_office' };
+
+  const { data: existing } = await supabase.from('late_arrival_requests')
+    .select('*').eq('user_id', ctx.user.id).eq('request_date', ctx.today).maybeSingle();
+
+  if (existing) {
+    if (Date.now() < new Date(existing.access_until).getTime()) {
+      return { ...base, gated: false, reason: 'unlocked', request: existing };
+    }
+    // Access window over: lock, but let them punch out.
+    const { checkedIn } = await getTodayPunchState(supabase, ctx.user.id, ctx.today);
+    return { ...base, gated: true, mode: 'expired', checkedIn, request: existing };
+  }
+
+  if (ctx.nowMins < ctx.cutoffMins) return { ...base, gated: false, reason: 'before_cutoff' };
+
+  const { punchedInToday } = await getTodayPunchState(supabase, ctx.user.id, ctx.today);
+  if (punchedInToday) return { ...base, gated: false, reason: 'punched_in' };
+
+  // Leave / WFH applied for today (via the "Apply leave" option or earlier): record it and open up.
+  const leave = await getTodayLeave(supabase, ctx.user.id, ctx.today);
+  if (leave) {
+    const request = await recordUnlock(supabase, ctx, { method: 'leave', leave_request_id: leave.id, status: 'pending' });
+    return { ...base, gated: false, reason: 'leave', request };
+  }
+
+  const lateMinutes = ctx.nowMins - ctx.cutoffMins;
+  const afterHours = ctx.nowMins >= ctx.accessEndMins;
+  const [permission, counts] = await Promise.all([
+    getPermissionEligibility(supabase, ctx, lateMinutes),
+    getMonthLateCounts(supabase, ctx.user.id, ctx.today),
+  ]);
+  const requestsLimit = ctx.cfg.maxRequestsPerMonth;
+  // Request mails only between the cutoff and requestWindowEnd (default 10:00–10:30 IST).
+  const requestWindowOpen = ctx.nowMins < hhmmToMinutes(ctx.cfg.requestWindowEnd);
+  return {
+    ...base,
+    gated: true,
+    mode: 'late',
+    lateMinutes,
+    afterHours,
+    canSkip: ctx.roleClass === 'admin',
+    latecomersEmail: ctx.cfg.latecomersEmail,
+    minReasonChars: ctx.cfg.minReasonChars,
+    permission: afterHours ? { ...permission, eligible: false, reason: `Access ends at ${ctx.cfg.accessUntilTime}.` } : permission,
+    monthLateCount: counts.total,
+    requestsUsed: counts.emails,
+    requestsLimit,
+    requestsLeft: Math.max(0, requestsLimit - counts.emails),
+    halfDayHours: halfDayHoursOf(ctx),
+    requestWindowEnd: ctx.cfg.requestWindowEnd,
+    requestWindowOpen,
+  };
+}
+
+const userIdOf = (req: Request) => (req as any).user?.id as string | undefined;
+
+/** Roles allowed to act as the user they are impersonating in the app ("Viewing as …"). */
+const IMPERSONATOR_ROLES = ['admin', 'super_admin', 'superadmin', 'developer'];
+
+/**
+ * The user the gate is evaluated for. App impersonation is client-side only (the session token
+ * stays the admin's), so the app sends X-Act-As-User; it is honoured only for admins/developers.
+ */
+async function gateUserId(req: Request, supabase: SupabaseClient): Promise<string | undefined> {
+  const realId = userIdOf(req);
+  const actAs = String(req.headers['x-act-as-user'] || '').trim();
+  if (!realId || !actAs || actAs === realId) return realId;
+  const { data } = await supabase.from('users').select('role_id').eq('id', realId).maybeSingle();
+  if (!IMPERSONATOR_ROLES.includes(String((data as any)?.role_id || '').toLowerCase())) return realId;
+  return actAs;
+}
+
+export async function getLateArrivalStatus(req: Request, res: Response) {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const supabase = db();
+    const userId = await gateUserId(req, supabase);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const ctx = await loadContext(supabase, userId);
+    return res.json(await computeStatus(supabase, ctx));
+  } catch (err: any) {
+    console.error('[lateArrival] status failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to check late-arrival status' });
+  }
+}
+
+/** Common precondition for the unlock options: user must currently be gated in 'late' mode. */
+async function requireLateGate(supabase: SupabaseClient, userId: string) {
+  const ctx = await loadContext(supabase, userId);
+  const status: any = await computeStatus(supabase, ctx);
+  if (!status.gated || status.mode !== 'late') {
+    return { ctx, status, error: status.gated ? 'Your access for today has ended.' : 'You are not blocked right now.' };
+  }
+  return { ctx, status, error: null as string | null };
+}
+
+/** Option: send the late-arrival request mail. Unlocks only once the SMTP server accepts it. */
+export async function sendLateArrivalRequest(req: Request, res: Response) {
+  try {
+    const supabase = db();
+    const userId = await gateUserId(req, supabase);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const { ctx, status, error } = await requireLateGate(supabase, userId);
+    if (error) return res.status(409).json({ error, status });
+    if (status.afterHours) return res.status(409).json({ error: `Requests can't be sent after ${ctx.cfg.accessUntilTime}. Please apply leave.` });
+    if (!status.requestWindowOpen) {
+      return res.status(409).json({ error: `Late requests can only be sent between ${ctx.cfg.cutoffTime} and ${ctx.cfg.requestWindowEnd}. Please use permission hours or apply leave.`, status });
+    }
+    if (!status.requestsLeft) {
+      return res.status(409).json({ error: `You have already sent ${status.requestsUsed} of ${status.requestsLimit} late requests this month. Please use permission hours or apply leave.`, status });
+    }
+
+    const reason = String(req.body?.reason || '').trim().slice(0, 500);
+    if (reason.length < ctx.cfg.minReasonChars) {
+      return res.status(400).json({ error: `Please describe why you are late (at least ${ctx.cfg.minReasonChars} characters).` });
+    }
+
+    const u = ctx.user;
+    let managerName = '';
+    if (u.reporting_manager_id) {
+      const { data: mgr } = await supabase.from('users').select('name').eq('id', u.reporting_manager_id).maybeSingle();
+      managerName = (mgr as any)?.name || '';
+    }
+    const nowLabel = minutesToHHmm(ctx.nowMins);
+    const dateLabel = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date());
+    const subject = `Late Arrival Request – ${String(u.name || 'Employee').replace(/[\r\n]+/g, ' ')} – ${dateLabel}, ${nowLabel}`;
+    const row = (k: string, v: string) => `<tr><td style="padding:6px 12px;color:#64748b;font-size:13px;white-space:nowrap">${k}</td><td style="padding:6px 12px;color:#0f172a;font-size:13px;font-weight:600">${escapeHtml(v)}</td></tr>`;
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
+        <div style="background:#006B3F;color:#fff;padding:16px 20px;font-size:16px;font-weight:700">Late Arrival Request</div>
+        <div style="padding:20px">
+          <p style="margin:0 0 8px;color:#334155;font-size:14px"><strong>${escapeHtml(u.name)}</strong> wrote:</p>
+          <div style="white-space:pre-wrap;background:#f8fafc;border-left:4px solid #006B3F;padding:12px 14px;border-radius:4px;color:#0f172a;font-size:14px;line-height:1.5">${escapeHtml(reason)}</div>
+          <table style="border-collapse:collapse;margin-top:16px;width:100%">
+            ${row('Employee', u.name || '')}
+            ${row('Email', u.email || '')}
+            ${managerName ? row('Reporting manager', managerName) : ''}
+            ${row('Date', dateLabel)}
+            ${row('Request time', `${nowLabel} (cutoff ${ctx.cfg.cutoffTime})`)}
+            ${row('Late by', formatLateDuration(status.lateMinutes))}
+            ${row('Late days this month', String((status.monthLateCount || 0) + 1))}
+            ${row('Request mails this month', `${(status.requestsUsed || 0) + 1} of ${status.requestsLimit}`)}
+          </table>
+          <p style="margin:16px 0 0;color:#64748b;font-size:12px">The employee has been given app access until ${ctx.cfg.accessUntilTime} today. Reply to this email to reach them directly.</p>
+        </div>
+      </div>`;
+
+    let info: any;
+    try {
+      info = await sendEmailLogic({
+        to: ctx.cfg.latecomersEmail,
+        cc: u.email || undefined,
+        replyTo: u.email || undefined,
+        subject,
+        html,
+        reportType: 'late_arrival_request',
+        triggerType: 'late_arrival',
+      }, SUPABASE_URL, SUPABASE_SERVICE_KEY);
+    } catch (mailErr: any) {
+      console.error('[lateArrival] mail failed:', mailErr);
+      await supabase.from('email_logs').insert({
+        recipient_email: ctx.cfg.latecomersEmail, subject, status: 'failed', error_message: String(mailErr?.message || mailErr),
+        rule_id: null, metadata: { trigger_type: 'late_arrival', user_id: u.id }, created_at: new Date().toISOString(),
+      });
+      return res.status(502).json({ error: 'The email could not be sent. Please check your connection and try again.' });
+    }
+    const accepted = Array.isArray(info?.accepted) ? info.accepted.map((a: any) => String(a?.address || a).toLowerCase()) : [];
+    if (!info?.messageId || !accepted.includes(ctx.cfg.latecomersEmail.toLowerCase())) {
+      return res.status(502).json({ error: 'The mail server did not accept the email. Please try again.' });
+    }
+
+    const request = await recordUnlock(supabase, ctx, {
+      method: 'email',
+      reason,
+      email_message_id: info.messageId,
+      email_sent_at: new Date().toISOString(),
+      email_to: ctx.cfg.latecomersEmail,
+      status: 'pending',
+    });
+    return res.json({ success: true, request });
+  } catch (err: any) {
+    console.error('[lateArrival] request failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to send the request' });
+  }
+}
+
+/** Option: use monthly permission hours for cutoff → now. Creates a Permission request for the manager. */
+export async function useLateArrivalPermission(req: Request, res: Response) {
+  try {
+    const supabase = db();
+    const userId = await gateUserId(req, supabase);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const { ctx, status, error } = await requireLateGate(supabase, userId);
+    if (error) return res.status(409).json({ error, status });
+    if (!status.permission?.eligible) return res.status(409).json({ error: status.permission?.reason || 'Permission is not available.' });
+
+    const from = ctx.cfg.cutoffTime;
+    const to = minutesToHHmm(ctx.nowMins);
+    const { data: leave, error: leaveErr } = await supabase.from('leave_requests').insert({
+      user_id: ctx.user.id,
+      leave_type: 'Permission',
+      start_date: ctx.today,
+      end_date: ctx.today,
+      day_option: 'full',
+      reason: `Late arrival – permission ${from}–${to}`,
+      status: 'pending_manager_approval',
+      current_approver_id: ctx.user.reporting_manager_id || null,
+      approval_history: [],
+      // snake_case like every other leave request (client saves via toSnakeCase)
+      correction_details: {
+        punch_in: from,
+        punch_out: to,
+        permission_minutes: status.lateMinutes,
+        permission_session: 'morning',
+        late_arrival: true,
+      },
+    }).select('id').single();
+    if (leaveErr) throw leaveErr;
+
+    if (ctx.user.reporting_manager_id) {
+      await supabase.from('notifications').insert({
+        user_id: ctx.user.reporting_manager_id,
+        message: `${ctx.user.name} used ${formatLateDuration(status.lateMinutes)} of permission for a late arrival today (${from}–${to}). Please review the request.`,
+        type: 'info',
+        is_read: false,
+      });
+    }
+
+    const request = await recordUnlock(supabase, ctx, { method: 'permission', leave_request_id: leave.id, status: 'pending' });
+    return res.json({ success: true, request });
+  } catch (err: any) {
+    console.error('[lateArrival] permission failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to use permission' });
+  }
+}
+
+/** Option (admins only): skip the gate for today. */
+export async function skipLateArrival(req: Request, res: Response) {
+  try {
+    const supabase = db();
+    const userId = await gateUserId(req, supabase);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const { ctx, error, status } = await requireLateGate(supabase, userId);
+    if (error) return res.status(409).json({ error, status });
+    if (ctx.roleClass !== 'admin') return res.status(403).json({ error: 'Only admins can skip.' });
+    const request = await recordUnlock(supabase, ctx, { method: 'skip', status: 'approved', reviewed_by: userId, reviewed_at: new Date().toISOString() });
+    return res.json({ success: true, request });
+  } catch (err: any) {
+    console.error('[lateArrival] skip failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to skip' });
+  }
+}
+
+async function requireReviewer(supabase: SupabaseClient, userId: string) {
+  const { data } = await supabase.from('users').select('role_id').eq('id', userId).maybeSingle();
+  return isReviewerRole(String((data as any)?.role_id || '').toLowerCase());
+}
+
+/** Management list: ?month=YYYY-MM. Rows with employee names plus each person's count for the month. */
+export async function listLateArrivals(req: Request, res: Response) {
+  try {
+    const userId = userIdOf(req);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const supabase = db();
+    if (!(await requireReviewer(supabase, userId))) return res.status(403).json({ error: 'Not allowed' });
+
+    const month = /^\d{4}-\d{2}$/.test(String(req.query.month || '')) ? String(req.query.month) : nowInIST().dateStr.slice(0, 7);
+    const [y, m] = month.split('-').map(Number);
+    const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const { data: rows, error } = await supabase.from('late_arrival_requests')
+      .select('*')
+      .gte('request_date', `${month}-01`)
+      .lte('request_date', `${month}-${String(lastDay).padStart(2, '0')}`)
+      .order('request_date', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+
+    const ids = [...new Set((rows || []).flatMap((r: any) => [r.user_id, r.reviewed_by]).filter(Boolean))];
+    const { data: users } = ids.length
+      ? await supabase.from('users').select('id, name, email, role_id').in('id', ids)
+      : { data: [] as any[] };
+    const byId = new Map((users || []).map((u: any) => [u.id, u]));
+    const counts: Record<string, number> = {};
+    (rows || []).forEach((r: any) => { counts[r.user_id] = (counts[r.user_id] || 0) + 1; });
+
+    return res.json({
+      month,
+      requests: (rows || []).map((r: any) => ({
+        ...r,
+        user_name: byId.get(r.user_id)?.name || '',
+        user_email: byId.get(r.user_id)?.email || '',
+        user_role: byId.get(r.user_id)?.role_id || '',
+        reviewer_name: r.reviewed_by ? byId.get(r.reviewed_by)?.name || '' : '',
+        month_count: counts[r.user_id] || 0,
+      })),
+    });
+  } catch (err: any) {
+    console.error('[lateArrival] list failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to load late arrivals' });
+  }
+}
+
+/** Management: approve or reject a late request (does not re-block the employee). */
+export async function reviewLateArrival(req: Request, res: Response) {
+  try {
+    const userId = userIdOf(req);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const supabase = db();
+    if (!(await requireReviewer(supabase, userId))) return res.status(403).json({ error: 'Not allowed' });
+    const status = String(req.body?.status || '');
+    if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'status must be approved or rejected' });
+    const note = req.body?.note ? String(req.body.note).slice(0, 500) : null;
+
+    const { data, error } = await supabase.from('late_arrival_requests')
+      .update({ status, review_note: note, reviewed_by: userId, reviewed_at: new Date().toISOString() })
+      .eq('id', req.params.id)
+      .select('*')
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return res.status(404).json({ error: 'Request not found' });
+
+    await supabase.from('notifications').insert({
+      user_id: data.user_id,
+      message: `Your late arrival request for ${data.request_date} was ${status}${note ? `: ${note}` : '.'}`,
+      type: status === 'approved' ? 'info' : 'warning',
+      is_read: false,
+    });
+    return res.json({ success: true, request: data });
+  } catch (err: any) {
+    console.error('[lateArrival] review failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to update the request' });
+  }
+}

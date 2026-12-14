@@ -51,11 +51,28 @@ import {
 } from '../controllers/hrmInterview.controller.js';
 // ── Employee referral share link (job applications) ──
 import { getReferralLink } from '../lib/referralLink.js';
+// ── Late-arrival gate (office staff after the cutoff) ──
+import {
+  getLateArrivalStatus,
+  sendLateArrivalRequest,
+  useLateArrivalPermission,
+  skipLateArrival,
+  listLateArrivals,
+  reviewLateArrival
+} from '../controllers/lateArrival.controller.js';
 
 const router = Router();
 
 // Apply authMiddleware globally to all hrm routes
 router.use(authMiddleware);
+
+// Late-arrival gate: any signed-in user checks their own status / unlocks; review is role-checked inside.
+router.get('/late-arrival/status', getLateArrivalStatus);
+router.post('/late-arrival/request', sendLateArrivalRequest);
+router.post('/late-arrival/permission', useLateArrivalPermission);
+router.post('/late-arrival/skip', skipLateArrival);
+router.get('/late-arrival', listLateArrivals);
+router.patch('/late-arrival/:id/review', reviewLateArrival);
 
 // Call logs
 router.post('/calls', logCall);

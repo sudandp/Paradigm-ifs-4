@@ -887,6 +887,12 @@ const ApplyLeave: React.FC = () => {
                         setTimeout(() => navigate('/leaves/dashboard'), 1500);
                         return;
                     }
+                    const lateLocked = await api.getLateArrivalLockedLeaveIds([requestToEdit.id]).catch(() => new Set<string>());
+                    if (lateLocked.has(requestToEdit.id)) {
+                        setToast({ message: 'This leave was applied to unlock the app after arriving late. Only HR/admin can change or withdraw it.', type: 'error' });
+                        setTimeout(() => navigate('/leaves/dashboard'), 2000);
+                        return;
+                    }
                     setValue('leaveType', requestToEdit.leaveType);
                     setValue('startDate', requestToEdit.startDate);
                     setValue('endDate', requestToEdit.endDate);

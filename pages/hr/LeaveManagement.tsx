@@ -989,6 +989,23 @@ const LeaveManagement: React.FC = () => {
         }
     };
 
+    /** HR/admin withdraws a pending request for the employee (e.g. a leave that unlocked the late-arrival gate). */
+    const handleWithdrawOnBehalf = async (request: LeaveRequest) => {
+        if (!user) return;
+        const who = (request as any).userName || 'the employee';
+        if (!window.confirm(`Withdraw this leave request on behalf of ${who}?`)) return;
+        setActioningId(request.id);
+        try {
+            await api.withdrawLeaveRequestOnBehalf(request.id, user.id);
+            setToast({ message: 'Leave request withdrawn on behalf of the employee.', type: 'success' });
+            await fetchData({ silent: true });
+        } catch (err: any) {
+            setToast({ message: err.message || 'Failed to withdraw the request', type: 'error' });
+        } finally {
+            setActioningId(null);
+        }
+    };
+
     const ActionButtons: React.FC<{ request: LeaveRequest }> = ({ request }) => {
         if (!user) return null;
 
@@ -1053,6 +1070,20 @@ const LeaveManagement: React.FC = () => {
                             aria-label="Edit leave type"
                         >
                             <Pencil className="h-4 w-4 text-primary" />
+                        </Button>
+                    )}
+
+                    {/* Withdraw on behalf (pending requests; employees can't withdraw late-arrival leaves themselves) */}
+                    {isGlobalHR && ['pending_manager_approval', 'pending_hr_confirmation'].includes(request.status) && (
+                        <Button 
+                            size="sm" 
+                            variant="icon" 
+                            onClick={() => handleWithdrawOnBehalf(request)} 
+                            disabled={actioningId === request.id} 
+                            title="Withdraw on behalf of employee" 
+                            aria-label="Withdraw on behalf of employee"
+                        >
+                            <Undo2 className="h-4 w-4 text-slate-600" />
                         </Button>
                     )}
 

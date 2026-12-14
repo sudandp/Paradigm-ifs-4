@@ -1455,6 +1455,39 @@ const ProfilePage: React.FC = () => {
                             </div>
                         </div>
 
+                        {/* Scores (same values as the desktop header badges); leadership sees the governance badge instead */}
+                        {isAttendanceExempt ? (
+                            <div className="flex items-center justify-center">
+                                <div className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-slate-900/95 text-white border border-slate-700/60 shadow-md">
+                                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 flex-shrink-0">
+                                        <ShieldCheck className="w-4 h-4" />
+                                    </div>
+                                    <div className="text-left">
+                                        <div className="text-[11px] font-black uppercase tracking-wider text-amber-400">Executive Governance</div>
+                                        <div className="text-xs font-black text-white">Board Director</div>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex items-start justify-center gap-6 pt-1">
+                                {([
+                                    { label: 'Performance', value: employeeScores?.performanceScore, color: 'text-[#F97316]' },
+                                    { label: 'Attendance', value: employeeScores?.attendanceScore, color: 'text-[#6366f1]' },
+                                    { label: 'Response', value: employeeScores?.responseScore, color: 'text-slate-600' },
+                                ]).map(({ label, value, color }) => (
+                                    <div key={label} className="flex flex-col items-center gap-1.5">
+                                        <div className={`relative flex justify-center items-center w-12 h-12 ${color} drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]`}>
+                                            <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full fill-current z-0" aria-hidden="true">
+                                                <path d="M50 0L58.8 11.5L73.5 7.6L78.4 21.6L92.4 24.3L91.2 38.6L100 50L91.2 61.4L92.4 75.7L78.4 78.4L73.5 92.4L58.8 88.5L50 100L41.2 88.5L26.5 92.4L21.6 78.4L7.6 75.7L8.8 61.4L0 50L8.8 38.6L7.6 24.3L21.6 21.6L26.5 7.6L41.2 11.5Z" />
+                                            </svg>
+                                            <span className="relative z-10 text-white font-bold text-[13px]">{isScoresLoading ? '—' : (value ?? '—')}</span>
+                                        </div>
+                                        <span className="text-[10px] uppercase font-bold text-gray-400 tracking-widest">{label}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
                         {/* Custom Avatar Controls */}
                         <div className="flex flex-wrap items-center justify-center gap-1 relative z-50 pointer-events-auto">
                             <button 

@@ -2903,6 +2903,7 @@ const EmailConfigPanel: React.FC = () => {
                                                     const [label, cls] =
                                                         t === 'hrm_referral' ? ['Referral', 'bg-emerald-50 text-emerald-700 border-emerald-100']
                                                         : t === 'hrm_onboarding' ? ['HRM', 'bg-amber-50 text-amber-700 border-amber-100']
+                                                        : t === 'late_arrival' ? ['Late Arrival', 'bg-rose-50 text-rose-700 border-rose-100']
                                                         : t === 'manual' ? ['Manual', 'bg-slate-100 text-slate-600 border-slate-200']
                                                         : (t === 'automatic' || log.ruleId) ? ['Automatic', 'bg-indigo-50 text-indigo-600 border-indigo-100']
                                                         : ['Manual', 'bg-slate-100 text-slate-600 border-slate-200'];
@@ -2942,6 +2943,8 @@ const EmailConfigPanel: React.FC = () => {
                     { value: 'hrm_onboarding', label: 'HRM Onboarding Invites' },
                     { value: 'hrm_offer', label: 'HRM Offer Links' },
                     { value: 'hrm_letters', label: 'HRM Letters' },
+                    { value: 'hrm_referral', label: 'HRM Referral Emails' },
+                    { value: 'late_arrival_request', label: 'Late Arrival Requests' },
                 ];
 
                 const openAddForm = () => {

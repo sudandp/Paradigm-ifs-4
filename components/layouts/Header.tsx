@@ -74,25 +74,27 @@ const Header: React.FC<HeaderProps> = ({ setIsMobileMenuOpen }) => {
             <div className={isMobile ? "w-full" : "px-4 w-full"}>
                 <div className={`flex items-center w-full relative ${isMobile ? 'h-[52px]' : 'h-14 justify-between'}`}>
                     {isMobile ? (
-                        <div className="w-full h-[50px] flex items-center justify-between relative pointer-events-none">
-                            {/* Left spacer / Floating Birthday Badge on Mobile */}
-                            <div className="w-10 h-10 flex-shrink-0 flex items-center justify-start pointer-events-auto relative z-10">
+                        <div className="w-full h-[50px] flex items-center gap-2 relative pointer-events-none">
+                            {/* Left slot (birthday badge) — same width as the right slot so the logo stays centred */}
+                            <div className="w-[88px] h-10 flex-shrink-0 flex items-center justify-start pointer-events-auto relative z-10">
                                 <FloatingBirthdayBanner isMobileCompact />
                             </div>
 
-                            {/* Centered logo — mathematically centered across viewport with safe side clearances */}
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-20 sm:px-24">
+                            {/* Logo — centred between the two slots; shrinks instead of running under the icons */}
+                            <div className="flex-1 min-w-0 flex items-center justify-center pointer-events-none">
                                 <Logo 
-                                    className="border-0 h-[30px] sm:h-[34px] max-h-[34px] w-auto max-w-[185px] sm:max-w-[220px] object-contain drop-shadow-sm transition-all duration-300 select-none pointer-events-none" 
+                                    className="border-0 h-[30px] sm:h-[34px] max-h-[34px] w-auto max-w-full sm:max-w-[220px] object-contain drop-shadow-sm transition-all duration-300 select-none pointer-events-none" 
                                     variant="original" 
                                 />
                             </div>
 
-                            {/* Notification bell & Sync badge — vertically centered floating on right */}
-                            <div id="tour-notification-bell" className="flex items-center space-x-1.5 pointer-events-auto flex-shrink-0 relative z-10 ml-auto pr-0.5">
+                            {/* Right slot: sync badge & notification bell, right edge aligned with page content */}
+                            <div id="tour-notification-bell" className="w-[88px] flex items-center justify-end gap-1.5 pointer-events-auto flex-shrink-0 relative z-10">
                                 <SyncStatusBadge theme="dark" />
                                 {user && (
-                                    <NotificationBell theme="dark" />
+                                    <span data-bell-anchor className="inline-flex">
+                                        <NotificationBell theme="dark" />
+                                    </span>
                                 )}
                             </div>
                         </div>

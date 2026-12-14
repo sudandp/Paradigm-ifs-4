@@ -747,10 +747,17 @@ async function runWithdraw(ctx: AssistCtx, args: Record<string, any>): Promise<T
   const { data, error } = await ctx.sb.from('leave_requests').select('id, leave_type, start_date, end_date, day_option, status, created_at')
     .eq('user_id', ctx.asker.id).eq('status', 'pending_manager_approval').order('start_date', { ascending: true }).limit(10);
   if (error) throw new Error(error.message);
-  const rows = (data ?? []) as any[];
+  // Leaves that unlocked the late-arrival gate can only be withdrawn by HR/admin.
+  const pendingIds = ((data ?? []) as any[]).map(r => r.id);
+  const { data: lockedRows } = pendingIds.length
+    ? await ctx.sb.from('late_arrival_requests').select('leave_request_id').in('leave_request_id', pendingIds)
+    : { data: [] as any[] };
+  const locked = new Set(((lockedRows ?? []) as any[]).map(r => r.leave_request_id));
+  const rows = ((data ?? []) as any[]).filter(r => !locked.has(r.id));
   const label = (r: any) => `${r.leave_type} · ${r.start_date === r.end_date ? shortDay(r.start_date) : `${prettyDate(r.start_date)} → ${prettyDate(r.end_date)}`}${r.day_option === 'half' ? ' (half day)' : ''}`;
   const id = typeof args.request_id === 'string' ? args.request_id : null;
   if (!id) {
+    if (!rows.length && locked.size) return answer('Your pending leave was applied to unlock the app after arriving late, so only HR/admin can withdraw it.', { pending: 0, late_locked: locked.size }, actions);
     if (!rows.length) return answer('You have no leave requests waiting for manager approval, so there is nothing to withdraw. Approved or rejected requests cannot be withdrawn from the chat — please talk to your manager or HR.', { pending: 0 }, actions);
     return { kind: 'clarify', question: 'Which leave request do you want to withdraw?', options: [...rows.map(r => ({ label: label(r), sublabel: 'Pending manager approval', args: { request_id: r.id } })), { label: 'Cancel', args: { step: 'cancel' } }] };
   }

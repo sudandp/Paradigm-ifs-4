@@ -17,7 +17,10 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
 // Helper to send emails asynchronously in the background (non-blocking)
+// Untagged HRM mail routes through the SMTP pool as `hrm_onboarding` (Notification Management →
+// Email → SMTP Pool); callers can pass their own reportType (e.g. `hrm_letters`).
 async function sendHrmEmailAsync(payload: any) {
+  payload = { reportType: 'hrm_onboarding', ...payload };
   try {
     console.log(`[HRM Email Async] Triggering background email to ${payload.to}...`);
     sendEmailLogic(payload, SUPABASE_URL, SUPABASE_SERVICE_KEY)
@@ -1286,6 +1289,7 @@ export const issueLetter = async (req: Request, res: Response) => {
           to: cand.candidate_email,
           subject: `${HRM_COMPANY_NAME}: Issued ${letterTypeFormatted} Letter - ${letter.ref_number}`,
           html: emailHtml,
+          reportType: 'hrm_letters',
           ...(attachment ? { attachments: [attachment] } : {}),
         });
 

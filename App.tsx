@@ -127,6 +127,7 @@ const DeviceManagement = lazyWithRetry(() => import('./pages/settings/DeviceMana
 const MyLocations = lazyWithRetry(() => import('./pages/attendance/MyLocations'));
 const AttendanceActionPage = lazyWithRetry(() => import('./pages/attendance/AttendanceActionPage'));
 const RequestUnlockPage = lazyWithRetry(() => import('./pages/attendance/RequestUnlockPage'));
+const LateArrivalRequestsPage = lazyWithRetry(() => import('./pages/attendance/LateArrivalRequestsPage'));
 const AttendanceSettings = lazyWithRetry(() => import('./pages/hr/AttendanceSettings'));
 const ThirdSaturdayPolicyPage = lazyWithRetry(() => import('./pages/hr/ThirdSaturdayPolicyPage'));
 const NotificationsControl = lazyWithRetry(() => import('./pages/hr/NotificationsControl'));
@@ -274,6 +275,7 @@ const OnboardingReviewRedirect: React.FC = () => {
 
 // Components
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import LateArrivalGate from './components/attendance/LateArrivalGate';
 import ReportingManagerRoute from './components/auth/ReportingManagerRoute';
 import ScrollToTop from './components/ScrollToTop';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -579,6 +581,7 @@ const MainLayoutWrapper: React.FC = () => {
   return (
     <>
       {isMobile ? <MobileLayout /> : <MainLayout />}
+      {user && <LateArrivalGate />}
       {user && ['hr_recruitment', 'developer', 'admin', 'super_admin'].includes(user.role) && isHrmsRoute && <VoipDialer />}
     </>
   );
@@ -2555,6 +2558,7 @@ const App: React.FC = () => {
           {/* HR */}
           <Route element={<ProtectedRoute requiredPermission="manage_attendance_rules" />}>
             <Route path="hr/attendance-settings" element={<AttendanceSettings />} />
+            <Route path="hr/late-arrival-requests" element={<LateArrivalRequestsPage />} />
             <Route path="hr/third-saturday-policy" element={<ThirdSaturdayPolicyPage />} />
             <Route path="notifications" element={<NotificationsControl />} />
             <Route path="hr/advanced-notifications" element={<AdvancedNotificationSettings />} />

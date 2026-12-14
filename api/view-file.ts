@@ -23,6 +23,9 @@ function firstQueryValue(v: string | string[] | undefined): string {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const cors = viewFileCorsHeaders(req.headers.origin as string | undefined);
   for (const [k, v] of Object.entries(cors)) res.setHeader(k, v);
+  // The in-app document viewer shows PDFs in an <iframe>: allow framing by this app only
+  // (vercel.json exempts this route from the site-wide X-Frame-Options: DENY).
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'self' https://localhost capacitor://localhost");
 
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET' && req.method !== 'HEAD') {

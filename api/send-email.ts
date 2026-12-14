@@ -1651,7 +1651,7 @@ export async function sendEmailLogic(body: any, supabaseUrl?: string, supabaseSe
       to: recipient,
       subject, 
       html: processedHtml, 
-      replyTo: config.replyTo || config.smtpReplyTo || fromEmail
+      replyTo: body.replyTo || config.replyTo || config.smtpReplyTo || fromEmail
     };
     if (ccAddresses.length > 0) mailOptions.cc = ccAddresses.join(', ');
     
