@@ -1,11 +1,12 @@
 /**
  * Late-arrival gate (office staff at head office).
  *
- * Office staff who open the app after the cutoff (default 10:00 IST) without having punched in
- * are blocked until they: send a late-arrival request mail to latecomers@ (sent by this server,
- * so delivery is confirmed), use their monthly permission hours, or apply leave. Admins may also
- * skip; management staff are never gated. Access granted lasts until the access-end time
- * (default 19:00 IST); after that only punch-out is allowed.
+ * Office staff who have not punched in by the cutoff (default 10:00 IST) can still use the app,
+ * but can't punch in until they: send a late-arrival request mail to latecomers@ (sent by this
+ * server, so delivery is confirmed), use their monthly permission hours, or apply leave. Admins
+ * may also skip; management staff are never gated. Punch-in access lasts until the access-end
+ * time (default 19:00 IST); after that only punch-out is allowed. "gated" below means punching
+ * is locked; the app (components/attendance/LateArrivalGate.tsx) shows the gate on punch screens.
  *
  * Every decision is made here; the app only renders what /status returns. One row per person per
  * day in late_arrival_requests records how they were let in.

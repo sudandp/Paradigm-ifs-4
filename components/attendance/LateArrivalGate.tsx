@@ -1,5 +1,9 @@
 /**
- * Full-screen late-arrival gate for office staff (see src/api/controllers/lateArrival.controller.ts).
+ * Late-arrival punch gate for office staff (see src/api/controllers/lateArrival.controller.ts).
+ *
+ * Only punching is locked; the rest of the app stays usable. The gate appears when a gated user
+ * opens a punch screen (/attendance/check-in, /attendance/check-out), or when a punch is refused
+ * by the database rule (enforce_late_arrival_gate, event 'late-arrival-blocked').
  *
  * The server decides whether the signed-in user is gated; this component only renders the
  * decision and the unlock options:
@@ -7,9 +11,11 @@
  *   2. Use monthly permission hours (only when the balance covers the late time)
  *   3. Apply leave (opens Apply Leave; the gate lifts once a leave for today exists)
  *   4. Skip (admins only)
- * After the access-end time (default 19:00) the app locks again except for punch-out.
+ * After the access-end time (default 19:00) punching in is locked again; someone still punched
+ * in can still punch out.
  *
- * Fails open: if the status can't be fetched (offline, server down) the app is not blocked.
+ * Fails open: if the status can't be fetched (offline, server down) punching is not blocked here
+ * (the database rule still applies).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -19,11 +25,10 @@ import { lateArrivalApi, LateArrivalStatus } from '../../services/lateArrival.ap
 import { formatLateDuration } from '../../utils/lateArrivalGate';
 
 const POLL_MS = 60_000;
-/** Routes usable while gated: leave application (option 3) and logout. */
 const LEAVE_PATH = '/leaves/apply';
 const PUNCH_PATH = '/attendance/check-in';
-const PUNCH_OUT_PATHS = ['/attendance/check-in', '/attendance/check-out'];
-const ALWAYS_ALLOWED = ['/auth/logout', '/auth/login'];
+/** The punch screens: the only routes the gate covers. */
+const PUNCH_PATHS = ['/attendance/check-in', '/attendance/check-out'];
 
 const LateArrivalGate: React.FC = () => {
   const user = useAuthStore((s) => s.user);
@@ -37,6 +42,8 @@ const LateArrivalGate: React.FC = () => {
   const [busy, setBusy] = useState<null | 'email' | 'permission' | 'skip'>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  /** Opened because a punch was refused somewhere other than a punch screen. */
+  const [forcedOpen, setForcedOpen] = useState(false);
   const inFlight = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -58,20 +65,24 @@ const LateArrivalGate: React.FC = () => {
     const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', refresh);
-    // A punch-in refused by the database rule (services/api.ts addAttendanceEvent).
-    window.addEventListener('late-arrival-blocked', refresh);
+    // A punch-in refused by the database rule (services/api.ts addAttendanceEvent): show the options.
+    const onBlocked = () => { setForcedOpen(true); refresh(); };
+    window.addEventListener('late-arrival-blocked', onBlocked);
     const t = setInterval(refresh, POLL_MS);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('focus', refresh);
-      window.removeEventListener('late-arrival-blocked', refresh);
+      window.removeEventListener('late-arrival-blocked', onBlocked);
       clearInterval(t);
     };
   }, [refresh]);
 
   useEffect(() => {
-    if (!status?.gated) { setView('options'); setError(null); }
+    if (!status?.gated) { setView('options'); setError(null); setForcedOpen(false); }
   }, [status?.gated]);
+
+  // Leaving for another screen (e.g. Apply leave) closes a gate that was opened by a refused punch.
+  useEffect(() => { setForcedOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     if (!success) return;
@@ -86,19 +97,24 @@ const LateArrivalGate: React.FC = () => {
       </div>
     ) : null;
   }
-  if (ALWAYS_ALLOWED.some((p) => location.pathname.startsWith(p))) return null;
-
-  // Option 3 in progress: let them fill the leave form, with a way back to the options.
-  if (status.mode === 'late' && location.pathname.startsWith(LEAVE_PATH)) {
-    return (
-      <div className="fixed top-0 inset-x-0 z-[9998] bg-rose-600 text-white text-sm px-4 py-2 flex items-center justify-between gap-3 shadow">
-        <span>Submit a leave for today to unlock the app.</span>
-        <button type="button" onClick={() => navigate('/profile')} className="underline font-semibold whitespace-nowrap">Back to options</button>
-      </div>
-    );
-  }
+  const onPunchScreen = PUNCH_PATHS.some((p) => location.pathname.startsWith(p));
+  // Only punching is locked: every other screen stays usable.
+  if (!onPunchScreen && !forcedOpen) return null;
   // Access window over but still punched in: allow the punch-out screen.
-  if (status.mode === 'expired' && status.checkedIn && PUNCH_OUT_PATHS.some((p) => location.pathname.startsWith(p))) return null;
+  if (status.mode === 'expired' && status.checkedIn && onPunchScreen) return null;
+
+  /** Close the gate and go back to the app (off the punch screen it would just reopen). */
+  const close = () => {
+    setView('options');
+    setError(null);
+    if (onPunchScreen) {
+      // 'default' = the punch screen was the first page opened (no in-app page to go back to).
+      if (location.key !== 'default') navigate(-1);
+      else navigate('/profile', { replace: true });
+    } else {
+      setForcedOpen(false);
+    }
+  };
 
   const run = async (kind: 'email' | 'permission' | 'skip') => {
     setBusy(kind);
@@ -108,10 +124,10 @@ const LateArrivalGate: React.FC = () => {
       else if (kind === 'permission') await lateArrivalApi.usePermission();
       else await lateArrivalApi.skip();
       setSuccess(kind === 'email'
-        ? `Request sent to ${status.latecomersEmail}. You can use the app until ${status.accessUntilTime}.`
+        ? `Request sent to ${status.latecomersEmail}. You can punch in until ${status.accessUntilTime}.`
         : kind === 'permission'
-          ? `Permission applied. You can use the app until ${status.accessUntilTime}.`
-          : 'Skipped for today.');
+          ? `Permission applied. You can punch in until ${status.accessUntilTime}.`
+          : 'Skipped for today. You can punch in now.');
       setReason('');
       await refresh();
     } catch (e: any) {
@@ -147,21 +163,20 @@ const LateArrivalGate: React.FC = () => {
               </p>
             )}
           </div>
-          {status.mode === 'late' && status.canSkip && (
-            <button type="button" onClick={() => run('skip')} disabled={!!busy}
-              title="Skip (admin): open the app without a request; this is still recorded"
-              aria-label="Skip (admin)"
-              className="shrink-0 -mr-1 -mt-1 rounded-full p-1.5 text-white/90 hover:text-white hover:bg-white/15 disabled:opacity-50">
-              <X className="w-5 h-5" />
-            </button>
-          )}
+          <button type="button" onClick={close} disabled={!!busy}
+            title="Close and keep using the app (punching stays locked)"
+            aria-label="Close"
+            className="shrink-0 -mr-1 -mt-1 rounded-full p-1.5 text-white/90 hover:text-white hover:bg-white/15 disabled:opacity-50">
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         <div className="p-5 space-y-4">
           {status.mode === 'expired' ? (
             <>
               <p className="text-sm text-slate-700">
-                Late-arrival access lasts until <strong>{status.accessUntilTime}</strong>. The app is available again tomorrow.
+                Late-arrival punch-in is allowed until <strong>{status.accessUntilTime}</strong>. You can punch in again tomorrow.
+                The rest of the app is still available.
               </p>
               {status.checkedIn && (
                 <button type="button" onClick={() => navigate(PUNCH_PATH)}
@@ -203,12 +218,12 @@ const LateArrivalGate: React.FC = () => {
           ) : (
             <>
               <p className="text-sm text-slate-700">
-                You need to seek permission from the management. Please submit the request on the app.
-                Once sent and approved you will be able to login.
+                You need to seek permission from the management before you can punch in.
+                Choose one of the options below; once it is done you can punch in. The rest of the app is still available.
               </p>
               {status.afterHours && (
                 <p className="text-xs rounded-lg bg-amber-50 border border-amber-200 text-amber-800 p-2">
-                  It is past {status.accessUntilTime}. Only leave can be applied for today.
+                  It is past {status.accessUntilTime}. You can't punch in today; only leave can be applied.
                 </p>
               )}
 
@@ -232,6 +247,11 @@ const LateArrivalGate: React.FC = () => {
                 <OptionButton icon={<CalendarMinus className="w-5 h-5" />} title="Apply leave"
                   subtitle={`Half day: work at least ${halfDayHours} hours today to be paid for the worked half. A leave applied here can't be withdrawn by you; only HR/admin can.`}
                   onClick={() => navigate(`${LEAVE_PATH}?startDate=${status.today}`)} disabled={!!busy} />
+                {status.canSkip && (
+                  <OptionButton icon={<X className="w-5 h-5" />} title="Skip (admin)"
+                    subtitle="Allow punch-in without a request; this is still recorded"
+                    onClick={() => run('skip')} disabled={!!busy} busy={busy === 'skip'} />
+                )}
               </div>
             </>
           )}
