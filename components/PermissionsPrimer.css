@@ -50,6 +50,27 @@
     letter-spacing: 0.05em !important;
 }
 
+/* Dark theme: the bottle-green logo and the accent badge disappear on the dark page. */
+html.dark .permissions-primer-nav img {
+    filter: brightness(0) invert(1) !important;
+}
+
+html.dark .permissions-primer-nav-badge {
+    color: #6ee7b7 !important;
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(110, 231, 183, 0.35) !important;
+}
+
+html.dark .permission-item-icon-wrapper:not(.is-active-requesting) {
+    color: #6ee7b7 !important;
+    background-color: rgba(16, 185, 129, 0.14) !important;
+}
+
+html.dark .permission-item-icon-wrapper:not(.is-active-requesting) svg {
+    color: #6ee7b7 !important;
+    stroke: currentColor !important;
+}
+
 /* Grid Layout */
 .permissions-primer-grid {
     display: grid !important;

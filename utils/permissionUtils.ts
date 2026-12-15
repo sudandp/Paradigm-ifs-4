@@ -1,35 +1,18 @@
 import { LocalNotifications, LocalNotificationSchema } from '@capacitor/local-notifications';
-import { Geolocation } from '@capacitor/geolocation';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 // Asking for camera, location, notifications and physical activity lives in
 // services/devicePermissions.ts and components/permissions/PermissionPrompt.tsx (just in time).
 // This file keeps notification scheduling and the background-location disclosure.
 import { useAlertToneStore } from '../store/alertToneStore';
 import { scheduleBreakAlarm, cancelBreakAlarm } from '../plugins/breakAlarmPlugin';
 
-interface CordovaPermissions {
-    BLUETOOTH_SCAN?: string;
-    BLUETOOTH_CONNECT?: string;
-    BLUETOOTH_ADVERTISE?: string;
-    READ_MEDIA_AUDIO?: string;
-    ACCESS_BACKGROUND_LOCATION?: string;
-    hasPermission: (permission: string, callback: (status: { hasPermission: boolean }) => void) => void;
-    requestPermission: (permission: string, success: (status: unknown) => void, error: (err: unknown) => void) => void;
-    requestPermissions: (permissions: string[], success: (status: unknown) => void, error: (err: unknown) => void) => void;
+// Background location is asked through our own native plugin (TrackingPlugin.java). The Cordova
+// permissions plugin is not compiled into the Android app, so calling it crashed the app.
+interface BackgroundLocationPlugin {
+    checkBackgroundLocation(): Promise<{ granted: boolean; foreground: boolean }>;
+    requestBackgroundLocation(): Promise<{ granted: boolean; foreground: boolean }>;
 }
-
-/**
- * cordova-plugin-android-permissions registers itself at cordova.plugins.permissions
- * (android/app/src/main/assets/public/cordova_plugins.js). Reading only window.plugins (as this
- * did before) always found nothing, so background location was never requested.
- */
-const getCordovaPermissions = (): CordovaPermissions | undefined => {
-    const w = window as unknown as {
-        cordova?: { plugins?: { permissions?: CordovaPermissions } };
-        plugins?: { permissions?: CordovaPermissions };
-    };
-    return w.cordova?.plugins?.permissions || w.plugins?.permissions;
-};
+const Tracking = registerPlugin<BackgroundLocationPlugin>('Tracking');
 
 // Notification IDs to ensure we can cancel them specifically
 const NOTIFICATION_IDS = {
@@ -137,16 +120,14 @@ export const updateBreakReminderChannelSound = async () => {
  */
 export const requestBackgroundLocationWithDisclosure = async (): Promise<boolean> => {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return false;
-    const permissions = getCordovaPermissions();
-    const bgPerm = permissions?.ACCESS_BACKGROUND_LOCATION;
-    if (!permissions || !bgPerm) return false;
-
-    const fg = await Geolocation.checkPermissions();
-    if (fg.location !== 'granted' && fg.coarseLocation !== 'granted') return false;
-
-    const has = await new Promise<boolean>((resolve) =>
-        permissions.hasPermission(bgPerm, (s) => resolve(!!s?.hasPermission)));
-    if (has) return true;
+    let status: { granted: boolean; foreground: boolean };
+    try {
+        status = await Tracking.checkBackgroundLocation();
+    } catch {
+        return false; // older native build without these methods
+    }
+    if (status.granted) return true;
+    if (!status.foreground) return false; // Android asks for background only after foreground
 
     // Asked at punch-in: "No thanks" is respected for a week instead of asking every shift.
     const declinedKey = 'perm:notNow:backgroundLocation';
@@ -161,9 +142,12 @@ export const requestBackgroundLocationWithDisclosure = async (): Promise<boolean
     }
     localStorage.removeItem(declinedKey);
 
-    const result = await new Promise<unknown>((resolve) =>
-        permissions.requestPermission(bgPerm, (s) => resolve(s), (err) => resolve(err)));
-    return !!(result as { hasPermission?: boolean } | undefined)?.hasPermission;
+    try {
+        return (await Tracking.requestBackgroundLocation()).granted;
+    } catch (err) {
+        console.warn('[PermissionUtils] Background location request failed:', err);
+        return false;
+    }
 };
 
 /**

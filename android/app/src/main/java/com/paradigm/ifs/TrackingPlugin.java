@@ -16,11 +16,61 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 
-@CapacitorPlugin(name = "Tracking")
+@CapacitorPlugin(
+    name = "Tracking",
+    permissions = {
+        // Android 10+ only. Requested after foreground location is granted; on Android 11+ the
+        // system shows its location-permission screen where the user picks "Allow all the time".
+        @Permission(alias = "backgroundLocation", strings = { "android.permission.ACCESS_BACKGROUND_LOCATION" })
+    }
+)
 public class TrackingPlugin extends Plugin {
+
+    private boolean hasForegroundLocation() {
+        return ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            || ContextCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasBackgroundLocation() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return hasForegroundLocation(); // implied before Android 10
+        return ContextCompat.checkSelfPermission(getContext(), "android.permission.ACCESS_BACKGROUND_LOCATION") == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void resolveBackground(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", hasBackgroundLocation());
+        ret.put("foreground", hasForegroundLocation());
+        call.resolve(ret);
+    }
+
+    /** { granted, foreground }: whether "Allow all the time" location is on. */
+    @PluginMethod
+    public void checkBackgroundLocation(PluginCall call) {
+        resolveBackground(call);
+    }
+
+    /**
+     * Asks for "Allow all the time" location. Needs foreground location first (Android rule);
+     * without it, or before Android 10, it just reports the current state.
+     */
+    @PluginMethod
+    public void requestBackgroundLocation(PluginCall call) {
+        if (hasBackgroundLocation() || !hasForegroundLocation() || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            resolveBackground(call);
+            return;
+        }
+        requestPermissionForAlias("backgroundLocation", call, "backgroundLocationResult");
+    }
+
+    @PermissionCallback
+    private void backgroundLocationResult(PluginCall call) {
+        resolveBackground(call);
+    }
 
     @PluginMethod
     public void startForegroundService(PluginCall call) {

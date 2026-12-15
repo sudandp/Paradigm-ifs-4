@@ -142,7 +142,25 @@ export async function canReportStatus(permission: DevicePermission): Promise<boo
  * Shows the system permission prompt (when the platform still allows one) and returns the new
  * status. Call it from a user action, after explaining why (ensurePermission does both).
  */
+// A system permission dialog pauses the app; when it closes the app gets a "resume". Code that
+// reacts to resume (e.g. the checked-in location reminder) checks this so it doesn't pop up on top
+// of a permission flow that is already running.
+let requestsInFlight = 0;
+let lastRequestEndedAt = 0;
+export const isPermissionFlowActive = (): boolean =>
+    requestsInFlight > 0 || Date.now() - lastRequestEndedAt < 2000;
+
 export async function requestPermission(permission: DevicePermission): Promise<PermissionStatus> {
+    requestsInFlight++;
+    try {
+        return await requestPermissionInner(permission);
+    } finally {
+        requestsInFlight--;
+        lastRequestEndedAt = Date.now();
+    }
+}
+
+async function requestPermissionInner(permission: DevicePermission): Promise<PermissionStatus> {
     const before = await getPermissionStatus(permission);
     if (before === 'granted' || before === 'unavailable') return before;
     // Blocked: neither Android nor browsers will show the prompt again.

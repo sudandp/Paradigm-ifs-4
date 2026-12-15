@@ -1228,7 +1228,10 @@ const App: React.FC = () => {
           try {
             // Checked in with location turned off: route data is lost. Say so once a day with a
             // way to fix it (Open settings), not a blocking alert on every resume.
-            const { getPermissionStatus } = await import('./services/devicePermissions');
+            const { getPermissionStatus, isPermissionFlowActive } = await import('./services/devicePermissions');
+            // Not on top of the Quick Setup screen (it has its own Location row) and not when this
+            // "resume" is just a system permission dialog closing.
+            if (isPermissionFlowActive() || document.querySelector('.permissions-primer-page')) return;
             const remindedKey = 'app:locationOffWhileCheckedInRemindedOn';
             const today = new Date().toDateString();
             if ((await getPermissionStatus('location')) !== 'granted' && localStorage.getItem(remindedKey) !== today) {
