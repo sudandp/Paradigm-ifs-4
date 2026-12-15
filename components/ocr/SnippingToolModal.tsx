@@ -88,6 +88,38 @@ const ensureBase64DataUrl = async (src: string): Promise<string> => {
 };
 
 /**
+ * Crops a data URL to a normalised (0–1) rectangle. Used so the web (Tesseract) path reads only
+ * the snipped region, the same as the native ML Kit path does via cropBox.
+ */
+const cropDataUrl = (src: string, rect: CropRect): Promise<string> =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        const sx = Math.round(rect.x * w);
+        const sy = Math.round(rect.y * h);
+        const sw = Math.max(1, Math.round(rect.width * w));
+        const sh = Math.max(1, Math.round(rect.height * h));
+        const canvas = document.createElement('canvas');
+        canvas.width = sw;
+        canvas.height = sh;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(src);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+        resolve(canvas.toDataURL('image/jpeg', 0.95));
+      } catch {
+        resolve(src);
+      }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+
+const isFullImage = (c: CropRect) => c.width >= 0.98 && c.height >= 0.98;
+
+/**
  * 100% Client-side Document Paper Edge Detector.
  * Downsamples the image, analyzes perimeter contrast and gradient energy,
  * and calculates the bounding box of the paper against dark/textured background.
@@ -444,8 +476,9 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
           setLatencyMs(Date.now() - start);
         }
       } else {
-        // Web fallback using Tesseract.js / Canvas
-        const parsed = await extractDataOffline(base64Data, documentTypeHint);
+        // Web fallback using Tesseract.js / Canvas — read only the snipped region
+        const webInput = isFullImage(crop) ? base64Data : await cropDataUrl(base64Data, crop);
+        const parsed = await extractDataOffline(webInput, documentTypeHint);
         const text = parsed._rawText || '';
         setExtractedText(text);
         setDetectedFields(parsed);
@@ -544,15 +577,15 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
         )}
 
         {/* Top Info Banner */}
-        <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-emerald-950/40 border border-emerald-600/30 text-xs text-emerald-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span className="font-semibold">100% Free On-Device OCR</span>
-            <span className="text-emerald-500/80">• Zero Cloud Calls • Zero Data Leakage</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <span className="font-semibold">On-device OCR</span>
+            <span className="text-emerald-700/80">· Nothing leaves this device</span>
           </div>
           {latencyMs !== null && (
-            <span className="font-mono text-emerald-400 bg-emerald-900/50 px-2 py-0.5 rounded">
-              ⚡ {latencyMs}ms ({engineUsed})
+            <span className="font-mono text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+              {latencyMs} ms · {engineUsed}
             </span>
           )}
         </div>
@@ -572,7 +605,7 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
               variant="outline"
               size="sm"
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 text-xs text-emerald-400 border-emerald-700/50 hover:bg-emerald-900/20"
+              className="flex items-center gap-1.5 text-xs text-emerald-700 border-emerald-300 hover:bg-emerald-50"
             >
               <Upload className="w-3.5 h-3.5" />
               Upload / Camera
@@ -586,9 +619,9 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
                   size="sm"
                   onClick={handleAutoDetectEdges}
                   disabled={isDetectingEdges}
-                  className="flex items-center gap-1.5 text-xs text-emerald-300 border-emerald-600/50 hover:bg-emerald-900/30 font-medium"
+                  className="flex items-center gap-1.5 text-xs text-emerald-700 border-emerald-300 hover:bg-emerald-50 font-medium"
                 >
-                  <Sparkles className={`w-3.5 h-3.5 text-emerald-400 ${isDetectingEdges ? 'animate-spin' : ''}`} />
+                  <Sparkles className={`w-3.5 h-3.5 text-emerald-600 ${isDetectingEdges ? 'animate-spin' : ''}`} />
                   {isDetectingEdges ? 'Detecting...' : 'Auto Detect Edge'}
                 </Button>
 
@@ -597,7 +630,7 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
                   variant="outline"
                   size="sm"
                   onClick={resetToFullImage}
-                  className="flex items-center gap-1.5 text-xs text-gray-300 border-gray-700 hover:bg-gray-800"
+                  className="flex items-center gap-1.5 text-xs text-gray-700 border-gray-300 hover:bg-gray-50"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                   Full Image
@@ -608,23 +641,23 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
 
           <div className="flex items-center gap-2">
             {/* Indian Languages Selector */}
-            <div className="flex items-center bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-xs">
-              <Languages className="w-3.5 h-3.5 text-emerald-400 mr-1.5 shrink-0" />
+            <div className="flex items-center bg-white border border-gray-300 rounded-lg px-2 h-8 text-xs">
+              <Languages className="w-3.5 h-3.5 text-emerald-600 mr-1.5 shrink-0" />
               <select
                 value={selectedLanguage}
                 onChange={(e) => setSelectedLanguage(e.target.value)}
-                className="bg-transparent text-emerald-300 font-medium text-xs focus:outline-none cursor-pointer"
+                className="bg-transparent text-gray-800 font-medium text-xs focus:outline-none cursor-pointer"
                 title="Select document language / script"
               >
-                <option value="auto" className="bg-gray-900 text-white">Auto (Indian & English)</option>
-                <option value="latin" className="bg-gray-900 text-white">English (Latin)</option>
-                <option value="devanagari" className="bg-gray-900 text-white">Hindi / Marathi (Devanagari)</option>
-                <option value="kannada" className="bg-gray-900 text-white">Kannada (ಕನ್ನಡ)</option>
-                <option value="tamil" className="bg-gray-900 text-white">Tamil (தமிழ்)</option>
-                <option value="telugu" className="bg-gray-900 text-white">Telugu (తెలుగు)</option>
-                <option value="bengali" className="bg-gray-900 text-white">Bengali / Assamese (বাংলা)</option>
-                <option value="gujarati" className="bg-gray-900 text-white">Gujarati (ગુજરાતી)</option>
-                <option value="odia" className="bg-gray-900 text-white">Odia (ଓଡ଼ିଆ)</option>
+                <option value="auto">Auto (Indian & English)</option>
+                <option value="latin">English (Latin)</option>
+                <option value="devanagari">Hindi / Marathi (Devanagari)</option>
+                <option value="kannada">Kannada (ಕನ್ನಡ)</option>
+                <option value="tamil">Tamil (தமிழ்)</option>
+                <option value="telugu">Telugu (తెలుగు)</option>
+                <option value="bengali">Bengali / Assamese (বাংলা)</option>
+                <option value="gujarati">Gujarati (ગુજરાતી)</option>
+                <option value="odia">Odia (ଓଡ଼ିଆ)</option>
               </select>
             </div>
 
@@ -653,66 +686,72 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
 
         {/* Interactive Crop / Snipping Area */}
         {imageSrc ? (
-          <div className="relative rounded-lg overflow-hidden border border-gray-800 bg-black/60 select-none">
-            <div
-              ref={containerRef}
-              onMouseDown={handlePointerDown}
-              onMouseMove={handlePointerMove}
-              onMouseUp={handlePointerUp}
-              onTouchStart={handlePointerDown}
-              onTouchMove={handlePointerMove}
-              onTouchEnd={handlePointerUp}
-              className="relative w-full max-h-[360px] flex items-center justify-center cursor-crosshair overflow-hidden"
-            >
-              <img
-                src={imageSrc}
-                alt="Document preview"
-                className="max-h-[360px] w-auto max-w-full object-contain pointer-events-none"
-              />
-
-              {/* Crop Box Overlay */}
+          <div className="rounded-lg overflow-hidden border border-gray-200 bg-gray-100 select-none">
+            <div className="w-full flex items-center justify-center p-3">
+              {/* The image wrapper is the coordinate space: the crop box and pointer maths are both
+                  relative to the image itself, not the wider grey strip around it. */}
               <div
-                className="absolute border-2 border-emerald-400 bg-emerald-500/15 pointer-events-none transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)]"
-                style={{
-                  left: `${crop.x * 100}%`,
-                  top: `${crop.y * 100}%`,
-                  width: `${crop.width * 100}%`,
-                  height: `${crop.height * 100}%`,
-                }}
+                ref={containerRef}
+                onMouseDown={handlePointerDown}
+                onMouseMove={handlePointerMove}
+                onMouseUp={handlePointerUp}
+                onMouseLeave={handlePointerUp}
+                onTouchStart={handlePointerDown}
+                onTouchMove={handlePointerMove}
+                onTouchEnd={handlePointerUp}
+                className="relative inline-block cursor-crosshair overflow-hidden rounded shadow-sm touch-none"
               >
-                <div className="absolute top-0 right-0 bg-emerald-500 text-black text-[11px] font-bold px-1 rounded-bl">
-                  SNIP REGION
+                <img
+                  src={imageSrc}
+                  alt="Document preview"
+                  draggable={false}
+                  className="block max-h-[420px] w-auto max-w-full object-contain pointer-events-none"
+                />
+
+                {/* Crop Box Overlay — the huge outer shadow dims everything outside the snip */}
+                <div
+                  className="absolute border-2 border-emerald-500 pointer-events-none shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]"
+                  style={{
+                    left: `${crop.x * 100}%`,
+                    top: `${crop.y * 100}%`,
+                    width: `${crop.width * 100}%`,
+                    height: `${crop.height * 100}%`,
+                  }}
+                >
+                  <div className="absolute -top-px -left-px bg-emerald-600 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-br">
+                    Snip region
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="text-[11px] text-gray-500 text-center py-1.5 bg-gray-900/80 border-t border-gray-800 flex items-center justify-center gap-2">
-              <ScanLine className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Edges auto-detected! Drag on the image to snip a specific region (e.g. Account Number, PAN, or Name).</span>
+            <div className="text-[11px] text-gray-600 text-center py-2 px-3 bg-white border-t border-gray-200 flex items-center justify-center gap-2">
+              <ScanLine className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>Drag on the image to snip a specific region (e.g. account number, PAN or name). Use Full Image to read everything.</span>
             </div>
           </div>
         ) : (
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-700 hover:border-emerald-500 rounded-lg cursor-pointer bg-gray-900/30 transition-colors"
+            className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-300 hover:border-emerald-500 rounded-lg cursor-pointer bg-gray-50 transition-colors"
           >
-            <Camera className="w-10 h-10 text-gray-500 mb-2" />
-            <p className="text-sm font-semibold text-gray-200">Take Photo or Upload Image</p>
+            <Camera className="w-10 h-10 text-gray-400 mb-2" />
+            <p className="text-sm font-semibold text-gray-800">Take Photo or Upload Image</p>
             <p className="text-xs text-gray-500 mt-1">Supports PAN, Aadhaar, Salary Slips, Passbooks, Cheques & Indian Languages</p>
           </div>
         )}
 
         {/* Results Panel */}
         {extractedText && (
-          <div className="flex flex-col gap-2 p-3 bg-gray-900/90 rounded-lg border border-gray-800">
+          <div className="flex flex-col gap-2 p-3 bg-white rounded-lg border border-gray-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-gray-300 flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-emerald-400" />
                   Extracted Text ({extractedText.length} chars)
                 </span>
                 {detectedLanguage && (
-                  <span className="text-[11px] font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-700/60 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                     🇮🇳 {detectedLanguage}
                   </span>
                 )}
@@ -722,18 +761,18 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyToClipboard}
-                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-gray-800 hover:bg-gray-700 text-gray-200 transition-colors border border-gray-700"
+                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-white hover:bg-gray-50 text-gray-700 transition-colors border border-gray-300"
                 >
-                  {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-gray-400" />}
+                  {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-gray-500" />}
                   {copied ? 'Copied' : 'Copy'}
                 </button>
 
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-gray-800 hover:bg-gray-700 text-gray-200 transition-colors border border-gray-700"
+                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-white hover:bg-gray-50 text-gray-700 transition-colors border border-gray-300"
                 >
-                  <Share2 className="w-3 h-3 text-gray-400" />
+                  <Share2 className="w-3 h-3 text-gray-500" />
                   Export
                 </button>
               </div>
@@ -744,51 +783,51 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
               value={extractedText}
               onChange={(e) => setExtractedText(e.target.value)}
               rows={4}
-              className="w-full text-xs font-mono bg-black/60 text-emerald-200 p-2.5 rounded border border-gray-700/80 focus:border-emerald-500 focus:outline-none resize-y"
+              className="w-full text-xs font-mono bg-gray-50 text-gray-800 p-2.5 rounded border border-gray-300 focus:border-emerald-500 focus:outline-none resize-y"
               placeholder="Extracted text will appear here. You can edit directly."
             />
 
             {/* Detected Field Badges */}
             {detectedFields && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-gray-800 text-[11px]">
-                <span className="text-gray-400 font-semibold mr-1">Detected Fields:</span>
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-gray-200 text-[11px]">
+                <span className="text-gray-600 font-semibold mr-1">Detected Fields:</span>
                 {detectedFields.name && (
-                  <span className="bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                     Name: <b>{detectedFields.name}</b>
                   </span>
                 )}
                 {detectedFields.dob && (
-                  <span className="bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                     DOB: <b>{detectedFields.dob}</b>
                   </span>
                 )}
                 {detectedFields.panNumber && (
-                  <span className="bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                     PAN: <b>{detectedFields.panNumber}</b>
                   </span>
                 )}
                 {detectedFields.aadhaarNumber && (
-                  <span className="bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                     Aadhaar: <b>{detectedFields.aadhaarNumber}</b>
                   </span>
                 )}
                 {detectedFields.accountNumber && (
-                  <span className="bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                     A/C: <b>{detectedFields.accountNumber}</b>
                   </span>
                 )}
                 {detectedFields.netPay && (
-                  <span className="bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                     Net Pay: <b>₹{detectedFields.netPay}</b>
                   </span>
                 )}
                 {detectedFields.ifscCode && (
-                  <span className="bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                     IFSC: <b>{detectedFields.ifscCode}</b>
                   </span>
                 )}
                 {detectedFields.uanNumber && (
-                  <span className="bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded">
                     UAN: <b>{detectedFields.uanNumber}</b>
                   </span>
                 )}
@@ -810,13 +849,13 @@ export const SnippingToolModal: React.FC<SnippingToolModalProps> = ({
         )}
 
         {/* Modal Footer Controls */}
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-200">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="text-xs text-gray-500 border-gray-700 hover:bg-gray-800"
+            className="text-xs text-gray-700 border-gray-300 hover:bg-gray-50"
           >
             Close
           </Button>

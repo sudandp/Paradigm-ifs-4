@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 // The named import from react-router-dom is correct. No changes were needed.
 import { useNavigate } from 'react-router-dom';
 import { useOnboardingStore } from '../../store/onboardingStore';
@@ -60,7 +60,7 @@ const EducationDetails = () => {
       education: yup.array().of(educationRecordSchema).required()
     });
 
-    const { control, handleSubmit, formState: { errors }, setValue, reset, watch } = useForm<{ education: EducationRecord[] }>({
+    const { control, handleSubmit, formState: { errors }, setValue, getValues, reset, watch } = useForm<{ education: EducationRecord[] }>({
         resolver: yupResolver(educationDetailsSchema) as unknown as Resolver<{ education: EducationRecord[] }>,
         context: { isAdminOrManager },
         mode: 'onBlur',
@@ -70,8 +70,14 @@ const EducationDetails = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [recordToRemove, setRecordToRemove] = useState<number | null>(null);
 
+    // The education array this form last wrote to the store. When the store hands that same
+    // array back, the change came from this form, so resetting would only rebuild every record
+    // (remounting the upload boxes) and re-trigger the watcher below: an endless flicker loop.
+    const lastWrittenRef = useRef<EducationRecord[] | null>(null);
+
     useEffect(() => {
         // Sync form with global store data, which might have been pre-filled
+        if (onboardingData.education === lastWrittenRef.current) return;
         reset({ education: onboardingData.education });
     }, [onboardingData.education, reset]);
 
@@ -81,7 +87,9 @@ const EducationDetails = () => {
         const subscription = watch((value) => {
             clearTimeout(debounceTimer);
             debounceTimer = window.setTimeout(() => {
-                updateEducation((value as { education: EducationRecord[] }).education);
+                const next = ((value as { education: EducationRecord[] }).education || []).map(e => ({ ...e }));
+                lastWrittenRef.current = next;
+                updateEducation(next);
             }, 500);
         });
         return () => {
@@ -121,7 +129,8 @@ const EducationDetails = () => {
     };
 
     const handleOcrComplete = (index: number) => (extractedData: any) => {
-        const recordId = fields[index].id;
+        // fields[index].id is react-hook-form's internal row key, not the record's own id.
+        const recordId = getValues(`education.${index}.id`);
         const update: Partial<EducationRecord> = {};
     
         if (extractedData.degree) {

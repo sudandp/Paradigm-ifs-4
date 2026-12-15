@@ -2072,6 +2072,14 @@ export const extractDataOffline = async (
     });
     if (!hasSubstantiveToken) return false;
 
+    // Reject vowel-less words of 3+ letters ("Spt", "Brk"): real names always carry a vowel,
+    // Tesseract noise from Kannada/Hindi glyphs often does not. Common abbreviations excepted.
+    const VOWELLESS_OK = new Set(['md', 'mohd', 'sk', 'mr', 'ms', 'dr', 'shri', 'smt']);
+    if (words.some(w => {
+      const clean = w.replace(/[^A-Za-z]/g, '').toLowerCase();
+      return clean.length >= 3 && !/[aeiouy]/.test(clean) && !VOWELLESS_OK.has(clean);
+    })) return false;
+
     return words.every(w =>
       /^[A-Za-z]{2,25}$/.test(w) ||
       /^[A-Za-z]\.?$/.test(w)
@@ -2979,7 +2987,8 @@ export const extractDataOffline = async (
 
     if (!result.name) {
       const name = extractName();
-      if (name) result.name = name;
+      // Better no name than OCR noise: a blank field gets typed in; a junk name gets missed.
+      if (name && isProperNamePattern(name)) result.name = name;
     }
     if (!result.dob) {
       const dob = extractDob();

@@ -213,8 +213,9 @@ const FamilyDetails = () => {
         if (extractedData.dob) {
             try {
                 // Attempt to parse various date formats
-                const dateString = extractedData.dob.replace(/[/.]/g, '-');
-                const formatsToTry = ['dd-MM-yyyy', 'yyyy-MM-dd', 'MM-dd-yyyy', 'd-M-yyyy'];
+                const dateString = String(extractedData.dob).trim().replace(/[/.]/g, '-');
+                // Older Aadhaar cards print only "Year of Birth" — 'yyyy' maps that to 01 Jan.
+                const formatsToTry = ['dd-MM-yyyy', 'yyyy-MM-dd', 'MM-dd-yyyy', 'd-M-yyyy', 'yyyy'];
                 let parsedDate: Date | null = null;
                 for (const fmt of formatsToTry) {
                     const dt = parse(dateString, fmt, new Date());
@@ -242,8 +243,18 @@ const FamilyDetails = () => {
                 updated = true;
             }
         }
+        const aadhaarDigits = String(extractedData.aadhaarNumber || '').replace(/\D/g, '');
+        if (aadhaarDigits.length === 12) {
+            setValue(`family.${index}.aadhaarNumber`, aadhaarDigits, { shouldValidate: false });
+            updated = true;
+        }
         if(updated) {
-            setToast({ message: 'Family member details auto-filled.', type: 'success' });
+            setToast({
+                message: extractedData.name
+                    ? 'Family member details auto-filled.'
+                    : 'Details auto-filled. The name could not be read clearly — please type it in.',
+                type: 'success',
+            });
         }
     };
     
@@ -523,6 +534,10 @@ const FamilyDetails = () => {
                                             setToast={setToast}
                                             error={fieldState.error?.message}
                                             docType="Aadhaar"
+                                            // Marks this as a family member's card: without it, UploadDocument
+                                            // back-fills the EMPLOYEE's name/DOB whenever OCR misses a field.
+                                            isFamilyDoc
+                                            relation={familyWatch?.[index]?.relation || undefined}
                                         />
                                     )}/>
                                 </div>

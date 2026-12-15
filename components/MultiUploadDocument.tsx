@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useId } from 'react';
 import { api } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import { getProxyUrl, getCleanFilename, toCanonicalStorageUrl } from '../utils/fileUrl';
@@ -38,6 +38,7 @@ const MultiUploadDocument: React.FC<MultiUploadDocumentProps> = ({
 }) => {
     const navigate = useNavigate();
     const [isDragging, setIsDragging] = useState(false);
+    const reactInstanceId = useId();
 
     const handleFileSelect = useCallback(async (selectedFiles: FileList | null) => {
         if (!selectedFiles) return;
@@ -123,7 +124,7 @@ const MultiUploadDocument: React.FC<MultiUploadDocumentProps> = ({
         handleFileSelect(e.dataTransfer.files);
     };
 
-    const inputId = `multi-file-upload-${label.replace(/\s+/g, '-')}`;
+    const inputId = `multi-file-upload-${label.replace(/[^a-zA-Z0-9_-]+/g, '-')}-${reactInstanceId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
     return (
         <div className="w-full">

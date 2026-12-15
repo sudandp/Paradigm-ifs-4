@@ -1,5 +1,5 @@
 import { useDialog } from '../hooks/useDialog';
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useId } from 'react';
 import { getFullName } from '../utils/personName';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -110,6 +110,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
     const uploadPurpose: UploadPurpose = purpose ?? defaultUploadPurpose;
     // Re-render when the file access token rotates so proxied <img>/<iframe> URLs stay valid.
     useFileAccessTokenVersion();
+    const reactInstanceId = useId();
     // Candidate self-onboarding (public, no ERP session) routes storage through the token-gated API.
     // Outside an OnboardingDataSourceProvider this is the internal source and behaviour is unchanged.
     const onboardingDataSource = useOnboardingDataSource();
@@ -240,19 +241,24 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
 
     // Strict validation: Only treat as uploaded if a displayable image/PDF preview or real File exists.
     // Expired in-memory blob: URLs without an active File instance or remote URL are dead references from past sessions.
+    // A saved document stays "uploaded" even if its thumbnail fails to load. A broken preview
+    // must never look like a missing upload, or the user re-uploads a document they already gave.
     const hasValidFile = Boolean(
-        !imageLoadError &&
         file && (
             (typeof File !== 'undefined' && (file as any)?.file instanceof File) ||
             Boolean((file as any)?.url && (file as any).url.trim().length > 0 && !(file as any).url.includes('placehold.co')) ||
-            Boolean(file.preview && !file.preview.startsWith('blob:') && file.preview.trim().length > 0 && !file.preview.includes('placehold.co'))
+            Boolean(file.preview && !file.preview.startsWith('blob:') && file.preview.trim().length > 0 && !file.preview.includes('placehold.co')) ||
+            Boolean(typeof (file as any)?.path === 'string' && (file as any).path.trim().length > 0)
         )
     );
+    // Display URL resolved from preview, url or storage path (getProxyUrl handles all three).
+    const displaySrc = file ? (getProxyUrl(file as any) || '') : '';
+    const fileType = file?.type || '';
 
     const handleViewFullSize = () => {
-        if (file?.preview || (file as any)?.url) {
-            const rawUrl = file.preview || (file as any).url;
-            const proxyUrl = getProxyUrl(rawUrl);
+        if (file && displaySrc) {
+            const rawUrl = file.preview || (file as any).url || (file as any).path || displaySrc;
+            const proxyUrl = displaySrc;
             const cleanName = getCleanFilename(label || rawUrl);
             const params = new URLSearchParams({
                 url: proxyUrl,
@@ -516,14 +522,14 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                             }
                         }
                     }
-                    if (!finalExtracted?.name && !relation) {
+                    if (!finalExtracted?.name && !relation && !isFamilyDoc) {
                         const p = useOnboardingStore.getState().data.personal;
                         const empName = `${getFullName(p)}`.trim();
                         if (empName) {
                             finalExtracted = { ...finalExtracted, name: empName };
                         }
                     }
-                    if (!finalExtracted?.dob && !relation) {
+                    if (!finalExtracted?.dob && !relation && !isFamilyDoc) {
                         const p = useOnboardingStore.getState().data.personal;
                         if (p.dob) {
                             finalExtracted = { ...finalExtracted, dob: p.dob };
@@ -838,7 +844,9 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
         setUploadError('');
     };
 
-    const inputId = `file-upload-${label.replace(/\s+/g, '-')}`;
+    // Must be unique per instance: repeated rows (education, family) share the same label, and a
+    // label-only id made every row's "Click to upload" open the FIRST row's file input.
+    const inputId = `file-upload-${label.replace(/[^a-zA-Z0-9_-]+/g, '-')}-${reactInstanceId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
     const displayError = error || uploadError;
 
     const getIconForLabel = (label: string): React.ElementType => {
@@ -863,7 +871,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
     if (isPhoto) {
         return (
             <div className="w-full flex flex-col items-center justify-center py-2 relative">
-                <ImagePreviewModal isOpen={isPreviewOpen} onClose={() => setIsPreviewOpen(false)} imageUrl={file?.preview ? getProxyUrl(file.preview) : ''} />
+                <ImagePreviewModal isOpen={isPreviewOpen} onClose={() => setIsPreviewOpen(false)} imageUrl={displaySrc} />
                 
                 <div className="flex flex-col items-center gap-1 mb-3">
                     <label className="block text-sm font-bold text-white md:text-primary-text flex items-center gap-1" htmlFor={inputId}>
@@ -881,7 +889,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                             onClick={() => setIsPreviewOpen(true)}
                         >
                             <BlurhashImage 
-                                src={getProxyUrl(file.preview)} 
+                                src={displaySrc}
                                 blurhash={file.blurhash}
                                 seed={file.name || label}
                                 alt="preview"
@@ -990,17 +998,17 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                         </div>
 
                         <div className="relative z-10 w-full flex flex-col items-center justify-center group">
-                            {file.type.startsWith('image/') && (
-                                <div 
+                            {fileType.startsWith('image/') && !imageLoadError && (
+                                <div
                                     className={`relative flex items-center justify-center ${label.toLowerCase().includes('photo') ? 'w-32 h-32 rounded-full ring-4 ring-white shadow-xl' : 'w-full'} bg-black/5 overflow-hidden cursor-pointer`}
                                     onClick={() => setIsPreviewOpen(true)}
                                     title="Tap to preview image"
                                 >
                                     <BlurhashImage 
-                                        src={getProxyUrl(file.preview)} 
+                                        src={displaySrc}
                                         blurhash={file.blurhash}
                                         seed={file.name || label}
-                                        alt="preview" 
+                                        alt="preview"
                                         fallbackSrc="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200'%3E%3Crect width='400' height='200' fill='%23061c12'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%236ee7b7' font-family='sans-serif' font-size='14'%3EImage Not Found%3C/text%3E%3C/svg%3E"
                                         onError={() => {
                                             // If the blob URL expired (navigation / re-render), recover from File object
@@ -1013,9 +1021,9 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                                 };
                                                 reader.readAsDataURL(rawFile);
                                             } else {
-                                                // Document not found or expired: automatically revert to starting stage dropzone
+                                                // Thumbnail could not load (token expired, slow proxy, etc.).
+                                                // Keep the saved document — show it as a file card instead of wiping it.
                                                 setImageLoadError(true);
-                                                onFileChange(null);
                                             }
                                         }}
                                         className={`
@@ -1042,7 +1050,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                 </div>
                             )}
                             
-                            {!file.type.startsWith('image/') && (
+                            {(!fileType.startsWith('image/') || imageLoadError) && (
                                 <div className="text-muted bg-black/5 rounded-xl flex flex-col items-center justify-center border border-border/20 w-full relative overflow-hidden">
                                     {isLoading && (
                                         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm rounded-xl">
@@ -1050,10 +1058,10 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                             <p className="text-[11px] font-bold text-accent mt-2">ANALYZING...</p>
                                         </div>
                                     )}
-                                    {file.type === 'application/pdf' && file.preview && (
+                                    {fileType === 'application/pdf' && displaySrc && (
                                         <div className="w-full h-[180px] bg-white relative group/pdf">
-                                            <iframe 
-                                                src={`${getProxyUrl(file.preview)}#toolbar=0&navpanes=0&scrollbar=0`} 
+                                            <iframe
+                                                src={`${displaySrc}#toolbar=0&navpanes=0&scrollbar=0`}
                                                 className="w-full h-full border-none pointer-events-none"
                                                 title="PDF Preview"
                                             />
@@ -1061,14 +1069,14 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                                             
                                         </div>
                                     )}
-                                    {(file.type !== 'application/pdf' || !file.preview) && (
+                                    {(fileType !== 'application/pdf' || !displaySrc) && (
                                         <div className="p-8 flex flex-col items-center justify-center">
                                             <div className="p-4 bg-accent/10 rounded-2xl mb-4">
                                                 <Icon className="h-10 w-10 text-accent" />
                                             </div>
                                             <span className="text-sm font-bold text-primary-text break-all max-w-[200px] text-center">{file.name}</span>
                                             <p className="text-xs text-muted mt-1 uppercase tracking-wider">
-                                                {file.type.split('/').pop()?.toUpperCase()} Document
+                                                {imageLoadError ? 'Uploaded · preview unavailable' : `${fileType.split('/').pop()?.toUpperCase() || 'FILE'} Document`}
                                             </p>
                                         </div>
                                     )}
@@ -1083,11 +1091,11 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                         {!isLoading && (
                             <div className="mt-3 relative z-10 flex items-center justify-center gap-2 flex-wrap border-t border-gray-200 pt-3">
                                 {/* View Document Button - ALWAYS VISIBLE FOR ALL FILES */}
-                                {!imageLoadError && (
-                                    <button 
-                                        type="button" 
+                                {(
+                                    <button
+                                        type="button"
                                         onClick={() => {
-                                            if (file.type.startsWith('image/')) {
+                                            if (fileType.startsWith('image/') && !imageLoadError) {
                                                 setIsPreviewOpen(true);
                                             } else {
                                                 handleViewFullSize();
@@ -1336,7 +1344,7 @@ const UploadDocument: React.FC<UploadDocumentProps> = ({
                 <ImagePreviewModal
                     isOpen={isPreviewOpen}
                     onClose={() => setIsPreviewOpen(false)}
-                    imageUrl={getProxyUrl(file.preview || (file as any).url) || ''}
+                    imageUrl={displaySrc}
                     title={label || file.name}
                 />
             )}
