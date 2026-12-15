@@ -16,7 +16,10 @@
  */
 import React from 'react';
 import { format, startOfMonth, endOfMonth, startOfWeek, subMonths, eachDayOfInterval, parseISO } from 'date-fns';
-import { Clock, Download, Search, Users, CalendarDays, AlertTriangle, Loader2 } from 'lucide-react';
+import { Clock, Download, Search, Users, CalendarDays, AlertTriangle, Loader2, Pencil, Trash2, Sparkles } from 'lucide-react';
+import Modal from '../../components/ui/Modal';
+import { lateArrivalApi } from '../../services/lateArrival.api';
+import { useAuthStore } from '../../store/authStore';
 import { api } from '../../services/api';
 import { supabase } from '../../services/supabase';
 import {
@@ -30,6 +33,9 @@ type Preset = 'today' | 'week' | 'month' | 'last_month' | 'custom';
 type Handled = 'all' | 'none' | 'applied' | 'email' | 'permission' | 'leave' | 'skip' | 'offline';
 
 interface GateRecord {
+  id: string;
+  leave_request_id: string | null;
+  review_note: string | null;
   user_id: string;
   request_date: string;
   late_minutes: number;
@@ -53,6 +59,7 @@ interface LateRow {
   location: string;
   method: string | null;     // how the gate let them in
   requestStatus: string | null;
+  gate: GateRecord | null;   // the late-arrival record itself (for edit / delete / re-run)
   reason: string;
   leave: LeaveMatch | null;  // Permission / leave / WFH / correction applied for that day
 }
@@ -147,6 +154,14 @@ const LateComersReport: React.FC = () => {
 
   const range = rangeFor(preset, custom);
 
+  // Edit / delete / re-run on late-arrival records (server re-checks the role).
+  const role = String(useAuthStore((st) => st.user?.role) || '').toLowerCase();
+  const canManage = ['admin', 'super_admin', 'superadmin', 'developer', 'hr', 'hr_ops', 'management'].includes(role) || role.includes('director');
+  const [busyId, setBusyId] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
+  const [editing, setEditing] = React.useState<{ row: LateRow; status: string; lateMinutes: string; reason: string; note: string } | null>(null);
+  const [deleting, setDeleting] = React.useState<LateRow | null>(null);
+
   const load = React.useCallback(async () => {
     if (!range.from || !range.to || range.from > range.to) return;
     setLoading(true);
@@ -168,7 +183,7 @@ const LateComersReport: React.FC = () => {
         api.getUsersWithManagers(),
         api.getAllAttendanceEvents(startIso, endIso),
         supabase.from('late_arrival_requests')
-          .select('user_id, request_date, late_minutes, method, reason, status')
+          .select('id, leave_request_id, review_note, user_id, request_date, late_minutes, method, reason, status')
           .gte('request_date', range.from).lte('request_date', range.to),
         cfg.headOfficeLocationIds.length
           ? supabase.from('user_locations').select('user_id').in('location_id', cfg.headOfficeLocationIds)
@@ -299,6 +314,7 @@ const LateComersReport: React.FC = () => {
           location: punch?.location || '',
           method: gate?.method || null,
           requestStatus: gate?.status || null,
+          gate: gate || null,
           reason: gate?.reason || leave?.reason || '',
           leave,
         };
@@ -330,6 +346,53 @@ const LateComersReport: React.FC = () => {
   }, [range.from, range.to]);
 
   React.useEffect(() => { load(); }, [load]);
+
+  const runAction = async (id: string, fn: () => Promise<string>) => {
+    setBusyId(id);
+    setNotice(null);
+    try {
+      setNotice({ tone: 'ok', text: await fn() });
+      await load();
+    } catch (e: any) {
+      setNotice({ tone: 'err', text: e?.message || 'Something went wrong.' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const retrigger = (r: LateRow) => r.gate && runAction(r.gate.id, async () => {
+    const res = await lateArrivalApi.retrigger(r.gate!.id);
+    return res.alreadyApproved
+      ? `${r.name}: the permission was already approved; record marked approved.`
+      : `${r.name}: permission auto-approved by Paradigm AI${res.addedPunches ? ', permission punches added' : ''}.`;
+  });
+
+  const saveEdit = () => {
+    if (!editing?.row.gate) return;
+    const { row, status, lateMinutes, reason, note } = editing;
+    const mins = Number(lateMinutes);
+    if (!Number.isFinite(mins) || mins < 0) { setNotice({ tone: 'err', text: 'Late minutes must be a number.' }); return; }
+    runAction(row.gate!.id, async () => {
+      await lateArrivalApi.edit(row.gate!.id, { status: status as any, late_minutes: Math.round(mins), reason: reason.trim() || null, review_note: note.trim() || null });
+      setEditing(null);
+      return `${row.name}: record updated.`;
+    });
+  };
+
+  const confirmDelete = () => {
+    const row = deleting;
+    if (!row?.gate) return;
+    runAction(row.gate.id, async () => {
+      const res = await lateArrivalApi.remove(row.gate!.id);
+      setDeleting(null);
+      const extra = [res.withdrawnLeave && 'permission request withdrawn', res.removedPunches && `${res.removedPunches} permission punches removed`].filter(Boolean).join(', ');
+      return `${row.name}: record deleted${extra ? ` (${extra})` : ''}.`;
+    });
+  };
+
+  /** Re-run applies to a gate permission whose record or request isn't approved yet. */
+  const canRetrigger = (r: LateRow) => r.gate?.method === 'permission' && !!r.gate.leave_request_id
+    && (r.gate.status !== 'approved' || (!!r.leave && r.leave.type === 'Permission' && leaveStatusLabel(r.leave.status) !== 'approved'));
 
   const filtered = React.useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -377,7 +440,7 @@ const LateComersReport: React.FC = () => {
     const dh = daily.addRow(['Date', 'Employee', 'Code', 'Role', 'Department', 'Reporting manager', 'First punch-in', 'Late by (min)', 'Location', 'Got in by (gate)', 'Gate status', 'Permission / leave applied', 'Approver', 'Reason']);
     dh.font = { bold: true };
     for (const r of filtered) {
-      daily.addRow([r.date, r.name, r.employeeCode, r.role, r.department, r.manager, r.firstIn || 'No punch-in', r.lateMinutes, r.location, r.method ? METHOD_LABEL[r.method] || r.method : !r.firstIn ? 'Did not punch in' : !gateEnabled ? 'Gate off' : (!gateLiveFrom || r.date < gateLiveFrom) ? 'Before the gate was live' : 'Not stopped by gate', r.requestStatus || '', r.leave ? leaveText(r.leave) : '', r.leave?.approver ? `${leaveStatusLabel(r.leave.status) === 'pending' ? 'Waiting on' : 'Approved by'} ${r.leave.approver.name}` : '', r.reason]);
+      daily.addRow([r.date, r.name, r.employeeCode, r.role, r.department, r.manager, r.firstIn || 'No punch-in', r.lateMinutes, r.location, r.method ? METHOD_LABEL[r.method] || r.method : !r.firstIn ? 'Did not punch in' : !gateEnabled ? 'Gate off' : (!gateLiveFrom || r.date < gateLiveFrom) ? 'Before the rule was live' : 'Not stopped by gate', r.requestStatus || '', r.leave ? leaveText(r.leave) : '', r.leave?.approver ? `${leaveStatusLabel(r.leave.status) === 'pending' ? 'Waiting on' : 'Approved by'} ${r.leave.approver.name}` : '', r.reason]);
     }
     daily.columns.forEach((c, i) => { c.width = [12, 26, 12, 20, 18, 22, 14, 13, 24, 22, 13, 40, 26, 40][i] || 14; });
 
@@ -410,7 +473,7 @@ const LateComersReport: React.FC = () => {
     }
     if (!r.firstIn) return <span className="text-xs text-muted">Did not punch in</span>;
     if (!gateEnabled) return pill('Gate off', 'muted');
-    if (!gateLiveFrom || r.date < gateLiveFrom) return pill('Before the gate was live', 'muted', `The gate's first record is ${gateLiveFrom || 'not there yet'}`);
+    if (!gateLiveFrom || r.date < gateLiveFrom) return pill('Before the rule was live', 'muted', `The rule's first record is ${gateLiveFrom || 'not there yet'}`);
     return pill('Not stopped by gate', 'red', 'Punched in late without unlocking: an app version without the gate, or the database guard was not active');
   };
 
@@ -538,6 +601,13 @@ const LateComersReport: React.FC = () => {
         ))}
       </div>
 
+      {notice && (
+        <div role="status" className={`flex items-start justify-between gap-3 rounded-lg px-4 py-3 text-sm ${notice.tone === 'ok' ? 'bg-emerald-500/10 text-emerald-700' : 'bg-red-500/10 text-red-600'}`}>
+          <span>{notice.text}</span>
+          <button type="button" onClick={() => setNotice(null)} className="text-xs underline shrink-0">Dismiss</button>
+        </div>
+      )}
+
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center gap-2 p-10 text-muted"><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Loading…</div>
@@ -557,6 +627,7 @@ const LateComersReport: React.FC = () => {
                   <th className="px-4 py-3">Got in by</th>
                   <th className="px-4 py-3">Permission / leave applied</th>
                   <th className="px-4 py-3">Reason</th>
+                  {canManage && <th className="px-4 py-3 text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -580,6 +651,32 @@ const LateComersReport: React.FC = () => {
                     <td className="px-4 py-3">{gotInBy(r)}</td>
                     <td className="px-4 py-3">{appliedFor(r)}</td>
                     <td className="px-4 py-3 text-xs text-muted max-w-xs">{r.reason || '—'}</td>
+                    {canManage && (
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        {r.gate ? (
+                          busyId === r.gate.id ? <Loader2 className="inline h-4 w-4 animate-spin text-muted" aria-label="Working" /> : (
+                            <div className="inline-flex items-center gap-1">
+                              {canRetrigger(r) && (
+                                <button type="button" onClick={() => retrigger(r)} title="Re-run auto-approval (Paradigm AI)"
+                                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-accent hover:bg-accent/10">
+                                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Re-trigger
+                                </button>
+                              )}
+                              <button type="button" title="Edit record" aria-label={`Edit ${r.name}'s late-arrival record`}
+                                onClick={() => setEditing({ row: r, status: r.gate!.status, lateMinutes: String(r.gate!.late_minutes ?? r.lateMinutes), reason: r.gate!.reason || '', note: r.gate!.review_note || '' })}
+                                className="rounded-md p-1.5 text-muted hover:bg-page hover:text-primary-text">
+                                <Pencil className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                              <button type="button" title="Delete record" aria-label={`Delete ${r.name}'s late-arrival record`}
+                                onClick={() => setDeleting(r)}
+                                className="rounded-md p-1.5 text-muted hover:bg-red-500/10 hover:text-red-600">
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </div>
+                          )
+                        ) : <span className="text-xs text-muted">—</span>}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -624,6 +721,68 @@ const LateComersReport: React.FC = () => {
           </div>
         )}
       </div>
+
+      <Modal
+        isOpen={!!editing}
+        onClose={() => setEditing(null)}
+        onConfirm={saveEdit}
+        title={editing ? `Edit late arrival · ${editing.row.name}, ${format(parseISO(editing.row.date), 'dd MMM')}` : 'Edit late arrival'}
+        confirmButtonText="Save"
+        confirmButtonVariant="primary"
+        isLoading={!!editing?.row.gate && busyId === editing.row.gate.id}
+      >
+        {editing && (
+          <div className="space-y-3 text-sm">
+            <p className="text-xs text-muted">Got in by: {editing.row.gate?.method ? METHOD_LABEL[editing.row.gate.method] || editing.row.gate.method : '—'}</p>
+            <label className="block">
+              <span className="text-xs text-muted">Status</span>
+              <select value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-primary-text">
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-xs text-muted">Late by (minutes)</span>
+              <input type="number" min={0} max={1440} value={editing.lateMinutes} onChange={(e) => setEditing({ ...editing, lateMinutes: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-primary-text" />
+            </label>
+            <label className="block">
+              <span className="text-xs text-muted">Reason</span>
+              <textarea rows={3} value={editing.reason} onChange={(e) => setEditing({ ...editing, reason: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-primary-text" />
+            </label>
+            <label className="block">
+              <span className="text-xs text-muted">Review note</span>
+              <input value={editing.note} onChange={(e) => setEditing({ ...editing, note: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-primary-text" />
+            </label>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={!!deleting}
+        onClose={() => setDeleting(null)}
+        onConfirm={confirmDelete}
+        title="Delete late-arrival record?"
+        confirmButtonText="Delete"
+        confirmButtonVariant="danger"
+        isLoading={!!deleting?.gate && busyId === deleting.gate.id}
+      >
+        {deleting && (
+          <div className="space-y-2 text-sm text-primary-text">
+            <p>{deleting.name}, {format(parseISO(deleting.date), 'dd MMM yyyy')}: {deleting.gate?.method ? METHOD_LABEL[deleting.gate.method] || deleting.gate.method : ''}.</p>
+            {deleting.gate?.method === 'permission' && (
+              <p className="text-muted">Its Permission request is withdrawn and the permission punches it added are removed. The person's own punches stay.</p>
+            )}
+            {deleting.date === todayIST() && !deleting.firstIn && (
+              <p className="text-muted">They haven't punched in today, so the late-arrival screen will show for them again.</p>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

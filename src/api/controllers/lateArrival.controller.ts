@@ -26,6 +26,8 @@ const db = (): SupabaseClient => createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY
 
 /** Shown as the approver of requests the system approves by rule (matches the Correction label). */
 const AUTO_APPROVER_NAME = 'Paradigm AI';
+/** reason on the punches a late-arrival permission adds (also used to find them again). */
+const PERMISSION_PUNCH_REASON = 'Auto-inserted from approved Permission Request (late arrival, auto-approved)';
 
 const REVIEWER_ROLES = ['admin', 'super_admin', 'superadmin', 'developer', 'hr', 'hr_ops', 'management'];
 const isReviewerRole = (role: string) => REVIEWER_ROLES.includes(role) || role.includes('director');
@@ -461,7 +463,7 @@ export async function useLateArrivalPermission(req: Request, res: Response) {
       work_type: 'office',
       is_manual: true,
       created_by: null,
-      reason: 'Auto-inserted from approved Permission Request (late arrival, auto-approved)',
+      reason: PERMISSION_PUNCH_REASON,
     })));
     if (eventsErr) console.error('[lateArrival] permission punches not added:', eventsErr);
 
@@ -583,5 +585,194 @@ export async function reviewLateArrival(req: Request, res: Response) {
   } catch (err: any) {
     console.error('[lateArrival] review failed:', err);
     return res.status(500).json({ error: err.message || 'Failed to update the request' });
+  }
+}
+
+const LATE_STATUSES = ['pending', 'approved', 'rejected'];
+
+async function loadGateRow(supabase: SupabaseClient, id: string) {
+  const { data, error } = await supabase.from('late_arrival_requests').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data as any;
+}
+
+/** Management: edit a late-arrival record (status, late minutes, reason, review note). */
+export async function editLateArrival(req: Request, res: Response) {
+  try {
+    const userId = userIdOf(req);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const supabase = db();
+    if (!(await requireReviewer(supabase, userId))) return res.status(403).json({ error: 'Not allowed' });
+    const body = req.body || {};
+    const patch: Record<string, any> = {};
+    if (body.status !== undefined) {
+      if (!LATE_STATUSES.includes(String(body.status))) return res.status(400).json({ error: 'status must be pending, approved or rejected' });
+      patch.status = String(body.status);
+      patch.reviewed_by = userId;
+      patch.reviewed_at = new Date().toISOString();
+    }
+    if (body.late_minutes !== undefined) {
+      const n = Number(body.late_minutes);
+      if (!Number.isFinite(n) || n < 0 || n > 24 * 60) return res.status(400).json({ error: 'late_minutes must be 0–1440' });
+      patch.late_minutes = Math.round(n);
+    }
+    if (body.reason !== undefined) patch.reason = body.reason ? String(body.reason).slice(0, 2000) : null;
+    if (body.review_note !== undefined) patch.review_note = body.review_note ? String(body.review_note).slice(0, 500) : null;
+    if (!Object.keys(patch).length) return res.status(400).json({ error: 'Nothing to change' });
+
+    const { data, error } = await supabase.from('late_arrival_requests').update(patch).eq('id', req.params.id).select('*').maybeSingle();
+    if (error) throw error;
+    if (!data) return res.status(404).json({ error: 'Record not found' });
+    return res.json({ success: true, request: data });
+  } catch (err: any) {
+    console.error('[lateArrival] edit failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to edit the record' });
+  }
+}
+
+/**
+ * Management: delete a late-arrival record. A permission record also withdraws its Permission
+ * request and removes the punches the auto-approval added, so attendance doesn't keep them.
+ * If it is today's record and the person hasn't punched in, the gate shows for them again.
+ */
+export async function deleteLateArrival(req: Request, res: Response) {
+  try {
+    const userId = userIdOf(req);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const supabase = db();
+    if (!(await requireReviewer(supabase, userId))) return res.status(403).json({ error: 'Not allowed' });
+    const row = await loadGateRow(supabase, req.params.id);
+    if (!row) return res.status(404).json({ error: 'Record not found' });
+
+    let withdrawnLeave = false;
+    let removedPunches = 0;
+    if (row.method === 'permission' && row.leave_request_id) {
+      const { data: leave } = await supabase.from('leave_requests').select('id, status, approval_history').eq('id', row.leave_request_id).maybeSingle();
+      if (leave && !DEAD_STATUSES.includes(String((leave as any).status || '').toLowerCase())) {
+        const history = Array.isArray((leave as any).approval_history) ? (leave as any).approval_history : [];
+        const { error: wErr } = await supabase.from('leave_requests').update({
+          status: 'withdrawn',
+          current_approver_id: null,
+          approval_history: [...history, { approver_id: userId, status: 'withdrawn', timestamp: new Date().toISOString(), note: 'Late-arrival record deleted' }],
+        }).eq('id', (leave as any).id);
+        if (wErr) throw wErr;
+        withdrawnLeave = true;
+      }
+      const start = istDateTime(row.request_date, '00:00');
+      const { data: removed, error: pErr } = await supabase.from('attendance_events').delete()
+        .eq('user_id', row.user_id).eq('is_manual', true).eq('reason', PERMISSION_PUNCH_REASON)
+        .gte('timestamp', start.toISOString())
+        .lt('timestamp', new Date(start.getTime() + 24 * 60 * 60 * 1000).toISOString())
+        .select('id');
+      if (pErr) throw pErr;
+      removedPunches = removed?.length || 0;
+    }
+
+    const { error } = await supabase.from('late_arrival_requests').delete().eq('id', row.id);
+    if (error) throw error;
+    return res.json({ success: true, withdrawnLeave, removedPunches });
+  } catch (err: any) {
+    console.error('[lateArrival] delete failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to delete the record' });
+  }
+}
+
+/**
+ * Management: re-run the Paradigm AI auto-approval on a permission record (e.g. one created
+ * before auto-approval existed). Approves the Permission request, adds the permission punches
+ * (unless already there), marks the record approved and notifies the person and their manager.
+ * The gate only offered the permission when the monthly hours covered it, so no re-check.
+ */
+export async function retriggerLateArrival(req: Request, res: Response) {
+  try {
+    const userId = userIdOf(req);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const supabase = db();
+    if (!(await requireReviewer(supabase, userId))) return res.status(403).json({ error: 'Not allowed' });
+    const row = await loadGateRow(supabase, req.params.id);
+    if (!row) return res.status(404).json({ error: 'Record not found' });
+    if (row.method !== 'permission' || !row.leave_request_id) {
+      return res.status(409).json({ error: 'Auto-approval only applies to late-arrival permissions.' });
+    }
+
+    const { data: leave, error: leaveErr } = await supabase.from('leave_requests')
+      .select('id, user_id, status, start_date, approval_history, correction_details')
+      .eq('id', row.leave_request_id).maybeSingle();
+    if (leaveErr) throw leaveErr;
+    if (!leave) return res.status(404).json({ error: 'The linked permission request no longer exists.' });
+    const leaveStatus = String((leave as any).status || '').toLowerCase();
+    if (DEAD_STATUSES.includes(leaveStatus)) return res.status(409).json({ error: `The permission request was ${leaveStatus}.` });
+
+    const details = (leave as any).correction_details || {};
+    const from = String(details.punch_in || '').slice(0, 5);
+    const to = String(details.punch_out || '').slice(0, 5);
+    const now = new Date().toISOString();
+    const note = `Auto-approved by ${AUTO_APPROVER_NAME}: within monthly permission hours`;
+
+    const alreadyApproved = leaveStatus === 'approved';
+    if (!alreadyApproved) {
+      const history = Array.isArray((leave as any).approval_history) ? (leave as any).approval_history : [];
+      const { error: uErr } = await supabase.from('leave_requests').update({
+        status: 'approved',
+        current_approver_id: null,
+        approval_history: [...history, { approver_id: null, approver_name: AUTO_APPROVER_NAME, status: 'approved', timestamp: now, note: 'Late arrival within the monthly permission hours (re-run)' }],
+        correction_details: { ...details, auto_approved: true },
+      }).eq('id', (leave as any).id);
+      if (uErr) throw uErr;
+    }
+
+    // Permission punches, once.
+    let addedPunches = 0;
+    if (/^\d{2}:\d{2}$/.test(from) && /^\d{2}:\d{2}$/.test(to)) {
+      const start = istDateTime(row.request_date, '00:00');
+      const { data: existing } = await supabase.from('attendance_events').select('id')
+        .eq('user_id', row.user_id).eq('is_manual', true)
+        .in('reason', [PERMISSION_PUNCH_REASON, 'Auto-inserted from approved Permission Request'])
+        .gte('timestamp', start.toISOString())
+        .lt('timestamp', new Date(start.getTime() + 24 * 60 * 60 * 1000).toISOString());
+      if (!existing?.length) {
+        const { error: eErr } = await supabase.from('attendance_events').insert(['punch-in', 'punch-out'].map((type) => ({
+          user_id: row.user_id,
+          timestamp: istDateTime(row.request_date, type === 'punch-in' ? from : to).toISOString(),
+          type,
+          location_name: details.location_name || 'Office',
+          work_type: 'office',
+          is_manual: true,
+          created_by: null,
+          reason: PERMISSION_PUNCH_REASON,
+        })));
+        if (eErr) console.error('[lateArrival] re-run: permission punches not added:', eErr);
+        else addedPunches = 2;
+      }
+    }
+
+    const { data: updated, error: gErr } = await supabase.from('late_arrival_requests')
+      .update({ status: 'approved', reviewed_by: null, reviewed_at: now, review_note: note })
+      .eq('id', row.id).select('*').maybeSingle();
+    if (gErr) throw gErr;
+
+    if (!alreadyApproved) {
+      const { data: person } = await supabase.from('users').select('name, reporting_manager_id').eq('id', row.user_id).maybeSingle();
+      const win = from && to ? ` (${from}–${to})` : '';
+      const notes: any[] = [{
+        user_id: row.user_id,
+        message: `Your late-arrival permission for ${row.request_date}${win} was auto-approved by ${AUTO_APPROVER_NAME}.`,
+        type: 'info',
+        is_read: false,
+      }];
+      if ((person as any)?.reporting_manager_id) {
+        notes.push({
+          user_id: (person as any).reporting_manager_id,
+          message: `${(person as any).name}'s late-arrival permission for ${row.request_date}${win} was auto-approved by ${AUTO_APPROVER_NAME}: within their monthly permission hours.`,
+          type: 'info',
+          is_read: false,
+        });
+      }
+      await supabase.from('notifications').insert(notes);
+    }
+    return res.json({ success: true, request: updated, alreadyApproved, addedPunches });
+  } catch (err: any) {
+    console.error('[lateArrival] re-run failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to re-run auto-approval' });
   }
 }

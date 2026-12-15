@@ -58,7 +58,10 @@ import {
   useLateArrivalPermission,
   skipLateArrival,
   listLateArrivals,
-  reviewLateArrival
+  reviewLateArrival,
+  editLateArrival,
+  deleteLateArrival,
+  retriggerLateArrival
 } from '../controllers/lateArrival.controller.js';
 
 const router = Router();
@@ -73,6 +76,9 @@ router.post('/late-arrival/permission', useLateArrivalPermission);
 router.post('/late-arrival/skip', skipLateArrival);
 router.get('/late-arrival', listLateArrivals);
 router.patch('/late-arrival/:id/review', reviewLateArrival);
+router.patch('/late-arrival/:id', editLateArrival);
+router.delete('/late-arrival/:id', deleteLateArrival);
+router.post('/late-arrival/:id/retrigger', retriggerLateArrival);
 
 // Call logs
 router.post('/calls', logCall);

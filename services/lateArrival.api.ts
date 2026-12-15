@@ -103,4 +103,13 @@ export const lateArrivalApi = {
   list: (month: string) => call<{ month: string; requests: LateArrivalRequestRow[] }>(`?month=${encodeURIComponent(month)}`),
   review: (id: string, status: 'approved' | 'rejected', note?: string) =>
     call<{ success: true; request: LateArrivalRequestRow }>(`/${id}/review`, { method: 'PATCH', body: JSON.stringify({ status, note }) }),
+  /** Management: edit status / late minutes / reason / review note. */
+  edit: (id: string, patch: { status?: 'pending' | 'approved' | 'rejected'; late_minutes?: number; reason?: string | null; review_note?: string | null }) =>
+    call<{ success: true; request: LateArrivalRequestRow }>(`/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  /** Management: delete the record (a permission also withdraws its request and removes its punches). */
+  remove: (id: string) =>
+    call<{ success: true; withdrawnLeave: boolean; removedPunches: number }>(`/${id}`, { method: 'DELETE' }),
+  /** Management: re-run the Paradigm AI auto-approval on a late-arrival permission. */
+  retrigger: (id: string) =>
+    call<{ success: true; request: LateArrivalRequestRow; alreadyApproved: boolean; addedPunches: number }>(`/${id}/retrigger`, { method: 'POST', body: '{}' }),
 };
