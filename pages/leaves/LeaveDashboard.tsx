@@ -3710,6 +3710,13 @@ const LeaveDashboard: React.FC = () => {
                                                             </span>
                                                         </div>
                                                     )}
+                                                    {lType.includes('permission') && req.status === 'approved'
+                                                        && (req.approvalHistory || []).some((h: any) => (h.approverName || h.approver_name) === 'Paradigm AI') && (
+                                                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 leading-tight text-right md:text-left">
+                                                            Auto-approved by Paradigm AI<br/>
+                                                            <span className="opacity-80 text-[11px]">(late arrival, within monthly permission hours)</span>
+                                                        </div>
+                                                    )}
                                                     {lType.includes('permission') && (() => {
                                                         const summary = getMonthlyPermissionSummary(req.startDate);
                                                         return (

@@ -566,7 +566,8 @@ export const ENTERPRISE_PILLARS: PillarConfig[] = [
           icon: BarChart3,
           children: [
             { id: 'ent_audit', label: 'Enterprise Audit Trail', to: '/enterprise/audit-trail', permission: 'view_audit_trail' },
-            { id: 'att_overview_rep', label: 'Attendance Overview Report', to: '/hr/entity-management?tab=attendance_overview', permission: 'view_entity_management' }
+            { id: 'att_overview_rep', label: 'Attendance Overview Report', to: '/hr/entity-management?tab=attendance_overview', permission: 'view_entity_management' },
+            { id: 'late_comers_rep', label: 'Late Comers Report', to: '/reports/late-comers', permission: 'view_all_attendance' }
           ]
         }
       }

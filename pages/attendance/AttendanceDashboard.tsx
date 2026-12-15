@@ -6069,6 +6069,11 @@ const AttendanceDashboard: React.FC = () => {
                                 value={pendingReportType}
                                 onChange={async (e) => {
                                     const val = e.target.value as any;
+                                    // Late comers has its own page (gate cutoff, how each late arrival was handled).
+                                    if (val === 'late_comers') {
+                                        navigate('/reports/late-comers');
+                                        return;
+                                    }
                                     setPendingReportType(val);
                                     setReportType(val);
                                     setIsReportLoading(true);
@@ -6090,6 +6095,7 @@ const AttendanceDashboard: React.FC = () => {
                                         <option value="site_ot">{getReportLabel('site_ot', 'Site OT Report')}</option>
                                         <option value="log">{getReportLabel('log', 'Attendance Logs')}</option>
                                         <option value="audit">{getReportLabel('audit', 'Audit Logs')}</option>
+                                        <option value="late_comers">Late Comers Report</option>
                                     </>
                                 )}
                             </select>

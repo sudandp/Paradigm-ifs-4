@@ -212,6 +212,7 @@ const PaymentTracker = lazyWithRetry(() => import('./pages/finance/PaymentTracke
 // Enterprise Controls (Phase 4)
 const ApprovalsInbox = lazyWithRetry(() => import('./pages/enterprise/ApprovalsInbox'));
 const AuditTrail = lazyWithRetry(() => import('./pages/enterprise/AuditTrail'));
+const LateComersReport = lazyWithRetry(() => import('./pages/reports/LateComersReport'));
 
 // Referral Module
 const EmployeeReferralForm = lazyWithRetry(() => import('./pages/referral/EmployeeReferralForm'));
@@ -2689,6 +2690,11 @@ const App: React.FC = () => {
           <Route element={<ProtectedRoute requiredPermission="view_finance_reports" />}>
             <Route path="finance/profitability" element={<ProfitabilityDashboard />} />
             <Route path="finance/payments" element={<PaymentTracker />} />
+          </Route>
+
+          {/* Late comers report (data scope enforced by RLS: HR/admin all, managers their team) */}
+          <Route element={<ProtectedRoute requiredPermission="view_all_attendance" />}>
+            <Route path="reports/late-comers" element={<LateComersReport />} />
           </Route>
 
           {/* Enterprise Controls (Phase 4) */}

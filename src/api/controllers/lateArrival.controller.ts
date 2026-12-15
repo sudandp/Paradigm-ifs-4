@@ -24,6 +24,9 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 const db = (): SupabaseClient => createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
+/** Shown as the approver of requests the system approves by rule (matches the Correction label). */
+const AUTO_APPROVER_NAME = 'Paradigm AI';
+
 const REVIEWER_ROLES = ['admin', 'super_admin', 'superadmin', 'developer', 'hr', 'hr_ops', 'management'];
 const isReviewerRole = (role: string) => REVIEWER_ROLES.includes(role) || role.includes('director');
 
@@ -423,9 +426,17 @@ export async function useLateArrivalPermission(req: Request, res: Response) {
       end_date: ctx.today,
       day_option: 'full',
       reason: `Late arrival – permission ${from}–${to}`,
-      status: 'pending_manager_approval',
-      current_approver_id: ctx.user.reporting_manager_id || null,
-      approval_history: [],
+      // Auto-approved: the gate only offers this when the person's remaining monthly permission
+      // hours cover the late time (status.permission.eligible), the same rule a manager applies.
+      status: 'approved',
+      current_approver_id: null,
+      approval_history: [{
+        approver_id: null,
+        approver_name: AUTO_APPROVER_NAME,
+        status: 'approved',
+        timestamp: new Date().toISOString(),
+        note: 'Late arrival within the monthly permission hours',
+      }],
       // snake_case like every other leave request (client saves via toSnakeCase)
       correction_details: {
         punch_in: from,
@@ -433,21 +444,43 @@ export async function useLateArrivalPermission(req: Request, res: Response) {
         permission_minutes: status.lateMinutes,
         permission_session: 'morning',
         late_arrival: true,
+        auto_approved: true,
         ...(locationName ? { location_name: locationName } : {}),
       },
     }).select('id').single();
     if (leaveErr) throw leaveErr;
 
+    // Same effect as a manager approving a Permission (services/api.ts approveLeaveRequest): the
+    // permission window becomes a manual punch-in/punch-out pair. The person hasn't punched in yet
+    // today (otherwise the gate wouldn't be shown), so nothing overlaps.
+    const { error: eventsErr } = await supabase.from('attendance_events').insert(['punch-in', 'punch-out'].map((type) => ({
+      user_id: ctx.user.id,
+      timestamp: istDateTime(ctx.today, type === 'punch-in' ? from : to).toISOString(),
+      type,
+      location_name: locationName || 'Office',
+      work_type: 'office',
+      is_manual: true,
+      created_by: null,
+      reason: 'Auto-inserted from approved Permission Request (late arrival, auto-approved)',
+    })));
+    if (eventsErr) console.error('[lateArrival] permission punches not added:', eventsErr);
+
     if (ctx.user.reporting_manager_id) {
       await supabase.from('notifications').insert({
         user_id: ctx.user.reporting_manager_id,
-        message: `${ctx.user.name} used ${formatLateDuration(status.lateMinutes)} of permission for a late arrival today (${from}–${to}). Please review the request.`,
+        message: `${ctx.user.name} arrived late today and used ${formatLateDuration(status.lateMinutes)} of permission (${from}–${to}). Auto-approved by ${AUTO_APPROVER_NAME}: within their monthly permission hours.`,
         type: 'info',
         is_read: false,
       });
     }
 
-    const request = await recordUnlock(supabase, ctx, { method: 'permission', leave_request_id: leave.id, status: 'pending' });
+    const request = await recordUnlock(supabase, ctx, {
+      method: 'permission',
+      leave_request_id: leave.id,
+      status: 'approved',
+      reviewed_at: new Date().toISOString(),
+      review_note: `Auto-approved by ${AUTO_APPROVER_NAME}: within monthly permission hours`,
+    });
     return res.json({ success: true, request });
   } catch (err: any) {
     console.error('[lateArrival] permission failed:', err);
