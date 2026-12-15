@@ -362,6 +362,7 @@ const LateComersReport: React.FC = () => {
 
   const retrigger = (r: LateRow) => r.gate && runAction(r.gate.id, async () => {
     const res = await lateArrivalApi.retrigger(r.gate!.id);
+    if (res.punchError) throw new Error(`${r.name}: permission approved, but its punches were not added (${res.punchError}).`);
     return res.alreadyApproved
       ? `${r.name}: the permission was already approved; record marked approved.`
       : `${r.name}: permission auto-approved by Paradigm AI${res.addedPunches ? ', permission punches added' : ''}.`;
@@ -370,6 +371,7 @@ const LateComersReport: React.FC = () => {
   /** No record yet (the gate never saw this late day): apply the rule now. */
   const applyRule = (r: LateRow) => runAction(r.key, async () => {
     const res = await lateArrivalApi.applyRule(r.userId, r.date);
+    if (res.punchError) throw new Error(`${r.name}: permission auto-approved, but its punches were not added (${res.punchError}).`);
     return `${r.name}: ${formatLateDuration(res.lateMinutes)} of permission (${res.from}–${res.to}) auto-approved by Paradigm AI.`;
   });
 

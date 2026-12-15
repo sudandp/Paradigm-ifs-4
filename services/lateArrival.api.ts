@@ -114,8 +114,8 @@ export const lateArrivalApi = {
     call<{ success: true; request: LateArrivalRequestRow }>('/manage', { method: 'POST', body: JSON.stringify(row) }),
   /** Management: apply the rule later (auto-approved permission if the monthly hours cover it). */
   applyRule: (user_id: string, request_date: string) =>
-    call<{ success: true; request: LateArrivalRequestRow; lateMinutes: number; from: string; to: string }>('/apply-rule', { method: 'POST', body: JSON.stringify({ user_id, request_date }) }),
+    call<{ success: true; request: LateArrivalRequestRow; lateMinutes: number; from: string; to: string; punchError?: string | null }>('/apply-rule', { method: 'POST', body: JSON.stringify({ user_id, request_date }) }),
   /** Management: re-run the Paradigm AI auto-approval on a late-arrival permission. */
   retrigger: (id: string) =>
-    call<{ success: true; request: LateArrivalRequestRow; alreadyApproved: boolean; addedPunches: number }>(`/${id}/retrigger`, { method: 'POST', body: '{}' }),
+    call<{ success: true; request: LateArrivalRequestRow; alreadyApproved: boolean; addedPunches: number; punchError?: string | null }>(`/${id}/retrigger`, { method: 'POST', body: '{}' }),
 };

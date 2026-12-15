@@ -723,6 +723,7 @@ export async function retriggerLateArrival(req: Request, res: Response) {
 
     // Permission punches, once.
     let addedPunches = 0;
+    let punchError: string | null = null;
     if (/^\d{2}:\d{2}$/.test(from) && /^\d{2}:\d{2}$/.test(to)) {
       const start = istDateTime(row.request_date, '00:00');
       const { data: existing } = await supabase.from('attendance_events').select('id')
@@ -741,7 +742,7 @@ export async function retriggerLateArrival(req: Request, res: Response) {
           created_by: null,
           reason: PERMISSION_PUNCH_REASON,
         })));
-        if (eErr) console.error('[lateArrival] re-run: permission punches not added:', eErr);
+        if (eErr) { console.error('[lateArrival] re-run: permission punches not added:', eErr); punchError = (eErr as any).message || 'unknown error'; }
         else addedPunches = 2;
       }
     }
@@ -770,7 +771,7 @@ export async function retriggerLateArrival(req: Request, res: Response) {
       }
       await supabase.from('notifications').insert(notes);
     }
-    return res.json({ success: true, request: updated, alreadyApproved, addedPunches });
+    return res.json({ success: true, request: updated, alreadyApproved, addedPunches, punchError });
   } catch (err: any) {
     console.error('[lateArrival] re-run failed:', err);
     return res.status(500).json({ error: err.message || 'Failed to re-run auto-approval' });
@@ -904,6 +905,7 @@ export async function applyLateArrivalRule(req: Request, res: Response) {
       reason: PERMISSION_PUNCH_REASON,
     })));
     if (eventsErr) console.error('[lateArrival] apply rule: permission punches not added:', eventsErr);
+    const punchError = eventsErr ? (eventsErr as any).message || 'unknown error' : null;
 
     const { data: request, error: gErr } = await supabase.from('late_arrival_requests').insert({
       user_id: targetId,
@@ -934,7 +936,7 @@ export async function applyLateArrivalRule(req: Request, res: Response) {
       });
     }
     await supabase.from('notifications').insert(notes);
-    return res.json({ success: true, request, lateMinutes, from, to });
+    return res.json({ success: true, request, lateMinutes, from, to, punchError });
   } catch (err: any) {
     console.error('[lateArrival] apply rule failed:', err);
     return res.status(500).json({ error: err.message || 'Failed to apply the rule' });
