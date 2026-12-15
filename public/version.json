@@ -1,8 +1,8 @@
 {
-  "latestVersionCode": 211,
-  "latestVersionName": "30.0.0",
+  "latestVersionCode": 212,
+  "latestVersionName": "30.1.0",
   "whatsappGroupUrl": "https://chat.whatsapp.com/JCwpUeBwX3NKgOTROhY8MZ",
   "apkDownloadUrl": "https://play.google.com/store/apps/details?id=com.paradigm.ifs",
-  "releaseNotes": "feat: add Bengaluru address validation and present address proof workflow for onboarding\nfeat: add late arrival gate, workflow, and request management\nfix(ui): consistent, readable action buttons on uploaded document cards\nfix(onboarding): use the saved company for SouthWall/Paradigm branding\nfeat(hrm): call queue bulk actions, admin delete, and downloadable HR reports",
+  "releaseNotes": "feat: just-in-time permissions and fix saves failing until storage is cleared\nfeat(db): server-side geofence check that flags punches (never blocks)\nfix(mobile): login eye icon, status-bar spacing, one-screen compliance check, restore sharp\nfeat: add comprehensive NotificationPanel component for managing alerts and requests\nfeat: add LateArrivalGate component and late-arrival controller",
   "isMandatory": false
 }

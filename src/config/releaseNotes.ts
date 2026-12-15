@@ -1,11 +1,11 @@
 export const RELEASE_NOTES = {
-  version: '30.0.0',
-  date: '2026-12-14',
+  version: '30.1.0',
+  date: '2026-12-15',
   notes: [
-  "feat: add Bengaluru address validation and present address proof workflow for onboarding",
-  "feat: add late arrival gate, workflow, and request management",
-  "fix(ui): consistent, readable action buttons on uploaded document cards",
-  "fix(onboarding): use the saved company for SouthWall/Paradigm branding",
-  "feat(hrm): call queue bulk actions, admin delete, and downloadable HR reports"
+  "feat: just-in-time permissions and fix saves failing until storage is cleared",
+  "feat(db): server-side geofence check that flags punches (never blocks)",
+  "fix(mobile): login eye icon, status-bar spacing, one-screen compliance check, restore sharp",
+  "feat: add comprehensive NotificationPanel component for managing alerts and requests",
+  "feat: add LateArrivalGate component and late-arrival controller"
 ]
 };
