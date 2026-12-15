@@ -41,6 +41,11 @@ import { Capacitor } from '@capacitor/core';
 
 const isBrowser = typeof window !== 'undefined';
 const memStorage: Record<string, string> = {};
+// Keys whose latest value reached memory but not both persistent layers (e.g. localStorage full).
+// For those, memory holds the only fresh copy: reading a persistent layer would hand Supabase an
+// already-rotated refresh token, and Supabase answers a reused token by revoking the whole login,
+// which left saves failing until the user cleared storage.
+const notFullyPersisted = new Set<string>();
 
 /**
  * Hybrid Dual-Layer Storage Adapter:
@@ -57,7 +62,8 @@ const memStorage: Record<string, string> = {};
 const HybridAuthStorage = {
   getItem: async (key: string): Promise<string | null> => {
     if (!isBrowser) return memStorage[key] || null;
-    
+    if (notFullyPersisted.has(key) && memStorage[key] !== undefined) return memStorage[key];
+
     // 1. Check Capacitor Preferences (Native Persistent Storage)
     try {
       const { value } = await Preferences.get({ key });
@@ -93,9 +99,13 @@ const HybridAuthStorage = {
     memStorage[key] = value;
     if (!isBrowser) return;
 
+    let localOk = false;
+    let prefsOk = false;
+
     // Write to localStorage immediately
     try {
       window.localStorage.setItem(key, value);
+      localOk = true;
     } catch (e: any) {
       console.warn('[HybridAuthStorage] localStorage set warning:', e?.message);
     }
@@ -103,6 +113,7 @@ const HybridAuthStorage = {
     // Write to Capacitor Preferences (Android SharedPreferences)
     try {
       await Preferences.set({ key, value });
+      prefsOk = true;
       // Keep rememberMe token in sync whenever Supabase client updates or rotates the session
       if (key.includes('-auth-token')) {
         try {
@@ -120,10 +131,14 @@ const HybridAuthStorage = {
     } catch (e: any) {
       console.warn('[HybridAuthStorage] Preferences set warning:', e?.message);
     }
+
+    if (localOk && prefsOk) notFullyPersisted.delete(key);
+    else notFullyPersisted.add(key);
   },
 
   removeItem: async (key: string): Promise<void> => {
     delete memStorage[key];
+    notFullyPersisted.delete(key);
     if (!isBrowser) return;
 
     try {
@@ -177,6 +192,61 @@ const customFetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Resp
   }).finally(() => clearTimeout(timer));
 };
 
+const SESSION_EXPIRED_MESSAGE = 'Your login has expired. Please sign in again.';
+let lastSessionLostAt = 0;
+
+const withTimeout = <T,>(p: Promise<T>, ms: number): Promise<T | null> =>
+  Promise.race([p, new Promise<null>(resolve => setTimeout(() => resolve(null), ms))]);
+
+const hasStoredSession = (): boolean => {
+  try {
+    const key = (supabase.auth as any).storageKey as string | undefined;
+    if (!key) return false;
+    return !!(memStorage[key] || window.localStorage.getItem(key));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * A database request answered 401 (expired/invalid token, or sent without a login because the
+ * session was lost) is retried once with a recovered session, so a save no longer fails until
+ * the user clears storage. If no session can be recovered the user is sent to sign in, with a
+ * clear message instead of a raw database error. Public pages that have no login (e.g. the public
+ * referral form) are left alone: their 401 is a real "not allowed".
+ */
+const withSessionRecovery = (baseFetch: typeof customFetch) =>
+  async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const res = await baseFetch(input, init);
+    if (res.status !== 401 || !isBrowser) return res;
+
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (!url.includes('/rest/v1/')) return res; // never touch auth, storage or functions calls
+
+    const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
+    const sentToken = (headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+    const sentAsUser = !!sentToken && sentToken !== resolvedAnonKey;
+    if (!sentAsUser && !hasStoredSession()) return res;
+
+    // Bounded: if this request was made while the auth client holds its lock, don't wait forever.
+    const session = await withTimeout(recoverSupabaseSession(), 8000).catch(() => null);
+    if (session?.access_token && session.access_token !== sentToken) {
+      headers.set('Authorization', `Bearer ${session.access_token}`);
+      return baseFetch(input, { ...init, headers });
+    }
+    if (session) return res; // token was fine: a genuine permission answer
+
+    if (Date.now() - lastSessionLostAt > 30000) {
+      lastSessionLostAt = Date.now();
+      console.warn('[SupabaseAuth] Session could not be recovered after a 401 — asking the user to sign in again.');
+      window.dispatchEvent(new CustomEvent('supabase:session-lost', { detail: { force: true, message: SESSION_EXPIRED_MESSAGE } }));
+    }
+    return new Response(
+      JSON.stringify({ code: 'SESSION_EXPIRED', message: SESSION_EXPIRED_MESSAGE, details: null, hint: null }),
+      { status: 401, headers: { 'Content-Type': 'application/json' } },
+    );
+  };
+
 
 // Main client for all requests
 export const supabase = createClient(resolvedUrl, resolvedAnonKey, {
@@ -200,7 +270,7 @@ export const supabase = createClient(resolvedUrl, resolvedAnonKey, {
     },
     global: {
         // Identical reads within a few seconds share one request (see supabaseReadCache.ts).
-        fetch: withSupabaseReadCache(customFetch),
+        fetch: withSupabaseReadCache(withSessionRecovery(customFetch)),
     },
 });
 
@@ -294,17 +364,30 @@ export const reconnectSupabaseRealtime = () => {
 export const ensureSupabaseAuthSession = async (): Promise<Session | null> => {
   try {
     const { data: sessionData } = await supabase.auth.getSession();
-    if (sessionData?.session?.access_token && sessionData.session.expires_at && sessionData.session.expires_at * 1000 > Date.now() + 60000) {
-      return sessionData.session;
+    const current = sessionData?.session;
+    if (current?.access_token && current.expires_at && current.expires_at * 1000 > Date.now() + 60000) {
+      return current;
     }
 
-    // 1. Try refreshSession with rememberMe refresh token
+    // 1. A session is stored: refresh it with its own (latest) refresh token, under the client's lock.
+    //    Sending any other token here is dangerous: if it is an older, already-rotated one, Supabase
+    //    treats it as token theft and revokes the whole login.
+    if (current?.refresh_token) {
+      try {
+        const { data: own } = await supabase.auth.refreshSession();
+        if (own?.session) return own.session;
+      } catch (err) {
+        console.warn('[ensureSupabaseAuthSession] Stored session refresh failed:', err);
+      }
+    }
+
+    // 2. No usable stored session: try the rememberMe refresh token (only if it's a different token)
     const { secureGet, secureSet } = await import('../utils/secureStorage');
-    
+
     let refreshToken = (await secureGet('supabase.auth.rememberMe'))
       ?? (await Preferences.get({ key: 'supabase.auth.rememberMe' })).value;
-      
-    if (refreshToken) {
+
+    if (refreshToken && refreshToken !== current?.refresh_token) {
       try {
         const { data: refreshRes } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
         if (refreshRes?.session) {
@@ -316,7 +399,7 @@ export const ensureSupabaseAuthSession = async (): Promise<Session | null> => {
       }
     }
 
-    // 2. Try seamless re-auth with securely saved credentials
+    // 3. Try seamless re-auth with securely saved credentials
     const savedPasscode = (await secureGet('rememberedPasscode'))
       ?? (await Preferences.get({ key: 'rememberedPassword' })).value;
     const savedEmail = (await secureGet('rememberedEmail'))
@@ -344,5 +427,27 @@ export const ensureSupabaseAuthSession = async (): Promise<Session | null> => {
     console.warn('[ensureSupabaseAuthSession] Hydration error:', err);
   }
   return null;
+};
+
+/**
+ * Get a fresh, valid session after the server rejected the current one (401). One recovery runs
+ * at a time; concurrent callers share it. Forces a refresh of the stored session first (getSession
+ * alone would return the same token the server just refused), then falls back to
+ * ensureSupabaseAuthSession (rememberMe token, saved credentials).
+ */
+let recoveryInFlight: Promise<Session | null> | null = null;
+export const recoverSupabaseSession = (): Promise<Session | null> => {
+  if (!recoveryInFlight) {
+    recoveryInFlight = (async () => {
+      try {
+        const { data } = await supabase.auth.refreshSession();
+        if (data?.session) return data.session;
+      } catch (err) {
+        console.warn('[recoverSupabaseSession] Refresh failed:', err);
+      }
+      return ensureSupabaseAuthSession();
+    })().finally(() => { recoveryInFlight = null; });
+  }
+  return recoveryInFlight;
 };
 

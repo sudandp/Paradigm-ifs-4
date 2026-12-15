@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 import SmartFieldReportModal from '../../components/attendance/SmartFieldReportModal';
 import LocationPermissionModal from '../../components/attendance/LocationPermissionModal';
+import { ensurePermission } from '../../components/permissions/PermissionPrompt';
 import { lookupByPasscode } from '../../services/gateApi';
 import { isDeviceTimeSpoofed } from '../../utils/timeUtils';
 import { getCurrentDevice, isDeviceAuthorized, registerDevice } from '../../services/deviceService';
@@ -168,7 +169,7 @@ const AttendanceActionPage: React.FC = () => {
             if (!geofencingSettings) await fetchGeofencingSettings();
             try {
                 const { getPrecisePosition } = await import('../../utils/locationUtils');
-                getPrecisePosition(150, 15000).catch(() => { /* ignore warm-up rejection */ });
+                getPrecisePosition(150, 15000, { prompt: false }).catch(() => { /* warm-up only: no prompt, ignore rejection */ });
             } catch {
                 /* ignore warm-up import error */
             }
@@ -364,6 +365,16 @@ const AttendanceActionPage: React.FC = () => {
                 });
                 setIsSubmitting(false);
                 return;
+            }
+
+            // Location is needed for every punch: ask now, in context, with the reason. Declining
+            // only stops this punch; LocationPermissionModal below stays for GPS failures.
+            if (!acquiredPosition) {
+                const locationOk = await ensurePermission('location', {
+                    reason: 'Paradigm uses your location to confirm you are at your work location when you punch in or out. It is saved only with your attendance.',
+                    consequence: "You can't punch in or out without location. The rest of the app keeps working.",
+                });
+                if (!locationOk) { setIsSubmitting(false); return; }
             }
 
             // Parallel pre-punch security & device checks

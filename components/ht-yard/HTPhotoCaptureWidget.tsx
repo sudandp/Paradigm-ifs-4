@@ -59,6 +59,12 @@ export const HTPhotoCaptureWidget: React.FC<HTPhotoCaptureWidgetProps> = ({
 
     try {
       if (Capacitor.isNativePlatform()) {
+        const { ensurePermission } = await import('../permissions/PermissionPrompt');
+        const cameraOk = await ensurePermission('camera', {
+          reason: 'Paradigm uses the camera to add photos to this audit as evidence.',
+          consequence: 'You can still add photos from your gallery.',
+        });
+        if (!cameraOk) return;
         const image = await CapacitorCamera.getPhoto({
           quality: 80,
           allowEditing: false,

@@ -334,6 +334,62 @@
     background-color: var(--color-accent-light) !important;
 }
 
+/* One-line reason under each permission name. */
+.permission-item-why {
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+    color: var(--color-muted) !important;
+    margin-top: 1px !important;
+}
+
+.status-icon-unavailable {
+    color: var(--color-muted) !important;
+    opacity: 0.6 !important;
+    flex-shrink: 0 !important;
+}
+
+/* Web: steps for a blocked permission (the page can't open browser settings). */
+.permissions-primer-web-help {
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+    color: #92400e !important;
+    background-color: #fffbeb !important;
+    border: 1px solid #fde68a !important;
+    border-radius: 10px !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+}
+
+.permissions-primer-later-note {
+    font-size: 11.5px !important;
+    color: var(--color-muted) !important;
+    text-align: center !important;
+    margin: -4px 0 0 !important;
+}
+
+/* "Skip for now" — deliberately quiet so Allow stays the main action. */
+.pp-skip-link-btn {
+    background: none !important;
+    border: none !important;
+    width: 100% !important;
+    padding: 6px 8px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: var(--color-muted) !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+    cursor: pointer !important;
+}
+
+.pp-skip-link-btn:hover {
+    color: var(--color-accent) !important;
+}
+
+.pp-skip-link-btn:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
+
 /* Loading state spinner */
 .spinner-active-requesting {
     position: absolute !important;

@@ -214,7 +214,7 @@ class RouteTrackingService {
     try {
       this.isRecording = true;
       // Target high-precision fix (30m threshold with active GPS warmup lock)
-      const pos = await getPrecisePosition(30, 15000); 
+      const pos = await getPrecisePosition(30, 15000, { prompt: false }); // background: never prompt 
       
       // Fetch Device Telemetry
       let batteryLevel: number | undefined;

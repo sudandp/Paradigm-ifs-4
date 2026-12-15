@@ -421,11 +421,10 @@ async function initNative() {
   }
   console.log('[Push] Notification channels created');
 
-  let permStatus = await PushNotifications.checkPermissions();
-
-  if (permStatus.receive === 'prompt') {
-    permStatus = await PushNotifications.requestPermissions();
-  }
+  // Never ask here: init() runs at app start. The permission is asked in context through
+  // ensurePermission('notifications', ...) (components/permissions/PermissionPrompt.tsx), which
+  // calls init() again once it is allowed. Push and local notifications share this permission.
+  const permStatus = await PushNotifications.checkPermissions();
 
   if (permStatus.receive !== 'granted') {
     console.warn('[Push] Native notification permission not granted.');
@@ -481,7 +480,8 @@ async function initWeb() {
 
       if (typeof Notification === 'undefined') return;
 
-      const permission = await Notification.requestPermission();
+      // Never ask here (runs at app start, without a user gesture); see initNative.
+      const permission = Notification.permission;
       if (permission === 'granted') {
         const token = await getToken(messaging, {
           vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,

@@ -16,7 +16,7 @@ import { useSettingsStore } from './store/settingsStore';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useDevice } from './hooks/useDevice';
 import { closeTopDialog } from './hooks/useDialog';
-import { supabase, reconnectSupabaseRealtime, initAuthStateMonitor, ensureSupabaseAuthSession } from './services/supabase';
+import { supabase, reconnectSupabaseRealtime, initAuthStateMonitor, ensureSupabaseAuthSession, recoverSupabaseSession } from './services/supabase';
 import type { Session } from '@supabase/supabase-js';
 import { authService } from './services/authService';
 import { GOOGLE_CONFIG, socialLoginGoogleOptions } from './config/authConfig';
@@ -42,6 +42,8 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { useScreenOrientation } from './hooks/useScreenOrientation';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { cancelStepBreakReminders, scheduleStepBreakReminders, registerBreakNotificationActions, updateBreakReminderChannelSound } from './utils/permissionUtils';
+import PermissionsPrimer from './components/PermissionsPrimer';
+import { permissionsNeedingSetup } from './services/devicePermissions';
 import BreakAlertModal from './components/attendance/BreakAlertModal';
 import ExitWarningModal from './components/ExitWarningModal';
 import BirthdayCelebrationModal from './components/birthday/BirthdayCelebrationModal';
@@ -121,6 +123,7 @@ const ManagementDashboard = lazyWithRetry(() => import('./pages/management/Manag
 const ProfilePage = lazyWithRetry(() => import('./pages/profile/ProfilePage'));
 const SyncReview = lazyWithRetry(() => import('./pages/offline/SyncReview'));
 const OfflineDiagnostics = lazyWithRetry(() => import('./pages/settings/OfflineDiagnostics'));
+const PermissionsPage = lazyWithRetry(() => import('./pages/settings/PermissionsPage'));
 const SyncHealthDashboard = lazyWithRetry(() => import('./pages/admin/SyncHealthDashboard'));
 const AttendanceDashboard = lazyWithRetry(() => import('./pages/attendance/AttendanceDashboard'));
 const DeviceManagement = lazyWithRetry(() => import('./pages/settings/DeviceManagement'));
@@ -391,6 +394,8 @@ class GlobalErrorBoundary extends React.Component<{ children: React.ReactNode },
 // across browser reloads and tab closures.  This enables the app to
 // return the user to the same page after a refresh or PWA relaunch.
 const LAST_PATH_KEY = 'app:lastPath';
+/** Optional permission setup: date ("Mon Dec 15 2026") on which the user chose "Skip for now". */
+const PERMISSION_SETUP_SKIP_KEY = 'app:permissionSetupSkippedOn';
 const IGNORED_PATH_PREFIXES = ['/auth', '/splash', '/pending-approval', '/forbidden', '/blocked-access', '/referral/employee', '/referral/business'];
 
 const shouldStorePath = (path: string) => {
@@ -613,6 +618,26 @@ const App: React.FC = () => {
   const [updateDismissed, setUpdateDismissed] = useState(false);
   // useNetworkStatus() removed — was creating a duplicate un-debounced listener
   const [permissionsComplete, setPermissionsComplete] = useState(false);
+
+  // ── Optional permission setup (app and web) ──
+  // After sign-in, staff with permissions still to allow see a short, skippable setup screen.
+  // It never blocks: "Skip for now" hides it for the rest of the day, and every feature asks
+  // for what it needs when it is used (ensurePermission). Never on public pages (candidates,
+  // referral links, kiosks) and not for unverified accounts.
+  const [permissionSetup, setPermissionSetup] = useState<'idle' | 'show' | 'done'>('idle');
+  const isPermissionSetupPath = !/^\/(auth|public|referral|gate|community-gate|resident)(\/|$)/.test(location.pathname);
+  useEffect(() => { setPermissionSetup('idle'); }, [user?.id]);
+  useEffect(() => {
+    if (permissionSetup !== 'idle') return;
+    if (!isInitialized || !permissionsComplete || !user || user.role === 'unverified' || !isPermissionSetupPath) return;
+    if (localStorage.getItem(PERMISSION_SETUP_SKIP_KEY) === new Date().toDateString()) { setPermissionSetup('done'); return; }
+    let cancelled = false;
+    permissionsNeedingSetup()
+      .then((pending) => { if (!cancelled) setPermissionSetup(pending.length ? 'show' : 'done'); })
+      .catch(() => { if (!cancelled) setPermissionSetup('done'); });
+    return () => { cancelled = true; };
+  }, [isInitialized, permissionsComplete, user, isPermissionSetupPath, permissionSetup]);
+
   const [isAppOutdated, setIsAppOutdated] = useState(false);
   const [showExitWarning, setShowExitWarning] = useState(false);
   const { triggerAlert: triggerBreakAlert } = useBreakAlertStore();
@@ -1201,16 +1226,18 @@ const App: React.FC = () => {
         const { isCheckedIn, isFieldCheckedIn, isSiteOtCheckedIn } = useAuthStore.getState();
         if (isCheckedIn || isFieldCheckedIn || isSiteOtCheckedIn) {
           try {
-            const { Geolocation } = await import('@capacitor/geolocation');
-            const permissions = await Geolocation.checkPermissions();
-            // If location is completely denied, warn the user
-            if (permissions.location === 'denied') {
-              window.alert(
-                "⚠️ GPS/LOCATION DISABLED ⚠️\n\n" +
-                "Your location permissions are denied or GPS is turned off.\n\n" +
-                "Since you are currently clocked in, turning off GPS will stop your tracking. This will result in missing route data and can directly affect your salary calculation.\n\n" +
-                "Please enable Location Services in your phone settings."
-              );
+            // Checked in with location turned off: route data is lost. Say so once a day with a
+            // way to fix it (Open settings), not a blocking alert on every resume.
+            const { getPermissionStatus } = await import('./services/devicePermissions');
+            const remindedKey = 'app:locationOffWhileCheckedInRemindedOn';
+            const today = new Date().toDateString();
+            if ((await getPermissionStatus('location')) !== 'granted' && localStorage.getItem(remindedKey) !== today) {
+              localStorage.setItem(remindedKey, today);
+              const { ensurePermission } = await import('./components/permissions/PermissionPrompt');
+              await ensurePermission('location', {
+                reason: 'You are checked in, but location is turned off for Paradigm, so your route for this shift is not being recorded. Missing route data can affect your attendance and salary records.',
+                consequence: 'Your route stays unrecorded until location is allowed.',
+              });
             }
           } catch (e) {
             console.warn('[App] Failed to check GPS status on resume', e);
@@ -1982,15 +2009,12 @@ const App: React.FC = () => {
         const error = e.detail;
         const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || Capacitor.isNativePlatform();
         try {
-            const refreshToken = (await secureGet('supabase.auth.rememberMe'))
-                ?? (await Preferences.get({ key: 'supabase.auth.rememberMe' })).value;
-            if (refreshToken) {
-                console.log('[App] Auth failure event received — attempting silent session recovery...');
-                const { data, error: refreshErr } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
-                if (data?.session) {
-                    console.log('[App] ✅ Session silently recovered after auth failure event.');
-                    return;
-                }
+            // Shared recovery: refreshes the stored session first and only then falls back to the
+            // rememberMe token (sending an outdated token directly would revoke the whole login).
+            console.log('[App] Auth failure event received — attempting silent session recovery...');
+            if (await recoverSupabaseSession()) {
+                console.log('[App] ✅ Session silently recovered after auth failure event.');
+                return;
             }
         } catch (rErr) {
             console.warn('[App] Session recovery attempt notice:', rErr);
@@ -2008,7 +2032,15 @@ const App: React.FC = () => {
     };
     window.addEventListener('supabase-auth-failure', handleAuthFailure);
 
-    const handleSessionLost = () => {
+    const handleSessionLost = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      // force: a request was refused and no session could be recovered (refresh token, saved
+      // credentials). The user only looks signed in and every save would fail, so send them to
+      // sign in, on mobile too.
+      if (detail?.force) {
+        if (isMounted) useAuthStore.getState().forceLogout(detail.message || 'Your login has expired. Please sign in again.');
+        return;
+      }
       const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || Capacitor.isNativePlatform();
       if (isMobileDevice) {
         console.warn('[App] Received supabase:session-lost on mobile — preserving persistent user session.');
@@ -2211,6 +2243,15 @@ const App: React.FC = () => {
     );
   }
 
+  if (permissionSetup === 'show' && isPermissionSetupPath) {
+    return (
+      <PermissionsPrimer
+        onComplete={() => setPermissionSetup('done')}
+        onSkip={() => { localStorage.setItem(PERMISSION_SETUP_SKIP_KEY, new Date().toDateString()); setPermissionSetup('done'); }}
+      />
+    );
+  }
+
   // Determine if the current route is allowed offline (Audit Finding 10)
   const OFFLINE_ALLOWED_PATHS = [
     '/',
@@ -2219,6 +2260,7 @@ const App: React.FC = () => {
     '/sync-review',
     '/offline/diagnostics',
     '/settings/offline-diagnostics',
+    '/settings/permissions',
     '/attendance/face',
     '/attendance/punch',
     '/profile',
@@ -2380,6 +2422,7 @@ const App: React.FC = () => {
           <Route path="sync-review" element={<SyncReview />} />
           <Route path="offline/diagnostics" element={<OfflineDiagnostics />} />
           <Route path="settings/offline-diagnostics" element={<OfflineDiagnostics />} />
+          <Route path="settings/permissions" element={<PermissionsPage />} />
           <Route path="admin/sync-health" element={<SyncHealthDashboard />} />
           <Route path="settings/sync-health" element={<SyncHealthDashboard />} />
 

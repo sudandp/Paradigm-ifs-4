@@ -327,7 +327,7 @@ export const useAuthStore = create<AuthState>()(
                 let punchOutLng: number | undefined;
                 let punchOutLocationName: string | undefined;
                 try {
-                    const pos = await getPrecisePosition(50, 5000);
+                    const pos = await getPrecisePosition(50, 5000, { prompt: false }); // auto punch-out: never prompt
                     punchOutLat = pos.coords.latitude;
                     punchOutLng = pos.coords.longitude;
                     punchOutLocationName = 'Last Known Location';
@@ -1237,10 +1237,10 @@ export const useAuthStore = create<AuthState>()(
                 if ((isFieldCheckedIn || currentlyCheckedIn || isSiteOtCheckedIn) && !isOnBreak) {
                     import('../services/stepCounterService').then(async ({ stepCounterService }) => {
                         try {
-                            // Pre-request permission on resume so it doesn't silently fail
-                            const { ok, reason } = await stepCounterService.preflight();
-                            if (!ok) {
-                                console.warn(`[authStore] Step counter resume skipped: ${reason}`);
+                            // Resume runs on every app open: never prompt here. Count steps only
+                            // when Physical activity is already allowed (it is asked at punch-in).
+                            if ((await stepCounterService.checkPermissionStatus()) !== 'granted') {
+                                console.warn('[authStore] Step counter resume skipped: Physical activity not allowed.');
                                 return;
                             }
                             await stepCounterService.startCounting((steps) => {
@@ -1608,29 +1608,57 @@ export const useAuthStore = create<AuthState>()(
                     }
 
                     if (newType === 'punch-in' || newType === 'site-ot-in' || newType === 'site-in') {
-                        // Start step counter for all staff types (office, field, site)
-                        // preflight() requests ACTIVITY_RECOGNITION permission BEFORE startCounting()
-                        // so the dialog appears immediately at check-in, not silently later
-                        import('../services/stepCounterService').then(async ({ stepCounterService }) => {
+                        // Just-in-time permissions for the shift features, asked one after another
+                        // right after a successful punch-in (the moment they start to matter).
+                        // All optional: declining is respected for a week and never blocks the punch.
+                        (async () => {
+                            const { ensurePermission } = await import('../components/permissions/PermissionPrompt');
+
+                            // 1. Step counting (Android: Physical activity).
                             try {
-                                const { ok, reason } = await stepCounterService.preflight();
-                                if (!ok) {
-                                    console.warn(`[authStore] Step counter preflight failed: ${reason}`);
-                                    return; // Permission denied — counting won't start, steps will be 0
+                                const activityOk = await ensurePermission('activity', {
+                                    reason: 'Paradigm counts your steps during your shift for your activity summary. Only the step count is saved, never your health data.',
+                                    optional: true,
+                                });
+                                if (activityOk) {
+                                    const { stepCounterService } = await import('../services/stepCounterService');
+                                    await stepCounterService.startCounting((steps) => {
+                                        console.log(`[authStore] Current steps: ${steps}`);
+                                        set({ liveSteps: steps });
+                                        get().syncLiveSteps(steps);
+                                    });
                                 }
-                                 await stepCounterService.startCounting((steps) => {
-                                     console.log(`[authStore] Current steps: ${steps}`);
-                                     set({ liveSteps: steps });
-                                     get().syncLiveSteps(steps);
-                                 });
                             } catch (err) {
                                 console.warn('[authStore] Failed to start step counter:', err);
                             }
-                        });
 
-                        // Schedule Shift End Reminder (9 hours)
-                        // If user has specific shift duration settings, we could use that. defaulting to 9h.
-                        scheduleShiftEndReminder(new Date(), Math.max(9, get().totalWorkingDurationToday + 1 || 9));
+                            // 2. Break and shift-end reminders.
+                            try {
+                                const notifOk = await ensurePermission('notifications', {
+                                    reason: 'Paradigm reminds you when your break is ending and when your shift is over, so you don\'t forget to punch out.',
+                                    optional: true,
+                                });
+                                if (notifOk) {
+                                    // (Push registration happens in requestPermission when newly allowed,
+                                    // or already ran at app start when it was allowed before.)
+                                    // Shift End Reminder (9 hours), now that it can actually be shown.
+                                    scheduleShiftEndReminder(new Date(), Math.max(9, get().totalWorkingDurationToday + 1 || 9));
+                                }
+                            } catch (err) {
+                                console.warn('[authStore] Notification permission step failed:', err);
+                            }
+
+                            // 3. Route tracking while the app is closed (Android, tracked roles only).
+                            //    Behind Google Play's prominent disclosure; see permissionUtils.
+                            if (!isAttendanceExemptRole(get().user?.role)) {
+                                try {
+                                    const { requestBackgroundLocationWithDisclosure } = await import('../utils/permissionUtils');
+                                    await requestBackgroundLocationWithDisclosure();
+                                } catch (err) {
+                                    console.warn('[authStore] Background location step failed:', err);
+                                }
+                            }
+                        })();
                     } else if (newType === 'punch-out' || newType === 'site-ot-out' || newType === 'site-out') {
                         // Cancel shift end reminder
                         cancelNotification('SHIFT_END');

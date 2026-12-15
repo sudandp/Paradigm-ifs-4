@@ -570,37 +570,52 @@ export async function verifyLocationIntegrity(): Promise<{ isMock: boolean; reas
  * Robustly acquire GPS coordinates with active retry, warm-up, and error classification.
  * Uses progressive fallback (high-accuracy -> fused/network provider) to avoid blocking users.
  */
-export async function getPrecisePosition(accuracyThreshold: number = 50, timeoutMs: number = 10000): Promise<GeolocationPosition> {
+export async function getPrecisePosition(
+  accuracyThreshold: number = 50,
+  timeoutMs: number = 10000,
+  options: {
+    /**
+     * false = never show a permission prompt: throw a permission error instead when location
+     * isn't already allowed. Use it for anything the user didn't just tap (background route
+     * tracking, weather, warm-ups, auto punch-out). Features the user starts ask first with
+     * ensurePermission('location', ...) (components/permissions/PermissionPrompt.tsx).
+     */
+    prompt?: boolean;
+    /** Why location is needed, shown before the system prompt (when prompt is allowed). */
+    reason?: string;
+  } = {},
+): Promise<GeolocationPosition> {
+  const allowPrompt = options.prompt !== false;
+  const isNative = Capacitor.isNativePlatform();
+
+  const permissionError = (message: string) =>
+    Object.assign(new Error(message), { isPermissionError: true }) as LocationErrorWithFlags;
+
+  const { getPermissionStatus } = await import('../services/devicePermissions');
+  if ((await getPermissionStatus('location')) !== 'granted') {
+    if (!allowPrompt) throw permissionError('Location permission not granted (no prompt for background use).');
+    // Explain first, then the system prompt; "blocked" gets Open settings. Resolves true for
+    // browsers that can't report the status, which then ask by themselves below.
+    const { ensurePermission } = await import('../components/permissions/PermissionPrompt');
+    const allowed = await ensurePermission('location', {
+      reason: options.reason || 'Paradigm uses your location for this action, for example to confirm you are at your site.',
+      consequence: "This action can't continue without your location.",
+    });
+    if (!allowed) throw permissionError('Location permission denied. Please enable location access in device settings.');
+  }
+
   // If a request is already active, wait for it
   if (activeLocationPromise) {
     console.log('[Location] Joining active location request flow...');
     return activeLocationPromise;
   }
-
-  const isNative = Capacitor.isNativePlatform();
   // Use requested accuracyThreshold without artificially inflating to 250m
   const effectiveThreshold = accuracyThreshold || (isNative ? 100 : 80);
 
   activeLocationPromise = (async () => {
     try {
-      // Accessing permissions via Capacitor on native platforms (iOS/Android)
+      // Permission was settled above (ensurePermission / no-prompt check).
       if (isNative) {
-        try {
-          const permission = await Geolocation.checkPermissions();
-          if (permission.location !== 'granted') {
-            const requestResult = await Geolocation.requestPermissions();
-            if (requestResult.location !== 'granted') {
-              const error = Object.assign(new Error('Location permission denied. Please enable location access in device settings.'), {
-                isPermissionError: true
-              }) as LocationErrorWithFlags;
-              throw error;
-            }
-          }
-        } catch (err: any) {
-          if (err?.isPermissionError) throw err;
-          console.warn('[Location] Capacitor checkPermissions warning:', err);
-        }
-
         // Mock-location / GPS spoofing check on Android native
         if (Capacitor.getPlatform() === 'android') {
           const integrity = await verifyLocationIntegrity();

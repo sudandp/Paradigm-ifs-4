@@ -122,6 +122,17 @@ export async function captureRecruiterGPS(
  */
 export async function captureGeoTaggedSelfie(): Promise<GeoTaggedSelfie | null> {
   try {
+    // Ask one at a time, in context, before the camera and GPS start together.
+    const { ensurePermission } = await import('../components/permissions/PermissionPrompt');
+    const cameraOk = await ensurePermission('camera', {
+      reason: 'Paradigm takes a selfie to verify your identity for onboarding.',
+      consequence: "Identity verification can't be completed without the camera.",
+    });
+    if (!cameraOk) return null;
+    await ensurePermission('location', {
+      reason: 'Paradigm records where the verification selfie was taken.',
+    });
+
     const [photo, position] = await Promise.all([
       Camera.getPhoto({
         quality: 85,

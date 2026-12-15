@@ -622,7 +622,8 @@ export const ENTERPRISE_PILLARS: PillarConfig[] = [
           children: [
             { id: 'sys_support', label: 'Backend Support Desk', to: '/support', permission: 'access_support_desk' },
             { id: 'api_settings', label: 'Developer API Keys', to: '/developer/api', permission: 'view_developer_settings' },
-            { id: 'offline_diag', label: 'Offline Diagnostics', to: '/settings/offline-diagnostics' }
+            { id: 'offline_diag', label: 'Offline Diagnostics', to: '/settings/offline-diagnostics' },
+            { id: 'app_permissions', label: 'App Permissions', to: '/settings/permissions' }
           ]
         }
       }

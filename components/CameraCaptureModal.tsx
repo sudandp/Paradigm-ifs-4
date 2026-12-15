@@ -15,6 +15,15 @@ import 'react-image-crop/dist/ReactCrop.css';
 import { rotateImage, autoRotateDocumentIfSideways } from '../utils/imageRotation';
 import { formatDobToDDMMYYYY } from '../utils/aadhaarUtils';
 import { calculateAge } from './UploadDocument';
+import { ensurePermission } from './permissions/PermissionPrompt';
+
+/** Shown before the camera prompt (see ensurePermission). */
+const CAMERA_PERMISSION_COPY = {
+  reason: 'Paradigm uses the camera to take the photo you need here. Photos are saved only with this record.',
+  consequence: 'You can still choose a photo from your gallery instead.',
+  unavailableHint: 'This device has no camera. You can choose a photo from your files instead.',
+};
+const CAMERA_DECLINED_MESSAGE = 'Camera not allowed. Choose a photo from your gallery, or allow the camera and try again.';
 
 export interface CameraCaptureModalProps {
   isOpen: boolean;
@@ -580,6 +589,16 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
       return;
     }
 
+    // Ask in context: explain first; blocked → settings / browser steps. Declining keeps the
+    // gallery option, so the task can still be finished.
+    const cameraOk = await ensurePermission('camera', CAMERA_PERMISSION_COPY);
+    if (requestId !== cameraRequestRef.current) return;
+    if (!cameraOk) {
+      setShowFallbackUI(true);
+      setError(CAMERA_DECLINED_MESSAGE);
+      return;
+    }
+
     setError(null);
     setIsProcessing(true);
     setIsCameraReady(false);
@@ -1069,17 +1088,27 @@ const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
     if (initialImage || captureGuidance === 'profile' || !Capacitor.isNativePlatform() || nativeCameraLaunchedRef.current) return;
     nativeCameraLaunchedRef.current = true;
     setIsProcessing(true);
-    Camera.getPhoto({
-      source: CameraSource.Camera,
-      resultType: CameraResultType.DataUrl,
-      quality: 92,
-      correctOrientation: true,
-      allowEditing: false,
+    // Ask in context before the phone's camera opens; declining offers the gallery instead.
+    ensurePermission('camera', CAMERA_PERMISSION_COPY).then((cameraOk) => {
+      if (!cameraOk) {
+        setError(CAMERA_DECLINED_MESSAGE);
+        setShowFallbackUI(true);
+        throw Object.assign(new Error('camera-permission-declined'), { handled: true });
+      }
+      return Camera.getPhoto({
+        source: CameraSource.Camera,
+        resultType: CameraResultType.DataUrl,
+        quality: 92,
+        correctOrientation: true,
+        allowEditing: false,
+      });
     }).then(photo => {
       if (!photo.dataUrl) throw new Error('Camera returned no photo');
       setCapturedImage(photo.dataUrl);
     }).catch((err: Error) => {
-      if (/cancel/i.test(err?.message || '')) {
+      if ((err as Error & { handled?: boolean })?.handled) {
+        // Camera permission declined: the gallery fallback is already showing.
+      } else if (/cancel/i.test(err?.message || '')) {
         onClose();
       } else {
         setError('Phone camera failed. Retry with the in-app camera or choose from Gallery.');

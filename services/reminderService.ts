@@ -64,7 +64,13 @@ export class ReminderService {
       return 'denied';
     }
     if (Notification.permission === 'granted') return 'granted';
-    return await Notification.requestPermission();
+    // Asked when the user sets a reminder: explain first, respect "Not now".
+    const { ensurePermission } = await import('../components/permissions/PermissionPrompt');
+    const ok = await ensurePermission('notifications', {
+      reason: 'Paradigm shows your reminder as a notification at the time you set, even when the app is in the background.',
+      optional: true,
+    });
+    return ok ? 'granted' : Notification.permission;
   }
 
   /**

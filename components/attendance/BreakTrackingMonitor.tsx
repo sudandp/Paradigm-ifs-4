@@ -41,10 +41,10 @@ const BreakTrackingMonitor: React.FC = () => {
     // ─── Browser Notification (works when tab is hidden / PWA background) ───
     const showBrowserNotification = useCallback((elapsedMinutes: number) => {
         if (!('Notification' in window)) return;
-        if (Notification.permission !== 'granted') {
-            Notification.requestPermission();
-            return;
-        }
+        // Not allowed: the in-app alert (sound + banner) still runs. Never ask from a timer: it
+        // has no user gesture, browsers ignore it, and it's the wrong moment. Notifications are
+        // asked at punch-in (ensurePermission in store/authStore.ts).
+        if (Notification.permission !== 'granted') return;
         try {
             const n = new Notification('☕ Break Reminder', {
                 body: `You've been on break for ${elapsedMinutes} minutes. Still on break?`,

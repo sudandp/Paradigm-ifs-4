@@ -321,7 +321,7 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
   const locate = () => {
     setCoords(null);
     setLocState('locating');
-    getPrecisePosition(150, 8000)
+    getPrecisePosition(150, 8000, { reason: 'Paradigm records where a ticket was resolved, so the location is attached to the resolution.' })
       .then(pos => {
         setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setLocState('ok');
@@ -349,6 +349,12 @@ export const TicketActionBar: React.FC<TicketActionBarProps> = ({ ticket, onChan
       fileInputRef.current?.click();
       return;
     }
+    const { ensurePermission } = await import('../permissions/PermissionPrompt');
+    const cameraOk = await ensurePermission('camera', {
+      reason: 'Paradigm uses the camera to attach photos of the work to this ticket.',
+      consequence: 'You can still attach photos from your gallery.',
+    });
+    if (!cameraOk) { fileInputRef.current?.click(); return; }
     setCapturing(true);
     try {
       const image = await CapacitorCamera.getPhoto({

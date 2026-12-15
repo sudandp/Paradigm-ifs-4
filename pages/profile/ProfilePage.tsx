@@ -176,7 +176,8 @@ const ProfilePage: React.FC = () => {
             let lat: number | undefined = undefined;
             let lng: number | undefined = undefined;
             try {
-                const pos = await getPrecisePosition(150, 10000);
+                // Automatic check-out: never pop a permission prompt for it.
+                const pos = await getPrecisePosition(150, 10000, { prompt: false });
                 lat = pos.coords.latitude;
                 lng = pos.coords.longitude;
                 console.log('[handleAutoCheckOut Debug] Position acquired:', { lat, lng });
@@ -3368,7 +3369,7 @@ const ProfilePage: React.FC = () => {
                                                                     navigate('/attendance/check-in?workType=office');
                                                                 } else {
                                                                     // Warm up GPS
-                                                                    import('../../utils/locationUtils').then(m => m.getPrecisePosition(150, 15000).catch(() => {}));
+                                                                    import('../../utils/locationUtils').then(m => m.getPrecisePosition(150, 15000, { prompt: false }).catch(() => {}));
                                                                     navigate('/attendance/check-in');
                                                                 }
                                                             }}
@@ -3405,7 +3406,7 @@ const ProfilePage: React.FC = () => {
                                                                 }
                                                             } else {
                                                                 // Normal flow: navigate to confirmation page
-                                                                import('../../utils/locationUtils').then(m => m.getPrecisePosition(150, 15000).catch(() => {}));
+                                                                import('../../utils/locationUtils').then(m => m.getPrecisePosition(150, 15000, { prompt: false }).catch(() => {}));
                                                                 if (isSiteOtCheckedIn) {
                                                                     navigate('/attendance/check-out?workType=site-ot&action=site-ot-out');
                                                                 } else if (isFieldCheckedIn) {

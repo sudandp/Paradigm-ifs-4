@@ -1,10 +1,9 @@
 import { LocalNotifications, LocalNotificationSchema } from '@capacitor/local-notifications';
-import { Camera } from '@capacitor/camera';
 import { Geolocation } from '@capacitor/geolocation';
 import { Capacitor } from '@capacitor/core';
-import { pushNotificationService } from '../services/pushNotificationService';
-import { stepCounterService } from '../services/stepCounterService';
-import { routeTrackingService } from '../services/routeTrackingService';
+// Asking for camera, location, notifications and physical activity lives in
+// services/devicePermissions.ts and components/permissions/PermissionPrompt.tsx (just in time).
+// This file keeps notification scheduling and the background-location disclosure.
 import { useAlertToneStore } from '../store/alertToneStore';
 import { scheduleBreakAlarm, cancelBreakAlarm } from '../plugins/breakAlarmPlugin';
 
@@ -19,8 +18,17 @@ interface CordovaPermissions {
     requestPermissions: (permissions: string[], success: (status: unknown) => void, error: (err: unknown) => void) => void;
 }
 
+/**
+ * cordova-plugin-android-permissions registers itself at cordova.plugins.permissions
+ * (android/app/src/main/assets/public/cordova_plugins.js). Reading only window.plugins (as this
+ * did before) always found nothing, so background location was never requested.
+ */
 const getCordovaPermissions = (): CordovaPermissions | undefined => {
-    return (window as unknown as { plugins?: { permissions?: CordovaPermissions } }).plugins?.permissions;
+    const w = window as unknown as {
+        cordova?: { plugins?: { permissions?: CordovaPermissions } };
+        plugins?: { permissions?: CordovaPermissions };
+    };
+    return w.cordova?.plugins?.permissions || w.plugins?.permissions;
 };
 
 // Notification IDs to ensure we can cancel them specifically
@@ -47,353 +55,6 @@ const showWebNotification = (title: string, body: string) => {
         new Notification(title, { body, icon: '/logos/paradigm-logo.png' });
     } catch (e) {
         console.warn('[WebNotif] Failed to show notification:', e);
-    }
-};
-
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
-const isIosWeb = (): boolean => {
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    return isIOS && !Capacitor.isNativePlatform();
-};
-
-/**
- * Safely query the Permissions API with fallback for unsupported browsers.
- * iOS Safari (especially in PWA/standalone mode) does NOT support
- * navigator.permissions.query for camera/geolocation — it throws or returns null.
- * Returns null when unsupported (caller should treat null as "don't block").
- */
-const safePermissionQuery = async (name: string): Promise<PermissionState | null> => {
-    try {
-        if (!navigator.permissions || typeof navigator.permissions.query !== 'function') {
-            return null;
-        }
-        const result = await navigator.permissions.query({ name: name as PermissionName });
-        return result.state;
-    } catch {
-        return null;
-    }
-};
-
-/**
- * Robustly check if all required permissions are granted.
- * Categories: Camera, Location, Notifications, Nearby Devices, Photos/Videos, Contacts, Music/Audio
- */
-export const checkRequiredPermissions = async () => {
-    // ─── Web Platform ────────────────────────────────────────────────────────
-    if (!Capacitor.isNativePlatform()) {
-        const missing: string[] = [];
-
-        // ── iOS Web Fast-Path ──────────────────
-        // On iOS Web (Safari/PWA), the Permissions API is unsupported or returns unreliable
-        // results, and querying geolocation can trigger repeated popups.
-        // We bypass all web permission pre-checks and let the app start normally.
-        // Actual permission prompts will appear just-in-time when features are used.
-        if (isIosWeb()) {
-            console.log('[PermissionUtils] iOS Web detected — bypassing web permission pre-check.');
-            return { allGranted: true, missing: [] };
-        }
-
-        // 1. Camera check — safe query, defaults to not-blocking if unsupported
-        const camStatus = await safePermissionQuery('camera');
-        if (camStatus !== null && camStatus !== 'granted') missing.push('Camera');
-
-        // 2. Location check — safe query, defaults to not-blocking if unsupported
-        const locStatus = await safePermissionQuery('geolocation');
-        if (locStatus !== null && locStatus !== 'granted') missing.push('Location');
-
-        // 3. Notifications check (Unified)
-        const notifPermission = typeof Notification !== 'undefined' ? Notification.permission : 'default';
-        
-        // Notifications are NON-BLOCKING on Web (Browsers/PWA)
-        // because browsers often suppress prompts in Incognito or specific contexts.
-        if (notifPermission !== 'granted') {
-            missing.push('Notifications');
-        }
-
-        const isNative = Capacitor.isNativePlatform();
-        const criticalMissing = missing.filter(p => isNative || p !== 'Notifications');
-
-        console.log('[PermissionUtils] Web Permissions Status:', { missing, criticalMissing });
-        return { 
-            allGranted: criticalMissing.length === 0, 
-            missing: missing 
-        };
-    }
-
-    // ─── Native Platform ─────────────────────────────────────────────────────
-    const missing: string[] = [];
-    const isAndroid = Capacitor.getPlatform() === 'android';
-
-    try {
-        // 1. Camera
-        const cam = await Camera.checkPermissions();
-        if (cam.camera !== 'granted') missing.push('Camera');
-        
-        // 2. Photos & Videos
-        if (cam.photos !== 'granted') missing.push('Photos/Videos');
-        
-        // 3. Location
-        const loc = await Geolocation.checkPermissions();
-        if (loc.location !== 'granted') missing.push('Location');
-        
-        // 4. Notifications
-        const notif = await LocalNotifications.checkPermissions();
-        if (notif.display !== 'granted') missing.push('Notifications');
-
-        // 6. Bluetooth (Nearby Devices)
-        if (isAndroid) {
-            const permissions = getCordovaPermissions();
-            if (permissions && permissions.BLUETOOTH_SCAN) {
-                const results = await new Promise<{ hasPermission: boolean }>((resolve) => {
-                    permissions.hasPermission(permissions.BLUETOOTH_SCAN!, (status) => resolve(status));
-                });
-                if (!results?.hasPermission) missing.push('Bluetooth');
-            }
-        }
-
-        // 7. Music & Audio (Android 13+)
-        if (isAndroid) {
-            const permissions = getCordovaPermissions();
-            if (permissions && permissions.READ_MEDIA_AUDIO) {
-                const results = await new Promise<{ hasPermission: boolean }>((resolve) => {
-                    permissions.hasPermission(permissions.READ_MEDIA_AUDIO!, (status) => resolve(status));
-                });
-                if (!results?.hasPermission) missing.push('Music');
-            }
-        }
-
-        // 8. Physical Activity / Motion (Android 10+ — ACTIVITY_RECOGNITION)
-        if (isAndroid) {
-            try {
-                const status = await stepCounterService.checkPermissionStatus();
-                if (status !== 'granted') {
-                    missing.push('Physical Activity');
-                }
-            } catch (err) {
-                console.warn('[PermissionUtils] StepCounter check error:', err);
-            }
-        }
-    } catch (e) {
-        console.error('[PermissionUtils] Native check error:', e);
-    }
-
-    return { 
-        allGranted: missing.length === 0, 
-        missing 
-    };
-};
-
-/**
- * Request ALL required device permissions — traditional one-at-a-time sequential chain.
- *
- * Pattern mirrors the classic Android:
- *   requestPermissions(["CAMERA"])
- *   → onRequestPermissionsResult → requestPermissions(["LOCATION"])
- *   → onRequestPermissionsResult → requestPermissions(["POST_NOTIFICATIONS"])
- *   → ... and so on
- *
- * Each platform has its own ordered list:
- *   Android : Camera → Location → Notifications → Contacts → Physical Activity
- *   iOS     : Camera → Location → Notifications → Contacts
- *   Web     : Notifications → Camera → Location   (browser prompt order)
- */
-export const requestAllPermissions = async (onProgress?: (id: string, missing: string[]) => void) => {
-    const reCheck = async (currentId: string) => {
-        const { missing } = await checkRequiredPermissions();
-        if (onProgress) onProgress(currentId, missing);
-        return missing;
-    };
-
-    const platform = Capacitor.getPlatform(); // 'android' | 'ios' | 'web'
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // WEB  (browser, PWA — Chrome / Firefox / Edge / Android Chrome)
-    // Traditional: call browser API → await → move to next
-    // iOS Safari / PWA: skip entirely (prompts just-in-time on feature use)
-    // ─────────────────────────────────────────────────────────────────────────
-    if (platform === 'web') {
-        console.log('[PermissionUtils] Platform: WEB — starting sequential chain...');
-
-        // iOS Safari / PWA: unreliable Permissions API — skip completely
-        if (isIosWeb()) {
-            console.log('[PermissionUtils] iOS Web — skipping (just-in-time mode).');
-            if (onProgress) onProgress('', []);
-            return;
-        }
-
-        const webDelay = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) ? 400 : 800;
-
-        // Step 1 → Notifications
-        try {
-            const notifState = typeof Notification !== 'undefined' ? Notification.permission : 'default';
-            if (notifState === 'default') {
-                if (onProgress) onProgress('Notifications', (await checkRequiredPermissions()).missing);
-                try {
-                    await Promise.race([
-                        pushNotificationService.init(),
-                        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))
-                    ]);
-                } catch { console.warn('[Web] Notification request suppressed or timed out.'); }
-                await reCheck('Notifications');
-                await delay(webDelay);
-            }
-        } catch (e) { console.error('[Web] Notifications failed:', e); }
-
-        // Step 2 → Camera
-        try {
-            const { missing } = await checkRequiredPermissions();
-            if (missing.includes('Camera')) {
-                if (onProgress) onProgress('Camera', missing);
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                stream.getTracks().forEach(t => t.stop()); // release camera immediately
-                await reCheck('Camera');
-                await delay(webDelay);
-            }
-        } catch (e) { console.error('[Web] Camera failed:', e); }
-
-        // Step 3 → Location
-        try {
-            const { missing } = await checkRequiredPermissions();
-            if (missing.includes('Location')) {
-                if (onProgress) onProgress('Location', missing);
-                await new Promise((res, rej) =>
-                    navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: false, timeout: 10000 })
-                );
-                await reCheck('Location');
-                await delay(webDelay);
-            }
-        } catch (e) { console.error('[Web] Location failed:', e); }
-
-        if (onProgress) onProgress('', (await checkRequiredPermissions()).missing);
-        return;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // iOS NATIVE  (Capacitor on iPhone / iPad)
-    // Order: Camera → Location → Notifications → Contacts
-    // (No Physical Activity — step counter does not require it on iOS)
-    // ─────────────────────────────────────────────────────────────────────────
-    if (platform === 'ios') {
-        console.log('[PermissionUtils] Platform: iOS — starting sequential chain...');
-        const iosDelay = 800;
-
-        // Step 1 → Camera
-        try {
-            const { missing } = await checkRequiredPermissions();
-            if (missing.includes('Camera')) {
-                if (onProgress) onProgress('Camera', missing);
-                await Camera.requestPermissions({ permissions: ['camera'] });
-                await reCheck('Camera');
-                await delay(iosDelay);
-            }
-        } catch (e) { console.error('[iOS] Camera failed:', e); }
-
-        // Step 2 → Location
-        try {
-            const { missing } = await checkRequiredPermissions();
-            if (missing.includes('Location')) {
-                if (onProgress) onProgress('Location', missing);
-                await Geolocation.requestPermissions();
-                // Do NOT call getCurrentPosition here — iOS 14+ hangs the bridge
-                await reCheck('Location');
-                await delay(iosDelay);
-            }
-        } catch (e) { console.error('[iOS] Location failed:', e); }
-
-        // Step 3 → Notifications
-        try {
-            const { missing } = await checkRequiredPermissions();
-            if (missing.includes('Notifications')) {
-                if (onProgress) onProgress('Notifications', missing);
-                await LocalNotifications.requestPermissions();
-                await reCheck('Notifications');
-                await delay(iosDelay);
-            }
-        } catch (e) { console.error('[iOS] Notifications failed:', e); }
-
-        if (onProgress) onProgress('', (await checkRequiredPermissions()).missing);
-        return;
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ANDROID NATIVE  (Capacitor on Android phone / tablet)
-    // Order: Camera → Location → Notifications → Contacts → Physical Activity
-    // Mirrors ActivityCompat.requestPermissions → onRequestPermissionsResult chain
-    // ─────────────────────────────────────────────────────────────────────────
-    console.log('[PermissionUtils] Platform: ANDROID — starting sequential chain...');
-    const androidDelay = 1000;
-
-    // Step 1 → Camera  (Manifest: CAMERA)
-    try {
-        const { missing } = await checkRequiredPermissions();
-        if (missing.includes('Camera')) {
-            if (onProgress) onProgress('Camera', missing);
-            await Camera.requestPermissions({ permissions: ['camera'] });
-            await reCheck('Camera');
-            await delay(androidDelay);
-        }
-    } catch (e) { console.error('[Android] Camera failed:', e); }
-
-    // Step 2 → Location  (Manifest: ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
-    try {
-        const { missing } = await checkRequiredPermissions();
-        if (missing.includes('Location')) {
-            if (onProgress) onProgress('Location', missing);
-            await Geolocation.requestPermissions();
-            await reCheck('Location');
-            await delay(androidDelay);
-        }
-    } catch (e) { console.error('[Android] Location failed:', e); }
-
-    // Step 2b → Background location (Manifest: ACCESS_BACKGROUND_LOCATION — Android 10+)
-    // Play policy: show the prominent disclosure first, and only request after the user accepts.
-    try {
-        await requestBackgroundLocationWithDisclosure();
-    } catch (e) { console.error('[Android] Background location failed:', e); }
-
-    // Step 3 → Notifications  (Manifest: POST_NOTIFICATIONS — Android 13+)
-    try {
-        const { missing } = await checkRequiredPermissions();
-        if (missing.includes('Notifications')) {
-            if (onProgress) onProgress('Notifications', missing);
-            await LocalNotifications.requestPermissions();
-            await reCheck('Notifications');
-            await delay(androidDelay);
-        }
-    } catch (e) { console.error('[Android] Notifications failed:', e); }
-
-    // Step 5 → Physical Activity  (Manifest: ACTIVITY_RECOGNITION — Android 10+)
-    try {
-        const { missing } = await checkRequiredPermissions();
-        if (missing.includes('Physical Activity')) {
-            if (onProgress) onProgress('Physical Activity', missing);
-            await stepCounterService.ensurePermission();
-            await reCheck('Physical Activity');
-            await delay(androidDelay);
-        }
-    } catch (e) { console.error('[Android] Physical Activity failed:', e); }
-
-    if (onProgress) onProgress('', (await checkRequiredPermissions()).missing);
-};
-
-
-/**
- * Request notification permissions specifically (legacy support or targeted).
- * Also registers action types and ensures they're set up regardless.
- */
-export const requestNotificationPermissions = async () => {
-    if (!Capacitor.isNativePlatform()) return;
-    
-    try {
-        const result = await LocalNotifications.requestPermissions();
-        if (result.display === 'granted') {
-            await registerBreakNotificationActions();
-        } else {
-            console.warn('Local notification permissions not granted');
-        }
-    } catch (error) {
-        console.error('Error requesting notification permissions:', error);
     }
 };
 
@@ -470,68 +131,6 @@ export const updateBreakReminderChannelSound = async () => {
 };
 
 /**
- * Request a single permission by its display ID (as used in PermissionsPrimer).
- * Maps the 5 UI-listed IDs to the correct underlying Capacitor / native call.
- * This is called when the user taps an individual permission row.
- */
-export const requestPermissionById = async (id: string): Promise<void> => {
-    if (!Capacitor.isNativePlatform()) return;
-    const isAndroid = Capacitor.getPlatform() === 'android';
-
-    switch (id) {
-        case 'Camera':
-            await Camera.requestPermissions({ permissions: ['camera'] }).catch(e => console.error('Camera perm failed', e));
-            break;
-        case 'Location':
-            await Geolocation.requestPermissions().catch(e => console.error('Location perm failed', e));
-            break;
-        case 'Notifications':
-            await LocalNotifications.requestPermissions().catch(e => console.error('Notification perm failed', e));
-            break;
-        case 'Physical Activity':
-            if (isAndroid) {
-                await stepCounterService.ensurePermission().catch(e => console.error('Activity perm failed', e));
-            }
-            break;
-        default:
-            console.warn(`[PermissionUtils] requestPermissionById: unknown id "${id}"`);
-    }
-};
-
-/**
- * Request camera permissions specifically (targeted)
- */
-export const requestCameraPermissions = async () => {
-    if (!Capacitor.isNativePlatform()) return;
-    
-    try {
-        const result = await Camera.requestPermissions({ permissions: ['camera', 'photos'] });
-        if (result.camera !== 'granted') {
-            console.warn('Camera permissions not granted');
-        }
-    } catch (error) {
-        console.error('Error requesting camera permissions:', error);
-    }
-};
-
-/**
- * Request location permissions specifically (targeted)
- */
-export const requestLocationPermissions = async () => {
-    if (!Capacitor.isNativePlatform()) return;
-    
-    try {
-        const result = await Geolocation.requestPermissions();
-        if (result.location !== 'granted' && result.coarseLocation !== 'granted') {
-            console.warn('Location permissions not granted');
-        }
-        // Removed the getCurrentPosition trigger here to prevent native thread deadlocks on iOS
-    } catch (error) {
-        console.error('Error requesting location permissions:', error);
-    }
-};
-
-/**
  * Android only: request ACCESS_BACKGROUND_LOCATION behind the Google Play prominent disclosure.
  * Requires foreground location to be granted first (Android 11+ rejects it otherwise).
  * Returns true if background location is granted.
@@ -549,73 +148,24 @@ export const requestBackgroundLocationWithDisclosure = async (): Promise<boolean
         permissions.hasPermission(bgPerm, (s) => resolve(!!s?.hasPermission)));
     if (has) return true;
 
+    // Asked at punch-in: "No thanks" is respected for a week instead of asking every shift.
+    const declinedKey = 'perm:notNow:backgroundLocation';
+    const declinedAt = Number(localStorage.getItem(declinedKey) || 0);
+    if (declinedAt && Date.now() - declinedAt < 7 * 24 * 60 * 60 * 1000) return false;
+
     const { showBackgroundLocationDisclosure } = await import('../components/permissions/BackgroundLocationDisclosure');
     const accepted = await showBackgroundLocationDisclosure();
-    if (!accepted) return false;
+    if (!accepted) {
+        localStorage.setItem(declinedKey, String(Date.now()));
+        return false;
+    }
+    localStorage.removeItem(declinedKey);
 
     const result = await new Promise<unknown>((resolve) =>
         permissions.requestPermission(bgPerm, (s) => resolve(s), (err) => resolve(err)));
     return !!(result as { hasPermission?: boolean } | undefined)?.hasPermission;
 };
 
-/**
- * Request photo and video permissions specifically (targeted)
- */
-export const requestPhotoVideoPermissions = async () => {
-    if (!Capacitor.isNativePlatform()) return;
-    
-    try {
-        // On modern Android (13+), images and videos are separate permissions
-        // Capacitor's Camera plugin handles 'photos' but for complete coverage 
-        // we can also use the native bridge for READ_MEDIA_VIDEO if needed.
-        const result = await Camera.requestPermissions({ permissions: ['photos'] });
-        if (result.photos !== 'granted') {
-            console.warn('Photo/Video permissions not granted');
-        }
-    } catch (error) {
-        console.error('Error requesting photo/video permissions:', error);
-    }
-};
-
-/**
- * Request music and audio permissions specifically (targeted, Android 13+)
- */
-export const requestMusicAudioPermissions = async () => {
-    if (!Capacitor.isNativePlatform()) return;
-    
-    const isAndroid = Capacitor.getPlatform() === 'android';
-    if (!isAndroid) return;
- 
-    try {
-        const permissions = getCordovaPermissions();
-        if (permissions && permissions.READ_MEDIA_AUDIO) {
-            console.log('[PermissionUtils] REQUESTING: Media Audio');
-            await new Promise((resolve) => {
-                permissions.requestPermission(permissions.READ_MEDIA_AUDIO!, (s) => resolve(s), (err) => resolve(err));
-            });
-        }
-    } catch (error) {
-        console.error('Error requesting music/audio permissions:', error);
-    }
-};
-
-/**
- * Request physical activity permissions specifically (targeted, Android 10+)
- */
-export const requestPhysicalActivityPermissions = async () => {
-    if (!Capacitor.isNativePlatform()) return true;
-    const isAndroid = Capacitor.getPlatform() === 'android';
-    if (!isAndroid) return true;
-
-    try {
-        console.log('[PermissionUtils] Requesting Physical Activity permission directly...');
-        return await stepCounterService.ensurePermission();
-    } catch (error) {
-        console.error('Error requesting physical activity permissions:', error);
-        return false;
-    }
-};
- 
 /**
  * Schedule a "Shift End" reminder.
  */

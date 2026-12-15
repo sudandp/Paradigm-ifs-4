@@ -282,7 +282,7 @@ export const useWeatherStore = create<WeatherState>((set, get) => ({
 
       // Tier 1: High-accuracy acquisition via getPrecisePosition (handles native Android/iOS Capacitor + web)
       try {
-        const pos = await getPrecisePosition(150, 8000);
+        const pos = await getPrecisePosition(150, 8000, { prompt: false }); // weather is a nice-to-have: never prompt
         if (pos?.coords?.latitude != null && pos?.coords?.longitude != null) {
           lat = Number(pos.coords.latitude.toFixed(4));
           lon = Number(pos.coords.longitude.toFixed(4));
