@@ -90,6 +90,23 @@ async function isHeadOfficeUser(supabase: SupabaseClient, ctx: GateContext): Pro
   return !!data?.length;
 }
 
+/**
+ * Name of the office the person is arriving late to, for the permission request's Location
+ * (normal permission requests copy it from the day's first punch, which doesn't exist yet here).
+ * Prefers an assigned head-office location, then any assigned non-home site.
+ */
+async function getOfficeLocationName(supabase: SupabaseClient, ctx: GateContext): Promise<string | null> {
+  const { data } = await supabase
+    .from('user_locations')
+    .select('location_id, locations(name)')
+    .eq('user_id', ctx.user.id);
+  const sites = (data || [])
+    .map((r: any) => ({ id: r.location_id as string, name: (Array.isArray(r.locations) ? r.locations[0]?.name : r.locations?.name) as string | undefined }))
+    .filter(s => s.name && !/home/i.test(s.name));
+  const headOffice = sites.find(s => ctx.cfg.headOfficeLocationIds.includes(s.id));
+  return (headOffice || sites[0])?.name || null;
+}
+
 /** Today's punches: whether they punched in at all, and whether they are punched in right now. */
 async function getTodayPunchState(supabase: SupabaseClient, userId: string, today: string) {
   const start = istDateTime(today, '00:00');
@@ -398,6 +415,7 @@ export async function useLateArrivalPermission(req: Request, res: Response) {
 
     const from = ctx.cfg.cutoffTime;
     const to = minutesToHHmm(ctx.nowMins);
+    const locationName = await getOfficeLocationName(supabase, ctx).catch(() => null);
     const { data: leave, error: leaveErr } = await supabase.from('leave_requests').insert({
       user_id: ctx.user.id,
       leave_type: 'Permission',
@@ -415,6 +433,7 @@ export async function useLateArrivalPermission(req: Request, res: Response) {
         permission_minutes: status.lateMinutes,
         permission_session: 'morning',
         late_arrival: true,
+        ...(locationName ? { location_name: locationName } : {}),
       },
     }).select('id').single();
     if (leaveErr) throw leaveErr;

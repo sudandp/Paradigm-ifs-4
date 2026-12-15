@@ -116,7 +116,7 @@ const PermissionDialog: React.FC<DialogProps> = ({ permission, initialStatus, re
     return (
         <div
             className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/60 p-4"
-            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+            style={{ paddingBottom: 'calc(var(--pb-safe, env(safe-area-inset-bottom, 0px)) + 1rem)' }}
             role="dialog"
             aria-modal="true"
             aria-labelledby="perm-prompt-title"

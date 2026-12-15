@@ -15,6 +15,8 @@ import { MapPin } from 'lucide-react';
 const DisclosureDialog: React.FC<{ onDecision: (accepted: boolean) => void }> = ({ onDecision }) => (
     <div
         className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/60 p-4"
+        // Keep the buttons above Android's navigation bar.
+        style={{ paddingBottom: 'calc(var(--pb-safe, env(safe-area-inset-bottom, 0px)) + 1rem)' }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="bg-loc-title"
