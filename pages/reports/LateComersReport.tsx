@@ -159,7 +159,7 @@ const LateComersReport: React.FC = () => {
   const canManage = ['admin', 'super_admin', 'superadmin', 'developer', 'hr', 'hr_ops', 'management'].includes(role) || role.includes('director');
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
-  const [editing, setEditing] = React.useState<{ row: LateRow; status: string; lateMinutes: string; reason: string; note: string } | null>(null);
+  const [editing, setEditing] = React.useState<{ row: LateRow; status: string; lateMinutes: string; reason: string; note: string; method: string } | null>(null);
   const [deleting, setDeleting] = React.useState<LateRow | null>(null);
 
   const load = React.useCallback(async () => {
@@ -367,11 +367,25 @@ const LateComersReport: React.FC = () => {
       : `${r.name}: permission auto-approved by Paradigm AI${res.addedPunches ? ', permission punches added' : ''}.`;
   });
 
+  /** No record yet (the gate never saw this late day): apply the rule now. */
+  const applyRule = (r: LateRow) => runAction(r.key, async () => {
+    const res = await lateArrivalApi.applyRule(r.userId, r.date);
+    return `${r.name}: ${formatLateDuration(res.lateMinutes)} of permission (${res.from}–${res.to}) auto-approved by Paradigm AI.`;
+  });
+
   const saveEdit = () => {
-    if (!editing?.row.gate) return;
-    const { row, status, lateMinutes, reason, note } = editing;
+    if (!editing) return;
+    const { row, status, lateMinutes, reason, note, method } = editing;
     const mins = Number(lateMinutes);
     if (!Number.isFinite(mins) || mins < 0) { setNotice({ tone: 'err', text: 'Late minutes must be a number.' }); return; }
+    if (!row.gate) {
+      runAction(row.key, async () => {
+        await lateArrivalApi.create({ user_id: row.userId, request_date: row.date, method: method as any, status: status as any, late_minutes: Math.round(mins), reason: reason.trim() || null, review_note: note.trim() || null });
+        setEditing(null);
+        return `${row.name}: record added.`;
+      });
+      return;
+    }
     runAction(row.gate!.id, async () => {
       await lateArrivalApi.edit(row.gate!.id, { status: status as any, late_minutes: Math.round(mins), reason: reason.trim() || null, review_note: note.trim() || null });
       setEditing(null);
@@ -663,7 +677,7 @@ const LateComersReport: React.FC = () => {
                                 </button>
                               )}
                               <button type="button" title="Edit record" aria-label={`Edit ${r.name}'s late-arrival record`}
-                                onClick={() => setEditing({ row: r, status: r.gate!.status, lateMinutes: String(r.gate!.late_minutes ?? r.lateMinutes), reason: r.gate!.reason || '', note: r.gate!.review_note || '' })}
+                                onClick={() => setEditing({ row: r, method: r.gate!.method, status: r.gate!.status, lateMinutes: String(r.gate!.late_minutes ?? r.lateMinutes), reason: r.gate!.reason || '', note: r.gate!.review_note || '' })}
                                 className="rounded-md p-1.5 text-muted hover:bg-page hover:text-primary-text">
                                 <Pencil className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -671,6 +685,20 @@ const LateComersReport: React.FC = () => {
                                 onClick={() => setDeleting(r)}
                                 className="rounded-md p-1.5 text-muted hover:bg-red-500/10 hover:text-red-600">
                                 <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </div>
+                          )
+                        ) : r.firstIn ? (
+                          busyId === r.key ? <Loader2 className="inline h-4 w-4 animate-spin text-muted" aria-label="Working" /> : (
+                            <div className="inline-flex items-center gap-1">
+                              <button type="button" onClick={() => applyRule(r)} title="Apply the rule now: auto-approve a permission if the monthly hours cover it"
+                                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-accent hover:bg-accent/10">
+                                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Re-trigger
+                              </button>
+                              <button type="button" title="Add a record" aria-label={`Add a late-arrival record for ${r.name}`}
+                                onClick={() => setEditing({ row: r, status: 'approved', lateMinutes: String(r.lateMinutes), reason: '', note: '', method: 'email' })}
+                                className="rounded-md p-1.5 text-muted hover:bg-page hover:text-primary-text">
+                                <Pencil className="h-4 w-4" aria-hidden="true" />
                               </button>
                             </div>
                           )
@@ -726,14 +754,27 @@ const LateComersReport: React.FC = () => {
         isOpen={!!editing}
         onClose={() => setEditing(null)}
         onConfirm={saveEdit}
-        title={editing ? `Edit late arrival · ${editing.row.name}, ${format(parseISO(editing.row.date), 'dd MMM')}` : 'Edit late arrival'}
+        title={editing ? `${editing.row.gate ? 'Edit' : 'Add'} late arrival · ${editing.row.name}, ${format(parseISO(editing.row.date), 'dd MMM')}` : 'Edit late arrival'}
         confirmButtonText="Save"
         confirmButtonVariant="primary"
-        isLoading={!!editing?.row.gate && busyId === editing.row.gate.id}
+        isLoading={!!editing && busyId === (editing.row.gate?.id || editing.row.key)}
       >
         {editing && (
           <div className="space-y-3 text-sm">
-            <p className="text-xs text-muted">Got in by: {editing.row.gate?.method ? METHOD_LABEL[editing.row.gate.method] || editing.row.gate.method : '—'}</p>
+            {editing.row.gate ? (
+              <p className="text-xs text-muted">Got in by: {METHOD_LABEL[editing.row.gate.method] || editing.row.gate.method}</p>
+            ) : (
+              <label className="block">
+                <span className="text-xs text-muted">How they got in (no record yet: the gate didn't see this day)</span>
+                <select value={editing.method} onChange={(e) => setEditing({ ...editing, method: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-primary-text">
+                  <option value="email">Late request (email)</option>
+                  <option value="skip">Excused by admin</option>
+                  <option value="leave">Leave</option>
+                  <option value="offline">Punched in offline</option>
+                </select>
+              </label>
+            )}
             <label className="block">
               <span className="text-xs text-muted">Status</span>
               <select value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value })}

@@ -109,6 +109,12 @@ export const lateArrivalApi = {
   /** Management: delete the record (a permission also withdraws its request and removes its punches). */
   remove: (id: string) =>
     call<{ success: true; withdrawnLeave: boolean; removedPunches: number }>(`/${id}`, { method: 'DELETE' }),
+  /** Management: add a record for a late day the gate never saw. */
+  create: (row: { user_id: string; request_date: string; method: 'email' | 'leave' | 'skip' | 'offline'; status: 'pending' | 'approved' | 'rejected'; late_minutes: number; reason?: string | null; review_note?: string | null }) =>
+    call<{ success: true; request: LateArrivalRequestRow }>('/manage', { method: 'POST', body: JSON.stringify(row) }),
+  /** Management: apply the rule later (auto-approved permission if the monthly hours cover it). */
+  applyRule: (user_id: string, request_date: string) =>
+    call<{ success: true; request: LateArrivalRequestRow; lateMinutes: number; from: string; to: string }>('/apply-rule', { method: 'POST', body: JSON.stringify({ user_id, request_date }) }),
   /** Management: re-run the Paradigm AI auto-approval on a late-arrival permission. */
   retrigger: (id: string) =>
     call<{ success: true; request: LateArrivalRequestRow; alreadyApproved: boolean; addedPunches: number }>(`/${id}/retrigger`, { method: 'POST', body: '{}' }),

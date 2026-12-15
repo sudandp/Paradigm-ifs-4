@@ -776,3 +776,167 @@ export async function retriggerLateArrival(req: Request, res: Response) {
     return res.status(500).json({ error: err.message || 'Failed to re-run auto-approval' });
   }
 }
+
+const isDateStr = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+/** The person's first own (non-manual) punch-in of an IST day, as minutes after midnight. */
+async function firstRealPunchInMins(supabase: SupabaseClient, userId: string, date: string): Promise<number | null> {
+  const start = istDateTime(date, '00:00');
+  const { data } = await supabase.from('attendance_events').select('timestamp')
+    .eq('user_id', userId).eq('is_manual', false)
+    .in('type', ['punch-in', 'punch_in', 'site-in', 'site_in'])
+    .gte('timestamp', start.toISOString())
+    .lt('timestamp', new Date(start.getTime() + 24 * 60 * 60 * 1000).toISOString())
+    .order('timestamp', { ascending: true }).limit(1);
+  return data?.[0] ? nowInIST(new Date((data[0] as any).timestamp)).minutes : null;
+}
+
+/**
+ * Management: add a late-arrival record for a late day the gate never saw (old app, gate not
+ * live yet…). Body: user_id, request_date, method (email | leave | skip | offline), status,
+ * late_minutes, reason, review_note.
+ */
+export async function createLateArrival(req: Request, res: Response) {
+  try {
+    const userId = userIdOf(req);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const supabase = db();
+    if (!(await requireReviewer(supabase, userId))) return res.status(403).json({ error: 'Not allowed' });
+    const b = req.body || {};
+    if (!b.user_id || !isDateStr(b.request_date)) return res.status(400).json({ error: 'user_id and request_date are required' });
+    if (!['email', 'leave', 'skip', 'offline'].includes(String(b.method))) return res.status(400).json({ error: 'method must be email, leave, skip or offline' });
+    const status = String(b.status || 'approved');
+    if (!LATE_STATUSES.includes(status)) return res.status(400).json({ error: 'status must be pending, approved or rejected' });
+    const ctx = await loadContext(supabase, String(b.user_id));
+    const lateMinutes = Number.isFinite(Number(b.late_minutes)) ? Math.max(0, Math.round(Number(b.late_minutes))) : 0;
+
+    const { data, error } = await supabase.from('late_arrival_requests').insert({
+      user_id: b.user_id,
+      request_date: b.request_date,
+      late_minutes: lateMinutes,
+      method: b.method,
+      reason: b.reason ? String(b.reason).slice(0, 2000) : null,
+      review_note: b.review_note ? String(b.review_note).slice(0, 500) : 'Added by management',
+      access_until: istDateTime(b.request_date, ctx.cfg.accessUntilTime).toISOString(),
+      status,
+      reviewed_by: userId,
+      reviewed_at: new Date().toISOString(),
+    }).select('*').single();
+    if (error) {
+      if ((error as any).code === '23505') return res.status(409).json({ error: 'There is already a late-arrival record for that day.' });
+      throw error;
+    }
+    return res.json({ success: true, request: data });
+  } catch (err: any) {
+    console.error('[lateArrival] create failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to add the record' });
+  }
+}
+
+/**
+ * Management: apply the late-arrival rule after the fact to a late day without a record. If the
+ * person's monthly permission hours (that month) cover cutoff → first punch-in, a Permission is
+ * created and auto-approved by Paradigm AI, exactly as if they had used it at the gate. Otherwise
+ * nothing is changed and the reason is returned. Body: user_id, request_date.
+ */
+export async function applyLateArrivalRule(req: Request, res: Response) {
+  try {
+    const userId = userIdOf(req);
+    if (!userId) return res.status(401).json({ error: 'Not signed in' });
+    const supabase = db();
+    if (!(await requireReviewer(supabase, userId))) return res.status(403).json({ error: 'Not allowed' });
+    const targetId = String(req.body?.user_id || '');
+    const date = req.body?.request_date;
+    if (!targetId || !isDateStr(date)) return res.status(400).json({ error: 'user_id and request_date are required' });
+
+    const ctx = await loadContext(supabase, targetId);
+    if (!ctx.user) return res.status(404).json({ error: 'User not found' });
+    if (ctx.roleClass === 'exempt') return res.status(409).json({ error: 'The late-arrival rule does not apply to this role.' });
+    const { data: existing } = await supabase.from('late_arrival_requests').select('id').eq('user_id', targetId).eq('request_date', date).maybeSingle();
+    if (existing) return res.status(409).json({ error: 'There is already a late-arrival record for that day: use Re-trigger or Edit on it.' });
+
+    const inMins = await firstRealPunchInMins(supabase, targetId, date);
+    if (inMins === null) return res.status(409).json({ error: 'No punch-in that day.' });
+    const lateMinutes = inMins - ctx.cutoffMins;
+    if (lateMinutes <= 0) return res.status(409).json({ error: 'They were not late that day.' });
+
+    // Judge the permission pool for that day's month.
+    const dayCtx: GateContext = { ...ctx, today: date, nowMins: inMins };
+    const permission = await getPermissionEligibility(supabase, dayCtx, lateMinutes);
+    if (!permission.eligible) {
+      return res.status(409).json({ error: `Not auto-approved: ${permission.reason} Use Edit to record it another way.`, permission });
+    }
+
+    const from = ctx.cfg.cutoffTime;
+    const to = minutesToHHmm(inMins);
+    const locationName = await getOfficeLocationName(supabase, ctx).catch(() => null);
+    const now = new Date().toISOString();
+    const { data: leave, error: leaveErr } = await supabase.from('leave_requests').insert({
+      user_id: targetId,
+      leave_type: 'Permission',
+      start_date: date,
+      end_date: date,
+      day_option: 'full',
+      reason: `Late arrival – permission ${from}–${to}`,
+      status: 'approved',
+      current_approver_id: null,
+      approval_history: [{ approver_id: null, approver_name: AUTO_APPROVER_NAME, status: 'approved', timestamp: now, note: 'Late arrival within the monthly permission hours (rule applied by management)' }],
+      correction_details: {
+        punch_in: from,
+        punch_out: to,
+        permission_minutes: lateMinutes,
+        permission_session: 'morning',
+        late_arrival: true,
+        auto_approved: true,
+        ...(locationName ? { location_name: locationName } : {}),
+      },
+    }).select('id').single();
+    if (leaveErr) throw leaveErr;
+
+    const { error: eventsErr } = await supabase.from('attendance_events').insert(['punch-in', 'punch-out'].map((type) => ({
+      user_id: targetId,
+      timestamp: istDateTime(date, type === 'punch-in' ? from : to).toISOString(),
+      type,
+      location_name: locationName || 'Office',
+      work_type: 'office',
+      is_manual: true,
+      created_by: null,
+      reason: PERMISSION_PUNCH_REASON,
+    })));
+    if (eventsErr) console.error('[lateArrival] apply rule: permission punches not added:', eventsErr);
+
+    const { data: request, error: gErr } = await supabase.from('late_arrival_requests').insert({
+      user_id: targetId,
+      request_date: date,
+      late_minutes: lateMinutes,
+      method: 'permission',
+      leave_request_id: (leave as any).id,
+      access_until: istDateTime(date, ctx.cfg.accessUntilTime).toISOString(),
+      status: 'approved',
+      reviewed_by: userId,
+      reviewed_at: now,
+      review_note: `Auto-approved by ${AUTO_APPROVER_NAME}: within monthly permission hours (rule applied later)`,
+    }).select('*').single();
+    if (gErr) throw gErr;
+
+    const notes: any[] = [{
+      user_id: targetId,
+      message: `You arrived late on ${date}: ${formatLateDuration(lateMinutes)} of permission (${from}–${to}) was used and auto-approved by ${AUTO_APPROVER_NAME}.`,
+      type: 'info',
+      is_read: false,
+    }];
+    if (ctx.user.reporting_manager_id) {
+      notes.push({
+        user_id: ctx.user.reporting_manager_id,
+        message: `${ctx.user.name} arrived late on ${date}: ${formatLateDuration(lateMinutes)} of permission (${from}–${to}) auto-approved by ${AUTO_APPROVER_NAME}.`,
+        type: 'info',
+        is_read: false,
+      });
+    }
+    await supabase.from('notifications').insert(notes);
+    return res.json({ success: true, request, lateMinutes, from, to });
+  } catch (err: any) {
+    console.error('[lateArrival] apply rule failed:', err);
+    return res.status(500).json({ error: err.message || 'Failed to apply the rule' });
+  }
+}
