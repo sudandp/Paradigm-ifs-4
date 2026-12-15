@@ -936,7 +936,7 @@ body {
     button[class*="remove"],
     button[aria-label*="delete" i],
     button[aria-label*="remove" i],
-    [class*="absolute"][class*="top"] button:has(svg):not(.team-map-hud-btn) {
+    [class*="absolute"][class*="top"] button:has(svg):not(.team-map-hud-btn):not(.notification-panel *) {
         background-color: transparent !important;
         width: 32px !important;
         height: 32px !important;
@@ -959,11 +959,13 @@ body {
         height: 20px !important;
     }
     header button,
-    [class*="header"] button,
-    button[class*="icon"],
+    [class*="header"] button:not(.notification-panel *),
+    button[class*="icon"]:not(.notification-panel *),
     .btn-icon,
-    /* Exclude .user-card-actions buttons and .team-map-hud-btn from the svg-only override */
-    button:has(> svg:only-child):not(.user-card-actions button):not([class*="rounded-xl"]):not(.team-map-hud-btn) {
+    /* Exclude .user-card-actions buttons and .team-map-hud-btn from the svg-only override.
+       Also the notification panel: its icon + text buttons ("Assign to me", "Call …") count as
+       svg-only here (text is not an element), which wiped their colours on mobile. */
+    button:has(> svg:only-child):not(.user-card-actions button):not([class*="rounded-xl"]):not(.team-map-hud-btn):not(.notification-panel *) {
         background-color: transparent !important;
         border: none !important;
         box-shadow: none !important;

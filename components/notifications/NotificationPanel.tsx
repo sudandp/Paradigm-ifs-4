@@ -1177,7 +1177,7 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
     if (!isOpen) return null;
 
     return (
-        <div className={`h-full w-full flex flex-col animate-slide-in-right ${isMobile ? 'bg-[#0A3D2E] pt-5' : 'bg-white'}`}>
+        <div className={`notification-panel h-full w-full flex flex-col animate-slide-in-right ${isMobile ? 'bg-[#0A3D2E] pt-5' : 'bg-white'}`}>
             {/* Header */}
             <div className={`flex items-center justify-between px-5 py-4 border-b gap-3 ${isMobile ? 'bg-[#0A3D2E] border-white/10' : 'bg-white border-gray-100'}`}>
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -2449,28 +2449,38 @@ export const NotificationPanel: React.FC<{ isOpen: boolean; onClose: () => void;
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        <div className="flex items-center gap-2 mt-2">
-                                                            {!lead.assignedHrId && (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={(e) => assignLeadToMe(lead, e)}
-                                                                    disabled={assigningLeadId === lead.id}
-                                                                    className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-semibold transition-colors disabled:opacity-60 ${isMobile ? 'bg-emerald-500 text-[#041b0f] hover:bg-emerald-400' : 'bg-emerald-700 text-white hover:bg-emerald-800'}`}
-                                                                >
-                                                                    <UserCheck className="w-3.5 h-3.5" /> {assigningLeadId === lead.id ? 'Assigning…' : 'Assign to me'}
-                                                                </button>
-                                                            )}
-                                                            {lead.candidateMobile && (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={(e) => callLead(lead, e)}
-                                                                    aria-label={`Call ${lead.candidateName}`}
-                                                                    className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-semibold border transition-colors ${isMobile ? 'border-white/20 text-white hover:bg-white/10' : 'border-gray-300 text-gray-800 hover:bg-gray-100'}`}
-                                                                >
-                                                                    <PhoneCall className="w-3.5 h-3.5" /> Call {lead.candidateMobile}
-                                                                </button>
-                                                            )}
-                                                        </div>
+                                                        {(!lead.assignedHrId || lead.candidateMobile) && (
+                                                            <div className={isMobile
+                                                                ? `grid gap-2 mt-2.5 ${!lead.assignedHrId && lead.candidateMobile ? 'grid-cols-2' : 'grid-cols-1'}`
+                                                                : 'flex items-center gap-2 mt-2'}>
+                                                                {!lead.assignedHrId && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={(e) => assignLeadToMe(lead, e)}
+                                                                        disabled={assigningLeadId === lead.id}
+                                                                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-colors disabled:opacity-60 ${isMobile
+                                                                            ? 'h-9 px-3 text-xs bg-emerald-500 text-[#041b0f] hover:bg-emerald-400 active:bg-emerald-600 shadow-sm'
+                                                                            : 'h-7 px-2.5 text-[11px] bg-emerald-700 text-white hover:bg-emerald-800'}`}
+                                                                    >
+                                                                        <UserCheck className="w-4 h-4 shrink-0" />
+                                                                        <span className="truncate">{assigningLeadId === lead.id ? 'Assigning…' : 'Assign to me'}</span>
+                                                                    </button>
+                                                                )}
+                                                                {lead.candidateMobile && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={(e) => callLead(lead, e)}
+                                                                        aria-label={`Call ${lead.candidateName}`}
+                                                                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold border transition-colors min-w-0 ${isMobile
+                                                                            ? 'h-9 px-3 text-xs bg-white/10 border-emerald-400/40 text-emerald-100 hover:bg-white/15 active:bg-white/20'
+                                                                            : 'h-7 px-2.5 text-[11px] border-gray-300 text-gray-800 hover:bg-gray-100'}`}
+                                                                    >
+                                                                        <PhoneCall className="w-4 h-4 shrink-0" />
+                                                                        <span className="truncate tabular-nums">Call {lead.candidateMobile}</span>
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 );
                                             })}
