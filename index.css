@@ -2824,18 +2824,24 @@ html.native-app .page-enter-fade    { animation: page-enter-fade 200ms ease-out;
    element child), which are the small ones; making every button position:relative would
    move absolutely positioned children of larger buttons. :where() keeps the specificity
    at zero, so any class that positions a button (absolute, fixed...) still wins.
-   Buttons that already style ::after, or are marked .no-hit-expand, are skipped. */
-:where(html.native-app) :where(button, [role="button"]):where(:has(> svg:only-child)):where(:not([class*="after:"]):not(.no-hit-expand)) {
-    position: relative;
-}
-:where(html.native-app) :where(button, [role="button"]):where(:has(> svg:only-child)):where(:not([class*="after:"]):not(.no-hit-expand))::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    transform: translate(-50%, -50%);
+   Buttons that already style ::after, or are marked .no-hit-expand, are skipped.
+   It must sit in @layer base: Tailwind v4 puts utilities (.absolute, .fixed...) in
+   @layer utilities, and any unlayered rule beats every layered one whatever its
+   specificity. Unlayered, this turned absolutely positioned icon buttons (the password
+   eye on the login page, clear and close buttons) into position:relative in the app. */
+@layer base {
+    :where(html.native-app) :where(button, [role="button"]):where(:has(> svg:only-child)):where(:not([class*="after:"]):not(.no-hit-expand)) {
+        position: relative;
+    }
+    :where(html.native-app) :where(button, [role="button"]):where(:has(> svg:only-child)):where(:not([class*="after:"]):not(.no-hit-expand))::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        transform: translate(-50%, -50%);
+    }
 }
 
 /* Opt-in bottom sheets for custom popups (phone, native app). Mark the backdrop with

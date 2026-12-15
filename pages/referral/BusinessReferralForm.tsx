@@ -120,7 +120,11 @@ const BusinessReferralForm: React.FC = () => {
         <div className={`flex flex-col min-h-screen ${isMobile ? 'bg-[#041b0f]' : 'bg-page'}`}>
             {/* Standard Mobile Top Back Bar */}
             {isMobile ? (
-                <div className="flex items-center gap-3 px-6 pt-4 pb-2 bg-[#041b0f] border-b border-[#134426]/60">
+                <div
+                    className="flex items-center gap-3 px-6 pb-2 bg-[#041b0f] border-b border-[#134426]/60"
+                    // Clear the phone status bar (clock, battery): --pt-safe is the status-bar height.
+                    style={{ paddingTop: 'calc(var(--pt-safe, 0px) + 1rem)' }}
+                >
                     <button
                         type="button"
                         onClick={() => window.history.state?.idx > 0 ? navigate(-1) : (user ? navigate('/mobile-home') : navigate('/auth/login'))}

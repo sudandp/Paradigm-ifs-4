@@ -254,14 +254,18 @@ const EmployeeReferralForm: React.FC = () => {
         <div className={`flex flex-col min-h-screen ${dark ? 'bg-[#041b0f]' : 'bg-page'}`}>
             {/* Standard Mobile Top Back Bar */}
             {candidateView ? (
-                <header className="flex-shrink-0 sticky top-0 z-20 border-b border-gray-200 bg-white/95 backdrop-blur-md">
+                <header className="flex-shrink-0 sticky top-0 z-20 border-b border-gray-200 bg-white/95 backdrop-blur-md" style={{ paddingTop: 'var(--pt-safe, 0px)' }}>
                     <div className="max-w-6xl mx-auto px-4 sm:px-8 py-3 sm:py-4 flex items-center justify-between gap-3">
                         <img src="/paradigm-logo.png" alt="Paradigm Services" className="h-6 sm:h-8 lg:h-9 w-auto max-w-[70%] object-contain" />
                         <span className="shrink-0 px-3 py-1 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest text-emerald-700 bg-emerald-50 border border-emerald-200">Careers</span>
                     </div>
                 </header>
             ) : isMobile ? (
-                <div className="flex items-center gap-3 px-6 pt-4 pb-2 bg-[#041b0f] border-b border-[#134426]/60">
+                <div
+                    className="flex items-center gap-3 px-6 pb-2 bg-[#041b0f] border-b border-[#134426]/60"
+                    // Clear the phone status bar (clock, battery): --pt-safe is the status-bar height.
+                    style={{ paddingTop: 'calc(var(--pt-safe, 0px) + 1rem)' }}
+                >
                     {!viaLink && <button
                         type="button"
                         onClick={() => window.history.state?.idx > 0 ? navigate(-1) : (user ? navigate('/mobile-home') : navigate('/auth/login'))}

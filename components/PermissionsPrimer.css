@@ -381,17 +381,116 @@
     }
 }
 
+/* Phones: everything, including the Grant All button, fits on one screen without scrolling. */
 @media (max-width: 575px) {
     .permissions-primer-page {
-        padding: 24px 16px !important;
+        /* Clear the status bar and the gesture/navigation bar. */
+        padding: calc(var(--pt-safe, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px) !important;
+    }
+
+    .permissions-primer-container {
+        gap: 12px !important;
+    }
+
+    .permissions-primer-nav {
+        gap: 8px !important;
+        padding-bottom: 12px !important;
+    }
+
+    .permissions-primer-nav-badge {
+        font-size: 10px !important;
+        padding: 4px 12px !important;
+    }
+
+    .permissions-primer-grid {
+        gap: 12px !important;
+    }
+
+    /* Intro card: shield on the left, title and text on the right. */
+    .permissions-primer-main-panel {
+        padding: 14px 16px !important;
+        gap: 12px !important;
+        border-radius: 14px !important;
+    }
+
+    .permissions-primer-header-section {
+        display: grid !important;
+        grid-template-columns: auto 1fr !important;
+        column-gap: 12px !important;
+        row-gap: 2px !important;
+        align-items: center !important;
+    }
+
+    .permissions-primer-shield-wrapper {
+        grid-row: span 2 !important;
+        padding: 10px !important;
+        border-radius: 12px !important;
+    }
+
+    .permissions-primer-shield-wrapper svg {
+        width: 26px !important;
+        height: 26px !important;
     }
 
     .permissions-primer-main-title {
-        font-size: 22px !important;
+        font-size: 18px !important;
+        line-height: 1.2 !important;
     }
-    
+
+    .permissions-primer-main-description {
+        font-size: 12.5px !important;
+        line-height: 1.4 !important;
+    }
+
+    .pwa-prompt-card {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+
+    .pwa-prompt-icon-wrapper {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+    }
+
+    /* Permission list */
+    .permissions-primer-side-panel {
+        padding: 12px !important;
+        gap: 12px !important;
+        border-radius: 14px !important;
+    }
+
+    .permissions-list-stack {
+        gap: 8px !important;
+    }
+
+    .permission-item-card {
+        padding: 9px 12px !important;
+        border-radius: 10px !important;
+    }
+
+    .permission-item-card .gap-4 {
+        gap: 12px !important;
+    }
+
+    .permission-item-icon-wrapper {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+    }
+
+    .permission-item-name {
+        font-size: 13px !important;
+    }
+
+    .permission-item-tap-hint {
+        margin-top: 0 !important;
+    }
+
     .permissions-primer-actions {
         flex-direction: column !important;
+        gap: 8px !important;
+        margin-top: 0 !important;
     }
 
     .permissions-primer-actions button,
@@ -399,9 +498,13 @@
         width: 100% !important;
     }
 
+    .pp-settings-link-btn {
+        padding: 8px 16px !important;
+        font-size: 13px !important;
+    }
+
+    /* Decorative version line: not worth a scroll on a phone. */
     .permissions-primer-system-footer {
-        flex-direction: column !important;
-        gap: 6px !important;
-        text-align: center !important;
+        display: none !important;
     }
 }
