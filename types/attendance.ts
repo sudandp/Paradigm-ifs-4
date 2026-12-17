@@ -205,6 +205,8 @@ export interface StaffAttendanceRules {
   homeToHomeStartDate?: string | null;
   /** Travel allowance (T1 + T2) in minutes. Within it, travel is added to worked hours; beyond it, the excess is deducted. Default 90. */
   homeTravelAllowanceMinutes?: number;
+  /** Home-to-home: worked hours (X - T - breaks + travel credit) needed for a full day. Default 8. */
+  homeDayFullDayHours?: number;
   /** Radius (m) around the registered home that counts as "at home". Default 200. */
   homeRadiusMeters?: number;
   /** Block punches outside home/site geofences instead of only flagging them. */

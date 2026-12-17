@@ -22,7 +22,7 @@ import {
   getEarlyDepartureDeductions,
   hasApprovedHolidayWork,
 } from './attendanceCalculations';
-import { getFieldStaffStatus } from './fieldStaffTracking';
+import { getFieldStaffStatus, type FieldStatusFinal } from './fieldStaffTracking';
 import { FIXED_HOLIDAYS } from './constants';
 import { buildAttendanceDayKeyByEventId } from './attendanceDayGrouping';
 import { detectShift, detectAllShiftsWorked } from './shiftDetection';
@@ -515,7 +515,7 @@ export function processEmployeeMonth(
   // Calculate auto-deducted early departures for this month within the monthly permission pool (180 mins)
   const isField = category === 'field';
   const targetShiftMins = (isField ? (rules?.minimumHoursFullDay && rules.minimumHoursFullDay <= 6 ? rules.minimumHoursFullDay : 6) : (rules?.minimumHoursFullDay || rules?.dailyWorkingHours?.min || 8)) * 60;
-  const earlyDepartureList = getEarlyDepartureDeductions(events, targetShiftMins, baseLeaves, baseLeaves, monthStartStr);
+  const earlyDepartureList = getEarlyDepartureDeductions(events, targetShiftMins, baseLeaves, baseLeaves, monthStartStr, rules);
   const monthlyLimitMins = 180; // 3 hours monthly pool
   const remainingPoolMins = Math.max(0, monthlyLimitMins - explicitPermissionMins);
 
@@ -558,6 +558,7 @@ export function processEmployeeMonth(
     let currentDaySteps = 0;
     let netHours = 0, grossHours = 0, breakHours = 0, physicalWorkHours = 0;
     let fieldResultStatus = '';
+    let fieldResultFinal: FieldStatusFinal | undefined;
     let resolvedShift: any = null;
     const dateStr = format(currentDate, 'yyyy-MM-dd');
     
@@ -694,6 +695,7 @@ export function processEmployeeMonth(
           };
           const fRes = getFieldStaffStatus(dayEvents, effectiveRules, undefined, user.role, currentDate);
           fieldResultStatus = fRes.status;
+          fieldResultFinal = fRes.final;
       }
 
       const travelRes = calculateDailyPathTravelKm(dayEvents, dayRoutePoints);
@@ -789,6 +791,7 @@ export function processEmployeeMonth(
         isActiveInPreviousWeek,
         workingHours: hasActivity ? physicalWorkHours : netHours,
         fieldStatus: fieldResultStatus,
+        fieldFinal: fieldResultFinal,
         floatingHolidayMonths: rules?.floatingHolidayMonths || (rules as any)?.floating_holiday_months,
         userGender: user.gender,
         // BL/PL location rule: only Bangalore office/field staff get Blue/Pink Leave codes
@@ -839,7 +842,9 @@ export function processEmployeeMonth(
     // When the AI punched a user out early (auto_system) OR an early-departure RP was
     // auto-approved, the day should show as "{pFraction}P+{rpFraction}RP" so the
     // report clearly reflects physical work % + permission % (total still = 1 full day).
+    // (Field days graded on field rules already carry their own P+RP split.)
     if (
+      !fieldResultFinal &&
       (status === 'P' || status.includes('RP')) &&
       hasActivity &&
       !isFuture &&

@@ -108,8 +108,8 @@ import {
     GenericReportColumn,
     LeaveBalanceRow
 } from '../../utils/excelExport';
-import { calculateWorkingHours, processDailyEvents, evaluateAttendanceStatus, getStaffCategory, isLateCheckIn, isTechnicalRole, isAttendanceExemptRole } from '../../utils/attendanceCalculations';
-import { getFieldStaffStatus } from '../../utils/fieldStaffTracking';
+import { calculateWorkingHours, processDailyEvents, evaluateAttendanceStatus, getStaffCategory, isLateCheckIn, isTechnicalRole, isAttendanceExemptRole, homeDayAutoPermissionLeaves } from '../../utils/attendanceCalculations';
+import { getFieldStaffStatus, type FieldStatusFinal } from '../../utils/fieldStaffTracking';
 import { FIXED_HOLIDAYS } from '../../utils/constants';
 import { exportToCsv } from '../../utils/fastExport';
 import LoadingScreen from '../../components/ui/LoadingScreen';
@@ -2621,7 +2621,9 @@ const AttendanceDashboard: React.FC = () => {
                     api.getLeaveBalances(user.id, dateRange.endDate.getFullYear(), dateRange.endDate.getMonth() + 1)
                 ]);
                 
-                const leavesData = Array.isArray(userLeaves) ? userLeaves : (userLeaves as any).data || [];
+                const leavesBase = Array.isArray(userLeaves) ? userLeaves : (userLeaves as any).data || [];
+                // Home-to-home field days short of 8h, covered by the monthly 3h permission pool (auto RP).
+                const leavesData = [...leavesBase, ...homeDayAutoPermissionLeaves(events, leavesBase, userRules, user.id)];
                 
                 // POPULATE GLOBAL STATE FOR REPORT COMPONENT
                 setUserHolidaysPool(userHolidays || []);
@@ -2663,10 +2665,12 @@ const AttendanceDashboard: React.FC = () => {
                     const dayEvents = employeeEventsByDate.get(dateStr) || [];
                     const { workingHours } = calculateWorkingHours(dayEvents, day);
                     let fStatus = '';
+                    let fFinal: FieldStatusFinal | undefined;
                     const uCat = userCategory as string;
                     if ((uCat === 'field' || uCat === 'site') && userRules?.enableSiteTimeTracking) {
                         const fRes = getFieldStaffStatus(dayEvents, userRules, undefined, user.role, day);
                         fStatus = fRes.status;
+                        fFinal = fRes.final;
                     }
 
                     // Centralized status determination logic
@@ -2687,6 +2691,7 @@ const AttendanceDashboard: React.FC = () => {
                         isActiveInPreviousWeek,
                         workingHours,
                         fieldStatus: fStatus,
+                        fieldFinal: fFinal,
                         // BL/PL location rule: only Bangalore office/field staff get Blue/Pink Leave codes
                         userLocation: user.location || user.locationName || user.organizationName || user.societyName
                     });
@@ -3763,6 +3768,11 @@ const AttendanceDashboard: React.FC = () => {
             const userCategory = getStaffCategory(resolvedRole || user.role);
             const userRules = getRules(userId, userCategory);
             const weeklyOffDays = userRules.weeklyOffDays || [0];
+            // Home-to-home field days short of 8h, covered by the monthly 3h permission pool (auto RP).
+            const homeDayAutoRp = userRules.enableHomeToHomeDay && userEventsMap
+                ? homeDayAutoPermissionLeaves(Array.from(userEventsMap.values()).flat(), userLeaves, userRules, userId)
+                : [];
+            const leavesForUser = homeDayAutoRp.length ? [...leaves, ...homeDayAutoRp] : leaves;
 
             // Track days present in rolling week for W/O threshold.
             let daysPresentInWeek = 0;
@@ -3834,10 +3844,12 @@ const AttendanceDashboard: React.FC = () => {
 
                 const { workingHours } = calculateWorkingHours(dayEvents, day);
                 let fStatus = '';
+                let fFinal: FieldStatusFinal | undefined;
                 const uCatCheck = userCategory as string;
                 if ((uCatCheck === 'field' || uCatCheck === 'site') && userRules?.enableSiteTimeTracking) {
                     const fRes = getFieldStaffStatus(dayEvents, userRules, undefined, user.role, day);
                     fStatus = fRes.status;
+                    fFinal = fRes.final;
                 }
 
                 // Use centralized logic for status determination
@@ -3854,11 +3866,12 @@ const AttendanceDashboard: React.FC = () => {
                     siteHolidays,
                     recurringHolidays,
                     userHolidaysPool,
-                    leaves,
+                    leaves: leavesForUser,
                     daysPresentInWeek,
                     isActiveInPreviousWeek,
                     workingHours,
                     fieldStatus: fStatus,
+                    fieldFinal: fFinal,
                     // BL/PL location rule: only Bangalore office/field staff get Blue/Pink Leave codes
                     userLocation: user.location || user.locationName || user.organizationName || user.societyName
                 });

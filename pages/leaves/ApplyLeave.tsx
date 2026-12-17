@@ -445,7 +445,7 @@ const ApplyLeave: React.FC = () => {
                 const endDateTs = new Date(new Date(startDateTs).getFullYear(), new Date(startDateTs).getMonth() + 1, 0, 23, 59, 59).toISOString();
                 const monthEvents = await api.getAttendanceEvents(user.id, startDateTs, endDateTs).catch(() => []);
                 const targetShiftMins = (rules?.minimumHoursFullDay || 8) * 60;
-                earlyDepartureList = getEarlyDepartureDeductions(monthEvents, targetShiftMins, monthPerms, allLeaveRequests, monthPrefix);
+                earlyDepartureList = getEarlyDepartureDeductions(monthEvents, targetShiftMins, monthPerms, allLeaveRequests, monthPrefix, rules);
                 totalEarlyDepartureMins = earlyDepartureList.reduce((sum, ed) => sum + ed.earlyMins, 0);
             }
 

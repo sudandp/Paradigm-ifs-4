@@ -164,6 +164,14 @@ function isSameDay(date1: Date, date2: Date): boolean {
  */
 /** Minimum on-site hours (old rule) / worked hours (home-to-home) for a full day. */
 export const DEFAULT_MIN_SITE_HOURS = 6;
+/** Worked hours needed for a full day in the home-to-home model. */
+export const DEFAULT_HOME_DAY_FULL_HOURS = 8;
+
+export interface FieldStatusFinal {
+  workedHours: number;
+  fullDayHours: number;
+  fractional: boolean;
+}
 /** First day the 6-hour rule applies when settings don't name one. Earlier days keep the old rule. */
 export const DEFAULT_SITE_HOURS_RULE_START = '2026-12-18';
 
@@ -266,6 +274,11 @@ export function getFieldStaffStatus(
   hasViolation: boolean;
   grantedByManager: boolean;
   homeDay?: FieldHomeDayResult;
+  /**
+   * Set when this status must not be re-graded on raw punch hours (home-to-home day, 6-hour on-site rule).
+   * workedHours / fullDayHours feed the P+RP permission split; fractional = show e.g. 0.98P instead of 0.5P.
+   */
+  final?: FieldStatusFinal;
 } {
   const day = processingDate ?? (events[0]?.timestamp ? new Date(events[0].timestamp) : new Date());
   if (isHomeDayActive(rules, day)) {
@@ -289,10 +302,15 @@ export function getFieldStaffStatus(
     siteHoursRuleStartDate: rules.siteHoursRuleStartDate,
   }, day);
   const siteHoursRule = isSiteHoursRuleActive(rules, day);
+  // Under the on-site rule a day with site time is graded on site time only. A day with no site visit at all
+  // is left to the generic hours fallback, as before.
+  const final: FieldStatusFinal | undefined = siteHoursRule && breakdown.siteMinutes > 0
+    ? { workedHours: breakdown.siteMinutes / 60, fullDayHours: rules.minimumSiteHours ?? DEFAULT_MIN_SITE_HOURS, fractional: false }
+    : undefined;
 
   // If status is P directly, excellent
   if (validation.status === 'P') {
-    return { status: 'P', breakdown, hasViolation: false, grantedByManager: false };
+    return { status: 'P', breakdown, hasViolation: false, grantedByManager: false, final };
   }
 
   // Hours-based fallback never overrides the on-site minimum.
@@ -318,11 +336,11 @@ export function getFieldStaffStatus(
   const grantedByManager = !!(violation && violation.attendanceGranted === true);
   if (grantedByManager) {
     // If manager grants, it becomes full P
-    return { status: 'P', breakdown, hasViolation: true, grantedByManager: true };
+    return { status: 'P', breakdown, hasViolation: true, grantedByManager: true, final };
   }
 
   // Use the tiered status from validation
-  return { status: validation.status, breakdown, hasViolation: true, grantedByManager: false };
+  return { status: validation.status, breakdown, hasViolation: true, grantedByManager: false, final };
 }
 
 /**
@@ -333,7 +351,7 @@ function getHomeToHomeFieldStatus(
   events: AttendanceEvent[],
   rules: StaffAttendanceRules,
   violation?: FieldAttendanceViolation,
-  day: Date = new Date()
+  _day: Date = new Date()
 ): ReturnType<typeof getFieldStaffStatus> {
   const homeDay = calculateFieldHomeDay(events, [], {
     allowanceMinutes: rules.homeTravelAllowanceMinutes ?? 90,
@@ -354,20 +372,20 @@ function getHomeToHomeFieldStatus(
 
   if (worked === 0) {
     const grantedByManager = !!(violation && violation.attendanceGranted === true && homeDay.siteVisits > 0);
-    return { status: grantedByManager ? 'P' : 'A', breakdown, hasViolation: homeDay.siteVisits === 0, grantedByManager, homeDay };
+    return {
+      status: grantedByManager ? 'P' : 'A', breakdown, hasViolation: homeDay.siteVisits === 0, grantedByManager, homeDay,
+      final: { workedHours: 0, fullDayHours: (rules.homeDayFullDayHours ?? DEFAULT_HOME_DAY_FULL_HOURS), fractional: true },
+    };
   }
 
   const halfDay = (rules.minimumHoursHalfDay && rules.minimumHoursHalfDay <= 3) ? rules.minimumHoursHalfDay : 3;
-  let status: 'P' | '0.5P' | 'A';
-  if (isSiteHoursRuleActive(rules, day)) {
-    const fullDayMinutes = (rules.minimumSiteHours ?? DEFAULT_MIN_SITE_HOURS) * 60;
-    status = worked >= fullDayMinutes * 0.98 ? 'P' : worked / 60 >= halfDay ? '0.5P' : 'A';
-  } else {
-    const fullDay = (rules.minimumHoursFullDay && rules.minimumHoursFullDay <= 6) ? rules.minimumHoursFullDay : 6;
-    status = worked / 60 >= fullDay - 0.25 ? 'P' : worked / 60 >= halfDay ? '0.5P' : 'A';
-  }
+  // Full day: at least 8 worked hours (X - T - breaks + travel credit up to the allowance).
+  const fullDayMinutes = (rules.homeDayFullDayHours ?? DEFAULT_HOME_DAY_FULL_HOURS) * 60;
+  const status: 'P' | '0.5P' | 'A' = worked >= fullDayMinutes ? 'P' : worked / 60 >= halfDay ? '0.5P' : 'A';
 
   const grantedByManager = status !== 'P' && !!(violation && violation.attendanceGranted === true);
-  if (grantedByManager) status = 'P';
-  return { status, breakdown, hasViolation: status !== 'P' || grantedByManager, grantedByManager, homeDay };
+  return {
+    status: grantedByManager ? 'P' : status, breakdown, hasViolation: status !== 'P', grantedByManager, homeDay,
+    final: { workedHours: worked / 60, fullDayHours: fullDayMinutes / 60, fractional: true },
+  };
 }

@@ -35,16 +35,27 @@ describe('calculateFieldHomeDay – 90 minute rule', () => {
     expect(r.flags).toEqual([]);
   });
 
-  it('deducts the excess when T1+T2 > 90 (W1 8h, T 120m -> 7h30m)', () => {
+  it('credits at most 90 when T1+T2 > 90 (W1 8h, T 140m -> 9h30m)', () => {
     const r = calculateFieldHomeDay([
-      ev('punch-in', '08:10', home),
+      ev('punch-in', '08:00', home),
       ev('site-in', '09:00', site),
       ev('site-out', '17:00', site),
-      ev('punch-out', '18:10', home),
+      ev('punch-out', '18:20', home),
     ]);
-    expect(r.travelMinutes).toBe(120);
-    expect(r.adjustmentMinutes).toBe(-30);
-    expect(r.finalWorkedMinutes).toBe(450);
+    expect(r.travelMinutes).toBe(140);
+    expect(r.adjustmentMinutes).toBe(90);
+    expect(r.finalWorkedMinutes).toBe(570);
+  });
+
+  it('adds all of T when under 90 (W1 8h, T 60m -> 9h)', () => {
+    const r = calculateFieldHomeDay([
+      ev('punch-in', '08:30', home),
+      ev('site-in', '09:00', site),
+      ev('site-out', '17:00', site),
+      ev('punch-out', '17:30', home),
+    ]);
+    expect(r.adjustmentMinutes).toBe(60);
+    expect(r.finalWorkedMinutes).toBe(540);
   });
 
   it('adds travel when exactly 90', () => {
@@ -69,8 +80,8 @@ describe('calculateFieldHomeDay – 90 minute rule', () => {
       [],
       { allowanceMinutes: 60 }
     );
-    expect(r.adjustmentMinutes).toBe(-60);
-    expect(r.finalWorkedMinutes).toBe(420);
+    expect(r.adjustmentMinutes).toBe(60); // capped at the 60-minute allowance
+    expect(r.finalWorkedMinutes).toBe(540);
   });
 });
 
