@@ -1761,6 +1761,15 @@ const AttendanceSettings: React.FC = () => {
                                         onChange={(e) => handleSettingChange('homeTravelAllowanceMinutes', Math.max(0, parseInt(e.target.value) || 0))}
                                     />
                                     <Input
+                                        label="Full day (worked hours)"
+                                        id="homeDayFullDayHours"
+                                        type="number"
+                                        min="1"
+                                        step="0.5"
+                                        value={currentRules.homeDayFullDayHours ?? 8}
+                                        onChange={(e) => handleSettingChange('homeDayFullDayHours', parseFloat(e.target.value) || 8)}
+                                    />
+                                    <Input
                                         label="Home radius (metres)"
                                         id="homeRadiusMeters"
                                         type="number"
@@ -1773,8 +1782,9 @@ const AttendanceSettings: React.FC = () => {
                                     <ul className="text-sm text-blue-400 space-y-1 list-disc list-inside">
                                         <li><strong>T1</strong> = Punch In (home) → first Site In; <strong>T2</strong> = last Site Out → Punch Out (home)</li>
                                         <li><strong>W1</strong> = first Site In → last Site Out, minus breaks</li>
-                                        <li>T1 + T2 ≤ {currentRules.homeTravelAllowanceMinutes ?? 90} min → added to worked hours</li>
-                                        <li>T1 + T2 &gt; {currentRules.homeTravelAllowanceMinutes ?? 90} min → the excess is deducted from W1</li>
+                                        <li><strong>X</strong> = Punch In → Punch Out; worked = X − T − breaks + travel credit</li>
+                                        <li>Travel credit = T1 + T2, up to {currentRules.homeTravelAllowanceMinutes ?? 90} min (e.g. 60 min → +60, 140 min → +{currentRules.homeTravelAllowanceMinutes ?? 90})</li>
+                                        <li>Full day (P) = at least {currentRules.homeDayFullDayHours ?? 8} worked hours; less = half day (0.5P) with a violation</li>
                                         <li>Home-to-home GPS km is reimbursed at the vehicle rate set under Travel &amp; Fuel</li>
                                     </ul>
                                 </div>
@@ -1829,7 +1839,7 @@ const AttendanceSettings: React.FC = () => {
                                         <li><strong>Present (P):</strong> at least {currentRules.minimumSiteHours ?? 6} hours on site</li>
                                         <li><strong>Half day (0.5P):</strong> less than {currentRules.minimumSiteHours ?? 6} hours on site; a violation is created and the reporting manager is notified</li>
                                         <li><strong>Example:</strong> 6 hrs on site + 2 hrs travel = Present; 5 hrs on site + 3 hrs travel = Half day</li>
-                                        <li><strong>Home-to-home staff:</strong> need at least {currentRules.minimumSiteHours ?? 6} worked hours (W1 ± home travel)</li>
+                                        <li><strong>Home-to-home staff:</strong> graded on worked hours instead (see Home-to-Home Field Day)</li>
                                         <li><strong>Grant Attendance:</strong> Manager acknowledgment of the violation grants (P) Present for the day</li>
                                     </ul>
                                 </div>

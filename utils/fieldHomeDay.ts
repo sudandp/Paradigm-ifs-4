@@ -9,8 +9,8 @@
  *   W1 = first site-in          -> last site-out, minus breaks
  *   T  = T1 + T2
  *
- *   T <= allowance  ->  worked = W1 + T
- *   T >  allowance  ->  worked = W1 - (T - allowance)
+ *   X = punch-in -> punch-out;  worked = X - T - breaks + travel credit  (= W1 + credit)
+ *   travel credit = T when T <= allowance, otherwise the allowance (default 90 min)
  *
  * Distance is measured home-to-home from GPS route points, split into the
  * three legs. This module is deliberately free of app/store imports so it can
@@ -49,7 +49,7 @@ export interface FieldHomeDayResult {
   breakMinutes: number;
   w1Minutes: number;
   allowanceMinutes: number;
-  /** Positive when travel is credited, negative when excess travel is deducted. */
+  /** Travel minutes credited to worked hours: T, capped at the allowance (default 90). */
   adjustmentMinutes: number;
   finalWorkedMinutes: number;
   siteVisits: number;
@@ -247,7 +247,7 @@ export function calculateFieldHomeDay(
   const travelMinutes = t1Minutes + t2Minutes;
   const w1Minutes = Math.max(0, minutesBetween(w1Start, w1End) - breakMinutes);
   const adjustmentMinutes =
-    travelMinutes <= rules.allowanceMinutes ? travelMinutes : -(travelMinutes - rules.allowanceMinutes);
+    Math.min(travelMinutes, rules.allowanceMinutes);
   const finalWorkedMinutes = Math.max(0, w1Minutes + adjustmentMinutes);
 
   // Distance: punch coordinates anchor each leg; route points fill in the path.

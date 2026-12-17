@@ -2,7 +2,8 @@
 
 import { differenceInMinutes, parseISO, isSameDay, format, startOfDay, isAfter, subDays } from 'date-fns';
 import type { AttendanceEvent, DailyAttendanceStatus, RoutePoint } from '../types';
-import { getFieldStaffStatus } from './fieldStaffTracking';
+import { getFieldStaffStatus, type FieldStatusFinal } from './fieldStaffTracking';
+import { calculateFieldHomeDay, isHomeDayActive } from './fieldHomeDay';
 import { FIXED_HOLIDAYS } from './constants';
 import { evaluateSiteStaffStatus } from './siteStaffCalculations';
 import { calculateDistanceMeters } from './locationUtils';
@@ -677,6 +678,11 @@ function evaluateAttendanceStatusCore(params: {
   isActiveInPreviousWeek: boolean;
   workingHours?: number;
   fieldStatus?: string;
+  /**
+   * From getFieldStaffStatus().final: fieldStatus is authoritative (home-to-home day, 6-hour on-site rule),
+   * so it is not re-graded on raw punch hours; workedHours / fullDayHours size the P+RP split.
+   */
+  fieldFinal?: FieldStatusFinal;
   floatingHolidayMonths?: number[];
   userGender?: string;
   /** User's work location (city/branch). BL and PL apply only to Bangalore field/office staff. */
@@ -691,6 +697,7 @@ function evaluateAttendanceStatusCore(params: {
     isActiveInPreviousWeek,
     workingHours,
     fieldStatus,
+    fieldFinal,
     floatingHolidayMonths,
     userGender,
     userLocation,
@@ -1118,6 +1125,14 @@ function evaluateAttendanceStatusCore(params: {
   if (hasActivity || (effectiveWorkingHours !== undefined && effectiveWorkingHours > 0)) {
       if (userCategory === 'office') {
           workStatus = resolveHoursStatus(workingHours || 0);
+      } else if (fieldFinal && fieldStatus) {
+          // Graded on field rules only (no hours-based upgrade). Home-to-home part days show the
+          // worked fraction of a full day, e.g. 7h50 of 8h = 0.98P.
+          workStatus = fieldStatus;
+          if (fieldFinal.fractional && fieldStatus === '0.5P' && fieldFinal.fullDayHours > 0) {
+              const frac = Math.min(0.99, Math.max(0.01, Math.round((fieldFinal.workedHours / fieldFinal.fullDayHours) * 100) / 100));
+              workStatus = `${frac.toFixed(2)}P`;
+          }
       } else {
           // Field/Site: trust real presence statuses from site tracking.
           // If site tracking returns 'A' but employee has real hours AND
@@ -1139,7 +1154,8 @@ function evaluateAttendanceStatusCore(params: {
   if (isApprovedPermission) {
       const pCode = approvedPermission ? getLeaveCode(approvedPermission) : 'RP';
       const leaveCode = approvedMainLeave ? getLeaveCode(approvedMainLeave) : '';
-      const baseHrs = userRules?.minimumHoursFullDay || userRules?.dailyWorkingHours?.min || (userCategory === 'field' ? 6 : 8);
+      const baseHrs = fieldFinal?.fullDayHours || userRules?.minimumHoursFullDay || userRules?.dailyWorkingHours?.min || (userCategory === 'field' ? 6 : 8);
+      const permFull = fieldFinal ? fieldFinal.fullDayHours : full;
       
       // If there is an approved main leave (e.g. 0.5EL, 0.5SL)
       if (approvedMainLeave && leaveCode) {
@@ -1178,10 +1194,10 @@ function evaluateAttendanceStatusCore(params: {
           return isEligible ? 'W/O' : 'A';
       }
 
-      const workedHrs = workingHours || 0;
+      const workedHrs = fieldFinal ? fieldFinal.workedHours : (workingHours || 0);
 
       // If employee physically worked partial day (calculate exact fractions matching calendar view, e.g. 0.87P+0.13RP)
-      if (workedHrs > 0 && workedHrs < full) {
+      if (workedHrs > 0 && workedHrs < permFull) {
           const rawWorkedFraction = workedHrs / baseHrs;
           const workedFraction = Math.min(0.99, Math.max(0.01, Math.round(rawWorkedFraction * 100) / 100));
           let permFraction = permHours > 0 
@@ -1196,7 +1212,7 @@ function evaluateAttendanceStatusCore(params: {
           const permStr = `${permFraction.toFixed(2)}RP`;
 
           return `${workedStr}+${permStr}`;
-      } else if (workedHrs >= full) {
+      } else if (workedHrs >= permFull) {
           return 'P';
       } else {
           return pCode;
@@ -1764,7 +1780,9 @@ export function getEarlyDepartureDeductions(
   targetShiftMins: number = 480,
   approvedPermissionRequests: any[] = [],
   fullLeaveRequests: any[] = [],
-  monthPrefix?: string
+  monthPrefix?: string,
+  /** Staff-category rules. Home-to-home field days use their own worked hours and full-day target. */
+  rules?: any
 ): EarlyDepartureDeduction[] {
   const earlyDeductions: EarlyDepartureDeduction[] = [];
 
@@ -1835,12 +1853,21 @@ export function getEarlyDepartureDeductions(
     if (hasFullLeave) return;
 
     // Calculate worked minutes for the day
-    const hoursObj = calculateWorkingHours(dayEvents);
-    const workedMins = Math.round(hoursObj.workingHours * 60);
+    let workedMins: number;
+    let dayTargetMins = targetShiftMins;
+    // Home-to-home field day: worked = X - T - breaks + travel credit, against the home-day full day (8h).
+    // The shortfall is covered only if the pool can cover all of it; otherwise the day stays e.g. 0.98P.
+    const homeDay = !!rules && isHomeDayActive(rules, new Date(`${dateStr}T12:00:00`));
+    if (homeDay) {
+      workedMins = calculateFieldHomeDay(dayEvents, [], { allowanceMinutes: rules.homeTravelAllowanceMinutes ?? 90 }).finalWorkedMinutes;
+      dayTargetMins = (rules.homeDayFullDayHours ?? 8) * 60;
+    } else {
+      workedMins = Math.round(calculateWorkingHours(dayEvents).workingHours * 60);
+    }
 
     // If worked time is less than target shift (and at least 60 mins worked, and shortage <= 180 mins)
-    if (workedMins > 0 && workedMins < targetShiftMins) {
-      const grossShortage = targetShiftMins - workedMins;
+    if (workedMins > 0 && workedMins < dayTargetMins) {
+      const grossShortage = dayTargetMins - workedMins;
       if (grossShortage > 0 && grossShortage <= 180) {
         // Calculate approved permission minutes on this date if any
         let approvedMinsOnDate = 0;
@@ -1891,6 +1918,7 @@ export function getEarlyDepartureDeductions(
 
           // STRICT 3H (180m) LIMIT ENFORCEMENT:
           // Only deduct what remains of the 3h pool. Once 180m is used, do NOT deduct or auto-correct!
+          if (homeDay && remainingPoolMins < netShortfall) return;
           const deductibleMins = Math.min(netShortfall, remainingPoolMins);
           const poolExhausted = remainingPoolMins <= 0;
           remainingPoolMins -= deductibleMins;
@@ -1901,7 +1929,7 @@ export function getEarlyDepartureDeductions(
           earlyDeductions.push({
             dateStr,
             workedMins,
-            targetMins: targetShiftMins,
+            targetMins: dayTargetMins,
             shortfallMins: netShortfall,
             earlyMins: deductibleMins,
             formattedEarlyDeduction: formatMinutesToHoursOrMins(deductibleMins),
@@ -2297,4 +2325,39 @@ export function formatDepartment(dept?: string): string {
     .split(' ')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ');
+}
+
+/**
+ * Home-to-home field days short of the full day (8h) whose shortfall the monthly 3h permission pool can
+ * cover in full, as auto-approved permission (RP) entries, so the day shows e.g. 0.98P+0.02RP (a full day).
+ * Uses the same pool sequence as the monthly report (getEarlyDepartureDeductions).
+ */
+export function homeDayAutoPermissionLeaves(
+  events: AttendanceEvent[],
+  leaves: any[],
+  rules: any,
+  userId: string
+): any[] {
+  if (!rules?.enableHomeToHomeDay || !events.length) return [];
+  const months = new Set<string>();
+  events.forEach(e => { try { months.add(format(parseISO(e.timestamp), 'yyyy-MM')); } catch { /* skip */ } });
+  const target = ((rules.minimumHoursFullDay && rules.minimumHoursFullDay <= 6) ? rules.minimumHoursFullDay : 6) * 60;
+  const out: any[] = [];
+  months.forEach(m => {
+    for (const ed of getEarlyDepartureDeductions(events, target, leaves, leaves, m, rules)) {
+      if (ed.earlyMins <= 0 || !isHomeDayActive(rules, new Date(`${ed.dateStr}T12:00:00`))) continue;
+      out.push({
+        id: `early-dep-${ed.dateStr}-${userId}`,
+        userId, user_id: userId,
+        leaveType: 'Request for Permission (RP)',
+        startDate: ed.dateStr, endDate: ed.dateStr,
+        dayOption: 'part', status: 'approved', isAutoDeducted: true,
+        correctionDetails: {
+          punchIn: ed.punchOutTime, punchOut: ed.permissionEndTime, permissionMinutes: ed.earlyMins,
+          reason: `Short of the full day by ${ed.formattedEarlyDeduction}, deducted from the monthly permission pool.`,
+        },
+      });
+    }
+  });
+  return out;
 }

@@ -61,7 +61,7 @@ const FieldDayTable: React.FC<Props> = ({ days, showUser, selected, onToggle, on
             <th className="px-3 py-2 text-right">T1</th>
             <th className="px-3 py-2 text-right">T2</th>
             <th className="px-3 py-2 text-right">W1</th>
-            <th className="px-3 py-2 text-right">Adjust</th>
+            <th className="px-3 py-2 text-right" title="Travel counted as work, up to the daily allowance">Travel credit</th>
             <th className="px-3 py-2 text-right">Worked</th>
             <th className="px-3 py-2 text-right">Km</th>
             <th className="px-3 py-2 text-right">₹</th>

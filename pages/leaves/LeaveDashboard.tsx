@@ -2670,7 +2670,7 @@ const LeaveDashboard: React.FC = () => {
         const source = (activeMonthEvents && activeMonthEvents.length > 0) ? activeMonthEvents : events;
         if (!source || source.length === 0) return [];
         const targetShiftMins = (userRulesForEarlyDep?.minimumHoursFullDay || 8) * 60;
-        return getEarlyDepartureDeductions(source, targetShiftMins, activeRequests.length > 0 ? activeRequests : requests, yearlyData?.leaves || [], viewingMonthStr);
+        return getEarlyDepartureDeductions(source, targetShiftMins, activeRequests.length > 0 ? activeRequests : requests, yearlyData?.leaves || [], viewingMonthStr, userRulesForEarlyDep);
     }, [activeMonthEvents, events, userRulesForEarlyDep, activeRequests, requests, yearlyData, viewingMonthStr]);
 
     const totalEarlyDepartureMins = useMemo(() => {
@@ -2727,7 +2727,7 @@ const LeaveDashboard: React.FC = () => {
         const staffCat = user ? getStaffCategory(user.roleId || user.role || '', user.societyId || user.organizationId, attendanceSettings) : 'office';
         const uRules = attendanceSettings ? attendanceSettings[staffCat] : null;
         const targetShiftMins = (uRules?.minimumHoursFullDay || 8) * 60;
-        const earlyDeps = getEarlyDepartureDeductions(events || [], targetShiftMins, requests, yearlyData?.leaves || [], monthKey);
+        const earlyDeps = getEarlyDepartureDeductions(events || [], targetShiftMins, requests, yearlyData?.leaves || [], monthKey, uRules);
         const edMins = earlyDeps.reduce((sum, ed) => sum + ed.earlyMins, 0);
 
         // Strict 3h (180 mins) monthly limit
