@@ -1770,6 +1770,24 @@ const AttendanceSettings: React.FC = () => {
                                         onChange={(e) => handleSettingChange('homeDayFullDayHours', parseFloat(e.target.value) || 8)}
                                     />
                                     <Input
+                                        label="Time inside sites (% of X − T − breaks)"
+                                        id="homeDayMinSitePercent"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        value={currentRules.homeDayMinSitePercent ?? 70}
+                                        onChange={(e) => handleSettingChange('homeDayMinSitePercent', Math.min(100, Math.max(0, parseInt(e.target.value) || 0)))}
+                                    />
+                                    <Input
+                                        label="…or hours inside sites"
+                                        id="homeDayMinSiteHours"
+                                        type="number"
+                                        min="0"
+                                        step="0.5"
+                                        value={currentRules.homeDayMinSiteHours ?? 6}
+                                        onChange={(e) => handleSettingChange('homeDayMinSiteHours', Math.max(0, parseFloat(e.target.value) || 0))}
+                                    />
+                                    <Input
                                         label="Home radius (metres)"
                                         id="homeRadiusMeters"
                                         type="number"
@@ -1784,7 +1802,8 @@ const AttendanceSettings: React.FC = () => {
                                         <li><strong>W1</strong> = first Site In → last Site Out, minus breaks</li>
                                         <li><strong>X</strong> = Punch In → Punch Out; worked = X − T − breaks + travel credit</li>
                                         <li>Travel credit = T1 + T2, up to {currentRules.homeTravelAllowanceMinutes ?? 90} min (e.g. 60 min → +60, 140 min → +{currentRules.homeTravelAllowanceMinutes ?? 90})</li>
-                                        <li>Full day (P) = at least {currentRules.homeDayFullDayHours ?? 8} worked hours; less = half day (0.5P) with a violation</li>
+                                        <li>Full day (P) needs at least {currentRules.homeDayFullDayHours ?? 8} worked hours <strong>and</strong> time inside sites (all Site In → Site Out added up) of at least {currentRules.homeDayMinSitePercent ?? 70}% of X − T − breaks, or at least {currentRules.homeDayMinSiteHours ?? 6} h</li>
+                                        <li>Short of that, the day is worth the share achieved (e.g. 0.85P). If the monthly 3h permission pool covers the shortfall it becomes P+RP (full day); otherwise it is a violation a manager can approve as P</li>
                                         <li>Home-to-home GPS km is reimbursed at the vehicle rate set under Travel &amp; Fuel</li>
                                     </ul>
                                 </div>

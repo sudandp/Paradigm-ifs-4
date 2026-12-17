@@ -52,6 +52,8 @@ export interface FieldHomeDayResult {
   /** Travel minutes credited to worked hours: T, capped at the allowance (default 90). */
   adjustmentMinutes: number;
   finalWorkedMinutes: number;
+  /** Time inside sites: every site-in -> site-out added up (travel between sites excluded). */
+  onSiteMinutes: number;
   siteVisits: number;
   kmHomeToSite: number;
   kmSiteToSite: number;
@@ -174,6 +176,7 @@ export function calculateFieldHomeDay(
     allowanceMinutes: rules.allowanceMinutes,
     adjustmentMinutes: 0,
     finalWorkedMinutes: 0,
+    onSiteMinutes: 0,
     siteVisits: 0,
     kmHomeToSite: 0,
     kmSiteToSite: 0,
@@ -250,6 +253,22 @@ export function calculateFieldHomeDay(
     Math.min(travelMinutes, rules.allowanceMinutes);
   const finalWorkedMinutes = Math.max(0, w1Minutes + adjustmentMinutes);
 
+  // Time inside sites: each site-in to its site-out. A day that started at a site opens at the punch-in;
+  // a visit left open (no site-out, or the day ended at the site) closes at W1 end.
+  let onSiteMinutes = 0;
+  let openAt: number | null = startedAtHome ? null : punchInT;
+  for (const e of sorted) {
+    if (!inDay(e)) continue;
+    const t = ms(e.timestamp);
+    if (e.type === 'site-in') {
+      if (openAt === null) openAt = t;
+    } else if (e.type === 'site-out' && openAt !== null) {
+      onSiteMinutes += minutesBetween(openAt, Math.min(t, w1End));
+      openAt = null;
+    }
+  }
+  if (openAt !== null && w1End > openAt) onSiteMinutes += minutesBetween(openAt, w1End);
+
   // Distance: punch coordinates anchor each leg; route points fill in the path.
   const fixes: Fix[] = [
     ...sorted
@@ -280,11 +299,59 @@ export function calculateFieldHomeDay(
     allowanceMinutes: rules.allowanceMinutes,
     adjustmentMinutes,
     finalWorkedMinutes,
+    onSiteMinutes,
     siteVisits: siteIns.length || (startedAtHome ? 0 : 1),
     kmHomeToSite: leg1.km,
     kmSiteToSite: leg2.km,
     kmSiteToHome: leg3.km,
     totalKm: round2(leg1.km + leg2.km + leg3.km),
     flags,
+  };
+}
+
+export interface HomeDayGradeRules {
+  /** Worked hours for a full day (default 8). */
+  homeDayFullDayHours?: number;
+  /** Time inside sites as a % of X - T - breaks (default 70). */
+  homeDayMinSitePercent?: number;
+  /** ...or at least this many hours inside sites (default 6). */
+  homeDayMinSiteHours?: number;
+}
+
+export interface HomeDayGrade {
+  fullDayMinutes: number;
+  /** Site time needed: the lower of 70% of X - T - breaks and 6 h. */
+  requiredSiteMinutes: number;
+  hoursShortfallMinutes: number;
+  siteShortfallMinutes: number;
+  /** Minutes of permission needed to make the day full: the larger of the two shortfalls. */
+  shortfallMinutes: number;
+  /** Share of a full day achieved, 0..1: the lower of worked / full day and site time / site time needed. */
+  fraction: number;
+  meetsFullDay: boolean;
+}
+
+/**
+ * Full day (P) needs both:
+ *   worked (X - T - breaks + travel credit) >= 8 h, and
+ *   time inside sites >= 70% of X - T - breaks, or >= 6 h.
+ */
+export function gradeHomeDay(day: FieldHomeDayResult, rules: HomeDayGradeRules = {}): HomeDayGrade {
+  const fullDayMinutes = (rules.homeDayFullDayHours ?? 8) * 60;
+  const pct = rules.homeDayMinSitePercent ?? 70;
+  const siteHours = rules.homeDayMinSiteHours ?? 6;
+  const requiredSiteMinutes = Math.min((pct / 100) * day.w1Minutes, siteHours * 60);
+  const hoursShortfallMinutes = Math.max(0, Math.ceil(fullDayMinutes - day.finalWorkedMinutes));
+  const siteShortfallMinutes = Math.max(0, Math.ceil(requiredSiteMinutes - day.onSiteMinutes));
+  const hoursShare = fullDayMinutes > 0 ? day.finalWorkedMinutes / fullDayMinutes : 1;
+  const siteShare = requiredSiteMinutes > 0 ? day.onSiteMinutes / requiredSiteMinutes : (day.w1Minutes > 0 ? 1 : 0);
+  return {
+    fullDayMinutes,
+    requiredSiteMinutes,
+    hoursShortfallMinutes,
+    siteShortfallMinutes,
+    shortfallMinutes: Math.max(hoursShortfallMinutes, siteShortfallMinutes),
+    fraction: Math.max(0, Math.min(1, hoursShare, siteShare)),
+    meetsFullDay: hoursShortfallMinutes === 0 && siteShortfallMinutes === 0,
   };
 }

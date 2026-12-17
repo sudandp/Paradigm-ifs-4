@@ -68,3 +68,54 @@ describe('6-hour on-site rule is not undone by the hours fallback', () => {
     expect(statusFor(day, [], siteRules)).toBe('0.5P');
   });
 });
+
+describe('home-to-home: time inside sites (70% of X - T - B, or 6 h)', () => {
+  const visits = (pairs: [string, string][]) => pairs.flatMap(([i, o]) => [
+    ev('site-in', i, { locationKind: 'site' }), ev('site-out', o, { locationKind: 'site' }),
+  ]);
+  const day = (inAt: string, outAt: string, pairs: [string, string][]) => [
+    ev('punch-in', inAt, { locationKind: 'home' }), ...visits(pairs), ev('punch-out', outAt, { locationKind: 'home' }),
+  ];
+
+  it('3 sites x 2 h, 1 h travel between: 6 h of 8 h on site (75%), worked 9 h -> P', () => {
+    const d = day('08:30', '17:30', [['09:00', '11:00'], ['12:00', '14:00'], ['15:00', '17:00']]);
+    const f = getFieldStaffStatus(d, rules, undefined, 'field_staff', new Date(`${D}T12:00:00`));
+    expect(f.homeDay?.onSiteMinutes).toBe(360);
+    expect(f.homeDay?.finalWorkedMinutes).toBe(540);
+    expect(f.status).toBe('P');
+    expect(homeDayAutoPermissionLeaves(d, [], rules, 'u1')).toHaveLength(0);
+  });
+
+  it('long day: 6 h on site of 10 h (60%) passes on the 6 h fallback -> P', () => {
+    const d = day('07:30', '18:30', [['08:00', '10:00'], ['12:00', '14:00'], ['16:00', '18:00']]);
+    const f = getFieldStaffStatus(d, rules, undefined, 'field_staff', new Date(`${D}T12:00:00`));
+    expect(f.status).toBe('P');
+  });
+
+  // 9 visits of 20 min between 09:30 and 17:30: 3 h on site of 8 h; needs min(70% of 8 h, 6 h) = 5h36.
+  const shortVisits = day('09:00', '18:00', [
+    ['09:30', '09:50'], ['10:30', '10:50'], ['11:30', '11:50'], ['12:30', '12:50'], ['13:30', '13:50'],
+    ['14:30', '14:50'], ['15:30', '15:50'], ['16:30', '16:50'], ['17:10', '17:30'],
+  ]);
+
+  it('many short visits, pool available: 0.54P+0.46RP (full day), 156 min from the pool', () => {
+    const auto = homeDayAutoPermissionLeaves(shortVisits, [], rules, 'u1');
+    expect(auto).toHaveLength(1);
+    expect(auto[0].correctionDetails.permissionMinutes).toBe(156);
+    expect(statusFor(shortVisits, auto)).toBe('0.54P+0.46RP');
+  });
+
+  it('many short visits, pool too small: 0.54P with a violation', () => {
+    const leaves = [permission(60)];
+    expect(homeDayAutoPermissionLeaves(shortVisits, leaves, rules, 'u1')).toHaveLength(0);
+    expect(statusFor(shortVisits, leaves)).toBe('0.54P');
+    const f = getFieldStaffStatus(shortVisits, rules, undefined, 'field_staff', new Date(`${D}T12:00:00`));
+    expect(f.hasViolation).toBe(true);
+  });
+
+  it('manager approves the violation -> P', () => {
+    const f = getFieldStaffStatus(shortVisits, rules, { attendanceGranted: true } as any, 'field_staff', new Date(`${D}T12:00:00`));
+    expect(f.status).toBe('P');
+    expect(f.grantedByManager).toBe(true);
+  });
+});

@@ -16,7 +16,8 @@ import type { TravelRulesConfig } from './ruleEngine';
 
 export type FieldDayStatus = 'draft' | 'approved' | 'rejected' | 'paid';
 
-export interface FieldDaySummary extends FieldHomeDayResult {
+// onSiteMinutes is used for grading only and isn't stored in field_day_summary.
+export interface FieldDaySummary extends Omit<FieldHomeDayResult, 'onSiteMinutes'> {
   id: string;
   userId: string;
   userName?: string;
