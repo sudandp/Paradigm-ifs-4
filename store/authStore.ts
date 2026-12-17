@@ -33,7 +33,7 @@ import { withTimeout } from '../utils/async';
 import { format } from 'date-fns';
 import { routeTrackingService } from '../services/routeTrackingService';
 import { calculateDistanceMeters, reverseGeocode, getPrecisePosition } from '../utils/locationUtils';
-import { processDailyEvents, isAttendanceExemptRole } from '../utils/attendanceCalculations';
+import { processDailyEvents, isAttendanceExemptRole, getStaffCategory } from '../utils/attendanceCalculations';
 import { isSecurityEmployee } from '../utils/reportLogos';
 import { useSettingsStore } from './settingsStore';
 import { dispatchNotificationFromRules } from '../services/notificationService';
@@ -141,7 +141,7 @@ interface AuthState {
     resetAttendance: () => void;
     updateUserProfile: (updates: Partial<User>) => void;
     checkAttendanceStatus: (isSilent?: boolean) => Promise<void>;
-    toggleCheckInStatus: (note?: string, attachmentUrl?: string | null, workType?: 'office' | 'field', fieldReportId?: string, forcedType?: string, breakInterval?: number, overrideTimestamp?: string, existingPosition?: GeolocationPosition) => Promise<{ success: boolean; message: string; isLocationError?: boolean; errorType?: string }>;
+    toggleCheckInStatus: (note?: string, attachmentUrl?: string | null, workType?: 'office' | 'field', fieldReportId?: string, forcedType?: string, breakInterval?: number, overrideTimestamp?: string, existingPosition?: GeolocationPosition) => Promise<{ success: boolean; message: string; isLocationError?: boolean; errorType?: string; isGeofenceBlocked?: boolean }>;
     subscribeToAttendance: () => (() => void) | void;
     error: string | null;
     setError: (error: string | null) => void;
@@ -1318,6 +1318,23 @@ export const useAuthStore = create<AuthState>()(
                 }
             }
 
+            // ── Per-category field rules: home-to-home day + mandatory geofence ──
+            const attendanceRulesAll = useSettingsStore.getState().attendance as any;
+            const staffCategory = getStaffCategory(user.roleId || user.role || '', user.societyId || user.organizationId, attendanceRulesAll);
+            const categoryRules: any = attendanceRulesAll?.[staffCategory] ?? {};
+            // Rules apply from the configured start date. A session that began before it (e.g. punched
+            // in today, start date tomorrow) finishes under the old rules.
+            const { isHomeDayActive } = await import('../utils/fieldHomeDay');
+            const sessionStart = newType === 'punch-in' || !freshState.lastCheckInTime ? new Date() : new Date(freshState.lastCheckInTime);
+            const homeDayMode = staffCategory === 'field' && isHomeDayActive(categoryRules, sessionStart);
+            const enforceGeofence = staffCategory === 'field' && !!categoryRules.enforceGeofence
+                && (!categoryRules.homeToHomeStartDate || isHomeDayActive({ enableHomeToHomeDay: true, homeToHomeStartDate: categoryRules.homeToHomeStartDate }, sessionStart));
+            const homeRadiusM = Number(categoryRules.homeRadiusMeters) || Number((user as any).homeRadius) || 200;
+            // The Attendance Settings checkbox (per category) now also switches geofence checks on.
+            const geofenceOn = !!settings.enabled || !!categoryRules.geofencingEnabled || enforceGeofence;
+            const isGeofencedAction = newType !== 'break-in' && newType !== 'break-out' && newType !== 'live-location';
+            const MAX_ENFORCED_ACCURACY_M = 150;
+
             // IMMEDIATELY cancel break alarms if the user is breaking out.
             // Do NOT wait for GPS or API calls, otherwise the device will keep ringing 
             // for up to 10 seconds while waiting for location acquisition.
@@ -1343,7 +1360,7 @@ export const useAuthStore = create<AuthState>()(
                     }
                 }
 
-                const finalizeAttendance = async (lat?: number, lng?: number, locId?: string | null, locName?: string | null) => {
+                const finalizeAttendance = async (lat?: number, lng?: number, locId?: string | null, locName?: string | null, locKind?: 'home' | 'site' | 'other') => {
                     // Mark as OT if this is a 2nd+ punch cycle (user already punched in earlier today)
                     const currentDailyPunchCount = get().dailyPunchCount;
                     const isOtCycle = newType === 'site-ot-in';
@@ -1430,7 +1447,9 @@ export const useAuthStore = create<AuthState>()(
                             fieldReportId: newType === 'punch-out' ? fieldReportId : undefined,
                             isOt: isOtCycle ? true : undefined,
                             steps: stepsValue,
-                            travelDistance: distanceKmValue
+                            travelDistance: distanceKmValue,
+                            // Only sent in home-to-home mode, which is enabled after the location_kind migration ships.
+                            ...(homeDayMode && locKind ? { locationKind: locKind } : {})
                         };
                         console.log('[authStore Debug] Submitting addAttendanceEvent payload:', eventPayload);
                         await api.addAttendanceEvent(eventPayload);
@@ -1475,38 +1494,38 @@ export const useAuthStore = create<AuthState>()(
                     await new Promise(resolve => setTimeout(resolve, 300));
                     await get().checkAttendanceStatus(true); // Silent refresh
 
-                    // Calculate travel logs on checkout
-                    if (newType === 'punch-out' || newType === 'site-ot-out' || newType === 'site-out') {
+                    // Home-to-home field day: save T1 / T2 / W1 / km on End Day (punch-out).
+                    // The monthly reimbursement rollup runs when a reviewer approves days
+                    // (pages/finance/TravelApprovals.tsx), not on the staffer's phone.
+                    if (homeDayMode && newType === 'punch-out') {
                         import('../services/ruleEngine').then(async ({ resolveEffectiveRules }) => {
                             try {
-                                const settings = await api.getAttendanceSettings();
-                                const { getStaffCategory } = await import('../utils/attendanceCalculations');
-                                const staffCategory = getStaffCategory(user.roleId || user.role || '', user.societyId || user.organizationId, settings);
                                 const { travelRules } = await resolveEffectiveRules({ userId: user.id, staffCategory });
-                                
+                                const { computeAndSaveFieldDay } = await import('../services/fieldDayService');
+                                await computeAndSaveFieldDay({
+                                    userId: user.id,
+                                    allowanceMinutes: Number(categoryRules.homeTravelAllowanceMinutes ?? 90),
+                                    travelRules,
+                                });
+                            } catch (dayErr) {
+                                console.warn('[authStore] Failed to save field day summary on End Day:', dayErr);
+                            }
+                        });
+                    } else if (newType === 'punch-out' || newType === 'site-ot-out' || newType === 'site-out') {
+                        // Legacy per-day travel log (non home-to-home staff).
+                        import('../services/ruleEngine').then(async ({ resolveEffectiveRules }) => {
+                            try {
+                                const { travelRules } = await resolveEffectiveRules({ userId: user.id, staffCategory });
                                 const { runTravelEngine } = await import('../services/travelEngine');
                                 const today = format(new Date(), 'yyyy-MM-dd');
-                                
-                                console.log(`[authStore] Running travel calculation for today (${today})...`);
                                 await runTravelEngine({
                                     userIds: [user.id],
                                     startDate: today,
                                     endDate: today,
                                     travelConfigMap: { [user.id]: travelRules }
                                 });
-                                console.log(`[authStore] Travel calculation completed.`);
-
-                                // Instant rollup of monthly reimbursement claims on checkout
-                                const { runReimbursementEngine } = await import('../services/reimbursementEngine');
-                                const currentMonth = format(new Date(), 'yyyy-MM');
-                                console.log(`[authStore] Running reimbursement claims rollup for month (${currentMonth})...`);
-                                await runReimbursementEngine({
-                                    userIds: [user.id],
-                                    month: currentMonth
-                                });
-                                console.log(`[authStore] Reimbursement rollup completed.`);
                             } catch (travelErr) {
-                                console.warn('[authStore] Failed to calculate travel distance or update monthly reimbursement on checkout:', travelErr);
+                                console.warn('[authStore] Failed to calculate travel distance on checkout:', travelErr);
                             }
                         });
                     }
@@ -1698,6 +1717,14 @@ export const useAuthStore = create<AuthState>()(
                 }
                 const { latitude, longitude, accuracy } = position.coords;
                 // If accuracy is unreasonably large (>1000m), still record the raw coordinates but flag no geofence match
+                if (enforceGeofence && isGeofencedAction && !overrideTimestamp && typeof accuracy === 'number' && accuracy > MAX_ENFORCED_ACCURACY_M) {
+                    return {
+                        success: false,
+                        isLocationError: true,
+                        errorType: 'position_unavailable',
+                        message: `GPS accuracy is too low (${Math.round(accuracy)} m). Move to an open area and try again.`
+                    };
+                }
                 if (typeof accuracy === 'number' && accuracy > 1000) {
                     return await finalizeAttendance(latitude, longitude, null, null);
                 }
@@ -1705,6 +1732,10 @@ export const useAuthStore = create<AuthState>()(
                 let locationId: string | null = null;
                 let locationName: string | null = null;
                 let isViolation = false;
+                let atHome = false;
+                let siteLookupFailed = false;
+                const hasHomeLocation = user.homeLatitude != null && user.homeLongitude != null
+                    && Number(user.homeLatitude) !== 0 && Number(user.homeLongitude) !== 0;
 
                 try {
                     // Stage 1: Check match against assigned/known work sites FIRST
@@ -1753,6 +1784,7 @@ export const useAuthStore = create<AuthState>()(
                             }
                         } catch (e) {
                             console.warn('[Location] Failed to fetch all locations online', e);
+                            siteLookupFailed = true;
                         }
                     }
 
@@ -1762,9 +1794,9 @@ export const useAuthStore = create<AuthState>()(
                         const homeLng = Number(user.homeLongitude);
                         if (!isNaN(homeLat) && !isNaN(homeLng) && homeLat !== 0 && homeLng !== 0) {
                             const distToHome = calculateDistanceMeters(latitude, longitude, homeLat, homeLng);
-                            const homeRadius = Number((user as any).homeRadius) || 150;
-                            if (distToHome <= homeRadius) {
+                            if (distToHome <= homeRadiusM) {
                                 locationName = user.name ? `${user.name} Home` : 'Home Location';
+                                atHome = true;
                             }
                         }
                     }
@@ -1782,7 +1814,9 @@ export const useAuthStore = create<AuthState>()(
                     };
 
                     // Stage 4: Handle Geofencing enforcement (Violations)
-                    if (settings.enabled && !locationId) {
+                    // A punch at the registered home is valid in home-to-home mode.
+                    const homeAllowed = atHome && homeDayMode && (newType === 'punch-in' || newType === 'punch-out');
+                    if (geofenceOn && !locationId && !homeAllowed && !enforceGeofence) {
                         isViolation = true;
                         try {
                             if (!locationName) {
@@ -1848,6 +1882,31 @@ export const useAuthStore = create<AuthState>()(
                     console.warn('Location name resolution failed:', geoErr);
                 }
 
+                const locationKind: 'home' | 'site' | 'other' = locationId ? 'site' : (atHome ? 'home' : 'other');
+
+                // ── Mandatory geofence (field staff): block instead of flagging ──
+                // Start/End Day: at the registered home or at a site. Site In/Out: only inside a site.
+                // If the site list could not be loaded (offline), fall back to the server-side flag.
+                if (enforceGeofence && isGeofencedAction && !overrideTimestamp && !siteLookupFailed) {
+                    const isDayEdge = newType === 'punch-in' || newType === 'punch-out';
+                    if (isDayEdge && homeDayMode && !locationId && !atHome) {
+                        return {
+                            success: false,
+                            isGeofenceBlocked: true,
+                            message: hasHomeLocation
+                                ? `You must be at home or at an assigned site to ${newType === 'punch-in' ? 'start' : 'end'} your day.`
+                                : 'Set your home location in Profile before starting your day from home.'
+                        };
+                    }
+                    if ((!isDayEdge || !homeDayMode) && !locationId) {
+                        return {
+                            success: false,
+                            isGeofenceBlocked: true,
+                            message: 'You are outside every site geofence. Move inside the site and try again.'
+                        };
+                    }
+                }
+
                 // ── Backdated session close (previous-day missed checkout) ──
                 // When an overrideTimestamp is provided, the current GPS location
                 // only serves as an approximate address. Skip geofencing enforcement
@@ -1866,7 +1925,7 @@ export const useAuthStore = create<AuthState>()(
                     return await finalizeAttendance(latitude, longitude, locationId, backfillLocName);
                 }
 
-                const result = await finalizeAttendance(latitude, longitude, locationId, locationName);
+                const result = await finalizeAttendance(latitude, longitude, locationId, locationName, locationKind);
                 
                 if (isViolation) {
                     const actionLabel = getActionTextForType(newType, workType);

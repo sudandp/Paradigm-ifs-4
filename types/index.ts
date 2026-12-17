@@ -608,14 +608,18 @@ export interface TicketPost {
   createdAt: string; // ISO String
   likes: string[]; // Array of user IDs
   comments: TicketComment[];
+  /** Internal note: visible only to the assignee and the ticket's department. */
+  isInternal?: boolean;
 }
+
+export type HelpdeskDepartment = 'it' | 'hr' | 'finance' | 'admin_ops';
 
 export interface SupportTicket {
   id: string;
   ticketNumber: string;
   title: string;
   description: string;
-  category: 'Software Developer' | 'Admin' | 'Operational' | 'HR Query' | 'Other';
+  category: 'Software Developer' | 'HR Query' | 'Finance / Accounts' | 'Travel Reimbursement' | 'Admin' | 'Operational' | 'Other';
   priority: 'Low' | 'Medium' | 'High' | 'Urgent';
   status: 'Open' | 'In Progress' | 'Pending Requester' | 'Need Approval' | 'Resolved' | 'Closed';
   raisedById: string;
@@ -629,6 +633,12 @@ export interface SupportTicket {
   feedback: string | null;
   attachmentUrl?: string | null;
   posts: TicketPost[];
+  /** Set by the server from the category (supabase/migrations/20261217140000_helpdesk_departments.sql). */
+  department?: HelpdeskDepartment | null;
+  firstResponseDue?: string | null;
+  resolutionDue?: string | null;
+  firstRespondedAt?: string | null;
+  escalatedAt?: string | null;
 }
 
 // Types for Smart Field Reporting
@@ -676,12 +686,18 @@ export interface FieldReportResponse {
 }
 
 export interface FieldReportEvidence {
+  /** Legacy inline data URL / public URL. Empty for files in the field-report-media bucket. */
   url: string;
-  type: 'image' | 'pdf';
+  /** Object path in the private field-report-media bucket (view via a signed URL). */
+  path?: string;
+  type: 'image' | 'pdf' | 'document' | 'video';
+  mime?: string;
+  size?: number;
+  name?: string;
   timestamp: string;
   lat?: number;
   lng?: number;
-  category: 'before' | 'after' | 'incident' | 'general';
+  category: 'before' | 'after' | 'incident' | 'general' | 'training';
 }
 
 export interface FieldReport {

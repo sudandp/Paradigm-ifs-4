@@ -22,7 +22,7 @@ interface HelpTicketModalProps {
 const schema = yup.object({
     title: yup.string().required('Title / Subject is required'),
     description: yup.string().required('Description is required'),
-    category: yup.string().oneOf(['Software Developer', 'Admin', 'Operational', 'HR Query', 'Other']).required('Category is required'),
+    category: yup.string().oneOf(['Software Developer', 'HR Query', 'Finance / Accounts', 'Travel Reimbursement', 'Admin', 'Operational', 'Other']).required('Category is required'),
     priority: yup.string().oneOf(['Low', 'Medium', 'High', 'Urgent']).required('Priority is required'),
     attachment: yup.mixed<UploadedFile | null>().optional().nullable(),
 }).defined();
@@ -30,7 +30,7 @@ const schema = yup.object({
 type FormData = {
     title: string;
     description: string;
-    category: 'Software Developer' | 'Admin' | 'Operational' | 'HR Query' | 'Other';
+    category: SupportTicket['category'];
     priority: 'Low' | 'Medium' | 'High' | 'Urgent';
     attachment?: UploadedFile | null;
 };
@@ -38,7 +38,6 @@ type FormData = {
 const HelpTicketModal: React.FC<HelpTicketModalProps> = ({ isOpen, onClose }) => {
     const { user } = useAuthStore();
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [users, setUsers] = useState<User[]>([]);
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
     const isMobile = useMediaQuery('(max-width: 767px)');
 
@@ -53,24 +52,11 @@ const HelpTicketModal: React.FC<HelpTicketModalProps> = ({ isOpen, onClose }) =>
         }
     });
 
-    useEffect(() => {
-        if (isOpen) {
-            api.getUsers({ fetchAll: true })
-                .then(setUsers)
-                .catch(err => {
-                    console.error('Failed to fetch users:', err);
-                });
-        }
-    }, [isOpen]);
 
     const onSubmit: SubmitHandler<FormData> = async (data) => {
         if (!user) return;
         setIsSubmitting(true);
         try {
-            // Find a developer user in the system to assign to
-            const developers = users.filter(u => u.role === 'developer');
-            const devUser = developers.length > 0 ? developers[0] : null;
-
             const ticketData: Partial<SupportTicket> = {
                 title: data.title,
                 description: data.description,
@@ -79,8 +65,9 @@ const HelpTicketModal: React.FC<HelpTicketModalProps> = ({ isOpen, onClose }) =>
                 status: 'Open',
                 raisedById: user.id,
                 raisedByName: user.name,
-                assignedToId: devUser ? devUser.id : null,
-                assignedToName: devUser ? devUser.name : null,
+                // Routed by the server to the department for this category
+                assignedToId: null,
+                assignedToName: null,
                 resolvedAt: null,
                 closedAt: null,
                 rating: null,
@@ -92,17 +79,7 @@ const HelpTicketModal: React.FC<HelpTicketModalProps> = ({ isOpen, onClose }) =>
                 (ticketData as any).attachment = data.attachment;
             }
 
-            const createdTicket = await api.createSupportTicket(ticketData);
-
-            // Notify assigned developer
-            if (devUser) {
-                await api.createNotification({
-                    userId: devUser.id,
-                    message: `You have been assigned a new support ticket: "${data.title}" raised by ${user.name}`,
-                    type: 'task_assigned',
-                    linkTo: `/support/ticket/${createdTicket.id}`
-                });
-            }
+            await api.createSupportTicket(ticketData);
 
             setToast({ message: 'Support ticket raised successfully!', type: 'success' });
             reset();
@@ -215,6 +192,8 @@ const HelpTicketModal: React.FC<HelpTicketModalProps> = ({ isOpen, onClose }) =>
                                         <option value="Admin">Admin Request</option>
                                         <option value="Operational">Operational Query</option>
                                         <option value="HR Query">HR Query</option>
+                                        <option value="Finance / Accounts">Finance / Accounts</option>
+                                        <option value="Travel Reimbursement">Travel Reimbursement</option>
                                         <option value="Other">Other</option>
                                     </Select>
                                 )}

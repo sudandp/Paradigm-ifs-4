@@ -20,7 +20,7 @@ import MobileTopBar from '../../components/navigation/MobileTopBar';
 const schema = yup.object({
     title: yup.string().required('Title is required'),
     description: yup.string().required('Description is required'),
-    category: yup.string().oneOf(['Software Developer', 'Admin', 'Operational', 'HR Query', 'Other']).required('Category is required'),
+    category: yup.string().oneOf(['Software Developer', 'HR Query', 'Finance / Accounts', 'Travel Reimbursement', 'Admin', 'Operational', 'Other']).required('Category is required'),
     priority: yup.string().oneOf(['Low', 'Medium', 'High', 'Urgent']).required('Priority is required'),
     assignedToId: yup.string().optional().nullable(),
     attachment: yup.mixed<UploadedFile | null>().optional().nullable(),
@@ -58,6 +58,9 @@ const NewTicketPage: React.FC = () => {
                 return users.filter(u => isAdmin(u.role));
             case 'HR Query':
                 return users.filter(u => u.role === 'hr');
+            case 'Finance / Accounts':
+            case 'Travel Reimbursement':
+                return users.filter(u => ['finance', 'finance_manager'].includes(u.role));
             case 'Operational':
                 return users.filter(u => ['operation_manager', 'site_manager'].includes(u.role));
             default: {
@@ -123,6 +126,8 @@ const NewTicketPage: React.FC = () => {
                                     <option>Admin</option>
                                     <option>Operational</option>
                                     <option>HR Query</option>
+                                    <option>Finance / Accounts</option>
+                                    <option>Travel Reimbursement</option>
                                     <option>Other</option>
                                 </Select>
                             )} />
@@ -251,6 +256,8 @@ const NewTicketPage: React.FC = () => {
                                         <option>Admin</option>
                                         <option>Operational</option>
                                         <option>HR Query</option>
+                                    <option>Finance / Accounts</option>
+                                    <option>Travel Reimbursement</option>
                                         <option>Other</option>
                                     </Select>
                                 )} />

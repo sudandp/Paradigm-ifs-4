@@ -125,7 +125,7 @@ async function googleMapsDistanceKm(origin: GpsPoint, destination: GpsPoint): Pr
 // Rate resolver
 // ---------------------------------------------------------------------------
 
-function resolveRatePaise(vehicleType: VehicleType, config: TravelRulesConfig): number {
+export function resolveRatePaise(vehicleType: VehicleType, config: TravelRulesConfig): number {
   const rateInr = (() => {
     switch (vehicleType) {
       case 'two_wheeler': return config.twoWheelerRate;

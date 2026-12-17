@@ -135,6 +135,8 @@ export const allNavLinks: NavLinkConfig[] = [
     // Operations & Team
     { to: '/tasks', label: 'Task Manager', icon: ListTodo, permission: 'manage_tasks', category: 'Operations & Team' },
     { to: '/my-team/field-reports', label: 'Field Reports', icon: ClipboardList, permission: 'view_field_reports', category: 'Operations & Team' },
+    { to: '/attendance/my-travel', label: 'My Travel', icon: Car, permission: 'view_my_travel', category: 'Operations & Team' },
+    { to: '/finance/travel-approvals', label: 'Travel Approvals', icon: Car, permission: 'approve_travel_reimbursement', category: 'Operations & Team' },
     { to: '/my-team', label: 'My Team', icon: Users, permission: 'view_my_team', category: 'Operations & Team' },
 
     // Uniforms & Kit
@@ -175,6 +177,7 @@ export const allNavLinks: NavLinkConfig[] = [
 
     // Security & Roles
     { to: '/admin/roles', label: 'Role Management', icon: ShieldCheck, permission: 'manage_roles_and_permissions', category: 'Security & Roles' },
+    { to: '/admin/helpdesk-departments', label: 'Helpdesk Departments', icon: LifeBuoy, permission: 'manage_roles_and_permissions', category: 'Security & Roles' },
     { to: '/admin/users', label: 'User Management', icon: Users, permission: 'manage_users', category: 'Security & Roles' },
     { to: '/admin/site-routing', label: 'Site Routing & Matrix', icon: Layers, permission: 'manage_users', category: 'Security & Roles' },
     { to: '/admin/user-home-details', label: 'User Home Details', icon: Home, permission: 'manage_users', category: 'Security & Roles' },

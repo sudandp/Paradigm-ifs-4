@@ -4,7 +4,7 @@ import {
     X, AlertCircle, Wrench, ShieldCheck, Search, CheckCircle, 
     Camera, MapPin, Clock, ArrowRight, ArrowLeft, Loader2,
     Check, Plus, Trash2, FileText, Info, Activity, Users, 
-    Award, MessagesSquare, ClipboardCheck, ChevronDown
+    Award, MessagesSquare, ClipboardCheck, ChevronDown, Video, Paperclip
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
@@ -16,6 +16,11 @@ import type {
 import Button from '../ui/Button';
 import CameraCaptureModal from '../CameraCaptureModal';
 import { format } from 'date-fns';
+import {
+    uploadCapturedPhoto, uploadFieldReportAttachment, validateAttachment,
+    DOC_ACCEPT, VIDEO_ACCEPT, FIELD_REPORT_BUCKET
+} from '../../services/fieldReportMedia';
+import { supabase } from '../../services/supabase';
 
 interface SmartFieldReportModalProps {
     isOpen: boolean;
@@ -50,6 +55,13 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
     const [evidence, setEvidence] = useState<FieldReportEvidence[]>([]);
     const [isCameraOpen, setIsCameraOpen] = useState(false);
     const [activeCameraTarget, setActiveCameraTarget] = useState<string | null>(null); // item_id or 'general'
+    // Local previews for uploaded photos, keyed by storage path (the report stores only the path).
+    const [previews, setPreviews] = useState<Record<string, string>>({});
+    // In-flight uploads: label + percent.
+    const [uploads, setUploads] = useState<Record<string, { label: string; pct: number }>>({});
+    const docInputRef = React.useRef<HTMLInputElement>(null);
+    const videoInputRef = React.useRef<HTMLInputElement>(null);
+    const isUploading = Object.keys(uploads).length > 0;
     
     // Summary
     const [userRemarks, setUserRemarks] = useState('');
@@ -162,36 +174,91 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
             }
         }));
     };
+    const trackUpload = async <T,>(label: string, fn: (onProgress: (pct: number) => void) => Promise<T>): Promise<T | null> => {
+        const key = `${Date.now()}-${Math.random()}`;
+        setUploads(prev => ({ ...prev, [key]: { label, pct: 0 } }));
+        try {
+            return await fn(pct => setUploads(prev => (prev[key] ? { ...prev, [key]: { label, pct } } : prev)));
+        } catch (err: any) {
+            setError(`${label}: ${err?.message || 'upload failed'}. Check your connection and try again.`);
+            return null;
+        } finally {
+            setUploads(prev => {
+                const { [key]: _, ...rest } = prev;
+                return rest;
+            });
+        }
+    };
+
     const handleCapture = async (base64: string, mime: string) => {
-        // In a real app, we'd upload to Supabase Storage here and get a URL
-        // For this demo, we'll construct a data URL.
+        if (!user) return;
+        const target = activeCameraTarget;
+        setIsCameraOpen(false);
         const dataUrl = `data:${mime};base64,${base64}`;
-        
-        const newEvidence: FieldReportEvidence = {
+        // Upload to storage; offline (or on failure) keep the photo inline as before so the
+        // report can still be submitted through the offline outbox.
+        let uploaded: FieldReportEvidence | null = null;
+        const key = `photo-${Date.now()}`;
+        setUploads(prev => ({ ...prev, [key]: { label: 'Photo', pct: 0 } }));
+        try {
+            uploaded = await uploadCapturedPhoto(user.id, base64, mime, 'general');
+        } catch (err) {
+            console.warn('[FieldReport] Photo upload failed, keeping it inline:', err);
+        } finally {
+            setUploads(prev => {
+                const { [key]: _, ...rest } = prev;
+                return rest;
+            });
+        }
+        const ref = uploaded?.path ?? dataUrl;
+        if (uploaded?.path) setPreviews(prev => ({ ...prev, [uploaded!.path!]: dataUrl }));
+        const entry: FieldReportEvidence = uploaded ?? {
             url: dataUrl,
             type: 'image',
             timestamp: new Date().toISOString(),
             category: 'general'
         };
 
-        if (activeCameraTarget && activeCameraTarget !== 'general') {
-            // Attach to a specific checklist item
+        if (target && target !== 'general') {
+            // Attach to a specific checklist item (storage path, or inline data URL when offline)
             setResponses(prev => ({
                 ...prev,
-                [activeCameraTarget]: {
-                    ...prev[activeCameraTarget],
-                    photoUrls: [...(prev[activeCameraTarget].photoUrls || []), dataUrl]
+                [target]: {
+                    ...prev[target],
+                    photoUrls: [...(prev[target].photoUrls || []), ref]
                 }
             }));
         } else {
-            setEvidence(prev => [...prev, newEvidence]);
+            setEvidence(prev => [...prev, entry]);
         }
-        setIsCameraOpen(false);
+    };
+
+    const handleFilePicked = async (e: React.ChangeEvent<HTMLInputElement>, expected: 'document' | 'video') => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        if (!user) return;
+        for (const file of files) {
+            const problem = validateAttachment(file, expected);
+            if (problem) {
+                setError(`${file.name}: ${problem}`);
+                continue;
+            }
+            const uploaded = await trackUpload(file.name, onProgress =>
+                uploadFieldReportAttachment({ userId: user.id, file, mime: file.type, name: file.name, category: 'training', onProgress }));
+            if (uploaded) setEvidence(prev => [...prev, uploaded]);
+        }
     };
 
     const removeEvidence = (index: number) => {
+        const removed = evidence[index];
         setEvidence(prev => prev.filter((_, i) => i !== index));
+        if (removed?.path) {
+            supabase.storage.from(FIELD_REPORT_BUCKET).remove([removed.path]).catch(() => undefined);
+        }
     };
+
+    const trainingFiles = evidence.filter(ev => ev.category === 'training');
+    const photoEvidence = evidence.map((ev, idx) => ({ ev, idx })).filter(({ ev }) => ev.category !== 'training');
 
     const removePhotoFromItem = (itemId: string, photoIndex: number) => {
         setResponses(prev => ({
@@ -228,10 +295,13 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
             return true;
         }
         if (step === 'evidence') {
-            return true; // Optional general evidence
+            if (isUploading) return false;
+            // Site Training visits must carry at least one training document or video.
+            if (jobType === 'Site Training') return evidence.some(ev => ev.category === 'training');
+            return true;
         }
-        return true;
-    }, [step, siteName, assetArea, activeTemplate, responses]);
+        return !isUploading;
+    }, [step, siteName, assetArea, activeTemplate, responses, evidence, jobType, isUploading]);
 
     const generatedSummary = useMemo(() => {
         if (!activeTemplate) return '';
@@ -264,7 +334,7 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
                 visitStartTime: lastCheckInTime || new Date().toISOString(),
                 visitEndTime: new Date().toISOString(),
                 responses,
-                evidence,
+                evidence: evidence.map(ev => (ev.path ? { ...ev, url: '' } : ev)),
                 summary: generatedSummary,
                 userRemarks,
                 createdAt: new Date().toISOString()
@@ -335,7 +405,7 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-border bg-muted/5">
                     <div>
-                        <h3 className="text-xl font-bold text-primary-text tracking-tight">Field Report Redesign</h3>
+                        <h3 className="text-xl font-bold text-primary-text tracking-tight">Field Report</h3>
                         <p className="text-xs text-accent font-medium uppercase tracking-widest mt-0.5">Verified Audit Shield</p>
                     </div>
                     <button onClick={onClose} className="p-2 -mr-2 text-muted hover:bg-gray-100 rounded-full transition-colors">
@@ -521,7 +591,7 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
                                                                 <div className="flex flex-wrap gap-2">
                                                                     {(resp?.photoUrls || []).map((p, idx) => (
                                                                         <div key={idx} className="relative h-16 w-16 rounded-xl overflow-hidden border border-border">
-                                                                            <img src={p} className="h-full w-full object-cover" />
+                                                                            <img src={previews[p] ?? p} alt="Checklist evidence" className="h-full w-full object-cover" />
                                                                             <button 
                                                                                 onClick={() => {
                                                                                     const newPhotos = [...(resp?.photoUrls || [])];
@@ -579,12 +649,11 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
                                     <Camera className="h-8 w-8 text-accent" />
                                 </div>
                                 <span className="text-sm font-bold uppercase tracking-widest">Add Evidence Photo</span>
-                                <span className="text-[11px] text-muted mt-1 uppercase">Max 10MB per unit</span>
                             </button>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                {evidence.map((ev, idx) => (
+                                {photoEvidence.map(({ ev, idx }) => (
                                     <div key={idx} className="group relative aspect-square rounded-3xl overflow-hidden border border-border bg-card">
-                                        <img src={ev.url} alt="Evidence" className="w-full h-full object-cover transition-transform group-hover:scale-110" />
+                                        <img src={(ev.path && previews[ev.path]) || ev.url} alt="Evidence" className="w-full h-full object-cover transition-transform group-hover:scale-110" />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                                             <div className="absolute bottom-3 left-3 right-3 flex justify-between items-center">
                                                  <span className="text-xs text-white font-bold uppercase tracking-wider">{format(new Date(ev.timestamp), 'HH:mm')}</span>
@@ -599,6 +668,69 @@ const SmartFieldReportModal: React.FC<SmartFieldReportModalProps> = ({
                                     </div>
                                 ))}
                             </div>
+                        </div>
+                    )}
+
+                    {step === 'evidence' && (
+                        <div className="mt-8 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm text-primary-text font-bold uppercase tracking-wider">Training material</p>
+                                    <p className="text-xs text-muted mt-0.5">
+                                        Documents (PDF, Word, PowerPoint, Excel, up to 20 MB) and videos (up to 200 MB).
+                                        {jobType === 'Site Training' && <span className="text-rose-500 font-semibold"> Required for Site Training.</span>}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => docInputRef.current?.click()}
+                                    className="py-4 border-2 border-dashed border-border rounded-2xl bg-muted/5 flex flex-col items-center justify-center text-muted hover:text-accent hover:border-accent/40 transition-all"
+                                >
+                                    <Paperclip className="h-6 w-6 mb-1 text-accent" />
+                                    <span className="text-xs font-bold uppercase tracking-widest">Attach document</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => videoInputRef.current?.click()}
+                                    className="py-4 border-2 border-dashed border-border rounded-2xl bg-muted/5 flex flex-col items-center justify-center text-muted hover:text-accent hover:border-accent/40 transition-all"
+                                >
+                                    <Video className="h-6 w-6 mb-1 text-accent" />
+                                    <span className="text-xs font-bold uppercase tracking-widest">Attach video</span>
+                                </button>
+                            </div>
+                            <input ref={docInputRef} type="file" accept={DOC_ACCEPT} multiple className="hidden" onChange={e => handleFilePicked(e, 'document')} />
+                            <input ref={videoInputRef} type="file" accept={VIDEO_ACCEPT} className="hidden" onChange={e => handleFilePicked(e, 'video')} />
+
+                            {Object.entries(uploads).map(([key, u]) => (
+                                <div key={key} className="rounded-xl border border-border p-3">
+                                    <div className="flex justify-between text-xs text-primary-text">
+                                        <span className="truncate">{u.label}</span>
+                                        <span className="tabular-nums">{u.pct}%</span>
+                                    </div>
+                                    <div className="mt-2 h-1.5 rounded-full bg-muted/20 overflow-hidden">
+                                        <div className="h-full bg-accent transition-all" style={{ width: `${u.pct}%` }} />
+                                    </div>
+                                </div>
+                            ))}
+
+                            {trainingFiles.length > 0 && (
+                                <ul className="divide-y divide-border rounded-xl border border-border">
+                                    {evidence.map((ev, idx) => ev.category === 'training' && (
+                                        <li key={idx} className="flex items-center gap-3 p-3">
+                                            {ev.type === 'video' ? <Video className="h-5 w-5 text-accent" /> : <FileText className="h-5 w-5 text-accent" />}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm text-primary-text">{ev.name ?? 'Attachment'}</p>
+                                                {ev.size != null && <p className="text-[11px] text-muted">{(ev.size / 1024 / 1024).toFixed(1)} MB</p>}
+                                            </div>
+                                            <button type="button" onClick={() => removeEvidence(idx)} className="p-1.5 text-rose-500" aria-label="Remove attachment">
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                         </div>
                     )}
 

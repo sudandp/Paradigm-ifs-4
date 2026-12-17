@@ -18,6 +18,25 @@ import { isAdmin } from '../../utils/auth';
 import { openWhatsApp } from '../../utils/urlHandler';
 
 
+
+const DEPARTMENT_LABELS: Record<string, string> = {
+    it: 'IT / Software',
+    hr: 'HR',
+    finance: 'Finance / Accounts',
+    admin_ops: 'Admin / Operations',
+};
+
+/** Overdue / due-soon marker from the server-set SLA times. */
+const SlaBadge: React.FC<{ ticket: SupportTicket }> = ({ ticket }) => {
+    if (ticket.status === 'Resolved' || ticket.status === 'Closed') return null;
+    const due = !ticket.firstRespondedAt && ticket.firstResponseDue ? ticket.firstResponseDue : ticket.resolutionDue;
+    if (!due) return null;
+    const msLeft = new Date(due).getTime() - Date.now();
+    if (msLeft < 0) return <span className="ml-2 rounded bg-rose-100 px-1.5 py-0.5 font-sans font-bold text-rose-700">Overdue</span>;
+    if (msLeft < 2 * 3600 * 1000) return <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 font-sans font-bold text-amber-700">Due soon</span>;
+    return null;
+};
+
 const PriorityIndicator: React.FC<{ priority: SupportTicket['priority'] }> = ({ priority }) => {
     const styles = {
         Low: 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]',
@@ -68,7 +87,11 @@ const TicketRow: React.FC<{
             <p className={`font-semibold text-sm group-hover:text-emerald-500 transition-colors truncate leading-tight ${isMobile ? 'text-white' : 'text-primary-text'}`}>
                 {ticket.title}
             </p>
-            <p className={`text-[11px] font-mono mt-0.5 ${isMobile ? 'text-white/40' : 'text-muted/70'}`}>#{ticket.ticketNumber}</p>
+            <p className={`text-[11px] font-mono mt-0.5 ${isMobile ? 'text-white/40' : 'text-muted/70'}`}>
+                #{ticket.ticketNumber}
+                {ticket.department && <span className="ml-2 font-sans">{DEPARTMENT_LABELS[ticket.department] ?? ticket.department}</span>}
+                <SlaBadge ticket={ticket} />
+            </p>
         </div>
 
         {/* Raised by */}
@@ -190,6 +213,8 @@ const SupportDashboard: React.FC = () => {
     const [filters, setFilters] = useState({
         status: 'all',
         priority: 'all',
+        department: 'all',
+        mine: false,
         searchTerm: ''
     });
 
@@ -304,13 +329,15 @@ const SupportDashboard: React.FC = () => {
         return tickets.filter(ticket => {
             const statusMatch = filters.status === 'all' || ticket.status === filters.status;
             const priorityMatch = filters.priority === 'all' || ticket.priority === filters.priority;
+            if (filters.department !== 'all' && ticket.department !== filters.department) return false;
+            if (filters.mine && ticket.assignedToId !== user?.id) return false;
             const searchMatch = filters.searchTerm === '' ||
                 ticket.title.toLowerCase().includes(filters.searchTerm.toLowerCase()) ||
                 ticket.ticketNumber.toLowerCase().includes(filters.searchTerm.toLowerCase()) ||
                 ticket.description.toLowerCase().includes(filters.searchTerm.toLowerCase());
             return statusMatch && priorityMatch && searchMatch;
         });
-    }, [tickets, filters]);
+    }, [tickets, filters, user?.id]);
 
     const stats = useMemo(() => {
         const userActionTickets = tickets.filter(t => t.status === 'Resolved' && t.raisedById === user?.id);
@@ -610,6 +637,27 @@ const SupportDashboard: React.FC = () => {
                             <option>Urgent</option>
                         </Select>
                     </div>
+                    <div>
+                        <label htmlFor="department-filter-global" className={`block text-[11px] font-bold mb-1.5 uppercase tracking-widest ml-1 ${isMobile ? 'text-emerald-500' : 'text-slate-400'}`}>Department</label>
+                        <Select
+                            id="department-filter-global"
+                            name="department"
+                            value={filters.department}
+                            onChange={e => setFilters(f => ({ ...f, department: e.target.value }))}
+                            className={`h-10 rounded-xl ${isMobile ? 'bg-[#041b0f] border-[#134426] text-white' : 'bg-slate-50 border-slate-200 text-slate-800'}`}
+                        >
+                            <option value="all">All Departments</option>
+                            {Object.entries(DEPARTMENT_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                        </Select>
+                    </div>
+                    <label className={`flex items-center gap-2 self-end h-10 text-xs font-semibold ${isMobile ? 'text-white' : 'text-slate-600'}`}>
+                        <input
+                            type="checkbox"
+                            checked={filters.mine}
+                            onChange={e => setFilters(f => ({ ...f, mine: e.target.checked }))}
+                        />
+                        Assigned to me
+                    </label>
                 </div>
             </div>
 
