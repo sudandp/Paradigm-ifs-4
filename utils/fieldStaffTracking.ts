@@ -1,6 +1,6 @@
 import { differenceInMinutes, parseISO } from 'date-fns';
 import type { AttendanceEvent, StaffAttendanceRules, FieldAttendanceViolation } from '../types';
-import { calculateFieldHomeDay, isHomeDayActive, type FieldHomeDayResult } from './fieldHomeDay';
+import { calculateFieldHomeDay, isHomeDayActive, localDayKey, type FieldHomeDayResult } from './fieldHomeDay';
 
 export interface SiteTravelBreakdown {
   totalHours: number;
@@ -162,6 +162,16 @@ function isSameDay(date1: Date, date2: Date): boolean {
 /**
  * Validate field staff attendance against site percentage rules
  */
+/** Minimum on-site hours (old rule) / worked hours (home-to-home) for a full day. */
+export const DEFAULT_MIN_SITE_HOURS = 6;
+/** First day the 6-hour rule applies when settings don't name one. Earlier days keep the old rule. */
+export const DEFAULT_SITE_HOURS_RULE_START = '2026-12-18';
+
+/** Whether the on-site-hours minimum applies to this day (else the legacy site-% rule). */
+export function isSiteHoursRuleActive(rules: { siteHoursRuleStartDate?: string | null } | null | undefined, day: Date | string): boolean {
+  return localDayKey(day) >= (rules?.siteHoursRuleStartDate || DEFAULT_SITE_HOURS_RULE_START);
+}
+
 export function validateFieldStaffAttendance(
   breakdown: SiteTravelBreakdown,
   rules: {
@@ -169,65 +179,66 @@ export function validateFieldStaffAttendance(
     minimumSiteHours?: number;
     minimumHoursFullDay: number;
     minimumHoursHalfDay: number;
-  }
+    siteHoursRuleStartDate?: string | null;
+  },
+  day: Date | string = new Date()
 ): {
   isValid: boolean;
   violations: string[];
   status: 'P' | '0.75P' | '0.5P' | '0.25P' | 'A';
 } {
+  if (!isSiteHoursRuleActive(rules, day)) return validateLegacySitePercentage(breakdown, rules);
+
+  // Full day needs a minimum number of hours ON SITE (default 6 h). The site percentage is
+  // shown in reports but no longer decides the status.
   const violations: string[] = [];
-  const target = rules.minimumSitePercentage;
-  
-  // Check site percentage
-  if (breakdown.sitePercentage < target) {
-    violations.push('site_time_low');
-  }
+  const minSiteMinutes = (rules.minimumSiteHours ?? DEFAULT_MIN_SITE_HOURS) * 60;
+  // Small buffer so 5h 53m+ counts as 6h.
+  const meetsSiteMinimum = breakdown.siteMinutes >= minSiteMinutes * 0.98;
+  if (!meetsSiteMinimum) violations.push('site_time_low');
 
-  // Check absolute site hours (if rule is set)
-  if (rules.minimumSiteHours && breakdown.siteHours < rules.minimumSiteHours) {
-    if (!violations.includes('site_time_low')) {
-      violations.push('site_time_low');
-    }
-  }
-  
-  // Determine graduated status based on tiers
-  // 1. Check total hours first (must meet at least half day requirement, default 3h)
   const minHalfDay = (rules.minimumHoursHalfDay && rules.minimumHoursHalfDay <= 3) ? rules.minimumHoursHalfDay : 3;
-  if (breakdown.totalHours < minHalfDay) {
-    return { isValid: false, violations, status: 'A' };
-  }
-
-  // 2. Determine tiered status based on absolute site hours vs target site hours
-  const fullDayTargetHours = (rules.minimumHoursFullDay && rules.minimumHoursFullDay <= 6) ? rules.minimumHoursFullDay : 6;
-  const targetSiteMinutes = fullDayTargetHours * 60 * (target / 100);
-  
-  let status: 'P' | '0.75P' | '0.5P' | '0.25P' | 'A' = 'A';
-  
-  if (targetSiteMinutes > 0) {
-    const siteRatio = breakdown.siteMinutes / targetSiteMinutes;
-    
-    if (siteRatio >= 0.98) { // Small buffer for "P" (e.g. 5h 55m counts as 6h)
-      status = 'P';
-    } else {
-      status = '0.5P';
-    }
-    
-    // Cap the status based on actual total hours worked to ensure a short day doesn't get 'P'
-    if (status === 'P' && breakdown.totalHours < fullDayTargetHours - 0.25) {
-      status = breakdown.totalHours >= minHalfDay ? '0.5P' : 'A';
-    }
-  } else {
-    // Fallback to total hours if no site target is configured
-    if (breakdown.totalHours >= fullDayTargetHours - 0.25) status = 'P';
-    else if (breakdown.totalHours >= minHalfDay) status = '0.5P';
-    else status = 'A';
-  }
+  let status: 'P' | '0.75P' | '0.5P' | '0.25P' | 'A';
+  if (meetsSiteMinimum) status = 'P';
+  else if (breakdown.totalHours >= minHalfDay) status = '0.5P';
+  else status = 'A';
 
   return {
     isValid: violations.length === 0,
     violations,
     status
   };
+}
+
+/** Rule in force before the 6-hour minimum (kept unchanged for earlier days). */
+function validateLegacySitePercentage(
+  breakdown: SiteTravelBreakdown,
+  rules: { minimumSitePercentage: number; minimumSiteHours?: number; minimumHoursFullDay: number; minimumHoursHalfDay: number }
+): { isValid: boolean; violations: string[]; status: 'P' | '0.75P' | '0.5P' | '0.25P' | 'A' } {
+  const violations: string[] = [];
+  const target = rules.minimumSitePercentage;
+  if (breakdown.sitePercentage < target) violations.push('site_time_low');
+  if (rules.minimumSiteHours && breakdown.siteHours < rules.minimumSiteHours && !violations.includes('site_time_low')) {
+    violations.push('site_time_low');
+  }
+
+  const minHalfDay = (rules.minimumHoursHalfDay && rules.minimumHoursHalfDay <= 3) ? rules.minimumHoursHalfDay : 3;
+  if (breakdown.totalHours < minHalfDay) return { isValid: false, violations, status: 'A' };
+
+  const fullDayTargetHours = (rules.minimumHoursFullDay && rules.minimumHoursFullDay <= 6) ? rules.minimumHoursFullDay : 6;
+  const targetSiteMinutes = fullDayTargetHours * 60 * (target / 100);
+  let status: 'P' | '0.75P' | '0.5P' | '0.25P' | 'A' = 'A';
+  if (targetSiteMinutes > 0) {
+    status = breakdown.siteMinutes / targetSiteMinutes >= 0.98 ? 'P' : '0.5P';
+    if (status === 'P' && breakdown.totalHours < fullDayTargetHours - 0.25) {
+      status = breakdown.totalHours >= minHalfDay ? '0.5P' : 'A';
+    }
+  } else {
+    if (breakdown.totalHours >= fullDayTargetHours - 0.25) status = 'P';
+    else if (breakdown.totalHours >= minHalfDay) status = '0.5P';
+    else status = 'A';
+  }
+  return { isValid: violations.length === 0, violations, status };
 }
 
 /**
@@ -258,7 +269,7 @@ export function getFieldStaffStatus(
 } {
   const day = processingDate ?? (events[0]?.timestamp ? new Date(events[0].timestamp) : new Date());
   if (isHomeDayActive(rules, day)) {
-    return getHomeToHomeFieldStatus(events, rules, violation);
+    return getHomeToHomeFieldStatus(events, rules, violation, day);
   }
 
   const graceMinutes = rules.fieldStaffGraceMinutes ?? 15;
@@ -275,15 +286,17 @@ export function getFieldStaffStatus(
     minimumSiteHours: rules.minimumSiteHours,
     minimumHoursFullDay: rules.minimumHoursFullDay,
     minimumHoursHalfDay: rules.minimumHoursHalfDay,
-  });
+    siteHoursRuleStartDate: rules.siteHoursRuleStartDate,
+  }, day);
+  const siteHoursRule = isSiteHoursRuleActive(rules, day);
 
   // If status is P directly, excellent
   if (validation.status === 'P') {
     return { status: 'P', breakdown, hasViolation: false, grantedByManager: false };
   }
 
-  // Check if hours-based fallback is enabled and we have active hours
-  if (!validation.isValid && rules.enableHoursBasedFallback !== false && breakdown.totalHours > 0) {
+  // Hours-based fallback never overrides the on-site minimum.
+  if (!validation.isValid && !(siteHoursRule && validation.violations.includes('site_time_low')) && rules.enableHoursBasedFallback !== false && breakdown.totalHours > 0) {
     const fullDayTargetHours = (rules.minimumHoursFullDay && rules.minimumHoursFullDay <= 6) ? rules.minimumHoursFullDay : 6;
     const halfDayHrs = (rules.minimumHoursHalfDay && rules.minimumHoursHalfDay <= 3) ? rules.minimumHoursHalfDay : 3;
 
@@ -319,7 +332,8 @@ export function getFieldStaffStatus(
 function getHomeToHomeFieldStatus(
   events: AttendanceEvent[],
   rules: StaffAttendanceRules,
-  violation?: FieldAttendanceViolation
+  violation?: FieldAttendanceViolation,
+  day: Date = new Date()
 ): ReturnType<typeof getFieldStaffStatus> {
   const homeDay = calculateFieldHomeDay(events, [], {
     allowanceMinutes: rules.homeTravelAllowanceMinutes ?? 90,
@@ -343,10 +357,15 @@ function getHomeToHomeFieldStatus(
     return { status: grantedByManager ? 'P' : 'A', breakdown, hasViolation: homeDay.siteVisits === 0, grantedByManager, homeDay };
   }
 
-  const fullDay = (rules.minimumHoursFullDay && rules.minimumHoursFullDay <= 6) ? rules.minimumHoursFullDay : 6;
   const halfDay = (rules.minimumHoursHalfDay && rules.minimumHoursHalfDay <= 3) ? rules.minimumHoursHalfDay : 3;
-  const hours = worked / 60;
-  let status: 'P' | '0.5P' | 'A' = hours >= fullDay - 0.25 ? 'P' : hours >= halfDay ? '0.5P' : 'A';
+  let status: 'P' | '0.5P' | 'A';
+  if (isSiteHoursRuleActive(rules, day)) {
+    const fullDayMinutes = (rules.minimumSiteHours ?? DEFAULT_MIN_SITE_HOURS) * 60;
+    status = worked >= fullDayMinutes * 0.98 ? 'P' : worked / 60 >= halfDay ? '0.5P' : 'A';
+  } else {
+    const fullDay = (rules.minimumHoursFullDay && rules.minimumHoursFullDay <= 6) ? rules.minimumHoursFullDay : 6;
+    status = worked / 60 >= fullDay - 0.25 ? 'P' : worked / 60 >= halfDay ? '0.5P' : 'A';
+  }
 
   const grantedByManager = status !== 'P' && !!(violation && violation.attendanceGranted === true);
   if (grantedByManager) status = 'P';

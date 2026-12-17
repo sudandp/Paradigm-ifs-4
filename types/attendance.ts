@@ -187,6 +187,8 @@ export interface StaffAttendanceRules {
   // Field Staff Site/Travel Tracking
   minimumSitePercentage?: number; // e.g., 75 - minimum % of time that must be on-site
   minimumSiteHours?: number; // New: Absolute minimum site hours required
+  /** First day (yyyy-MM-dd) the on-site-hours minimum applies; earlier days use the site-% rule. Default 2026-12-18. */
+  siteHoursRuleStartDate?: string | null;
   maximumTravelPercentage?: number; // e.g., 25 - maximum % of time for travel
   enableSiteTimeTracking?: boolean; // Enable site vs travel validation for field staff
   enableViolationBlocking?: boolean; // Whether violations should block the user and hold salary

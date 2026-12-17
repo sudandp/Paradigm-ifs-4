@@ -1803,22 +1803,21 @@ const AttendanceSettings: React.FC = () => {
                             <>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-4">
                                     <Input
-                                        label="Minimum Site Time (%)"
-                                        id="minimumSitePercentage"
+                                        label="Minimum hours on site for full day"
+                                        id="minimumSiteHours"
                                         type="number"
                                         min="0"
-                                        max="100"
-                                        value={currentRules.minimumSitePercentage || 75}
-                                        onChange={(e) => handleSettingChange('minimumSitePercentage', parseFloat(e.target.value) || 75)}
+                                        step="0.5"
+                                        value={currentRules.minimumSiteHours ?? 6}
+                                        onChange={(e) => handleSettingChange('minimumSiteHours', parseFloat(e.target.value) || 6)}
                                     />
                                     <Input
-                                        label="Maximum Travel Time (%)"
-                                        id="maximumTravelPercentage"
-                                        type="number"
-                                        min="0"
-                                        max="100"
-                                        value={currentRules.maximumTravelPercentage || 25}
-                                        onChange={(e) => handleSettingChange('maximumTravelPercentage', parseFloat(e.target.value) || 25)}
+                                        label="6-hour rule applies from"
+                                        id="siteHoursRuleStartDate"
+                                        type="date"
+                                        value={currentRules.siteHoursRuleStartDate ?? '2026-12-18'}
+                                        onChange={(e) => handleSettingChange('siteHoursRuleStartDate', e.target.value || null)}
+                                        title="Days before this date keep the old 75% site-time rule."
                                     />
                                 </div>
                                 <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
@@ -1826,11 +1825,12 @@ const AttendanceSettings: React.FC = () => {
                                         <strong>How it works:</strong>
                                     </p>
                                     <ul className="text-sm text-blue-400 space-y-1 list-disc list-inside">
-                                        <li><strong>Site Time:</strong> Sum of all (check-out - check-in) durations at each site location</li>
-                                        <li><strong>Travel Time:</strong> Time between sites (site checkout → next site check-in)</li>
-                                        <li><strong>Example:</strong> 8 hrs total → 6 hrs on-site (75%) + 2 hrs travel (25%) = Present</li>
-                                        <li><strong>Violation:</strong> If site time falls below {currentRules.minimumSitePercentage || 75}%, a violation is created and the reporting manager is notified</li>
-                                        <li><strong>Grant Attendance:</strong> Manager acknowledgment of violation grants (P) Present status for the day</li>
+                                        <li><strong>Site Time:</strong> Sum of all (Site Out − Site In) durations</li>
+                                        <li><strong>Present (P):</strong> at least {currentRules.minimumSiteHours ?? 6} hours on site</li>
+                                        <li><strong>Half day (0.5P):</strong> less than {currentRules.minimumSiteHours ?? 6} hours on site; a violation is created and the reporting manager is notified</li>
+                                        <li><strong>Example:</strong> 6 hrs on site + 2 hrs travel = Present; 5 hrs on site + 3 hrs travel = Half day</li>
+                                        <li><strong>Home-to-home staff:</strong> need at least {currentRules.minimumSiteHours ?? 6} worked hours (W1 ± home travel)</li>
+                                        <li><strong>Grant Attendance:</strong> Manager acknowledgment of the violation grants (P) Present for the day</li>
                                     </ul>
                                 </div>
                             </>
