@@ -208,6 +208,14 @@ const hasStoredSession = (): boolean => {
   }
 };
 
+const hasCachedAppUser = (): boolean => {
+  try {
+    return !!window.localStorage.getItem('paradigm:cachedUser');
+  } catch {
+    return false;
+  }
+};
+
 /**
  * A database request answered 401 (expired/invalid token, or sent without a login because the
  * session was lost) is retried once with a recovered session, so a save no longer fails until
@@ -226,7 +234,9 @@ const withSessionRecovery = (baseFetch: typeof customFetch) =>
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
     const sentToken = (headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const sentAsUser = !!sentToken && sentToken !== resolvedAnonKey;
-    if (!sentAsUser && !hasStoredSession()) return res;
+    // The app still shows someone as signed in (cached user) but the request went out with the
+    // public anon key: the login was lost. Treat it like an expired login, not a public page.
+    if (!sentAsUser && !hasStoredSession() && !hasCachedAppUser()) return res;
 
     // Bounded: if this request was made while the auth client holds its lock, don't wait forever.
     const session = await withTimeout(recoverSupabaseSession(), 8000).catch(() => null);

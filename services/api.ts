@@ -6245,6 +6245,18 @@ export const api = {
       });
       return;
     }
+    // Online punches must carry the user's own login. If it can't be refreshed, supabase-js would
+    // fall back to the anon key; the database refuses that (and the late-arrival gate can't judge it).
+    const authSession = await ensureSupabaseAuthSession().catch(() => null);
+    if (!authSession?.access_token) {
+      // Sign the user out (App.tsx handles this event) so they log in again instead of staying on the anon key.
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('supabase:session-lost', {
+          detail: { force: true, message: 'Your login has expired. Please sign in again, then punch.' },
+        }));
+      }
+      throw new Error('Your login has expired. Please sign out and sign in again, then punch.');
+    }
     // DEDUPLICATION GUARD: Prevent double-write when the network is slow.
     //
     // `withTimeout` uses Promise.race(). If the DB insert takes longer than

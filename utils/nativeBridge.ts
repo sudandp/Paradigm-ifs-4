@@ -53,6 +53,13 @@ export const NativeBridge = {
              navigator.geolocation.getCurrentPosition(
                async (position) => {
                   try {
+                      // Writes need the user's own login (anon-key writes are refused by RLS).
+                      const { ensureSupabaseAuthSession } = await import('../services/supabase');
+                      const session = await ensureSupabaseAuthSession().catch(() => null);
+                      if (!session?.access_token) {
+                          console.warn('Web tracking skipped: no active login');
+                          return;
+                      }
                       const payload = {
                           user_id: userId,
                           type: 'TRACKING',
@@ -65,7 +72,7 @@ export const NativeBridge = {
                           method: 'POST',
                           headers: {
                               'apikey': supabaseAnonKey || '',
-                              'Authorization': `Bearer ${supabaseAnonKey}`,
+                              'Authorization': `Bearer ${session.access_token}`,
                               'Content-Type': 'application/json',
                               'Prefer': 'return=minimal'
                           },
