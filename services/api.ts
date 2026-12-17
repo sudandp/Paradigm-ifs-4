@@ -14054,9 +14054,11 @@ export const api = {
 
       const validation = validateFieldStaffAttendance(breakdown, {
         minimumSitePercentage: rules.minimumSitePercentage || 75,
+        minimumSiteHours: rules.minimumSiteHours,
         minimumHoursFullDay: minHoursFull,
         minimumHoursHalfDay: minHoursHalf,
-      });
+        siteHoursRuleStartDate: rules.siteHoursRuleStartDate,
+      }, new Date(`${date}T12:00:00`));
 
       // 5. Handle violations
       const existingViolations = await this.getFieldViolations(userId);
