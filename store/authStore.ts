@@ -23,9 +23,9 @@ const Network = {
 };
 import { authService } from '../services/authService';
 import { Preferences } from '@capacitor/preferences';
-import { secureSet, secureRemove, secureGet } from '../utils/secureStorage';
+import { secureSet, secureRemove } from '../utils/secureStorage';
 import type { User, AttendanceEventType } from '../types';
-import { supabase } from '../services/supabase';
+import { supabase, ensureSupabaseAuthSession } from '../services/supabase';
 // FIX: Import the 'api' object to resolve 'Cannot find name' errors.
 import { api } from '../services/api';
 
@@ -382,27 +382,24 @@ export const useAuthStore = create<AuthState>()(
         forceLogout: async (reason) => {
             const isMobileUserDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || Capacitor.isNativePlatform();
             if (isMobileUserDevice) {
-                console.warn(`[authStore] Suppressing forceLogout on Mobile device. Reason: ${reason}. Keeping user session active and auto-renewing token.`);
-                try {
-                    const refreshToken = (await secureGet('supabase.auth.rememberMe'))
-                        ?? (await Preferences.get({ key: 'supabase.auth.rememberMe' })).value;
-                    if (refreshToken) {
-                        console.log('[authStore] Attempting automatic token renewal for mobile user...');
-                        supabase.auth.refreshSession({ refresh_token: refreshToken }).then(({ data }) => {
-                            if (data?.session) {
-                                console.log('[authStore] ✅ Auto-renewed session token successfully on mobile.');
-                            }
-                        }).catch((err) => {
-                            console.warn('[authStore] Background session renewal notice:', err?.message || err);
-                        });
-                    }
-                } catch (e) {
-                    console.warn('[authStore] Silent refresh notice:', e);
+                // Mobile keeps people signed in, so try to renew the login first (stored session,
+                // rememberMe token, saved credentials). Only if nothing works do we sign out: staying
+                // "signed in" without a login makes every request go out with the public anon key.
+                const renewed = await ensureSupabaseAuthSession().catch(() => null);
+                if (renewed?.access_token) {
+                    console.log('[authStore] ✅ Login renewed on mobile; no sign-out needed.');
+                    return;
                 }
-                return;
+                console.warn(`[authStore] No login could be recovered on mobile — signing out. Reason: ${reason}`);
             }
 
             console.log(`Force logout triggered. Reason: ${reason || 'Unknown'}`);
+            routeTrackingService.stopTracking();
+            await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+            try {
+                localStorage.removeItem('paradigm:cachedUser');
+                await Preferences.remove({ key: 'paradigm:cachedUser' });
+            } catch { /* ignore */ }
             set({ error: reason || 'Your session has expired. Please log in again.', loading: false, user: null });
             get().resetAttendance();
         },
