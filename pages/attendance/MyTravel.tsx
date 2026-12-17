@@ -73,7 +73,7 @@ const MyTravel: React.FC = () => {
 
       <p className="mt-3 text-xs text-muted">
         T1 = home → first site, T2 = last site → home. Worked = Punch In → Punch Out − (T1 + T2) − breaks, plus your
-        travel up to the daily allowance (90 min). A full day needs 8 worked hours. Days are saved when you end your day at home.
+        travel up to the daily allowance (90 min). A full day needs 8 worked hours, and your time inside sites must be at least 70% of first Site In → last Site Out minus breaks (or at least 6 hours). Days are saved when you end your day at home.
       </p>
       {toast && <Toast message={toast.message} type={toast.type} onDismiss={() => setToast(null)} />}
     </div>

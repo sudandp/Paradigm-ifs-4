@@ -1,6 +1,6 @@
 import { differenceInMinutes, parseISO } from 'date-fns';
 import type { AttendanceEvent, StaffAttendanceRules, FieldAttendanceViolation } from '../types';
-import { calculateFieldHomeDay, isHomeDayActive, localDayKey, type FieldHomeDayResult } from './fieldHomeDay';
+import { calculateFieldHomeDay, gradeHomeDay, isHomeDayActive, localDayKey, type FieldHomeDayResult } from './fieldHomeDay';
 
 export interface SiteTravelBreakdown {
   totalHours: number;
@@ -171,6 +171,8 @@ export interface FieldStatusFinal {
   workedHours: number;
   fullDayHours: number;
   fractional: boolean;
+  /** Share of a full day achieved (home-to-home: lower of hours share and on-site share). */
+  fraction?: number;
 }
 /** First day the 6-hour rule applies when settings don't name one. Earlier days keep the old rule. */
 export const DEFAULT_SITE_HOURS_RULE_START = '2026-12-18';
@@ -360,12 +362,13 @@ function getHomeToHomeFieldStatus(
   const active = homeDay.w1Minutes + homeDay.travelMinutes;
   const breakdown: SiteTravelBreakdown = {
     totalHours: worked / 60,
-    siteHours: homeDay.w1Minutes / 60,
+    siteHours: homeDay.onSiteMinutes / 60,
     travelHours: homeDay.travelMinutes / 60,
-    siteMinutes: homeDay.w1Minutes,
+    siteMinutes: homeDay.onSiteMinutes,
     travelMinutes: homeDay.travelMinutes,
     totalActiveMinutes: active,
-    sitePercentage: active > 0 ? (homeDay.w1Minutes / active) * 100 : 0,
+    // On-site share of X - T - breaks (the 70% check).
+    sitePercentage: homeDay.w1Minutes > 0 ? (homeDay.onSiteMinutes / homeDay.w1Minutes) * 100 : 0,
     travelPercentage: active > 0 ? (homeDay.travelMinutes / active) * 100 : 0,
     siteVisits: homeDay.siteVisits,
   };
@@ -379,13 +382,14 @@ function getHomeToHomeFieldStatus(
   }
 
   const halfDay = (rules.minimumHoursHalfDay && rules.minimumHoursHalfDay <= 3) ? rules.minimumHoursHalfDay : 3;
-  // Full day: at least 8 worked hours (X - T - breaks + travel credit up to the allowance).
-  const fullDayMinutes = (rules.homeDayFullDayHours ?? DEFAULT_HOME_DAY_FULL_HOURS) * 60;
-  const status: 'P' | '0.5P' | 'A' = worked >= fullDayMinutes ? 'P' : worked / 60 >= halfDay ? '0.5P' : 'A';
+  // Full day: worked (X - T - breaks + travel credit) >= 8 h AND time inside sites >= 70% of X - T - breaks
+  // (or >= 6 h). Short of that, the day is worth the share achieved (e.g. 0.85P); see gradeHomeDay.
+  const grade = gradeHomeDay(homeDay, rules);
+  const status: 'P' | '0.5P' | 'A' = grade.meetsFullDay ? 'P' : worked / 60 >= halfDay ? '0.5P' : 'A';
 
   const grantedByManager = status !== 'P' && !!(violation && violation.attendanceGranted === true);
   return {
     status: grantedByManager ? 'P' : status, breakdown, hasViolation: status !== 'P', grantedByManager, homeDay,
-    final: { workedHours: worked / 60, fullDayHours: fullDayMinutes / 60, fractional: true },
+    final: { workedHours: worked / 60, fullDayHours: grade.fullDayMinutes / 60, fractional: true, fraction: grade.fraction },
   };
 }

@@ -3,7 +3,7 @@
 import { differenceInMinutes, parseISO, isSameDay, format, startOfDay, isAfter, subDays } from 'date-fns';
 import type { AttendanceEvent, DailyAttendanceStatus, RoutePoint } from '../types';
 import { getFieldStaffStatus, type FieldStatusFinal } from './fieldStaffTracking';
-import { calculateFieldHomeDay, isHomeDayActive } from './fieldHomeDay';
+import { calculateFieldHomeDay, gradeHomeDay, isHomeDayActive } from './fieldHomeDay';
 import { FIXED_HOLIDAYS } from './constants';
 import { evaluateSiteStaffStatus } from './siteStaffCalculations';
 import { calculateDistanceMeters } from './locationUtils';
@@ -1130,7 +1130,8 @@ function evaluateAttendanceStatusCore(params: {
           // worked fraction of a full day, e.g. 7h50 of 8h = 0.98P.
           workStatus = fieldStatus;
           if (fieldFinal.fractional && fieldStatus === '0.5P' && fieldFinal.fullDayHours > 0) {
-              const frac = Math.min(0.99, Math.max(0.01, Math.round((fieldFinal.workedHours / fieldFinal.fullDayHours) * 100) / 100));
+              const share = fieldFinal.fraction ?? fieldFinal.workedHours / fieldFinal.fullDayHours;
+              const frac = Math.min(0.99, Math.max(0.01, Math.round(share * 100) / 100));
               workStatus = `${frac.toFixed(2)}P`;
           }
       } else {
@@ -1195,6 +1196,13 @@ function evaluateAttendanceStatusCore(params: {
       }
 
       const workedHrs = fieldFinal ? fieldFinal.workedHours : (workingHours || 0);
+
+      // Home-to-home day: the share achieved (hours and on-site time) plus permission for the rest.
+      if (fieldFinal?.fraction !== undefined && workedHrs > 0) {
+          if (fieldFinal.fraction >= 1) return 'P';
+          const f = Math.min(0.99, Math.max(0.01, Math.round(fieldFinal.fraction * 100) / 100));
+          return `${f.toFixed(2)}P+${(Math.round((1 - f) * 100) / 100).toFixed(2)}RP`;
+      }
 
       // If employee physically worked partial day (calculate exact fractions matching calendar view, e.g. 0.87P+0.13RP)
       if (workedHrs > 0 && workedHrs < permFull) {
@@ -1859,8 +1867,10 @@ export function getEarlyDepartureDeductions(
     // The shortfall is covered only if the pool can cover all of it; otherwise the day stays e.g. 0.98P.
     const homeDay = !!rules && isHomeDayActive(rules, new Date(`${dateStr}T12:00:00`));
     if (homeDay) {
-      workedMins = calculateFieldHomeDay(dayEvents, [], { allowanceMinutes: rules.homeTravelAllowanceMinutes ?? 90 }).finalWorkedMinutes;
-      dayTargetMins = (rules.homeDayFullDayHours ?? 8) * 60;
+      // Shortfall = the larger of: hours short of 8 h, and site time short of 70% of X - T - breaks (or 6 h).
+      const hd = calculateFieldHomeDay(dayEvents, [], { allowanceMinutes: rules.homeTravelAllowanceMinutes ?? 90 });
+      workedMins = hd.finalWorkedMinutes;
+      dayTargetMins = workedMins + gradeHomeDay(hd, rules).shortfallMinutes;
     } else {
       workedMins = Math.round(calculateWorkingHours(dayEvents).workingHours * 60);
     }

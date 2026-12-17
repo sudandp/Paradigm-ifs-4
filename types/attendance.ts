@@ -207,6 +207,10 @@ export interface StaffAttendanceRules {
   homeTravelAllowanceMinutes?: number;
   /** Home-to-home: worked hours (X - T - breaks + travel credit) needed for a full day. Default 8. */
   homeDayFullDayHours?: number;
+  /** Home-to-home: time inside sites needed, as % of X - T - breaks. Default 70. */
+  homeDayMinSitePercent?: number;
+  /** Home-to-home: ...or at least this many hours inside sites. Default 6. */
+  homeDayMinSiteHours?: number;
   /** Radius (m) around the registered home that counts as "at home". Default 200. */
   homeRadiusMeters?: number;
   /** Block punches outside home/site geofences instead of only flagging them. */
