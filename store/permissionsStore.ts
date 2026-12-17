@@ -38,7 +38,7 @@ const defaultPermissions: Record<UserRole, Permission[]> = {
     'manage_policies', 'manage_insurance', 'manage_enrollment_rules',
     'manage_uniforms', 'view_invoice_summary', 'view_verification_costing',
     'view_field_staff_tracking', 'manage_modules', 'access_support_desk',
-    'view_my_team', 'view_field_reports', 'manage_biometric_devices', 'manage_device_approvals', 'view_kiosk_monitoring', 'manage_linked_devices',
+    'view_my_team', 'view_field_reports', 'view_my_travel', 'approve_travel_reimbursement', 'manage_biometric_devices', 'manage_device_approvals', 'view_kiosk_monitoring', 'manage_linked_devices',
     'manage_gate_registration', 'view_gate_logs', 'manage_gate_kiosk',
     'manage_geo_locations', 'view_my_locations', 'view_profile',
     'view_referrals', 'view_candidate_referrals', 'view_business_referrals', 'view_my_referrals',
@@ -63,7 +63,7 @@ const defaultPermissions: Record<UserRole, Permission[]> = {
     'view_paradigm_assist', 'manage_paradigm_assist'
   ],
   finance: [
-    'view_invoice_summary',
+    'view_invoice_summary', 'approve_travel_reimbursement',
     'view_verification_costing',
     'view_own_attendance',
     'apply_for_leave',
@@ -85,7 +85,7 @@ const defaultPermissions: Record<UserRole, Permission[]> = {
     'manage_policies', 'manage_insurance', 'manage_enrollment_rules',
     'manage_uniforms', 'view_invoice_summary', 'view_verification_costing',
     'view_field_staff_tracking', 'manage_modules', 'access_support_desk',
-    'view_my_team', 'view_field_reports', 'manage_biometric_devices', 'manage_device_approvals', 'view_kiosk_monitoring', 'manage_linked_devices',
+    'view_my_team', 'view_field_reports', 'view_my_travel', 'approve_travel_reimbursement', 'manage_biometric_devices', 'manage_device_approvals', 'view_kiosk_monitoring', 'manage_linked_devices',
     'manage_gate_registration', 'view_gate_logs', 'manage_gate_kiosk',
     'manage_geo_locations', 'view_my_locations', 'view_profile',
     'view_referrals', 'view_candidate_referrals', 'view_business_referrals', 'view_my_referrals',
@@ -100,7 +100,7 @@ const defaultPermissions: Record<UserRole, Permission[]> = {
     'view_helpdesk_tickets', 'view_preventive_maintenance', 'view_contract_manager', 'view_resident_portal',
     'view_all_attendance', 'view_own_attendance',
     'apply_for_leave', 'manage_leave_requests', 'access_support_desk',
-    'view_my_team', 'view_field_reports', 'view_field_staff_tracking',
+    'view_my_team', 'view_field_reports', 'view_field_staff_tracking', 'view_my_travel', 'approve_travel_reimbursement',
     'manage_geo_locations', 'view_my_locations', 'view_profile',
     'download_attendance_report',
     'view_mobile_nav_home', 'view_mobile_nav_profile',
@@ -111,7 +111,7 @@ const defaultPermissions: Record<UserRole, Permission[]> = {
     'view_mobile_nav_home', 'view_mobile_nav_tasks', 'view_mobile_nav_profile',
     'view_paradigm_assist'
   ],
-  field_staff: ['create_enrollment', 'view_own_attendance', 'apply_for_leave', 'access_support_desk', 'view_profile',
+  field_staff: ['create_enrollment', 'view_own_attendance', 'apply_for_leave', 'access_support_desk', 'view_profile', 'view_my_travel',
     'view_mobile_nav_home', 'view_mobile_nav_tasks', 'view_mobile_nav_profile',
     'view_paradigm_assist'
   ],
@@ -129,7 +129,7 @@ const defaultPermissions: Record<UserRole, Permission[]> = {
     'manage_policies', 'manage_insurance', 'manage_enrollment_rules',
     'manage_uniforms', 'view_invoice_summary', 'view_verification_costing',
     'view_field_staff_tracking', 'manage_modules', 'access_support_desk',
-    'view_my_team', 'view_field_reports', 'manage_biometric_devices', 'manage_device_approvals', 'view_kiosk_monitoring', 'manage_linked_devices',
+    'view_my_team', 'view_field_reports', 'view_my_travel', 'approve_travel_reimbursement', 'manage_biometric_devices', 'manage_device_approvals', 'view_kiosk_monitoring', 'manage_linked_devices',
     'manage_gate_registration', 'view_gate_logs', 'manage_gate_kiosk',
     'manage_geo_locations', 'view_my_locations', 'view_profile',
     'view_referrals', 'view_candidate_referrals', 'view_business_referrals', 'view_my_referrals',
@@ -156,11 +156,13 @@ const defaultPermissions: Record<UserRole, Permission[]> = {
     'view_mobile_nav_home', 'view_mobile_nav_tasks', 'view_mobile_nav_profile'
   ],
   finance_manager: [
+    'approve_travel_reimbursement',
     'view_all_submissions', 'view_entity_management', 'view_templates_hub', 'view_invoice_summary',
     'view_verification_costing', 'view_own_attendance', 'apply_for_leave', 'view_profile',
     'view_mobile_nav_home', 'view_mobile_nav_tasks', 'view_mobile_nav_profile'
   ],
   business_developer: [
+    'view_my_travel',
     'view_crm_pipeline', 'view_my_referrals', 'access_support_desk', 'view_profile',
     'view_mobile_nav_home', 'view_mobile_nav_tasks', 'view_mobile_nav_profile'
   ],

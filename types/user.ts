@@ -39,6 +39,8 @@ export type Permission =
   | 'access_support_desk'
   | 'view_my_team'
   | 'view_field_reports'
+  | 'view_my_travel'
+  | 'approve_travel_reimbursement'
   | 'manage_biometric_devices'
   | 'manage_device_approvals'
   | 'view_kiosk_monitoring'

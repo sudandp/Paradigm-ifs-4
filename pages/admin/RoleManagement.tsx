@@ -94,6 +94,8 @@ export const allPermissions: { key: Permission; name: string; description: strin
     // Operations & Team
     { key: 'manage_tasks', name: 'Manage Tasks', description: 'Create, assign, and manage all organizational tasks, including escalations.', category: 'Operations & Team' },
     { key: 'view_field_reports', name: 'View Field Reports', description: 'Access and review daily reports submitted by field staff.', category: 'Operations & Team' },
+    { key: 'view_my_travel', name: 'View My Travel', description: 'Field staff: see own home-to-home days, travel time, km and reimbursement.', category: 'Operations & Team' },
+    { key: 'approve_travel_reimbursement', name: 'Approve Travel Reimbursement', description: 'Review field staff travel days, change km with a reason, approve and update monthly claims.', category: 'Operations & Team' },
     { key: 'view_my_team', name: 'View My Team', description: 'Access the My Team page to view detailed team metrics.', category: 'Operations & Team' },
 
     // Uniforms & Kit

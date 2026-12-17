@@ -11,8 +11,8 @@ import Input from '../../components/ui/Input';
 import Select from '../../components/ui/Select';
 import { useDevice } from '../../hooks/useDevice';
 import LoadingScreen from '../../components/ui/LoadingScreen';
-import BlurhashImage from '../../components/ui/BlurhashImage';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
+import EvidenceTile from '../../components/attendance/EvidenceTile';
 
 
 // --- PDF Preview Component ---
@@ -221,7 +221,7 @@ const PdfPreviewModal: React.FC<{
                     {report.evidence && report.evidence.length > 0 && (
                         <div style={{ marginTop: '20pt', background: '#ECFDF5', border: '1px solid #A7F3D0', padding: '12pt', borderRadius: '8pt', display: 'flex', alignItems: 'center' }}>
                             <span style={{ fontSize: '20px', marginRight: '10px' }}>📸</span>
-                            <span style={{ fontSize: '11pt', color: '#065F46' }}><strong>Captured Evidence:</strong> Attached {report.evidence.length} photos to this audit record.</span>
+                            <span style={{ fontSize: '11pt', color: '#065F46' }}><strong>Captured Evidence:</strong> Attached {report.evidence.length} file(s) to this audit record.</span>
                         </div>
                     )}
 
@@ -591,22 +591,11 @@ const FieldReports: React.FC = () => {
                                                     </h4>
                                                     <div className="grid grid-cols-2 gap-3">
                                                         {report.evidence && report.evidence.length > 0 ? report.evidence.map((ev, i) => (
-                                                            <div key={i} className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-muted/20">
-                                                                <BlurhashImage 
-                                                                    src={ev.url} 
-                                                                    seed={ev.url || `ev-${i}`} 
-                                                                    alt="Field Evidence" 
-                                                                    className="w-full h-full" 
-                                                                    imgClassName="w-full h-full object-cover transition-transform group-hover:scale-110" 
-                                                                />
-                                                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
-                                                                    <span className="text-[11px] text-white font-medium uppercase">{ev.category} • {format(new Date(ev.timestamp), 'HH:mm')}</span>
-                                                                </div>
-                                                            </div>
+                                                            <EvidenceTile key={ev.path ?? i} ev={ev} />
                                                         )) : (
                                                             <div className="col-span-2 border-2 border-dashed border-border rounded-xl p-6 text-center">
                                                                 <ImageIcon className="h-6 w-6 text-muted-foreground/30 mx-auto mb-2" />
-                                                                <p className="text-[11px] text-muted">No evidence photos captured</p>
+                                                                <p className="text-[11px] text-muted">No evidence attached</p>
                                                             </div>
                                                         )}
                                                     </div>

@@ -170,6 +170,9 @@ const TicketDetail = lazyWithRetry(() => import('./pages/support/TicketDetail'))
 const Alerts = lazyWithRetry(() => import('./pages/support/Alerts'));
 const MyTeam = lazyWithRetry(() => import('./pages/my-team/MyTeamPage'));
 const FieldReports = lazyWithRetry(() => import('./pages/my-team/FieldReports'));
+const MyTravel = lazyWithRetry(() => import('./pages/attendance/MyTravel'));
+const TravelApprovals = lazyWithRetry(() => import('./pages/finance/TravelApprovals'));
+const HelpdeskDepartments = lazyWithRetry(() => import('./pages/admin/HelpdeskDepartments'));
 const Tasks = lazyWithRetry(() => import('./pages/tasks/TaskManagement'));
 const TeamMemberProfile = lazyWithRetry(() => import('./pages/my-team/TeamMemberProfile'));
 const ReportingStructure = lazyWithRetry(() => import('./pages/my-team/ReportingStructure'));
@@ -2479,6 +2482,14 @@ const App: React.FC = () => {
             <Route path="verification/id-cards" element={<IdCardPrinting />} />
           </Route>
 
+          {/* Home-to-home field day: travel + reimbursement */}
+          <Route element={<ProtectedRoute requiredPermission="view_my_travel" />}>
+            <Route path="attendance/my-travel" element={<MyTravel />} />
+          </Route>
+          <Route element={<ProtectedRoute requiredPermission="approve_travel_reimbursement" />}>
+            <Route path="finance/travel-approvals" element={<TravelApprovals />} />
+          </Route>
+
           {/* Admin */}
           <Route element={<ProtectedRoute requiredPermission="manage_users" />}>
             <Route path="admin/users" element={<UserManagement />} />
@@ -2508,6 +2519,7 @@ const App: React.FC = () => {
             <Route path="admin/roles" element={<RoleManagement />} />
             <Route path="admin/roles/add" element={<AddRolePage />} />
             <Route path="admin/roles/edit/:id" element={<AddRolePage />} />
+            <Route path="admin/helpdesk-departments" element={<HelpdeskDepartments />} />
           </Route>
           <Route element={<ProtectedRoute requiredPermission="manage_modules" />}>
             <Route path="admin/modules" element={<ModuleManagement />} />
@@ -2715,6 +2727,9 @@ const App: React.FC = () => {
           <Route element={<ProtectedRoute requiredPermission="access_support_desk" />}>
             <Route path="support" element={<SupportDashboard />} />
             <Route path="support/alerts" element={<Alerts />} />
+          </Route>
+          {/* Anyone signed in may raise a ticket and open their own; RLS limits which tickets load. */}
+          <Route element={<ProtectedRoute requiredPermission="view_profile" />}>
             <Route path="support/ticket/new" element={<NewTicketPage />} />
             <Route path="support/ticket/:id" element={<TicketDetail />} />
           </Route>

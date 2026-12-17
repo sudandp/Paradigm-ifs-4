@@ -403,7 +403,10 @@ const AttendanceActionPage: React.FC = () => {
                 ? false
                 : (attendance?.[currentWorkTypeCategory]?.enableFieldReport ?? true);
             
-            if (!isCheckIn && !isBreakIn && !isBreakOut && !actionParam?.includes('site-ot') && settings.enabled && enableFieldReport && !bypassReport) {
+            // Field report on check-out: shown when the global geofence switch is on (legacy behaviour),
+            // or when "Enable Field Reports" is explicitly ticked for this staff category.
+            const fieldReportExplicitlyOn = currentWorkTypeCategory !== 'office' && attendance?.[currentWorkTypeCategory]?.enableFieldReport === true;
+            if (!isCheckIn && !isBreakIn && !isBreakOut && !actionParam?.includes('site-ot') && (settings.enabled || fieldReportExplicitlyOn) && enableFieldReport && !bypassReport) {
                 setIsReportModalOpen(true); setIsSubmitting(false); return;
             }
 

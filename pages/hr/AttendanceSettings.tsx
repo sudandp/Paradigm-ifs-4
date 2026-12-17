@@ -998,7 +998,7 @@ const AttendanceSettings: React.FC = () => {
                         <Checkbox
                             id="enableFieldReport"
                             label="Enable Field Reports"
-                            description="Automatically trigger field report submission upon check-out when geofencing is enabled."
+                            description="Ask for a field report on every Site Out / check-out for this staff category."
                             checked={currentRules.enableFieldReport ?? true}
                             onChange={(e) => handleSettingChange('enableFieldReport', e.target.checked)}
                         />
@@ -1709,6 +1709,79 @@ const AttendanceSettings: React.FC = () => {
                         </section>
                     )}
 
+
+                    {/* Home-to-Home Field Day - Only for Field Staff */}
+                    {activeTab === 'field' && (
+                    <section className="pt-6 border-t border-border">
+                        <h3 className="text-lg font-semibold text-primary-text mb-4 flex items-center">
+                            <Clock className="mr-2 h-5 w-5 text-muted" />
+                            Home-to-Home Field Day
+                        </h3>
+                        <div className="space-y-4 mb-4">
+                            <Checkbox
+                                id="enableHomeToHomeDay"
+                                label="Start and end the day at home"
+                                description="Punch In at home, Site In / Site Out at each site, Punch Out at home. Worked hours = first Site In to last Site Out, adjusted by home travel time."
+                                checked={currentRules.enableHomeToHomeDay || false}
+                                onChange={(e) => {
+                                    handleSettingChange('enableHomeToHomeDay', e.target.checked);
+                                    // Default to tomorrow so staff already logged in today are not affected.
+                                    if (e.target.checked && !currentRules.homeToHomeStartDate) {
+                                        const t = new Date();
+                                        t.setDate(t.getDate() + 1);
+                                        handleSettingChange('homeToHomeStartDate', `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`);
+                                    }
+                                }}
+                            />
+                            <Checkbox
+                                id="enforceGeofence"
+                                label="Mandatory geofence (block punches)"
+                                description="Punch In / Punch Out only at the registered home or a site; Site In / Site Out only inside a site radius. Punches elsewhere are refused instead of flagged."
+                                checked={currentRules.enforceGeofence || false}
+                                onChange={(e) => handleSettingChange('enforceGeofence', e.target.checked)}
+                            />
+                        </div>
+                        {currentRules.enableHomeToHomeDay && (
+                            <>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-4">
+                                    <Input
+                                        label="Start date"
+                                        id="homeToHomeStartDate"
+                                        type="date"
+                                        value={currentRules.homeToHomeStartDate ?? ''}
+                                        onChange={(e) => handleSettingChange('homeToHomeStartDate', e.target.value || null)}
+                                        title="The rules and mandatory geofence apply from this day. Sessions started earlier finish under the old rules."
+                                    />
+                                    <Input
+                                        label="Home travel allowance (minutes)"
+                                        id="homeTravelAllowanceMinutes"
+                                        type="number"
+                                        min="0"
+                                        value={currentRules.homeTravelAllowanceMinutes ?? 90}
+                                        onChange={(e) => handleSettingChange('homeTravelAllowanceMinutes', Math.max(0, parseInt(e.target.value) || 0))}
+                                    />
+                                    <Input
+                                        label="Home radius (metres)"
+                                        id="homeRadiusMeters"
+                                        type="number"
+                                        min="50"
+                                        value={currentRules.homeRadiusMeters ?? 200}
+                                        onChange={(e) => handleSettingChange('homeRadiusMeters', Math.max(50, parseInt(e.target.value) || 200))}
+                                    />
+                                </div>
+                                <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                                    <ul className="text-sm text-blue-400 space-y-1 list-disc list-inside">
+                                        <li><strong>T1</strong> = Punch In (home) → first Site In; <strong>T2</strong> = last Site Out → Punch Out (home)</li>
+                                        <li><strong>W1</strong> = first Site In → last Site Out, minus breaks</li>
+                                        <li>T1 + T2 ≤ {currentRules.homeTravelAllowanceMinutes ?? 90} min → added to worked hours</li>
+                                        <li>T1 + T2 &gt; {currentRules.homeTravelAllowanceMinutes ?? 90} min → the excess is deducted from W1</li>
+                                        <li>Home-to-home GPS km is reimbursed at the vehicle rate set under Travel &amp; Fuel</li>
+                                    </ul>
+                                </div>
+                            </>
+                        )}
+                    </section>
+                    )}
 
                     {/* Site & Travel Tracking - Only for Field Staff */}
                     {activeTab === 'field' && (

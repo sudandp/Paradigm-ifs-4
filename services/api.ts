@@ -12552,42 +12552,8 @@ export const api = {
       return offlineTicket;
     }
 
-    // Auto assignment logic for Software related issues
-    const isSoftwareIssue = ticketData.category === 'Software Developer' || 
-                            (ticketData.category && ticketData.category.toLowerCase().includes('software')) ||
-                            (ticketData.title && ticketData.title.toLowerCase().includes('software')) ||
-                            (ticketData.description && ticketData.description.toLowerCase().includes('software'));
-
-    if (isSoftwareIssue && !ticketData.assignedToId) {
-      try {
-        // Query users with developer role_id or role
-        const { data: devUsers } = await supabase
-          .from('users')
-          .select('id, name')
-          .or('role.eq.developer,role_id.eq.developer');
-        
-        if (devUsers && devUsers.length > 0) {
-          // Assign to the first developer
-          ticketData.assignedToId = devUsers[0].id;
-          ticketData.assignedToName = devUsers[0].name;
-          ticketData.status = 'In Progress'; // Set to In Progress since it is assigned
-        } else {
-          // No developer found, assign to admin directly
-          const { data: adminUsers } = await supabase
-            .from('users')
-            .select('id, name')
-            .or('role.eq.admin,role_id.eq.admin,role.eq.super_admin,role_id.eq.super_admin');
-          
-          if (adminUsers && adminUsers.length > 0) {
-            ticketData.assignedToId = adminUsers[0].id;
-            ticketData.assignedToName = adminUsers[0].name;
-            ticketData.status = 'In Progress';
-          }
-        }
-      } catch (err) {
-        console.error('[Support] Auto-assignment failed:', err);
-      }
-    }
+    // Department + assignee + SLA + ticket number are set by the server on insert
+    // (trigger route_support_ticket, migration 20261217140000_helpdesk_departments.sql).
 
     // If an attachment was provided with a File object, upload it to the support attachments bucket
     const attachment: any = (ticketData as any).attachment;
@@ -12647,38 +12613,17 @@ export const api = {
         title: `Support Ticket: #${ticketData.ticketNumber}`
     });
 
-    if (ticketData.assignedToId && insertData) {
-      try {
-        const notificationMsg = `${ticketData.raisedByName || 'A user'} raised a ticket and assigned it to you: ${ticketData.title}`;
-        await supabase.from('notifications').insert({
-          user_id: ticketData.assignedToId,
-          message: notificationMsg,
-          type: 'task_assigned',
-          link_to: `/support/ticket/${insertData.id || insertData.Id}`,
-          severity: 'High',
-          metadata: {
-            ticketId: insertData.id || insertData.Id,
-            ticketNumber: ticketData.ticketNumber,
-            employeeName: ticketData.raisedByName,
-            employeeId: ticketData.raisedById
-          }
-        });
-
-        // Trigger push via Edge Function
-        supabase.functions.invoke('send-notification', {
-          body: {
-            userIds: [ticketData.assignedToId],
-            title: `Support Ticket Assigned: #${ticketData.ticketNumber}`,
-            message: notificationMsg,
-            data: {
-              link: `/support/ticket/${insertData.id || insertData.Id}`,
-              ticketId: insertData.id || insertData.Id
-            }
-          }
-        }).catch(err => console.warn('Failed to send assignee FCM push:', err));
-      } catch (err) {
-        console.warn('Failed to create assignee notification:', err);
-      }
+    // In-app notification to the assignee is written by the server; send the push here.
+    const assigneeId: string | null = insertData?.assigned_to_id ?? null;
+    if (assigneeId && assigneeId !== ticketData.raisedById) {
+      supabase.functions.invoke('send-notification', {
+        body: {
+          userIds: [assigneeId],
+          title: `Support Ticket Assigned: #${insertData.ticket_number ?? ticketData.ticketNumber}`,
+          message: `${ticketData.raisedByName || 'A user'} raised a ticket: ${ticketData.title}`,
+          data: { link: `/support/ticket/${insertData.id}`, ticketId: insertData.id }
+        }
+      }).catch(err => console.warn('Failed to send assignee FCM push:', err));
     }
 
     const formatted = parseAttachmentFallback(toCamelCase(insertData));
@@ -13849,13 +13794,15 @@ export const api = {
 
     const { data: { publicUrl } } = supabase.storage.from(TASK_ATTACHMENTS_BUCKET).getPublicUrl(fileName);
 
-    // 2. Real Email Sending via Edge Function
+    // 2. Real Email Sending via Edge Function — to the manager's own address
     let emailSent = false;
     try {
-        console.log("Invoking sending-email function...");
+        const { data: manager } = await supabase.from('users').select('email').eq('id', managerId).maybeSingle();
+        const managerEmail = (manager as any)?.email as string | undefined;
+        if (!managerEmail) throw new Error(`No email address on file for ${managerName || 'the manager'}`);
         const { error: fnError } = await supabase.functions.invoke('send-email', {
             body: {
-                to: [managerId === 'f06f05d9-cf5f-4e4d-a0b4-9534fd2d1e7b' ? 'sudhan@paradigmfms.com' : 'sudhan@paradigmfms.com'], // Hardcoded for testing as requested
+                to: [managerEmail],
                 subject: `New Field Report from ${submitterName}`,
                 html: `<p>Hi,</p><p>${submitterName} has submitted a new field report.</p><p><a href="${publicUrl}">Click here to view the report</a></p>`,
                 attachments: [
@@ -13894,7 +13841,7 @@ export const api = {
         const body = encodeURIComponent(`Hi,\n\nPlease find the field report attached:\n${publicUrl}\n\nSubmitted by: ${submitterName}\nReport ID: ${reportId}`);
         
          setTimeout(() => {
-            window.open(`mailto:sudhan@paradigmfms.com?subject=${subject}&body=${body}`, '_blank');
+            window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
         }, 500);
     }
   },
@@ -14096,6 +14043,9 @@ export const api = {
       if (user.role !== 'field_staff') return;
 
       const rules = settings.field;
+      // Home-to-home mode grades on final worked hours (utils/fieldHomeDay.ts), not site %.
+      const { isHomeDayActive } = await import('../utils/fieldHomeDay');
+      if (isHomeDayActive(rules, date)) return;
       if (!rules.enableSiteTimeTracking) return;
 
       // 4. Validate

@@ -1,5 +1,6 @@
 import { differenceInMinutes, parseISO } from 'date-fns';
 import type { AttendanceEvent, StaffAttendanceRules, FieldAttendanceViolation } from '../types';
+import { calculateFieldHomeDay, isHomeDayActive, type FieldHomeDayResult } from './fieldHomeDay';
 
 export interface SiteTravelBreakdown {
   totalHours: number;
@@ -253,7 +254,13 @@ export function getFieldStaffStatus(
   breakdown: SiteTravelBreakdown;
   hasViolation: boolean;
   grantedByManager: boolean;
+  homeDay?: FieldHomeDayResult;
 } {
+  const day = processingDate ?? (events[0]?.timestamp ? new Date(events[0].timestamp) : new Date());
+  if (isHomeDayActive(rules, day)) {
+    return getHomeToHomeFieldStatus(events, rules, violation);
+  }
+
   const graceMinutes = rules.fieldStaffGraceMinutes ?? 15;
   const breakdown = calculateSiteTravelTime(events, graceMinutes, userRole, processingDate);
   const minSite = rules.minimumSitePercentage ?? 75;
@@ -303,4 +310,45 @@ export function getFieldStaffStatus(
 
   // Use the tiered status from validation
   return { status: validation.status, breakdown, hasViolation: true, grantedByManager: false };
+}
+
+/**
+ * Home-to-home mode: final worked hours = W1 ± home travel (see utils/fieldHomeDay.ts),
+ * graded against the field full-day / half-day hour thresholds.
+ */
+function getHomeToHomeFieldStatus(
+  events: AttendanceEvent[],
+  rules: StaffAttendanceRules,
+  violation?: FieldAttendanceViolation
+): ReturnType<typeof getFieldStaffStatus> {
+  const homeDay = calculateFieldHomeDay(events, [], {
+    allowanceMinutes: rules.homeTravelAllowanceMinutes ?? 90,
+  });
+  const worked = homeDay.finalWorkedMinutes;
+  const active = homeDay.w1Minutes + homeDay.travelMinutes;
+  const breakdown: SiteTravelBreakdown = {
+    totalHours: worked / 60,
+    siteHours: homeDay.w1Minutes / 60,
+    travelHours: homeDay.travelMinutes / 60,
+    siteMinutes: homeDay.w1Minutes,
+    travelMinutes: homeDay.travelMinutes,
+    totalActiveMinutes: active,
+    sitePercentage: active > 0 ? (homeDay.w1Minutes / active) * 100 : 0,
+    travelPercentage: active > 0 ? (homeDay.travelMinutes / active) * 100 : 0,
+    siteVisits: homeDay.siteVisits,
+  };
+
+  if (worked === 0) {
+    const grantedByManager = !!(violation && violation.attendanceGranted === true && homeDay.siteVisits > 0);
+    return { status: grantedByManager ? 'P' : 'A', breakdown, hasViolation: homeDay.siteVisits === 0, grantedByManager, homeDay };
+  }
+
+  const fullDay = (rules.minimumHoursFullDay && rules.minimumHoursFullDay <= 6) ? rules.minimumHoursFullDay : 6;
+  const halfDay = (rules.minimumHoursHalfDay && rules.minimumHoursHalfDay <= 3) ? rules.minimumHoursHalfDay : 3;
+  const hours = worked / 60;
+  let status: 'P' | '0.5P' | 'A' = hours >= fullDay - 0.25 ? 'P' : hours >= halfDay ? '0.5P' : 'A';
+
+  const grantedByManager = status !== 'P' && !!(violation && violation.attendanceGranted === true);
+  if (grantedByManager) status = 'P';
+  return { status, breakdown, hasViolation: status !== 'P' || grantedByManager, grantedByManager, homeDay };
 }

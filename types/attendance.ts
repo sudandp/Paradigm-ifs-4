@@ -54,6 +54,9 @@ export interface AttendanceEvent {
 
   /** GPS-recorded travel distance in kilometres for this event leg. */
   travelDistance?: number | null;
+
+  /** Where the punch was made: the user's registered home, a geofenced site, or elsewhere. */
+  locationKind?: 'home' | 'site' | 'other' | null;
 }
 
 export interface RoutePoint {
@@ -194,6 +197,16 @@ export interface StaffAttendanceRules {
   useWorkedDaysForEarnedLeave?: boolean;
   enableSickLeaveAccrual?: boolean;
   fieldStaffGraceMinutes?: number;
+  // Home-to-home field day: start/end day at home, T1 = home -> first site, T2 = last site -> home.
+  enableHomeToHomeDay?: boolean;
+  /** First day (yyyy-MM-dd, local) the home-to-home rules and mandatory geofence apply. Empty = immediately. */
+  homeToHomeStartDate?: string | null;
+  /** Travel allowance (T1 + T2) in minutes. Within it, travel is added to worked hours; beyond it, the excess is deducted. Default 90. */
+  homeTravelAllowanceMinutes?: number;
+  /** Radius (m) around the registered home that counts as "at home". Default 200. */
+  homeRadiusMeters?: number;
+  /** Block punches outside home/site geofences instead of only flagging them. */
+  enforceGeofence?: boolean;
   holidayPool?: { name: string; date: string }[];
   // Device limits configuration
   deviceLimits?: {

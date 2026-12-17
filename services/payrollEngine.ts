@@ -323,6 +323,7 @@ export async function runPayrollEngine(opts: {
         .select('net_amount')
         .eq('user_id', userId)
         .eq('claim_month', opts.month + '-01')
+        .in('status', ['approved', 'paid'])
         .maybeSingle();
 
       // Load site_staff_config for CTC (field: ctc_per_month, salary_divisor)

@@ -553,6 +553,8 @@ export const ENTERPRISE_PILLARS: PillarConfig[] = [
           children: [
             { id: 'site_audit_rep', label: 'Site Audit Report', to: '/operations/snag-report?tab=site', permission: 'view_site_audit_report' },
             { id: 'field_rep', label: 'Field Reports', to: '/my-team/field-reports', permission: 'view_field_reports' },
+            { id: 'my_travel', label: 'My Travel', to: '/attendance/my-travel', permission: 'view_my_travel' },
+            { id: 'travel_approvals', label: 'Travel Approvals', to: '/finance/travel-approvals', permission: 'approve_travel_reimbursement' },
             { id: 'snag_rep', label: 'Snag Master Report', to: '/operations/snag-report?tab=snag', permission: 'view_snag_report' },
             { id: 'ppm_audit_rep', label: 'PPM Audit Report', to: '/operations/snag-report?tab=ppm', permission: 'view_ppm_audit_report' }
           ]
@@ -592,6 +594,7 @@ export const ENTERPRISE_PILLARS: PillarConfig[] = [
           icon: Lock,
           children: [
             { id: 'role_mgmt', label: 'Role Management', to: '/admin/roles', permission: 'manage_roles_and_permissions' },
+            { id: 'helpdesk_depts', label: 'Helpdesk Departments', to: '/admin/helpdesk-departments', permission: 'manage_roles_and_permissions' },
             { id: 'user_mgmt', label: 'User Management', to: '/admin/users', permission: 'manage_users' },
             { id: 'access_mod', label: 'Access Tasks & Modules', to: '/admin/modules', permission: 'manage_modules' },
             { id: 'wf_chart', label: '2D Workflow Visualizer', to: '/admin/workflow-chart', permission: 'manage_approval_workflow' }

@@ -4,7 +4,7 @@ import { api } from '../../services/api';
 import type { SupportTicket, TicketPost, User } from '../../types';
 import { useAuthStore } from '../../store/authStore';
 import { 
-    Clock, Tag, MessageSquare, Paperclip, Send, CheckCircle2, AlertCircle, Clock3, 
+    Clock, Tag, MessageSquare, Send, CheckCircle2, AlertCircle, Clock3, 
     Search, Filter, Loader2, ArrowLeft, MoreVertical, XCircle, Users, Phone, Video, Star, AlertTriangle, MessageCircle,
     ChevronDown, ChevronUp, Trash2
 } from 'lucide-react';
@@ -20,6 +20,7 @@ import { getProxyUrl } from '../../utils/fileUrl';
 import BlurhashImage from '../../components/ui/BlurhashImage';
 import { openWhatsApp } from '../../utils/urlHandler';
 import MobileTopBar from '../../components/navigation/MobileTopBar';
+import { getDepartmentMembers, DEPARTMENTS, type DepartmentMember } from '../../services/helpdeskService';
 
 
 const PriorityIndicator: React.FC<{ priority: SupportTicket['priority'] }> = ({ priority }) => {
@@ -54,6 +55,8 @@ const TicketDetail: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
     const [newPostContent, setNewPostContent] = useState('');
+    const [postInternal, setPostInternal] = useState(false);
+    const [deptMembers, setDeptMembers] = useState<DepartmentMember[]>([]);
     const [isPosting, setIsPosting] = useState(false);
     const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
     const [isMobileDetailsExpanded, setIsMobileDetailsExpanded] = useState(false);
@@ -98,6 +101,12 @@ const TicketDetail: React.FC = () => {
         };
         fetchData();
     }, [id, navigate]);
+
+    // Department roster: decides who may work the ticket and who it can be reassigned to.
+    useEffect(() => {
+        if (!ticket?.department) { setDeptMembers([]); return; }
+        getDepartmentMembers(ticket.department).then(setDeptMembers).catch(() => setDeptMembers([]));
+    }, [ticket?.department]);
     
     const handleAddPost = async () => {
         if (!newPostContent.trim() || !ticket || !user) return;
@@ -108,10 +117,13 @@ const TicketDetail: React.FC = () => {
                 authorId: user.id,
                 authorName: user.name,
                 authorRole: user.role,
-                content: newPostContent
+                content: newPostContent,
+                // Only sent when set, so older databases without is_internal keep working.
+                ...(postInternal ? { isInternal: true } : {})
             });
             setTicket(prev => prev ? { ...prev, posts: [...prev.posts, newPost] } : null);
             setNewPostContent('');
+            setPostInternal(false);
         } catch (e) {
             setToast({ message: 'Failed to add post.', type: 'error' });
         } finally {
@@ -218,7 +230,14 @@ const TicketDetail: React.FC = () => {
     if (!ticket) return null;
 
     const isRequester = user?.id === ticket.raisedById;
-    const canChangeStatus = userIsAdmin || user?.id === ticket.assignedToId;
+    const isDeptMember = !!user && deptMembers.some(m => m.userId === user.id);
+    const canChangeStatus = userIsAdmin || user?.id === ticket.assignedToId || isDeptMember;
+    const canWork = canChangeStatus;
+    const departmentName = DEPARTMENTS.find(d => d.id === ticket.department)?.name;
+    const reassign = (userId: string) => {
+        const m = deptMembers.find(x => x.userId === userId);
+        if (m) handleTicketUpdate({ assignedToId: m.userId, assignedToName: m.name });
+    };
 
     // All status options with their visual config
     const STATUS_OPTIONS: { value: SupportTicket['status']; label: string; icon: string; color: string }[] = [
@@ -519,7 +538,12 @@ const TicketDetail: React.FC = () => {
                     )}
 
                     <div className="space-y-4">
-                        {ticket.posts.map(post => (
+                        {ticket.posts.map(post => post.isInternal ? (
+                            <div key={post.id} className="rounded-xl border-2 border-amber-300 bg-amber-50/40">
+                                <p className="px-3 pt-2 text-[11px] font-bold uppercase tracking-wider text-amber-700">Internal note — not visible to the requester</p>
+                                <TicketPostComponent post={post} ticket={ticket} setTicket={setTicket} />
+                            </div>
+                        ) : (
                             <TicketPostComponent key={post.id} post={post} ticket={ticket} setTicket={setTicket} />
                         ))}
                     </div>
@@ -531,12 +555,17 @@ const TicketDetail: React.FC = () => {
                                 <textarea
                                     value={newPostContent}
                                     onChange={e => setNewPostContent(e.target.value)}
-                                    placeholder="Add a public reply..."
-                                    className="form-input w-full"
+                                    placeholder={postInternal ? 'Add an internal note (department only)...' : 'Add a public reply...'}
+                                    className={`form-input w-full ${postInternal ? 'border-amber-400 bg-amber-50/40' : ''}`}
                                     rows={3}
                                 />
                                 <div className="mt-2 flex justify-between items-center">
-                                    <Button variant="icon" size="sm" title="Attach file"><Paperclip className="h-5 w-5"/></Button>
+                                    {canWork ? (
+                                        <label className="flex items-center gap-2 text-xs font-semibold text-amber-700">
+                                            <input type="checkbox" checked={postInternal} onChange={e => setPostInternal(e.target.checked)} />
+                                            Internal note
+                                        </label>
+                                    ) : <span />}
                                     <Button onClick={handleAddPost} isLoading={isPosting}>
                                         <Send className="mr-2 h-4"/> Post
                                     </Button>
@@ -551,8 +580,29 @@ const TicketDetail: React.FC = () => {
                         <div className="bg-card p-4 rounded-xl shadow-card">
                             <h3 className="font-semibold text-primary-text mb-3">Ticket Details</h3>
                             <div className="space-y-2 text-sm">
-                                <div className="flex justify-between"><span className="text-muted">Assigned To:</span> <span className="font-semibold">{ticket.assignedToName || 'Unassigned'}</span></div>
+                                <div className="flex justify-between items-center gap-2"><span className="text-muted">Assigned To:</span>
+                                    {canWork && deptMembers.length > 0 ? (
+                                        <select
+                                            value={ticket.assignedToId ?? ''}
+                                            onChange={e => reassign(e.target.value)}
+                                            className="form-input !py-1 !text-sm max-w-[60%]"
+                                            aria-label="Reassign ticket"
+                                        >
+                                            {!ticket.assignedToId && <option value="">Unassigned</option>}
+                                            {ticket.assignedToId && !deptMembers.some(m => m.userId === ticket.assignedToId) && (
+                                                <option value={ticket.assignedToId}>{ticket.assignedToName}</option>
+                                            )}
+                                            {deptMembers.map(m => <option key={m.userId} value={m.userId}>{m.name}{m.isLead ? ' (lead)' : ''}</option>)}
+                                        </select>
+                                    ) : <span className="font-semibold">{ticket.assignedToName || 'Unassigned'}</span>}
+                                </div>
+                                {departmentName && <div className="flex justify-between"><span className="text-muted">Department:</span> <span>{departmentName}</span></div>}
                                 <div className="flex justify-between"><span className="text-muted">Category:</span> <span>{ticket.category}</span></div>
+                                {ticket.resolutionDue && ticket.status !== 'Closed' && ticket.status !== 'Resolved' && (
+                                    <div className="flex justify-between"><span className="text-muted">Resolve by:</span>
+                                        <span className={new Date(ticket.resolutionDue) < new Date() ? 'font-semibold text-rose-600' : ''}>{format(new Date(ticket.resolutionDue), 'dd MMM, hh:mm a')}</span>
+                                    </div>
+                                )}
                                 {ticket.resolvedAt && <div className="flex justify-between"><span className="text-muted">Resolved:</span> <span>{format(new Date(ticket.resolvedAt), 'dd MMM, yy')}</span></div>}
                                 {ticket.closedAt && <div className="flex justify-between"><span className="text-muted">Closed:</span> <span>{format(new Date(ticket.closedAt), 'dd MMM, yy')}</span></div>}
                                 {ticket.rating && <div className="flex justify-between"><span className="text-muted">Rating:</span> <span className="flex items-center gap-1">{ticket.rating} <Star className="h-4 w-4 text-yellow-400 fill-current"/></span></div>}
