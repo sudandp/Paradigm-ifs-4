@@ -7,6 +7,7 @@ import { User as UserType } from '../../types';
 import { api } from '../../services/api';
 import { getStaffCategory } from '../../utils/attendanceCalculations';
 import { isAdmin } from '../../utils/auth';
+import { nowInIST } from '../../utils/lateArrivalGate';
 
 import Toast from '../ui/Toast';
 
@@ -50,6 +51,10 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
     const [isDeleting, setIsDeleting] = useState(false);
     const [isLoadingExisting, setIsLoadingExisting] = useState(false);
     const [existingEventIds, setExistingEventIds] = useState<string[]>([]);
+    // "Still working": save only the punch-in (no punch-out); the employee punches out from the app.
+    const [stillWorking, setStillWorking] = useState<boolean>(false);
+    // Ids of the day's main-session punch-in/punch-out rows (the only rows replaced in still-working edits).
+    const [mainPunchIds, setMainPunchIds] = useState<string[]>([]);
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
     // Enhanced State
@@ -85,6 +90,8 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
             setLocationName('Office');
             setReason(initialReason || '');
             setExistingEventIds([]);
+            setMainPunchIds([]);
+            setStillWorking(false);
             setIsLoadingExisting(false);
             setToast(null);
             setIncludeSiteOt(false);
@@ -166,6 +173,8 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
 
                     // Populate times — detect next-day checkout
                     if (punchIn) setCheckInTime(format(new Date(punchIn.timestamp), 'HH:mm'));
+                    setMainPunchIds([punchIn?.id, punchOut?.id].filter(Boolean) as string[]);
+                    setStillWorking(!!punchIn && !punchOut);
                     if (punchOut) {
                         const outTime = format(new Date(punchOut.timestamp), 'HH:mm');
                         const outDate = format(new Date(punchOut.timestamp), 'yyyy-MM-dd');
@@ -232,6 +241,9 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                 } else {
                     // Reset to defaults
                     setExistingEventIds([]);
+                    setMainPunchIds([]);
+                    // A new entry for today is usually someone who is still at work.
+                    setStillWorking(date === nowInIST().dateStr);
                     setCheckInTime('09:00');
                     setCheckOutTime('19:30');
                     setSiteVisits([{in: '09:00', out: '18:00'}]);
@@ -315,6 +327,15 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
             return;
         }
 
+        // "Still working": no punch-out is saved; the employee punches out from the app later.
+        const isWorkStatus = status === 'Present' || status === 'W/H' || status === 'Site Visit';
+        const noPunchOut = isWorkStatus && stillWorking;
+        const outTime = noPunchOut ? '' : checkOutTime;
+        const outNextDay = noPunchOut ? false : checkOutNextDay;
+        // Editing a day while still working: change only the main punch-in (and drop a punch-out),
+        // keep every other event of the day (app breaks, site visits, OT) as it is.
+        const punchInOnlyEdit = noPunchOut && existingEventIds.length > 0;
+
         if (includeBreak) {
             if (breakInTime && breakOutTime) {
                 const checkInDate = parseISO(`${date}T${checkInTime}:00+05:30`);
@@ -333,20 +354,20 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
         }
 
         // Validate overall punch out vs punch in for same day
-        if ((status === 'Present' || status === 'W/H' || status === 'Site Visit') && checkOutTime && checkOutTime.trim() !== '' && !checkOutNextDay) {
-            if (checkOutTime < checkInTime) {
+        if ((status === 'Present' || status === 'W/H' || status === 'Site Visit') && outTime && outTime.trim() !== '' && !outNextDay) {
+            if (outTime < checkInTime) {
                 const inHour = parseInt(checkInTime.split(':')[0], 10);
-                const outHour = parseInt(checkOutTime.split(':')[0], 10);
+                const outHour = parseInt(outTime.split(':')[0], 10);
                 if (inHour >= 12 && outHour < 12) {
-                    const suggested24h = `${String(outHour + 12).padStart(2, '0')}:${checkOutTime.split(':')[1]}`;
+                    const suggested24h = `${String(outHour + 12).padStart(2, '0')}:${outTime.split(':')[1]}`;
                     setToast({
-                        message: `Check-out (${checkOutTime}) is earlier than Check-in (${checkInTime}). Did you mean ${suggested24h} (PM) or toggle 'Next Day'?`,
+                        message: `Check-out (${outTime}) is earlier than Check-in (${checkInTime}). Did you mean ${suggested24h} (PM) or toggle 'Next Day'?`,
                         type: 'error'
                     });
                     return;
                 } else {
                     setToast({
-                        message: `Check-out (${checkOutTime}) cannot be earlier than Check-in (${checkInTime}) on the same day. Please check the time or toggle 'Next Day'.`,
+                        message: `Check-out (${outTime}) cannot be earlier than Check-in (${checkInTime}) on the same day. Please check the time or toggle 'Next Day'.`,
                         type: 'error'
                     });
                     return;
@@ -358,13 +379,13 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
         // Pattern: Punch In (gate) ≤ Site In → Site Out ≤ Punch Out (gate)
         if (includeSiteVisit && siteVisits.length > 0) {
             const punchInTimestamp = parseISO(`${date}T${checkInTime}:00+05:30`).getTime();
-            const punchOutBase = checkOutNextDay ? format(addDays(parseISO(date), 1), 'yyyy-MM-dd') : date;
-            const punchOutTimestamp = checkOutTime ? parseISO(`${punchOutBase}T${checkOutTime}:00+05:30`).getTime() : null;
+            const punchOutBase = outNextDay ? format(addDays(parseISO(date), 1), 'yyyy-MM-dd') : date;
+            const punchOutTimestamp = outTime ? parseISO(`${punchOutBase}T${outTime}:00+05:30`).getTime() : null;
 
             for (const visit of siteVisits) {
                 if (visit.in && checkInTime) {
                     let visitInDate = parseISO(`${date}T${visit.in}:00+05:30`);
-                    if (checkOutNextDay && visit.in < checkInTime) {
+                    if (outNextDay && visit.in < checkInTime) {
                         visitInDate = addDays(visitInDate, 1);
                     }
                     if (visitInDate.getTime() < punchInTimestamp) {
@@ -372,13 +393,13 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                         return;
                     }
                 }
-                if (visit.out && checkOutTime && punchOutTimestamp) {
+                if (visit.out && outTime && punchOutTimestamp) {
                     let visitOutDate = parseISO(`${date}T${visit.out}:00+05:30`);
-                    if (checkOutNextDay && (visit.out < checkInTime || (visit.in && visit.out < visit.in))) {
+                    if (outNextDay && (visit.out < checkInTime || (visit.in && visit.out < visit.in))) {
                         visitOutDate = addDays(visitOutDate, 1);
                     }
                     if (visitOutDate.getTime() > punchOutTimestamp) {
-                        setToast({ message: `Site Check-Out (${visit.out}) cannot be later than Overall Punch Out (${checkOutTime}). Leave site before final punch out.`, type: 'error' });
+                        setToast({ message: `Site Check-Out (${visit.out}) cannot be later than Overall Punch Out (${outTime}). Leave site before final punch out.`, type: 'error' });
                         return;
                     }
                 }
@@ -411,12 +432,12 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                     reason: reason
                 });
 
-                if (checkOutTime && checkOutTime.trim() !== '') {
-                    // If checkOutNextDay is toggled, stamp the punch-out on the following calendar date
-                    const checkOutBase = checkOutNextDay
+                if (outTime && outTime.trim() !== '') {
+                    // If outNextDay is toggled, stamp the punch-out on the following calendar date
+                    const checkOutBase = outNextDay
                         ? format(addDays(parseISO(timestampBase), 1), 'yyyy-MM-dd')
                         : timestampBase;
-                    const mainOutDate = parseISO(`${checkOutBase}T${checkOutTime}:00+05:30`);
+                    const mainOutDate = parseISO(`${checkOutBase}T${outTime}:00+05:30`);
                     eventsToInsert.push({
                         user_id: selectedUserId,
                         timestamp: mainOutDate.toISOString(),
@@ -429,12 +450,13 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                     });
                 }
 
-                // B. Field/Site Visit Session (When includeSiteVisit is enabled)
-                if (includeSiteVisit) {
+                // B. Field/Site Visit Session (When includeSiteVisit is enabled).
+                // B–D are skipped in a punch-in-only edit: those rows are kept in the database as they are.
+                if (includeSiteVisit && !punchInOnlyEdit) {
                     siteVisits.forEach(visit => {
                         if (visit.in && visit.in.trim() !== '') {
                             let siteInDate = parseISO(`${timestampBase}T${visit.in}:00+05:30`);
-                            if (checkOutNextDay && visit.in < checkInTime) {
+                            if (outNextDay && visit.in < checkInTime) {
                                 siteInDate = addDays(siteInDate, 1);
                             }
                             eventsToInsert.push({
@@ -451,7 +473,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
 
                         if (visit.out && visit.out.trim() !== '') {
                             let siteOutDate = parseISO(`${timestampBase}T${visit.out}:00+05:30`);
-                            if (checkOutNextDay && (visit.out < checkInTime || (visit.in && visit.out < visit.in))) {
+                            if (outNextDay && (visit.out < checkInTime || (visit.in && visit.out < visit.in))) {
                                 siteOutDate = addDays(siteOutDate, 1);
                             }
                             eventsToInsert.push({
@@ -469,7 +491,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                 }
 
                 // C. Site Overtime (Optional)
-                if (includeSiteOt) {
+                if (includeSiteOt && !punchInOnlyEdit) {
                     if (siteOtInTime && siteOtInTime.trim() !== '') {
                         const otInDate = parseISO(`${timestampBase}T${siteOtInTime}:00+05:30`);
                         eventsToInsert.push({
@@ -502,7 +524,7 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                 }
 
                 // D. Break Events
-                if (includeBreak) {
+                if (includeBreak && !punchInOnlyEdit) {
                     if (breakInTime && breakInTime.trim() !== '') {
                         const breakInDate = parseISO(`${timestampBase}T${breakInTime}:00+05:30`);
                         eventsToInsert.push({
@@ -533,12 +555,14 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                 }
             }
 
-            // 0. If existing events exist, delete them first (Correction logic)
-            if (existingEventIds.length > 0) {
+            // 0. If existing events exist, delete them first (Correction logic).
+            // Punch-in-only edit: replace just the main punch-in/punch-out rows, keep the rest of the day.
+            const idsToReplace = punchInOnlyEdit ? mainPunchIds : existingEventIds;
+            if (idsToReplace.length > 0) {
                 const { error: deleteError } = await supabase
                     .from('attendance_events')
                     .delete()
-                    .in('id', existingEventIds);
+                    .in('id', idsToReplace);
 
                 if (deleteError) throw deleteError;
             }
@@ -561,7 +585,9 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                     date,
                     status,
                     checkIn: (status === 'Present' || status === 'W/H' || status === 'Site Visit') ? checkInTime : 'N/A',
-                    checkOut: (status === 'Present' || status === 'W/H' || status === 'Site Visit') ? (checkOutTime || 'N/A') : 'N/A',
+                    checkOut: (status === 'Present' || status === 'W/H' || status === 'Site Visit') ? (outTime || 'N/A') : 'N/A',
+                    stillWorking: noPunchOut,
+                    punchInOnlyEdit,
                     includeSiteVisit: hasSiteDetails,
                     siteVisits: hasSiteDetails ? siteVisits : [],
                     includeSiteOt,
@@ -768,10 +794,11 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-semibold text-gray-700 flex items-center justify-between">
                                             <span>Last Punch Out</span>
-                                            <label className="flex items-center gap-1.5 cursor-pointer group">
+                                            <label className={`flex items-center gap-1.5 group ${stillWorking ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}>
                                                 <input
                                                     type="checkbox"
-                                                    checked={checkOutNextDay}
+                                                    checked={checkOutNextDay && !stillWorking}
+                                                    disabled={stillWorking}
                                                     onChange={(e) => setCheckOutNextDay(e.target.checked)}
                                                     className="w-3.5 h-3.5 rounded border-gray-400 text-orange-500 focus:ring-orange-400"
                                                 />
@@ -780,18 +807,37 @@ const ManualAttendanceModal: React.FC<ManualAttendanceModalProps> = ({
                                         </label>
                                         <input
                                             type="time"
-                                            value={checkOutTime}
+                                            value={stillWorking ? '' : checkOutTime}
+                                            disabled={stillWorking}
                                             onChange={(e) => setCheckOutTime(e.target.value)}
                                             placeholder="Optional"
-                                            className={`w-full p-2.5 border rounded-lg focus:ring-2 focus:border-blue-500 transition-all bg-white text-sm font-medium ${checkOutNextDay ? 'border-orange-400 focus:ring-orange-400/20' : 'border-gray-300 focus:ring-blue-500/20'}`}
+                                            className={`w-full p-2.5 border rounded-lg focus:ring-2 focus:border-blue-500 transition-all text-sm font-medium ${stillWorking ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed' : 'bg-white'} ${checkOutNextDay && !stillWorking ? 'border-orange-400 focus:ring-orange-400/20' : 'border-gray-300 focus:ring-blue-500/20'}`}
                                         />
-                                        {checkOutNextDay && (
+                                        {checkOutNextDay && !stillWorking && (
                                             <p className="text-xs text-orange-600 font-medium">
                                                 ↳ Punch-out will be stamped on the next calendar day
                                             </p>
                                         )}
                                     </div>
                                 </div>
+
+                                {/* Still working: save only the punch-in; the employee punches out from the app */}
+                                <label className="flex items-start gap-2 cursor-pointer rounded-md border border-emerald-200 bg-emerald-50/60 px-2.5 py-2">
+                                    <input
+                                        type="checkbox"
+                                        checked={stillWorking}
+                                        onChange={(e) => setStillWorking(e.target.checked)}
+                                        className="mt-0.5 w-3.5 h-3.5 rounded border-gray-400 text-emerald-600 focus:ring-emerald-500"
+                                    />
+                                    <span className="text-xs leading-relaxed">
+                                        <span className="font-semibold text-emerald-800">Still working — no punch-out yet</span>
+                                        <span className="block text-gray-500">
+                                            {existingEventIds.length > 0
+                                                ? 'Only the punch-in is updated; breaks and other punches of the day stay as they are.'
+                                                : 'Only the punch-in is saved. The employee punches out from the app.'}
+                                        </span>
+                                    </span>
+                                </label>
 
                                 {/* Site mode hint: punch in/out are gate times that wrap site visits */}
                                 {includeSiteVisit && (
