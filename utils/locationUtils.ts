@@ -632,6 +632,13 @@ export async function getPrecisePosition(
         }
       }
 
+      // Best fix seen so far, even if not accurate enough yet. Stage 2 starts from it, so an
+      // approximate fix (typical for laptops on Wi-Fi) is still used instead of failing outright.
+      let earlyBest: GeolocationPosition | null = null;
+      const keepBest = (p: GeolocationPosition) => {
+        if (!earlyBest || (p.coords.accuracy || Infinity) < (earlyBest.coords.accuracy || Infinity)) earlyBest = p;
+      };
+
       // Stage 1: Fast direct acquisition (force fresh fix, zero maximumAge)
       try {
         const directPromise = isNative
@@ -662,6 +669,7 @@ export async function getPrecisePosition(
           if (acc <= effectiveThreshold) {
             return pos;
           }
+          keepBest(pos);
           console.log(`[Location] Direct fix accuracy (${acc}m) is approximate. Starting fallback listener...`);
         }
       } catch (stage1Err: unknown) {
@@ -685,10 +693,12 @@ export async function getPrecisePosition(
             })
           : new Promise<GeolocationPosition>((resolve, reject) => {
               if (typeof navigator !== 'undefined' && navigator.geolocation) {
+                // Browsers on Windows/macOS locate by Wi-Fi through the OS, which often needs
+                // 10-20 s for a first fix. Give it that time, and accept a fix up to 5 min old.
                 navigator.geolocation.getCurrentPosition(resolve, reject, {
                   enableHighAccuracy: false,
-                  timeout: 3000,
-                  maximumAge: 60000
+                  timeout: 20000,
+                  maximumAge: 5 * 60 * 1000
                 });
               } else {
                 reject(new Error('Navigator geolocation unavailable'));
@@ -702,6 +712,7 @@ export async function getPrecisePosition(
           if (netAcc <= effectiveThreshold) {
             return netPos;
           }
+          keepBest(netPos);
         }
       } catch (netErr) {
         console.warn('[Location] Fast network probe skipped:', netErr);
@@ -709,7 +720,7 @@ export async function getPrecisePosition(
 
       // Stage 2: Active Watch Listener (Warmup & GPS Lock)
       return await new Promise<GeolocationPosition>((resolve, reject) => {
-        let bestPos: GeolocationPosition | null = null;
+        let bestPos: GeolocationPosition | null = earlyBest;
         let watchId: string | null = null;
         let resolved = false;
 

@@ -412,7 +412,11 @@ const AttendanceActionPage: React.FC = () => {
                     reason: 'Paradigm uses your location to confirm you are at your work location when you punch in or out. It is saved only with your attendance.',
                     consequence: "You can't punch in or out without location. The rest of the app keeps working.",
                 }), 60000, "Location permission didn't respond. Please allow location for this site and try again.");
-                if (!locationOk) { setIsSubmitting(false); return; }
+                if (!locationOk) {
+                    setToast({ message: 'Location is not allowed for this site. Please allow location in your browser settings and try again.', type: 'error' });
+                    setIsSubmitting(false);
+                    return;
+                }
             }
 
             // Parallel pre-punch security & device checks
@@ -1001,6 +1005,16 @@ const AttendanceActionPage: React.FC = () => {
                 )}
 
                 <SmartFieldReportModal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} onConfirm={handleReportConfirm} isLoading={isSubmitting} />
+
+                {/* Location problem window: was only rendered in the mobile layout, so on desktop a
+                    location failure showed nothing at all. */}
+                <LocationPermissionModal
+                    isOpen={isLocationModalOpen}
+                    onClose={() => setIsLocationModalOpen(false)}
+                    actionName={action}
+                    errorMessage={locationErrorMessage}
+                    onLocationAcquired={(pos) => handleConfirm(true, pos)}
+                />
 
                 {/* Passcode Modal */}
                 <AnimatePresence>
