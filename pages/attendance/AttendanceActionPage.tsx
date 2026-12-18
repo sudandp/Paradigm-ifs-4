@@ -5,6 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import Button from '../../components/ui/Button';
 import Toast from '../../components/ui/Toast';
+import Modal from '../../components/ui/Modal';
 import { LogIn, LogOut, Clock, Coffee, X, CloudOff, Bell, Volume2, MoveLeft, Phone, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
@@ -19,6 +20,22 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { api } from '../../services/api';
 import { supabase } from '../../services/supabase';
 import { dispatchNotificationFromRules } from '../../services/notificationService';
+import { withTimeout } from '../../utils/async';
+
+/**
+ * A pre-punch step (location prompt, device checks, the punch itself) took too long. Each step is
+ * capped so the button shows a clear error instead of spinning forever (seen on laptops, where
+ * location or device lookups can stall).
+ */
+class PunchStepTimeout extends Error {}
+const PUNCH_TIMEOUT_MSG = 'Taking longer than expected. Please check your attendance status before trying again.';
+const punchStep = <T,>(p: PromiseLike<T>, ms: number, message: string): Promise<T> => {
+    const marker = `__punch_timeout__${message}`;
+    return withTimeout(p, ms, marker).catch((e: any) => {
+        if (e?.message === marker) throw new PunchStepTimeout(message);
+        throw e;
+    });
+};
 
 // ─── Break duration presets (minutes) ────────────────────────────────────────
 const PRESETS = [
@@ -142,7 +159,10 @@ const AlarmDial: React.FC<{
 const AttendanceActionPage: React.FC = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { toggleCheckInStatus, geofencingSettings, fetchGeofencingSettings, isOffline } = useAuthStore();
+    const { toggleCheckInStatus, geofencingSettings, fetchGeofencingSettings, isOffline, hasActiveOpenSession, previousDaySessionInfo } = useAuthStore();
+    // Missed punch-out: a reason is required before closing a session left open from a previous day.
+    const [missedReason, setMissedReason] = useState('');
+    const [isMissedReasonOpen, setIsMissedReasonOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'warning' | 'info' } | null>(null);
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -214,6 +234,18 @@ const AttendanceActionPage: React.FC = () => {
     const accentColor = isBreakIn ? 'emerald' : isBreakOut ? 'amber' : actionParam?.includes('site-ot') ? 'indigo' : isCheckIn ? 'emerald' : 'rose';
 
     const requiresVerification = false;
+
+    // Punch-out that closes a session started on an earlier date and running 16h+ (a forgotten
+    // punch-out, not a night shift): ask why before punching out. Sessions over 48h use the
+    // separate missed-session modal on the profile page.
+    const MISSED_REASON_MIN_HOURS = 16;
+    const MISSED_REASON_MIN_CHARS = 10;
+    const isPunchOutAction = !isCheckIn && !isBreakIn && !isBreakOut
+        && (actionParam ? actionParam === 'punch-out' : workType === 'office');
+    const requiresMissedReason = isPunchOutAction && !overrideTimestamp && hasActiveOpenSession
+        && !!previousDaySessionInfo?.date && previousDaySessionInfo.isRegularPunchOpen !== false
+        && previousDaySessionInfo.date < format(new Date(), 'yyyy-MM-dd')
+        && (previousDaySessionInfo.hoursElapsed ?? 0) >= MISSED_REASON_MIN_HOURS;
 
     const alarmTime = useMemo(() => {
         const now = new Date();
@@ -331,6 +363,12 @@ const AttendanceActionPage: React.FC = () => {
             const user = useAuthStore.getState().user;
             if (!user) { setToast({ message: 'User session invalid.', type: 'error' }); setIsSubmitting(false); return; }
 
+            if (requiresMissedReason && missedReason.trim().length < MISSED_REASON_MIN_CHARS) {
+                setIsMissedReasonOpen(true);
+                setIsSubmitting(false);
+                return;
+            }
+
             // Guard for Site OT mandatory reason and manager approval
             if (isSiteOtIn) {
                 if (!siteOtReason.trim()) {
@@ -370,17 +408,18 @@ const AttendanceActionPage: React.FC = () => {
             // Location is needed for every punch: ask now, in context, with the reason. Declining
             // only stops this punch; LocationPermissionModal below stays for GPS failures.
             if (!acquiredPosition) {
-                const locationOk = await ensurePermission('location', {
+                const locationOk = await punchStep(ensurePermission('location', {
                     reason: 'Paradigm uses your location to confirm you are at your work location when you punch in or out. It is saved only with your attendance.',
                     consequence: "You can't punch in or out without location. The rest of the app keeps working.",
-                });
+                }), 60000, "Location permission didn't respond. Please allow location for this site and try again.");
                 if (!locationOk) { setIsSubmitting(false); return; }
             }
 
             // Parallel pre-punch security & device checks
             const [timeSpoofResult, deviceData] = await Promise.all([
-                isDeviceTimeSpoofed().catch(() => ({ spoofed: false })),
-                getCurrentDevice().catch(() => ({ deviceIdentifier: 'unknown', deviceType: 'unknown', deviceName: 'Device', deviceInfo: {} }))
+                punchStep(isDeviceTimeSpoofed(), 8000, 'time check').catch(() => ({ spoofed: false })),
+                punchStep(getCurrentDevice(), 10000, "Couldn't identify this device. Please try again.")
+                    .catch((e) => { if (e instanceof PunchStepTimeout) throw e; return { deviceIdentifier: 'unknown', deviceType: 'unknown', deviceName: 'Device', deviceInfo: {} }; })
             ]);
             if (timeSpoofResult.spoofed) { 
                 setToast({ message: 'Time mismatch! Please enable Automatic Time.', type: 'error' }); 
@@ -389,9 +428,10 @@ const AttendanceActionPage: React.FC = () => {
             }
 
             const { deviceIdentifier, deviceType, deviceName, deviceInfo } = deviceData;
-            const deviceCheck = await isDeviceAuthorized(user.id, deviceIdentifier);
+            const DEVICE_SLOW = "Couldn't check this device with the server. Please check your connection and try again.";
+            const deviceCheck = await punchStep(isDeviceAuthorized(user.id, deviceIdentifier), 15000, DEVICE_SLOW);
             if (!deviceCheck.authorized) {
-                const result = await registerDevice(user.id, user.role, deviceIdentifier, deviceType as DeviceType, deviceName, deviceInfo);
+                const result = await punchStep(registerDevice(user.id, user.role, deviceIdentifier, deviceType as DeviceType, deviceName, deviceInfo), 15000, DEVICE_SLOW);
                 if (!result.success) { setToast({ message: `Device Unauthorized: ${result.message}`, type: 'error' }); setIsSubmitting(false); return; }
             }
 
@@ -436,8 +476,12 @@ const AttendanceActionPage: React.FC = () => {
 
             const normalizedWorkType = workType === 'site-ot' ? 'field' : (workType as 'office' | 'field');
 
-            const res = await toggleCheckInStatus(
-                undefined,
+            // GPS inside is already capped at 8s; this bounds the whole save (network, refresh).
+            const missedNote = requiresMissedReason && previousDaySessionInfo?.date
+                ? `Missed punch-out on ${format(new Date(`${previousDaySessionInfo.date}T00:00:00`), 'dd MMM yyyy')}: ${missedReason.trim()}`
+                : undefined;
+            const res = await punchStep(toggleCheckInStatus(
+                missedNote,
                 null,
                 normalizedWorkType,
                 undefined,
@@ -445,7 +489,7 @@ const AttendanceActionPage: React.FC = () => {
                 (forcedType === 'break-in' && isAlarmEnabled) ? breakInterval : undefined,
                 overrideTimestamp,
                 acquiredPosition
-            );
+            ), 45000, PUNCH_TIMEOUT_MSG);
 
             if (res.isLocationError) {
                 setLocationErrorMessage(res.message);
@@ -458,6 +502,10 @@ const AttendanceActionPage: React.FC = () => {
             if (res.success) setTimeout(() => navigate('/profile', { replace: true }), 600);
         } catch (error: unknown) {
             console.error('[AttendanceActionPage] Error:', error);
+            if (error instanceof PunchStepTimeout) {
+                setToast({ message: error.message, type: 'error' });
+                return;
+            }
             const errObj = error as { isPermissionError?: boolean; isPositionUnavailable?: boolean; message?: string } | undefined;
             if (errObj?.isPermissionError || errObj?.isPositionUnavailable || errObj?.message?.toLowerCase().includes('location')) {
                 setLocationErrorMessage(errObj?.message || 'Location access failed. Please enable location permissions.');
@@ -487,7 +535,14 @@ const AttendanceActionPage: React.FC = () => {
 
     const handleReportConfirm = async (reportId: string, summary: string, wt: 'office' | 'field', acquiredPosition?: GeolocationPosition) => {
         setIsReportModalOpen(false); setIsSubmitting(true);
-        const res = await toggleCheckInStatus(summary, null, wt, reportId, undefined, undefined, undefined, acquiredPosition);
+        let res: Awaited<ReturnType<typeof toggleCheckInStatus>>;
+        try {
+            res = await punchStep(toggleCheckInStatus(summary, null, wt, reportId, undefined, undefined, undefined, acquiredPosition), 45000, PUNCH_TIMEOUT_MSG);
+        } catch (e: any) {
+            setToast({ message: e instanceof PunchStepTimeout ? e.message : 'Failed to process request.', type: 'error' });
+            setIsSubmitting(false);
+            return;
+        }
         if (res.isLocationError) {
             setLocationErrorMessage(res.message);
             setIsLocationModalOpen(true);
@@ -639,6 +694,52 @@ const AttendanceActionPage: React.FC = () => {
     };
 
     const isMobile = useMediaQuery('(max-width: 767px)');
+
+    const missedDateLabel = previousDaySessionInfo?.date
+        ? format(new Date(`${previousDaySessionInfo.date}T00:00:00`), 'dd MMM yyyy')
+        : '';
+    const missedReasonModal = (
+        <Modal
+            isOpen={isMissedReasonOpen}
+            onClose={() => setIsMissedReasonOpen(false)}
+            title="Missed punch-out"
+            confirmButtonText="Submit & Punch Out"
+            confirmButtonVariant="danger"
+            isLoading={isSubmitting}
+            onConfirm={() => {
+                if (missedReason.trim().length < MISSED_REASON_MIN_CHARS) {
+                    setToast({ message: `Please write a reason (at least ${MISSED_REASON_MIN_CHARS} characters).`, type: 'error' });
+                    return;
+                }
+                setIsMissedReasonOpen(false);
+                handleConfirm();
+            }}
+        >
+            <div className="space-y-3">
+                <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
+                    <p className="text-amber-800 text-sm font-bold">You did not punch out on {missedDateLabel}</p>
+                    <p className="text-amber-800 text-xs mt-1">
+                        Your session has been open for about <strong>{previousDaySessionInfo?.hoursElapsed ?? 0} hours</strong>.
+                        It will be closed now and your reason is sent with the punch-out.
+                    </p>
+                </div>
+                <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Reason for missing the punch-out <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                        value={missedReason}
+                        onChange={(e) => setMissedReason(e.target.value)}
+                        className="w-full form-input rounded-xl text-sm border-gray-300"
+                        rows={3}
+                        placeholder="e.g. Forgot to punch out after leaving the site at 5:45 PM"
+                        autoFocus
+                    />
+                    <p className="text-[11px] text-gray-500 mt-1">{missedReason.trim().length}/{MISSED_REASON_MIN_CHARS} characters minimum</p>
+                </div>
+            </div>
+        </Modal>
+    );
 
     if (!isMobile) {
         return (
@@ -923,6 +1024,7 @@ const AttendanceActionPage: React.FC = () => {
                         </div>
                     )}
                 </AnimatePresence>
+                {missedReasonModal}
             </div>
         );
     }
@@ -1215,6 +1317,8 @@ const AttendanceActionPage: React.FC = () => {
                     </div>
                 )}
             </AnimatePresence>
+
+            {missedReasonModal}
 
             {/* Mandatory Location Permission & Guide Modal */}
             <LocationPermissionModal
