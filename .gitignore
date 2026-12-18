@@ -115,3 +115,6 @@ Paradigm
 *.jks
 *.keystore
 *.p12
+
+# Supabase CLI local cache (linked project, versions); rewritten by the CLI
+supabase/.temp/
