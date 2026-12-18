@@ -1349,7 +1349,8 @@ export const useAuthStore = create<AuthState>()(
                 if (!position) {
                     try {
                         const isBreakAction = newType === 'break-in' || newType === 'break-out';
-                        const gpsTimeout = isBreakAction ? 4000 : 8000;
+                        // Phones get a fix fast, so breaks wait less there; laptops/browsers need the full time.
+                        const gpsTimeout = (isBreakAction && Capacitor.isNativePlatform()) ? 4000 : 8000;
                         position = await getPrecisePosition(150, gpsTimeout);
                     } catch (err: any) {
                         console.warn('[Location] Location acquisition failed:', err.message);
